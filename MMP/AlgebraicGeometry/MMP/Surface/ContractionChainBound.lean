@@ -319,11 +319,11 @@ private theorem isNormal_baseChange_algClosure (K : Type) [Field K] [CharZero K]
       topologicalKrullDim (pullback sX (specAlgClosure K) : Scheme.{0}) = 2 := by
   have := hX.1
   have := hX.2
-  have : Algebra.IsSeparableExtension K (AlgebraicClosure K) :=
-    Algebra.isSeparableExtension_of_perfectField _ _
+  have : Algebra.IsTranscendentalSeparable K (AlgebraicClosure K) :=
+    Algebra.isTranscendentalSeparable_of_perfectField _ _
   have : IsLocallyNoetherian (pullback sX (specAlgClosure K) : Scheme.{0}) :=
     LocallyOfFiniteType.isLocallyNoetherian (pullback.snd sX (specAlgClosure K))
-  refine ⟨isNormal_pullback_of_isSeparableExtension K (AlgebraicClosure K) sX, inferInstance,
+  refine ⟨isNormal_pullback_of_isTranscendentalSeparable K (AlgebraicClosure K) sX, inferInstance,
     QuasiCompact.compactSpace_of_compactSpace (pullback.snd sX (specAlgClosure K)), ?_⟩
   rw [topologicalKrullDim_baseChange K (AlgebraicClosure K) _ _ sX
     (IsPullback.of_hasPullback sX (specAlgClosure K)), hdim]

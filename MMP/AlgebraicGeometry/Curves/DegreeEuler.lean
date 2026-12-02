@@ -134,14 +134,14 @@ private theorem coeff_mul_eq_sectionMult [MMP.Mori.IsCurve k sC]
         (fun x ↦
           have := Stacks.Divisors.isInvertible_presheaf L
           isTrivializedNear_of_isInvertible L x) s
-        (Stacks.Divisors.PrimeDivisor.ofCoheightOne x hco)
-      rw [Stacks.Divisors.PrimeDivisor.genericPoint_ofCoheightOne] at h1
+        (AlgebraicGeometry.PrimeDivisor.ofCoheightOne x hco)
+      rw [AlgebraicGeometry.PrimeDivisor.genericPoint_ofCoheightOne] at h1
       rw [hα, h1]
       have h2 := orderOfVanishing_eq (L := L) (s := s)
-        (Z := Stacks.Divisors.PrimeDivisor.ofCoheightOne x hco)
-        (a := a) (by rw [Stacks.Divisors.PrimeDivisor.genericPoint_ofCoheightOne]; exact hTx)
-        (by rw [Stacks.Divisors.PrimeDivisor.genericPoint_ofCoheightOne]; exact ⟨m, hm, hsa⟩)
-      rw [h2, Stacks.Divisors.PrimeDivisor.genericPoint_ofCoheightOne]
+        (Z := AlgebraicGeometry.PrimeDivisor.ofCoheightOne x hco)
+        (a := a) (by rw [AlgebraicGeometry.PrimeDivisor.genericPoint_ofCoheightOne]; exact hTx)
+        (by rw [AlgebraicGeometry.PrimeDivisor.genericPoint_ofCoheightOne]; exact ⟨m, hm, hsa⟩)
+      rw [h2, AlgebraicGeometry.PrimeDivisor.genericPoint_ofCoheightOne]
     have hsm : sectionMult sC L s x = C.ord a x * (sC.residueDegree x : ℤ) := by
       rw [← eMultAt_eq_sectionMult sC L s m (isStalkGenerator_of_isStalkBasis hm) a ha0 hsa,
         eMultAt_singleton_eq sC hC hcl ha0]

@@ -35,6 +35,7 @@ topology as a finite-dimensional real vector space.
 -/
 
 open CategoryTheory AlgebraicGeometry TensorProduct MMP.Mori MMP.Positivity
+open scoped Pointwise
 
 namespace MMP.FourfoldProofs.Km3bNegativeFaceSupportingConeProof
 

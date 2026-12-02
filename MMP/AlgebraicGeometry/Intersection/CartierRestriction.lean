@@ -663,8 +663,8 @@ theorem stalk_vanishingIdeal_eq_top_of_notMem {X : Scheme.{u}} (T : Closeds X) {
   rw [← MMP.Resolution.Aux.stalk_top y, ← Scheme.IdealSheafData.vanishingIdeal_bot]
   refine stalk_vanishingIdeal_eq_of_inter_eq T ⊥
     (U := ⟨(T : Set X)ᶜ, T.isClosed.isOpen_compl⟩) hy ?_
-  ext x
-  simp
+  rw [Closeds.coe_bot, Set.empty_inter]
+  exact Set.inter_compl_self _
 
 /-- The stalk of the vanishing ideal of `S` at a point off `T` is that of a reduced closed
 subscheme `D` with support `S ∪ T`. -/
@@ -763,13 +763,14 @@ theorem isIrreducible_connectedComponent_of_isNormal (X : Scheme.{u}) [IsLocally
       · rintro ⟨Z, ⟨-, hdisj⟩, hzZ⟩ hzx
         exact Set.disjoint_left.mp hdisj hzZ hzx
     rw [← isClosed_compl_iff, hc]
-    refine (NoetherianSpace.finite_irreducibleComponents.subset fun Z hZ => hZ.1).isClosed_biUnion
+    refine Set.Finite.isClosed_biUnion
+      (NoetherianSpace.finite_irreducibleComponents.subset fun Z hZ => hZ.1)
       fun Z hZ => isClosed_of_mem_irreducibleComponents Z hZ.1
   let U : X.Opens := ⟨connectedComponent x, hopen⟩
   have : ConnectedSpace U := isConnected_iff_connectedSpace.mp isConnected_connectedComponent
   have : IsIntegral U := isIntegral_of_isNormal_of_connectedSpace U
   have h := (IrreducibleSpace.isIrreducible_univ (X := U)).image (Subtype.val)
-    continuous_subtype_val.continuousOn
+    continuous_subtypeVal.continuousOn
   convert h using 1
   ext z
   constructor

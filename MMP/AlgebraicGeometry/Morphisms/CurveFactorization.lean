@@ -206,9 +206,9 @@ private theorem exists_finite_eq_biUnion_closure {T : Type*} [TopologicalSpace T
   rcases isEmpty_or_nonempty T with hT | hT
   · exact ⟨∅, Set.finite_empty, by simp [Set.eq_empty_of_isEmpty F]⟩
   obtain ⟨S, hSf, -, hSi, hS⟩ := NoetherianSpace.exists_finite_set_isClosed_irreducible
-    (hF.preimage continuous_subtype_val : IsClosed ((↑) ⁻¹' F : Set N))
+    (hF.preimage continuous_subtypeVal : IsClosed ((↑) ⁻¹' F : Set N))
   have hgen : ∀ t ∈ S, ∃ η : T, closure {η} = closure ((↑) '' t : Set T) := fun t ht =>
-    QuasiSober.sober ((hSi t ht).image _ continuous_subtype_val.continuousOn).closure
+    QuasiSober.sober ((hSi t ht).image _ continuous_subtypeVal.continuousOn).closure
       isClosed_closure
   choose! η hη using hgen
   have hsub : ∀ t ∈ S, closure ((↑) '' t : Set T) ⊆ F := fun t ht =>
@@ -274,8 +274,10 @@ private theorem apply_eq_of_isPreconnected [JacobsonSpace U] {w : V} {E : Set U}
     apply_eq_of_mem_closure sU hcurve (hsub η hη) hx
   set A := ⋃ η ∈ {η ∈ E | h η = h p}, closure ({η} : Set U)
   set B := ⋃ η ∈ {η ∈ E | h η ≠ h p}, closure ({η} : Set U)
-  have hA : IsClosed A := (hE.subset fun _ h => h.1).isClosed_biUnion fun _ _ => isClosed_closure
-  have hB : IsClosed B := (hE.subset fun _ h => h.1).isClosed_biUnion fun _ _ => isClosed_closure
+  have hA : IsClosed A :=
+    (hE.subset (Set.sep_subset _ _)).isClosed_biUnion fun _ _ => isClosed_closure
+  have hB : IsClosed B :=
+    (hE.subset (Set.sep_subset _ _)).isClosed_biUnion fun _ _ => isClosed_closure
   have hcover : g ⁻¹' {w} ⊆ A ∪ B := by
     intro x hx
     rw [hF] at hx

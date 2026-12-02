@@ -268,7 +268,7 @@ private theorem good_step {k : Type u} [Field k] {X : Scheme} (sX : X ⟶ Spec (
     unfold Stacks.Chow.sheafMultiplicity; positivity
   refine ⟨∑ V, Stacks.Chow.sheafMultiplicity F V.genericPt • Γv V, ?_, ?_, ?_⟩
   · intro D
-    simp only [Finsupp.coe_zero, Pi.zero_apply, Finsupp.coe_finset_sum, Finset.sum_apply,
+    simp only [Finsupp.coe_zero, Pi.zero_apply, Finsupp.coe_finsetSum, Finset.sum_apply,
       Finsupp.coe_smul, Pi.smul_apply, smul_eq_mul]
     exact Finset.sum_nonneg fun V _ =>
       mul_nonneg (hm0 _) (hΓv0 V D)
@@ -326,7 +326,7 @@ private theorem good_step {k : Type u} [Field k] {X : Scheme} (sX : X ⟶ Spec (
         (Stacks.Ample.unitModule Dv.subscheme)
     have hm : 0 < Stacks.Chow.sheafMultiplicity F V0'.genericPt :=
       sheafMultiplicity_genericPt_pos k sX F ⟨V0, hV0int, hV0supp, hdimsupp⟩
-    rw [Finsupp.finset_sum_apply]
+    rw [Finsupp.finsetSum_apply]
     calc (1 : ℤ) ≤ (Stacks.Chow.sheafMultiplicity F V0'.genericPt • Γv V0') C := by
           rw [Finsupp.smul_apply, smul_eq_mul]
           nlinarith

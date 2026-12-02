@@ -363,12 +363,12 @@ public theorem IsWeightedDualGraph.not_isLogCanonical_of_mem_support_of_isChainO
   -- `mult_z (E_1 + ⋯ + E_n) ≥ 2`, since `E_{w_1}` and `E_{w_2}` pass through `z`
   have h₂ := sum_le_multiplicityAt (Θ := ∑ j, Finsupp.single (E j) (1 - (0 : Fin n → ℚ) j))
     (fun D _ => by
-      simp only [Finsupp.finset_sum_apply, Finsupp.single_apply, Pi.zero_apply, sub_zero]
+      simp only [Finsupp.finsetSum_apply, Finsupp.single_apply, Pi.zero_apply, sub_zero]
       positivity)
     hpos {E (e 0), E (e 1)} (by
       simp only [Finset.mem_insert, Finset.mem_singleton, forall_eq_or_imp, forall_eq]
       exact ⟨hz₁, hz₂⟩)
-  simp only [Finset.sum_pair h01, Finsupp.finset_sum_apply, Finsupp.single_apply, hE.eq_iff,
+  simp only [Finset.sum_pair h01, Finsupp.finsetSum_apply, Finsupp.single_apply, hE.eq_iff,
     Pi.zero_apply, sub_zero, Finset.sum_ite_eq', Finset.mem_univ, if_true] at h₂
   rw [logPullbackBoundary, DivisorWithCoeffs.multiplicityAt_add]
   simp only [Pi.zero_apply, sub_zero]

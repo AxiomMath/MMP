@@ -332,7 +332,7 @@ end Forget
 isomorphism for `f` proper: after the forgetful functor it is the abelian base change morphism,
 up to the invertible comparisons of inverse images. -/
 private theorem isIso_moduleSheafBaseChange_of_properMap (hcart : IsPullback g' f' f g)
-    (hf : StacksDraft.Topology.IsProperMap.{u, u, u} (f.hom : X → Y))
+    (hf : IsSeparatedMap (f.hom : X → Y) ∧ IsProperMap (f.hom : X → Y))
     (R : Type u) [Ring R] [Algebra ℚ R] :
     IsIso (Stacks.Cohomology.BaseChange.mate
       (TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat.{u} R) g)
@@ -363,7 +363,7 @@ private theorem isZero_of_isZero_map {C D : Type*} [Category C] [Preadditive C] 
 sheaf of `R`-modules vanish for `f` proper. -/
 private theorem rightAcyclic_pushforward_pullback_of_injective_module
     (hcart : IsPullback g' f' f g)
-    (hf : StacksDraft.Topology.IsProperMap.{u, u, u} (f.hom : X → Y))
+    (hf : IsSeparatedMap (f.hom : X → Y) ∧ IsProperMap (f.hom : X → Y))
     (R : Type u) [Ring R] [Algebra ℚ R]
     (I : TopCat.Sheaf (ModuleCat.{u} R) X) (hI : Injective I) :
     letI : (TopCat.Sheaf.pushforward (ModuleCat.{u} R) f').Additive :=
@@ -418,7 +418,7 @@ sheaves on `X`, and for every bounded below complex `K` of sheaves of `R`-module
 public theorem isIso_baseChange_of_isProperMap {X X' Y Y' : TopCat.{u}}
     (f : X ⟶ Y) (f' : X' ⟶ Y') (g : Y' ⟶ Y) (g' : X' ⟶ X)
     (hcart : IsPullback g' f' f g)
-    (hf : StacksDraft.Topology.IsProperMap.{u, u, u} (f.hom : X → Y)) :
+    (hf : IsSeparatedMap (f.hom : X → Y) ∧ IsProperMap (f.hom : X → Y)) :
     (∀ K : DerivedCategory.Plus (TopCat.Sheaf AddCommGrpCat.{u} X),
       IsIso ((Stacks.Cohomology.BaseChange.abelianBaseChange f f' g g' hcart.w).app K)) ∧
     ∀ (R : Type u) [Ring R] [Algebra ℚ R],
@@ -1297,7 +1297,8 @@ private theorem torus_cauchy_shell (n : ℕ) : ∀ (c : Fin n → ℂ) (a b : Fi
         simp only [Fin.update_cons_zero, Fin.cons_zero] at this
         exact this.differentiableWithinAt) (hz 0)
     rw [← (Fin.consEquiv fun _ => Bool).sum_comp, Fintype.sum_prod_type]
-    simp only [Fin.consEquiv_apply, hsplit, hstep]
+    refine (Finset.sum_congr rfl fun e _ => Finset.sum_congr rfl fun ε' _ => hsplit e ε').trans ?_
+    simp only [hstep]
     rw [← Finset.smul_sum]
     simp only [r0] at h1 ⊢
     rw [h1, Fin.cons_self_tail, smul_smul, pow_succ]
@@ -3058,8 +3059,8 @@ private theorem hom_comp_eq_of_isOver [IsReduced X] [IsSeparated (Z ↘ ⊤_ Sch
   have h1 : (ψ.compHom g).toRationalMap = f.toRationalMap := by
     rw [Scheme.RationalMap.compHom_toRationalMap, hψ]
     exact hφ
-  exact (Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)).mp
-    (Scheme.PartialMap.toRationalMap_eq_iff.mp h1)
+  exact (Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (X ↘ ⊤_ Scheme) (Z ↘ ⊤_ Scheme)
+    (Limits.terminal.hom_ext _ _)).mp (Scheme.PartialMap.toRationalMap_eq_iff.mp h1)
 
 private theorem hom_apply_eq_of_comp_eq {ψ : X.PartialMap Y} {f : X ⟶ Z} {g : Y ⟶ Z}
     (h : ψ.hom ≫ g = ψ.domain.ι ≫ f) (x : ψ.domain) : g (ψ.hom x) = f x.1 :=
@@ -3781,15 +3782,7 @@ private theorem sheafTensor_map_toTensorSheafSection (Z : RingedSpace.{u})
       ((sheafTensor ⟨Z.presheaf, Z.IsSheaf⟩).obj L').map ψ).val.app U
         (TensorStalkRingedSpace.toTensorSheafSection Z L M U (x ⊗ₜ y)) =
       TensorStalkRingedSpace.toTensorSheafSection Z L' M' U (φ.val.app U x ⊗ₜ ψ.val.app U y) := by
-  have h₁ := congrArg (fun k => (k.app U).hom (x ⊗ₜ y))
-    ((PresheafOfModules.sheafificationAdjunction (𝟙 (structureSheafRing Z).obj)).unit.naturality
-      (((PresheafOfModules.tensorBifunctor _).map φ.val).app M.val))
-  have h₂ := congrArg (fun k => (k.app U).hom (φ.val.app U x ⊗ₜ y))
-    ((PresheafOfModules.sheafificationAdjunction (𝟙 (structureSheafRing Z).obj)).unit.naturality
-      (((PresheafOfModules.tensorBifunctor _).obj L'.val).map ψ.val))
-  exact (congrArg
-    (fun z => ((((sheafTensor ⟨Z.presheaf, Z.IsSheaf⟩).obj L').map ψ).val.app U).hom z)
-    h₁.symm).trans h₂.symm
+  exact TensorStalkRingedSpace.tensorSheafMap_app_toTensorSheafSection Z L M L' M' φ ψ U.unop x y
 
 /-- The elementary tensor of two scaled sections is the product of the scalars times the
 elementary tensor. -/
@@ -3807,8 +3800,8 @@ private theorem toTensorSheafSection_smul_tmul_smul (Z : RingedSpace.{u})
   have key : (r • x) ⊗ₜ[Z.presheaf.obj U] (r' • y) = (r * r') • (x ⊗ₜ[Z.presheaf.obj U] y) :=
     (TensorProduct.smul_tmul_smul r r' x y)
   rw [key]
-  exact ((TensorStalkRingedSpace.sheafifyUnit Z (PresheafOfModules.tensorObj (O := Z.presheaf)
-    L.val M.val)).app U).hom.map_smul _ _
+  exact (((Tensor.sheafificationAdjunction ⟨Z.presheaf, Z.IsSheaf⟩).unit.app
+    (PresheafOfModules.tensorObj (O := Z.presheaf) L.val M.val)).app U).hom.map_smul _ _
 
 end Generic
 

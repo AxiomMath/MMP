@@ -1468,8 +1468,9 @@ private theorem isRelativelyNef_neg_toRDivisor (h : IsFourfoldStepDiagram sXm sZ
     rw [hxd]
     simp only [Fin.sum_univ_one, Matrix.cons_val_zero]
     rw [h0]
-    have : (0 : ℝ) < (L.degreeOn ℂ (D.u ≫ sXm) C.ι C.dim_le hL : ℝ) := by exact_mod_cast hp
-    exact mul_nonneg (by positivity) this.le
+    have : (0 : ℝ) < ((![L] 0).degreeOn ℂ (D.u ≫ sXm) C.ι C.dim_le (hL' 0) : ℝ) := by
+      exact_mod_cast hp
+    positivity
 
 /-- **The graph divisor is effective**, by the negativity lemma: `-H` is `g`-nef, and `H`
 vanishes along every prime divisor of `G` that is not exceptional over `Z`, since such a divisor
@@ -2306,7 +2307,7 @@ private theorem topologicalKrullDim_le_of_le_coheight {X : Type*} [TopologicalSp
     {T : Set X} (hT : IsClosed T) {a c : ℕ} (hX : topologicalKrullDim X ≤ (a + c : ℕ))
     (hc : ∀ W : IrreducibleCloseds X, (W : Set X) ⊆ T → c ≤ Order.coheight W) :
     topologicalKrullDim T ≤ a := by
-  let m := IrreducibleCloseds.map (Subtype.val : T → X) continuous_subtype_val
+  let m := IrreducibleCloseds.map (Subtype.val : T → X) continuous_subtypeVal
   rw [topologicalKrullDim, Order.krullDim_eq_iSup_height]
   refine iSup_le fun W => WithBot.coe_le_coe.mpr ?_
   have hW : Order.height (m W) + Order.coheight (m W) ≤ (a + c : ℕ) := by
@@ -2430,7 +2431,7 @@ private theorem exists_specializes_of_pos_topologicalKrullDim_preimage {Y : Type
     ∃ x x' : X, x ⤳ x' ∧ ¬ x' ⤳ x ∧ f x = z ∧ f x' = z := by
   rw [topologicalKrullDim, Order.krullDim_pos_iff] at h
   obtain ⟨A, B, hAB⟩ := h
-  let m := IrreducibleCloseds.map (Subtype.val : f ⁻¹' {z} → X) continuous_subtype_val
+  let m := IrreducibleCloseds.map (Subtype.val : f ⁻¹' {z} → X) continuous_subtypeVal
   have hm : m A < m B := IrreducibleCloseds.map_strictMono_of_isInducing .subtypeVal hAB
   have hgen (C : IrreducibleCloseds (f ⁻¹' {z})) :
       IsGenericPoint (m C).isIrreducible.genericPoint (m C) :=

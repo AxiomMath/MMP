@@ -920,7 +920,7 @@ public theorem isClosed_setOf_le_fiberDimensionAt (k : Type u) [Field k] {X Y : 
   have : LocallyOfFiniteType (g ≫ pY) := hg ▸ inferInstance
   have : LocallyOfFiniteType g := locallyOfFiniteType_of_comp g pY
   rcases e with _ | e
-  · convert isClosed_univ
+  · convert isClosed_univ using 1
     exact Set.eq_univ_of_forall fun x => by simpa using topologicalKrullDimAt_nonneg _
   · simpa only [natCast_succ_le_iff_not_le, ← Set.compl_setOf] using
       (isOpen_setOf_fiberDimensionAt_le g e).isClosed_compl

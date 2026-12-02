@@ -285,7 +285,7 @@ private theorem exists_chart_hasStrictFDerivAt [IsIntegral X]
       e.isOpen_inter_preimage_symm (isOpen_setOf_le_preimage U)
     exact (he.contDiffOn_evalExt U (z i)).contDiffAt (ho.mem_nhds ⟨e.map_source hp,
       by simpa [e.left_inv hp] using hpU⟩)
-  have hs := hcd.hasStrictFDerivAt (by simp)
+  have hs := hcd.hasStrictFDerivAt_fderiv (by simp)
   let f' := (LinearMap.linearEquivOfInjective _ (injective_fderiv he hp U z hz hpU)
     (by simp)).toContinuousLinearEquiv
   exact ⟨e, f', hp, he, hs⟩
@@ -3628,7 +3628,7 @@ private theorem isLocalHomeomorph_fst_of_deriv_ne_zero {T : Type*} [TopologicalS
   refine IsLocalHomeomorph.mk _ fun q₀ => ?_
   let u : (Fin m → ℂ) × ℂ := (c q₀.1.1, q₀.1.2)
   have dfu : HasStrictFDerivAt Φ (fderiv ℂ Φ u) u :=
-    hΦ.contDiffAt.hasStrictFDerivAt (by simp)
+    hΦ.contDiffAt.hasStrictFDerivAt_fderiv (by simp)
   have hcomp : fderiv ℂ Φ u ∘L .inr ℂ (Fin m → ℂ) ℂ = fderiv ℂ (fun z => Φ (u.1, z)) u.2 := by
     have h1 := (hΦ.differentiable (by simp) u).hasFDerivAt.comp u.2
       (hasFDerivAt_prodMk_right u.1 u.2)
@@ -3702,7 +3702,8 @@ private theorem isLocalHomeomorph_fst_of_deriv_ne_zero {T : Type*} [TopologicalS
         convert (Continuous.subtype_mk (f := fun t : D => (t.1, τ t.1))
           (p := fun q : T × ℂ => (∑ i, c q.1 i * q.2 ^ (i : ℕ)) = 0 ∧ G q ≠ 0)
           (continuous_subtype_val.prodMk
-          (hτc.mono fun t ht => ht.1).restrict) (fun t : D => hτD t.1 t.2)) using 1
+          (hτc.mono fun t (ht : t ∈ D) => ht.1).domRestrict)
+          (fun t : D => hτD t.val t.property)) using 1
         funext t
         simp only [Set.restrict_apply, σ, dif_pos t.2] }
   refine ⟨e, ?_, fun _ _ => rfl⟩
@@ -3759,7 +3760,7 @@ private theorem isLocalHomeomorph_comp_of_standardEtale (P : StandardEtalePresen
       Continuous fun q : (A →ₐ[ℂ] ℂ) × ℂ => (p.map q.1.toRingHom).eval q.2 := by
     intro p
     simp_rw [← sum_eq_eval]
-    exact continuous_finset_sum _ fun i _ =>
+    exact continuous_finsetSum _ fun i _ =>
       ((hev _).comp continuous_fst).mul (continuous_snd.pow _)
   let c : (A →ₐ[ℂ] ℂ) → Fin (P.f.natDegree + 1) → ℂ := fun ψ i => ψ (P.f.coeff i)
   let G : (A →ₐ[ℂ] ℂ) × ℂ → ℂ := fun q => (P.g.map q.1.toRingHom).eval q.2
@@ -4284,6 +4285,14 @@ private theorem nonempty_stalk_homology_iso {C : Type 1} [Category.{0} C] [HasCo
   let g : TopCat.of PUnit.{1} ⟶ Y := TopCat.ofHom ⟨fun _ => y, continuous_const⟩
   let σ := TopCat.Sheaf.forget C (TopCat.of PUnit.{1}) ⋙
     TopCat.Presheaf.stalkFunctor C PUnit.unit
+  -- `TopCat.Sheaf` is reducible upstream, so at the point `TopCat.of PUnit` the keys of these
+  -- instances, stated for an arbitrary space, no longer match: they are installed by hand.
+  have := (TopCat.Sheaf.pullbackPushforwardAdjunction C g).isLeftAdjoint
+  have : (TopCat.Sheaf.forget C (TopCat.of PUnit.{1})).Additive :=
+    TopCat.Sheaf.instAdditivePresheafForget
+  have : σ.IsLeftAdjoint := instIsLeftAdjointSheafCompPresheafForgetStalkFunctor _
+  have : PreservesFiniteLimits σ :=
+    TopCat.Sheaf.instPreservesFiniteLimitsCompPresheafForgetStalkFunctor _
   let e : TopCat.Sheaf.pushforward C f' ⋙ σ ≅
       TopCat.Sheaf.forget C X' ⋙ (evaluation _ C).obj (Opposite.op ⊤) :=
     (NatIso.ofComponents (fun N => @asIso _ _ _ _ (TopCat.Presheaf.germ
@@ -4298,6 +4307,55 @@ private theorem nonempty_stalk_homology_iso {C : Type 1} [Category.{0} C] [HasCo
       (((Functor.rightDerivedFunctorPlusCompIsoOfRightAcyclic _ σ
         (fun _ _ => σ.rightAcyclic_of_exact _)).app N).symm ≪≫
       (Functor.rightDerivedFunctorPlusNatIso e).app N)⟩
+
+/-! ### Inverse and direct images between spaces `TopCat.of _`
+
+`TopCat.Sheaf` is reducible upstream, so in instance keys the carrier of `TopCat.of T` reduces to
+`T`: the instances stated for an arbitrary space (the adjunction `f⁻¹ ⊣ f_*`, the additivity and
+left exactness of the abelian inverse and direct images) are not found at `analyticSpace sX`,
+`TopCat.of PUnit` or `TopCat.of s` for a subset `s`. The same facts stated between spaces
+`TopCat.of T` and `TopCat.of T'` key the carriers as variables and are found at every space; they
+are installed as local instances below. -/
+
+section TopCatOf
+
+variable (A : Type*) [Category.{0} A] {FA : A → A → Type*} {CA : A → Type}
+  [∀ X Y, FunLike (FA X Y) (CA X) (CA Y)] [ConcreteCategory.{0} A FA] [HasColimits A]
+  [HasLimits A] [PreservesLimits (CategoryTheory.forget A)]
+  [PreservesFilteredColimits (CategoryTheory.forget A)]
+  [(CategoryTheory.forget A).ReflectsIsomorphisms]
+  {T T' : Type} [TopologicalSpace T] [TopologicalSpace T'] (g : TopCat.of T ⟶ TopCat.of T')
+
+/-- The inverse image of sheaves between spaces `TopCat.of _` is a left adjoint. -/
+public theorem isLeftAdjoint_sheafPullback_topCatOf : (TopCat.Sheaf.pullback A g).IsLeftAdjoint :=
+  (TopCat.Sheaf.pullbackPushforwardAdjunction A g).isLeftAdjoint
+
+include FA CA in
+/-- The direct image of sheaves between spaces `TopCat.of _` is a right adjoint. -/
+public theorem isRightAdjoint_sheafPushforward_topCatOf :
+    (TopCat.Sheaf.pushforward A g).IsRightAdjoint :=
+  (TopCat.Sheaf.pullbackPushforwardAdjunction A g).isRightAdjoint
+
+/-- The direct image of abelian sheaves between spaces `TopCat.of _` is additive. -/
+public theorem additive_abelianPushforward_topCatOf :
+    (TopCat.Sheaf.pushforward AddCommGrpCat.{0} g).Additive :=
+  Stacks.Cohomology.BaseChange.abelianPushforward_additive g
+
+/-- The inverse image of abelian sheaves between spaces `TopCat.of _` is additive. -/
+public theorem additive_abelianPullback_topCatOf :
+    (TopCat.Sheaf.pullback AddCommGrpCat.{0} g).Additive :=
+  Stacks.Cohomology.BaseChange.abelianInverseImage_additive g
+
+/-- The inverse image of abelian sheaves between spaces `TopCat.of _` is left exact. -/
+public theorem preservesFiniteLimits_abelianPullback_topCatOf :
+    PreservesFiniteLimits (TopCat.Sheaf.pullback AddCommGrpCat.{0} g) :=
+  Stacks.Cohomology.BaseChange.abelianInverseImage_preservesFiniteLimits g
+
+end TopCatOf
+
+attribute [local instance] isLeftAdjoint_sheafPullback_topCatOf
+  isRightAdjoint_sheafPushforward_topCatOf additive_abelianPushforward_topCatOf
+  additive_abelianPullback_topCatOf preservesFiniteLimits_abelianPullback_topCatOf
 
 /-- **Derived proper base change for complex schemes.** Let `f : X ⟶ S` be a proper morphism of
 schemes of finite type over `ℂ`. For every cartesian square of topological spaces over the
@@ -4390,8 +4448,7 @@ public theorem isIso_baseChange_analyticMap_of_isProper
                   TopCat.of (analyticMap f hf ⁻¹' {s}) ⟶
                     analyticSpace sX)).rightDerivedFunctorPlus.obj K))) := by
   have h := isSeparatedMap_and_isProperMap_realize f hf
-  have hp : StacksDraft.Topology.IsProperMap (analyticMap f hf).hom :=
-    ⟨h.1, h.2.isUniversallyClosedMap⟩
+  have hp : IsSeparatedMap (analyticMap f hf).hom ∧ IsProperMap (analyticMap f hf).hom := h
   refine ⟨(MMP.isIso_baseChange_of_isProperMap _ f' g g' hcart hp).1,
     (MMP.isIso_baseChange_of_isProperMap _ f' g g' hcart hp).2, fun K s q => ?_,
     fun R _ _ K s q => ?_⟩

@@ -215,8 +215,8 @@ private theorem exists_finite_injective_mvPolynomial_unit {k S : Type} [Field k]
     haveI : FaithfulSMul (MvPolynomial (Fin s) k) S :=
       (faithfulSMul_iff_algebraMap_injective _ _).mpr hinj
     have h1 := Algebra.IsIntegral.ringKrullDim_eq (MvPolynomial (Fin s) k) S
-    rw [hdim, MvPolynomial.ringKrullDim_of_isNoetherianRing, ringKrullDim_eq_zero_of_field,
-      ENat.card_eq_coe_fintype_card, Fintype.card_fin, zero_add] at h1
+    rw [hdim, MvPolynomial.ringKrullDim_of_isNoetherianRing_of_finite,
+      ringKrullDim_eq_zero_of_field, Nat.card_eq_fintype_card, Fintype.card_fin, zero_add] at h1
     exact_mod_cast h1
   subst hs
   let e : MvPolynomial Unit k ≃ₐ[k] MvPolynomial (Fin 1) k :=
@@ -990,8 +990,8 @@ private theorem formallySmooth_localization_atPrime_of_isRegularLocalRing {R A K
   haveI hp' : p'.IsPrime := IsLocalization.isPrime_of_isPrime_disjoint M AK q ‹_› hdisj
   have hcomap : p'.comap (algebraMap A AK) = q :=
     IsLocalization.under_map_of_isPrime_disjoint M AK ‹_› hdisj
-  haveI : Algebra.IsSeparableExtension K p'.ResidueField :=
-    Algebra.isSeparableExtension_of_perfectField K p'.ResidueField
+  have : Algebra.IsTranscendentalSeparable K p'.ResidueField :=
+    Algebra.isTranscendentalSeparable_of_perfectField K p'.ResidueField
   haveI : IsLocalization.AtPrime (Localization.AtPrime p') q := by
     have := IsLocalization.isLocalization_isLocalization_atPrime_isLocalization M
       (Localization.AtPrime p') p'
@@ -1208,7 +1208,7 @@ private theorem exists_relativeSNC_resolution_core
     intro J
     by_cases hJ : J ⊆ s₀
     · have hJsupp : J ⊆ (∑ P ∈ s₀, Finsupp.single P (1 : ℤ)).support := fun P hP => by
-        rw [Finsupp.mem_support_iff, Finsupp.finset_sum_apply]
+        rw [Finsupp.mem_support_iff, Finsupp.finsetSum_apply]
         simp [Finsupp.single_apply, hJ hP]
       have hsmJ := MMP.Fourfold.smooth_iSup_idealSheaf_of_isSNC (f₀ ≫ X₀.ι ≫ sY) hsnc₀ J hJsupp
       have hregJ :=

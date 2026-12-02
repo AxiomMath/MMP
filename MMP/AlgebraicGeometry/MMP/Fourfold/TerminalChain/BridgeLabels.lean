@@ -1580,7 +1580,7 @@ private theorem CrepantJunction.exists_inverseTransform (J : CrepantJunction sX 
     have h2 := hex Q.genericPoint (subset_closure ⟨P.genericPoint, hPmem, hPQ⟩)
     rw [Q.coheight_genericPoint] at h2
     exact absurd h2 (by decide)
-  rw [DivisorWithCoeffs.coeff_apply, Finsupp.add_apply, Finsupp.finset_sum_apply,
+  rw [DivisorWithCoeffs.coeff_apply, Finsupp.add_apply, Finsupp.finsetSum_apply,
     Finset.sum_eq_zero (fun s _ => Finsupp.single_eq_of_ne (hne s).symm), add_zero,
     inverseTransformDivisor, MMP.Positivity.mapPrimeDivisors_apply_of_forall_eq hinv
       (fun Q' h => eq_of_inverseTransformPrimeDivisor_eq_some P Q Q' hPQ h),
@@ -2137,7 +2137,7 @@ private theorem support_sum_single (s : Finset (MMP.Mori.PrimeDivisor Y)) :
     (∑ E ∈ s, Finsupp.single E (1 : ℤ) : Divisor Y).support = s := by
   classical
   ext E
-  simp [Finsupp.finset_sum_apply, Finsupp.single_apply]
+  simp [Finsupp.finsetSum_apply, Finsupp.single_apply]
 
 /-- A component of a closed subset of pure codimension one is the closure of a point of
 codimension one. -/
@@ -2326,7 +2326,7 @@ private theorem exists_isLogSmoothDatum {X : Scheme.{0}} [IsIntegral X] [IsLocal
   set T : Divisor W := ∑ E ∈ s, Finsupp.single E (1 : ℤ) with hTdef
   have hTs : T.support = s := support_sum_single s
   have hcoeff : ∀ P, T.coeff P = if P ∈ s then 1 else 0 := fun P => by
-    simp [T, DivisorWithCoeffs.coeff_apply, Finsupp.finset_sum_apply, Finsupp.single_apply]
+    simp [T, DivisorWithCoeffs.coeff_apply, Finsupp.finsetSum_apply, Finsupp.single_apply]
   obtain ⟨⟨BW, hBW, -⟩, -⟩ := hP.existsUnique_isCrepantBoundary hK π hW hbir
   refine ⟨W, inferInstance, inferInstance, inferInstance, π, T,
     ⟨hB, hpm.isProjective, hbir, hW, hsm,

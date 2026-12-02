@@ -339,8 +339,9 @@ private theorem hom_eq_of_toRationalMap_eq {X Y : Scheme.{u}} [IsReduced X]
     (h : (⟨U, hU, f⟩ : X.PartialMap Y).toRationalMap =
       (⟨U, hU, g⟩ : X.PartialMap Y).toRationalMap) :
     f = g := by
-  have := (Scheme.PartialMap.equiv_iff_of_domain_eq_of_isSeparated (S := ⊤_ Scheme)
-    (f := ⟨U, hU, f⟩) (g := ⟨U, hU, g⟩) rfl).mp (Scheme.PartialMap.toRationalMap_eq_iff.mp h)
+  have := (Scheme.PartialMap.equiv_iff_of_domain_eq_of_isSeparated (X ↘ ⊤_ Scheme)
+    (Y ↘ ⊤_ Scheme) (f := ⟨U, hU, f⟩) (g := ⟨U, hU, g⟩) rfl).mp
+    (Scheme.PartialMap.toRationalMap_eq_iff.mp h)
   injection this
 
 /-- The partial map given by the restriction of `g` to `U`, composed with `q`, represents
@@ -400,12 +401,13 @@ private theorem compHom_eq_of_isInverse {X Y : Scheme.{u}} [IsReduced X] [IsRedu
     h.compHom p = Scheme.Hom.toRationalMap (𝟙 X) := by
   obtain ⟨e, he1, he2⟩ := id hinv
   rw [← he2, ← Scheme.RationalMap.compHom_toRationalMap, Scheme.PartialMap.toRationalMap_eq_iff,
-    Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)]
+    Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (X ↘ ⊤_ Scheme) (X ↘ ⊤_ Scheme)
+      (Limits.terminal.hom_ext _ _)]
   change e.iso.inv ≫ e.source.ι ≫ p = e.target.ι ≫ 𝟙 X
   rw [show e.source.ι ≫ p = e.iso.hom ≫ e.target.ι from
-    ((Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)).mp
-      (Scheme.PartialMap.toRationalMap_eq_iff.mp he1)).symm, Iso.inv_hom_id_assoc,
-    Category.comp_id]
+    ((Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (Y ↘ ⊤_ Scheme) (X ↘ ⊤_ Scheme)
+      (Limits.terminal.hom_ext _ _)).mp (Scheme.PartialMap.toRationalMap_eq_iff.mp he1)).symm,
+    Iso.inv_hom_id_assoc, Category.comp_id]
 
 /-- A morphism whose composite with `s` is a given separated morphism is separated. -/
 private theorem isSeparated_of_comp_eq {X Y T : Scheme.{u}} {f : X ⟶ Y} {s : Y ⟶ T}
@@ -1202,7 +1204,8 @@ private theorem exists_isCanonicalDivisor {K : Type u} [Field K] [PerfectField K
   have hKS : KS.restrictOpen T = KT := by
     ext W
     rw [MMP.Mori.DivisorWithCoeffs.coeff_restrictOpen]
-    exact Finsupp.mapDomain_apply_of_injective (OpenWeilRestriction.primeDivisorMap_injective T.ι) KT W
+    exact Finsupp.mapDomain_apply_of_injective
+      (OpenWeilRestriction.primeDivisorMap_injective T.ι) KT W
   have e₀ := (@asIso _ _ _ _ _ (isIso_divisorialSheafRestrictHom T KS)).symm
   set T' := MMP.Mori.smoothLocus (T.ι ≫ sS)
   obtain ⟨e₁⟩ := nonempty_restrict_relativeDifferentialForms_iso T'.ι

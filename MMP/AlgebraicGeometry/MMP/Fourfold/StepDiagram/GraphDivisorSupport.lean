@@ -393,7 +393,8 @@ private theorem exists_isCanonicalDivisor {K : Type u} [Field K] [PerfectField K
   have hKS : KS.restrictOpen T = KT := by
     ext W
     rw [MMP.Mori.DivisorWithCoeffs.coeff_restrictOpen]
-    exact Finsupp.mapDomain_apply_of_injective (OpenWeilRestriction.primeDivisorMap_injective T.ι) KT W
+    exact Finsupp.mapDomain_apply_of_injective
+      (OpenWeilRestriction.primeDivisorMap_injective T.ι) KT W
   let e₀ := (@asIso _ _ _ _ _ (isIso_divisorialSheafRestrictHom T KS)).symm
   set T' := MMP.Mori.smoothLocus (T.ι ≫ sS)
   obtain ⟨e₁⟩ := nonempty_restrict_relativeDifferentialForms_iso T'.ι

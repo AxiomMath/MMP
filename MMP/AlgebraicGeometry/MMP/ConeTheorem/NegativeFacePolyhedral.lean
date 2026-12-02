@@ -52,7 +52,7 @@ variable {k : Type} [Field k] {X : Scheme.{0}} [CompactSpace X] [IsLocallyNoethe
 private theorem continuous_curveForm (D : QDivisor X) (h : D.IsQCartier) :
     Continuous (MMP.Fourfold.QDivisor.curveForm sX D h) := by
   rw [MMP.Fourfold.QDivisor.curveForm, Finsupp.sum]
-  refine (continuous_finset_sum _ fun E _ => ?_).congr fun z => (LinearMap.sum_apply _ _ z).symm
+  refine (continuous_finsetSum _ fun E _ => ?_).congr fun z => (LinearMap.sum_apply _ _ z).symm
   haveI := (Divisor.mem_cartierSubgroup.mp E.2).isInvertibleModule_divisorialSheaf
   exact continuous_const.mul (NumericalCurveClasses.continuous_degree sX _)
 
@@ -270,7 +270,8 @@ private theorem exists_eq_hull_of_isNegativeExtremalFace_coneDatum (D : ConeDatu
     ⟨⟨hFe.2.1.1, hCc.1, by simp⟩, fun z ⟨hz, _, hz'⟩ => by
       by_contra hz0
       linarith [hneg z hz hz0]⟩
-  have hFeq := IsExtremalFace.eq_sum_rays hCc hCv (fun c hc => hc.1) v hvC hsum hFe hFv hFC'
+  have hFeq := IsExtremalFace.eq_sum_rays hCc hCv (fun c (hc : c ∈ C') => hc.1) v hvC hsum hFe hFv
+    hFC'
   let J := {i : Fin S.card // ray (v i) ⊆ F}
   let eJ : J ≃ Fin (Fintype.card J) := Fintype.equivFin J
   refine ⟨Fintype.card J, fun j => ξR (e (eJ.symm j)).1, eq_hull_of_eq_sum_rays hFe.2.1 hFadd hFeq

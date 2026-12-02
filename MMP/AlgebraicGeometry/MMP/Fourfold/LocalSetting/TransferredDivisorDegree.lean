@@ -408,7 +408,7 @@ private theorem eq_zero_of_isRegularTrivial (hY : IsLocalSetting sY Θ T π)
     ∑ i, n i • ⟨D i, Divisor.mem_cartierSubgroup.mpr (hDc i)⟩
   have hAc : ((A : Divisor.cartierSubgroup (X := E.resolution)) : Divisor E.resolution) =
       ∑ i, n i • D i := by
-    simp only [A, AddSubgroup.val_finset_sum, AddSubgroup.coe_zsmul]
+    simp only [A, AddSubgroup.val_finsetSum, AddSubgroup.coe_zsmul]
   let γ := cartierChernHom (E.resolutionMap ≫ E.map ≫ sY) A
   let inclV : preimageSpace (resolutionAnalyticMap (E.map ≫ sY) E.resolutionMap) V ⟶
       analyticSpace (E.resolutionMap ≫ E.map ≫ sY) :=
@@ -581,7 +581,7 @@ private theorem cartierFibreDegree_eq_zero_of_fibreDegree (E : LocalEtaleDatum s
   let NS : Divisor.cartierSubgroup (X := Y') := ⟨N, Divisor.mem_cartierSubgroup.mpr hN⟩
   have hcomb : ((P : ℕ) : ℤ) • NS = ∑ i, (k * n i * ((P / c i : ℕ) : ℤ)) • NcS i := by
     apply Subtype.ext
-    simp only [NS, NcS, AddSubgroup.coe_zsmul, AddSubgroup.val_finset_sum, hNcA, hNk,
+    simp only [NS, NcS, AddSubgroup.coe_zsmul, AddSubgroup.val_finsetSum, hNcA, hNk,
       Finset.smul_sum, smul_smul]
     refine Finset.sum_congr rfl fun i _ ↦ ?_
     congr 1

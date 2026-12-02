@@ -161,7 +161,8 @@ theorem rMapSpec_of_cover (n : ℕ) {V : Scheme.{0}} (π : V ⟶ Spec (CommRingC
       ⟨hx, hx₂⟩)
   -- the three cases at a prime divisor `E`
   rw [hG₃]
-  have hEW₂ : (E.support ∩ (W₂ : V.Opens)).Nonempty := hE.mono fun _ h => ⟨h.1, h.2.2⟩
+  have hEW₂ : (E.support ∩ (W₂ : V.Opens)).Nonempty :=
+    hE.mono fun _ (h : _ ∈ E.support ∩ (W ⊓ (W₂ : V.Opens) : V.Opens)) => ⟨h.1, h.2.2⟩
   have hηW : E.genericPoint ∈ W := (E.genericPoint_mem_of_nonempty hE).1
   have hW₀ : ∀ y : V', g y = E.genericPoint → y ∈ g ⁻¹ᵁ W := fun y hy => by
     change g y ∈ W

@@ -2233,7 +2233,7 @@ private theorem exists_resolution [IsLocallyNoetherian (pullback sC sT)] [IsNorm
   letI : X.Over (Spec (.of k)) := ⟨sX⟩
   letI : V.Over (Spec (.of k)) := ⟨sV⟩
   let f : X.PartialMap V := ⟨O, hO, (restrictProductIso sC sT U).hom ≫ φ⟩
-  haveI : f.IsOver (Spec (.of k)) := by
+  have : f.IsOver (X ↘ Spec (.of k)) (V ↘ Spec (.of k)) := by
     rw [Scheme.PartialMap.isOver_iff]
     change ((restrictProductIso sC sT U).hom ≫ φ) ≫ sV = O.ι ≫ pullback.fst sC sT ≫ sC
     rw [Category.assoc, hφ, restrictProductIso_hom_snd_assoc, pullback.condition]
@@ -2942,7 +2942,7 @@ private theorem isIso_absoluteFrobenius_spec [PerfectRing k p]
   have h := specMap_eq_absoluteFrobeniusPow (frobeniusEquiv k p).toRingHom p 1 hS
     (fun a => by simp [frobenius_def])
   have h1 : absoluteFrobeniusPow (Spec (.of k)) p hS 1 = absoluteFrobenius (Spec (.of k)) p hS :=
-    by rw [absoluteFrobeniusPow, pow_one]
+    by simp [absoluteFrobeniusPow]
   rw [← h1, ← h]
   haveI : IsIso (CommRingCat.ofHom (frobeniusEquiv k p).toRingHom) :=
     (RingEquiv.toCommRingCatIso (frobeniusEquiv k p)).isIso_hom
@@ -3150,15 +3150,14 @@ private theorem degreeOver_absoluteFrobeniusPow_curve (n : ℕ) :
       degreeOver (absoluteFrobeniusPow X p hX (n + 1)) = p ^ (n + 1) := by
   haveI := isDominant_absoluteFrobenius_curve p pX hX
   haveI : LocallyOfFiniteType (absoluteFrobenius X p hX) := by
-    have h := locallyOfFiniteType_absoluteFrobeniusPow_curve p pX hX 1
-    rwa [absoluteFrobeniusPow, pow_one] at h
+    simpa [absoluteFrobeniusPow] using locallyOfFiniteType_absoluteFrobeniusPow_curve p pX hX 1
   have h1 : degreeOver (absoluteFrobenius X p hX) = p :=
     degreeOver_absoluteFrobenius_curve p pX hX
   have hpos : 0 < p := (Fact.out : p.Prime).pos
   induction n with
   | zero =>
     have hF : absoluteFrobeniusPow X p hX (0 + 1) = absoluteFrobenius X p hX := by
-      rw [zero_add, absoluteFrobeniusPow, pow_one]
+      simp [absoluteFrobeniusPow]
     haveI : IsDominant (absoluteFrobeniusPow X p hX (0 + 1)) := by rw [hF]; infer_instance
     haveI := locallyOfFiniteType_absoluteFrobeniusPow_curve p pX hX (0 + 1)
     refine ⟨inferInstance, inferInstance, ?_⟩

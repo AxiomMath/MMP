@@ -279,7 +279,7 @@ private theorem isEffectiveCartierDivisor_comap_of_isDominant {X Y : Scheme.{u}}
   obtain ⟨y', hy'⟩ := g.denseRange.exists_mem_open (X.basicOpen t).isOpen hne
   have hne' : ((V : Y.Opens) ⊓ g ⁻¹ᵁ (X.basicOpen t) : Set Y).Nonempty :=
     (IrreducibleSpace.isIrreducible_univ Y).2 _ _ V.isOpen (g ⁻¹ᵁ (X.basicOpen t)).isOpen
-      ⟨y, trivial, hyV⟩ ⟨y', trivial, hy'⟩ |>.mono fun _ h => h.2
+      ⟨y, trivial, hyV⟩ ⟨y', trivial, hy'⟩ |>.mono Set.inter_subset_right
   obtain ⟨z, hz⟩ := hne'
   have : z ∈ ((V ⊓ g ⁻¹ᵁ X.basicOpen t : Y.Opens) : Set Y) := hz
   rwa [← hb] at this

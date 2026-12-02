@@ -228,8 +228,8 @@ def holGermsTranslate (p : Fin n → ℂ) : holGerms p ≃+* holGerms (0 : Fin n
 /-- Translation `q(z) ↦ q(z + p)` of polynomials, as a ring automorphism. -/
 def mvPolynomialTranslate (p : Fin n → ℂ) : MvPolynomial (Fin n) ℂ ≃+* MvPolynomial (Fin n) ℂ :=
   RingEquiv.ofRingHom
-    (MvPolynomial.bind₁ fun i => MvPolynomial.X i + MvPolynomial.C (p i)).toRingHom
-    (MvPolynomial.bind₁ fun i => MvPolynomial.X i - MvPolynomial.C (p i)).toRingHom
+    (MvPolynomial.aeval fun i => MvPolynomial.X i + MvPolynomial.C (p i)).toRingHom
+    (MvPolynomial.aeval fun i => MvPolynomial.X i - MvPolynomial.C (p i)).toRingHom
     (by
       apply MvPolynomial.ringHom_ext <;> intro <;> simp)
     (by
@@ -245,7 +245,7 @@ lemma holGermsTranslate_polyGermHom (p : Fin n → ℂ) (q : MvPolynomial (Fin n
   congr 1
   funext z
   have h : MvPolynomial.eval (z + p) = (MvPolynomial.eval z).comp
-      (MvPolynomial.bind₁ fun i => MvPolynomial.X i + MvPolynomial.C (p i)).toRingHom := by
+      (MvPolynomial.aeval fun i => MvPolynomial.X i + MvPolynomial.C (p i)).toRingHom := by
     apply MvPolynomial.ringHom_ext <;> intro <;> simp
   exact RingHom.congr_fun h q
 

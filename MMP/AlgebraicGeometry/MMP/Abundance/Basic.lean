@@ -93,7 +93,7 @@ theorem topologicalKrullDim_le_of_forall_mem_irreducibleComponents {X : Type*}
         convert this using 1
         ext ⟨x, hx⟩
         simp
-      isClosed' := (p i).isClosed.preimage continuous_subtype_val }
+      isClosed' := (p i).isClosed.preimage continuous_subtypeVal }
   have hf : StrictMono f := by
     intro i j hij
     refine lt_of_le_of_ne (fun x hx => (show (p i : Set X) ⊆ p j from p.monotone hij.le) hx) ?_
@@ -167,11 +167,10 @@ theorem trdeg_residueField_add (hg : g ≫ sW = sV) (x : V) :
         g.residueFieldMap x).hom
     rw [Scheme.Γevaluation_naturality, ← hg, Scheme.Hom.comp_appTop]
     simp only [Category.assoc]
-  have : FaithfulSMul k (W.residueField (g x)) :=
-    (faithfulSMul_iff_algebraMap_injective ..).mpr (algebraMap k (W.residueField (g x))).injective
+  -- instance search for this `FaithfulSMul` tries the flatness instances first and runs out of
+  -- heartbeats
   have : FaithfulSMul (W.residueField (g x)) (V.residueField x) :=
-    (faithfulSMul_iff_algebraMap_injective ..).mpr
-      (algebraMap (W.residueField (g x)) (V.residueField x)).injective
+    (faithfulSMul_iff_algebraMap_injective _ _).2 (RingHom.injective _)
   exact trdeg_add_eq k (W.residueField (g x))
 
 variable [IsIntegral W]

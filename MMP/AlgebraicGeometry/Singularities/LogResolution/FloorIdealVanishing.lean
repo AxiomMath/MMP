@@ -917,7 +917,7 @@ private theorem mem_range_germToFunctionField_of_forall (U : X.Opens) [Nonempty 
   · exact ⟨0, map_zero _⟩
   refine (exists_germToFunctionField_eq_iff_forall_zero_le_ord U hg0).mpr fun Q hQ => ?_
   rw [← Scheme.mem_range_algebraMap_stalk_iff_zero_le_ord
-    (AlgebraicGeometry.PrimeDivisor.coheight_genericPoint Q) hg0]
+    (AlgebraicGeometry.PrimeDivisor.coheight_genericPoint Q)]
   exact (Q.divisorialValuation_le_one_iff g).1 (h Q hQ)
 
 /-- The sections of `𝒪_X(D)` over `U`, by orders along the prime divisors meeting `U`. -/

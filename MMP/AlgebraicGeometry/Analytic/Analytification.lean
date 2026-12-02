@@ -385,7 +385,7 @@ def incl (y : chart (sX := sX) d.U) : chart (sX := sX) c.U :=
 lemma res_pres (q : MvPolynomial (Fin c.n) ℂ) :
     X.presheaf.map (homOfLE m.le).op (c.pres q) = d.pres (MvPolynomial.bind₁ m.P q) := by
   change ((X.presheaf.map (homOfLE m.le).op).hom.comp c.pres) q =
-    (d.pres.comp (MvPolynomial.bind₁ m.P).toRingHom) q
+    (d.pres.comp (MvPolynomial.aeval m.P).toRingHom) q
   congr 1
   ext a
   · simp [Chart.pres, baseRingHom_res]

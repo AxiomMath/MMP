@@ -88,8 +88,7 @@ theorem coeffChange_tmul {R S : Type*} [Ring R] [Ring S] (f : R →+* S) (m : M)
 /-- For a linear map `φ : M → N`, the map `φ ⊗ R` commutes with `coeffSMul r`. -/
 theorem rTensor_coeffSMul {R : Type*} [Ring R] (φ : M →ₗ[ℤ] N) (r : R) (x : M ⊗[ℤ] R) :
     φ.rTensor R (coeffSMul r x) = coeffSMul r (φ.rTensor R x) := by
-  induction x using TensorProduct.induction_on with
-  | zero => simp
+  induction x using TensorProduct.inductionOn with
   | tmul m s => rfl
   | add x y hx hy => simp_all
 
@@ -98,8 +97,7 @@ and `φ ⊗ S`. -/
 theorem rTensor_coeffChange {R S : Type*} [Ring R] [Ring S] (φ : M →ₗ[ℤ] N)
     (f : R →+* S) (x : M ⊗[ℤ] R) :
     φ.rTensor S (coeffChange f x) = coeffChange f (φ.rTensor R x) := by
-  induction x using TensorProduct.induction_on with
-  | zero => simp
+  induction x using TensorProduct.inductionOn with
   | tmul m s => rfl
   | add x y hx hy => simp_all
 
@@ -203,7 +201,7 @@ theorem weilDivisorTensorEquiv_cycleMap_sum {m : ℕ} (c : Fin m → R)
     (A : Fin m → X.CartierDivisor) (V : Codim1Subvariety X n) :
     weilDivisorTensorEquiv R n (cycleMap R hX (∑ i, A i ⊗ₜ c i)) V =
       ∑ i, (MMP.Intersection.cycleMap hX (A i) V : R) * c i := by
-  rw [map_sum, map_sum, Finsupp.finset_sum_apply]
+  rw [map_sum, map_sum, Finsupp.finsetSum_apply]
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [cycleMap_tmul, weilDivisorTensorEquiv_tmul_apply, zsmul_eq_mul]
 

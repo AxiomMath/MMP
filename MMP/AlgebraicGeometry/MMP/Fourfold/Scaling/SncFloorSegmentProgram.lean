@@ -883,7 +883,7 @@ private theorem coeff_transformDivisor_nonneg {X Y : Scheme.{0}} (φ : X.Rationa
   rw [← Finsupp.sum_single D, Finsupp.sum, map_sum]
   change 0 ≤ (∑ P ∈ D.support, MMP.Mori.RationalMap.transformDivisor φ
     (Finsupp.single P (D P))) F
-  rw [Finsupp.finset_sum_apply]
+  rw [Finsupp.finsetSum_apply]
   refine Finset.sum_nonneg fun P _ => ?_
   rcases h : MMP.Mori.RationalMap.transformPrimeDivisor φ P with _ | E
   · rw [MMP.Mori.RationalMap.transformDivisor_single_of_eq_none h]
@@ -935,7 +935,7 @@ private theorem isCartierCombination_of_isRCartier {X : Scheme.{0}} [IsIntegral 
   refine ⟨m, r, L, hL, Finsupp.ext fun Γ => ?_⟩
   have := hcoeff Γ
   simp only [DivisorWithCoeffs.coeff] at this
-  rw [this, Finsupp.finset_sum_apply]
+  rw [this, Finsupp.finsetSum_apply]
   refine Finset.sum_congr rfl fun j _ => ?_
   simp only [Finsupp.smul_apply, smul_eq_mul]
   exact congrArg (r j * ·)
@@ -1048,7 +1048,7 @@ private theorem apply_eq_sum_of_map_single {X Y : Scheme.{0}} {R : Type*} [AddCo
     open Classical in T D F = ∑ P ∈ D.support, if o P = some F then D P else 0 := by
   classical
   conv_lhs => rw [← Finsupp.sum_single D, Finsupp.sum, map_sum]
-  rw [Finsupp.finset_sum_apply]
+  rw [Finsupp.finsetSum_apply]
   refine Finset.sum_congr rfl fun P _ => ?_
   rw [hT]
   rcases h : o P with _ | E
@@ -1345,7 +1345,7 @@ private theorem divisorial_or_isSmall_of_isNumericallyEquivalentOver
       refine Finsupp.ext fun P => ?_
       have := hDeq P
       simp only [DivisorWithCoeffs.coeff] at this
-      rw [this, Finsupp.finset_sum_apply]
+      rw [this, Finsupp.finsetSum_apply]
       refine Finset.sum_congr rfl fun j _ => ?_
       simp only [Finsupp.smul_apply, smul_eq_mul]
       exact congrArg (q j * ·)
@@ -1452,7 +1452,7 @@ private theorem nonneg_of_isRIntersectionNumber_of_notMem_supp {M : Scheme.{0}} 
     refine Finsupp.ext fun P => ?_
     have := hDeq P
     simp only [DivisorWithCoeffs.coeff] at this
-    rw [this, Finsupp.finset_sum_apply]
+    rw [this, Finsupp.finsetSum_apply]
     refine Finset.sum_congr rfl fun j _ => ?_
     simp only [Finsupp.smul_apply, smul_eq_mul]
     exact congrArg (q j * ·)
@@ -1742,15 +1742,11 @@ private theorem transformPrimeDivisor_eq_some_of_isOver {Y Y' T : Scheme.{0}} [I
     (hbir : fp F'.genericPoint ∈ biregularLocus fp) :
     RationalMap.transformPrimeDivisor ψ F = some F' := by
   obtain ⟨g, hgF, hg⟩ := RationalMap.definedAt_iff.mp hdef
-  letI : Y.Over T := ⟨f⟩
-  letI : Y'.Over T := ⟨fp⟩
   haveI : T.IsSeparated := ⟨by
     rw [show Limits.terminal.from T = (T ↘ ⊤_ Scheme) from Limits.terminal.hom_ext _ _]
     infer_instance⟩
-  have h2 : g.toRationalMap.IsOver T := by
-    rw [Scheme.RationalMap.isOver_iff]
-    change g.toRationalMap.compHom fp = f.toRationalMap
-    rw [hg]; exact hψ
+  have h2 : g.toRationalMap.IsOver f fp := by
+    rw [Scheme.RationalMap.isOver_iff, hg]; exact hψ
   have h3 : g.hom ≫ fp = g.domain.ι ≫ f :=
     (Scheme.PartialMap.isOver_toRationalMap_iff_of_isSeparated.mp h2).1
   refine MMP.Flips.transformPrimeDivisor_eq_some_of_genericPoint_eq g hg hgF ?_
@@ -1785,15 +1781,11 @@ private theorem exists_transformPrimeDivisor_eq_of_isOver {Y Y' T : Scheme.{0}} 
     intro G hG
     obtain ⟨g, hgG, hg⟩ := RationalMap.definedAt_iff.mp (hdef G)
     have hη := MMP.Flips.genericPoint_eq_of_transformPrimeDivisor_eq_some hG g hg hgG
-    letI : Y.Over T := ⟨f⟩
-    letI : Y'.Over T := ⟨fp⟩
     haveI : T.IsSeparated := ⟨by
       rw [show Limits.terminal.from T = (T ↘ ⊤_ Scheme) from Limits.terminal.hom_ext _ _]
       infer_instance⟩
-    have h2 : g.toRationalMap.IsOver T := by
-      rw [Scheme.RationalMap.isOver_iff]
-      change g.toRationalMap.compHom fp = f.toRationalMap
-      rw [hg]; exact hψ
+    have h2 : g.toRationalMap.IsOver f fp := by
+      rw [Scheme.RationalMap.isOver_iff, hg]; exact hψ
     have h3 : g.hom ≫ fp = g.domain.ι ≫ f :=
       (Scheme.PartialMap.isOver_toRationalMap_iff_of_isSeparated.mp h2).1
     let w : (g.domain : Scheme) := ⟨G.genericPoint, hgG⟩
@@ -1905,8 +1897,8 @@ private theorem fromFunctionField_comp_of_isInverse [IsReduced W] {p : W ⟶ X}
     h.fromFunctionField ≫ p = X.fromSpecStalk (genericPoint X) := by
   obtain ⟨ep, hep, rfl⟩ := hinv
   have hp1 : ep.source.ι ≫ p = ep.iso.hom ≫ ep.target.ι :=
-    ((Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)).mp
-      (Scheme.PartialMap.toRationalMap_eq_iff.mp hep)).symm
+    ((Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (W ↘ ⊤_ Scheme) (X ↘ ⊤_ Scheme)
+      (Limits.terminal.hom_ext _ _)).mp (Scheme.PartialMap.toRationalMap_eq_iff.mp hep)).symm
   have hηt : genericPoint X ∈ ep.target :=
     (genericPoint_specializes _).mem_open ep.target.2 ep.dense_target.nonempty.choose_spec
   change (ep.target.fromSpecStalkOfMem (genericPoint X) hηt ≫ ep.iso.inv ≫ ep.source.ι) ≫ p = _
@@ -1929,7 +1921,8 @@ private theorem hom_comp_eq_of_isInverse [IsReduced W] {p : W ⟶ X} {h : X.Rati
   have h1 : (g.compHom p).toRationalMap = (Scheme.Hom.toPartialMap (𝟙 X)).toRationalMap := by
     rw [Scheme.RationalMap.compHom_toRationalMap, hg]
     exact compHom_eq_of_isInverse hinv
-  have h2 := (Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)).mp
+  have h2 := (Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (X ↘ ⊤_ Scheme)
+    (X ↘ ⊤_ Scheme) (Limits.terminal.hom_ext _ _)).mp
     (Scheme.PartialMap.toRationalMap_eq_iff.mp h1)
   exact h2.trans (Category.comp_id _)
 
@@ -2676,12 +2669,10 @@ variable {X Y Z : Scheme.{0}} [IsIntegral X] [CompactSpace X] [IsLocallyNoetheri
 private theorem PartialIso.isOver_base {ψ : X.RationalMap Y} (hψZ : RationalMap.IsOver π πY ψ)
     [IsSeparated (Z ↘ ⊤_ Scheme)] (e : X.PartialIso Y) (he : e.toRationalMap = ψ) :
     e.IsOver π πY := by
-  letI : X.Over Z := ⟨π⟩
-  letI : Y.Over Z := ⟨πY⟩
   haveI : Z.IsSeparated := ⟨by
     rw [show Limits.terminal.from Z = (Z ↘ ⊤_ Scheme) from Limits.terminal.hom_ext _ _]
     infer_instance⟩
-  have h2 : e.toPartialMap.toRationalMap.IsOver Z := by
+  have h2 : e.toPartialMap.toRationalMap.IsOver π πY := by
     rw [Scheme.RationalMap.isOver_iff]
     change e.toRationalMap.compHom πY = π.toRationalMap
     rw [he]; exact hψZ
@@ -2749,8 +2740,8 @@ private theorem exists_commonResolution (hXn : IsNormalVariety ℂ sX) (hYn : Is
   -- the inverse of `p`
   obtain ⟨ep, hep⟩ := hpb
   have hp1 : ep.source.ι ≫ p = ep.iso.hom ≫ ep.target.ι :=
-    ((Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)).mp
-      (Scheme.PartialMap.toRationalMap_eq_iff.mp hep)).symm
+    ((Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (W ↘ ⊤_ Scheme) (X ↘ ⊤_ Scheme)
+      (Limits.terminal.hom_ext _ _)).mp (Scheme.PartialMap.toRationalMap_eq_iff.mp hep)).symm
   refine ⟨W, inferInstance, inferInstance, inferInstance, p, q, ep.symm.toRationalMap, hWv, hWsm,
     hsq, hpproj, hqproj, ⟨ep, hep⟩, hqb, ⟨ep, hep, rfl⟩, ?_, hcomm⟩
   -- `q ∘ p⁻¹ = e`, checked at the generic point
@@ -3161,8 +3152,8 @@ private theorem exists_tower_step {V Y Y' T : Scheme.{0}} [IsIntegral V] [IsLoca
   obtain ⟨er, her⟩ := id hrb
   obtain ⟨eψ, heψ⟩ := id hψ
   have hr1 : er.source.ι ≫ r = er.iso.hom ≫ er.target.ι :=
-    ((Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)).mp
-      (Scheme.PartialMap.toRationalMap_eq_iff.mp her)).symm
+    ((Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (V ↘ ⊤_ Scheme) (Y ↘ ⊤_ Scheme)
+      (Limits.terminal.hom_ext _ _)).mp (Scheme.PartialMap.toRationalMap_eq_iff.mp her)).symm
   have hoverr : er.IsOver sV sY := by
     have := MMP.Fourfold.PartialIso.isOver_comp_of_toRationalMap_eq er r sY her
     rwa [hrs] at this
@@ -4139,7 +4130,8 @@ private theorem comp_symm_equiv_id [IsReduced Y] [IsSeparated (Y ↘ ⊤_ Scheme
     [PreirreducibleSpace Y] [Nonempty Z] (φ : Y.PartialIso Z) [IsDominant φ.toPartialMap.hom] :
     (φ.toPartialMap.comp φ.symm.toPartialMap).equiv (Scheme.PartialMap.id Y) := by
   rw [Scheme.PartialMap.id,
-    Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)]
+    Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (Y ↘ ⊤_ Scheme) (Y ↘ ⊤_ Scheme)
+      (Limits.terminal.hom_ext _ _)]
   have h1 : (φ.toPartialMap.hom ∣_ φ.target) =
       (φ.toPartialMap.hom ⁻¹ᵁ φ.target).ι ≫ φ.iso.hom := by
     rw [← cancel_mono φ.target.ι, morphismRestrict_ι]
@@ -4451,7 +4443,8 @@ private theorem isOver_of_isOver_toRationalMap [IsReduced X] {S : Scheme.{0}}
   unfold MMP.Flips.RationalMap.IsOver at h
   rw [Scheme.PartialIso.toRationalMap, ← Scheme.RationalMap.compHom_toRationalMap] at h
   change _ = sX.toPartialMap.toRationalMap at h
-  have h' := (Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)).mp
+  have h' := (Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (X ↘ ⊤_ Scheme)
+    (S ↘ ⊤_ Scheme) (Limits.terminal.hom_ext _ _)).mp
     (Scheme.PartialMap.toRationalMap_eq_iff.mp h)
   exact (Category.assoc _ _ _).symm.trans h'
 
@@ -4736,7 +4729,7 @@ private theorem isCartierCombination_of_isQFactorial {X : Scheme.{0}} [IsIntegra
   refine ⟨m, r, C, hC, ?_⟩
   ext Γ
   rw [hD Γ]
-  simp only [DivisorWithCoeffs.coeff_apply, Finsupp.finset_sum_apply, Finsupp.smul_apply,
+  simp only [DivisorWithCoeffs.coeff_apply, Finsupp.finsetSum_apply, Finsupp.smul_apply,
     smul_eq_mul]
   rfl
 
@@ -6399,7 +6392,7 @@ private theorem ScalingModel.exists_scalingStep {sZ : Z ⟶ Spec (.of ℂ)}
     refine Finsupp.ext fun Γ => ?_
     have := hKBcoeff Γ
     simp only [DivisorWithCoeffs.coeff] at this
-    rw [logCanonicalDivisor, this, Finsupp.finset_sum_apply]
+    rw [logCanonicalDivisor, this, Finsupp.finsetSum_apply]
     refine Finset.sum_congr rfl fun j _ => ?_
     simp only [Finsupp.smul_apply, smul_eq_mul]
     exact congrArg (rK j * ·)

@@ -186,7 +186,7 @@ private theorem isSNC_of_forall_exists_eq {k : Type} [Field k]
   classical
   refine h.isSNC.of_support_subset fun E hE => ?_
   obtain ⟨j, rfl⟩ := hD E (Finsupp.mem_support_iff.mp hE)
-  rw [Finsupp.mem_support_iff, Finsupp.finset_sum_apply, Finset.sum_eq_single j
+  rw [Finsupp.mem_support_iff, Finsupp.finsetSum_apply, Finset.sum_eq_single j
     (fun b _ hb => Finsupp.single_eq_of_ne' (h.injective.ne hb)) (by simp)]
   simp
 
@@ -214,7 +214,7 @@ private theorem exists_ne_and_eq_of_coeff_tieBreakerBoundary_ne_zero {Y : Scheme
     (j₀ : Fin s) (c : ℚ) {E : MMP.Mori.PrimeDivisor Y}
     (hE : (tieBreakerBoundary F r aj pj j₀ c).coeff E ≠ 0) : ∃ j, j ≠ j₀ ∧ F j = E := by
   classical
-  rw [tieBreakerBoundary, DivisorWithCoeffs.coeff, Finsupp.finset_sum_apply] at hE
+  rw [tieBreakerBoundary, DivisorWithCoeffs.coeff, Finsupp.finsetSum_apply] at hE
   obtain ⟨j, hj, hjE⟩ := Finset.exists_ne_zero_of_sum_ne_zero hE
   refine ⟨j, (Finset.mem_erase.mp hj).1, ?_⟩
   by_contra hne
@@ -266,7 +266,7 @@ private theorem isSmoothScheme_subschemeι_comp {k : Type} [Field k]
     IsSmoothScheme ((F j₀).idealSheaf.subschemeι ≫ f ≫ sX) := by
   classical
   refine h.isSNC.1 (F j₀) ?_
-  rw [Finsupp.mem_support_iff, Finsupp.finset_sum_apply]
+  rw [Finsupp.mem_support_iff, Finsupp.finsetSum_apply]
   simp [Finsupp.single_apply, h.injective.eq_iff]
 
 /-- The coefficients of the restriction of `∑_{j ∈ s} γ_j F_j` to a prime divisor `F_{j'}`
@@ -281,12 +281,12 @@ private theorem coeff_restrictPrimeDivisor_sum_single {Y : Scheme.{0}} {ι : Typ
   classical
   haveI : IsNoetherian Y := ⟨⟩
   have h0 : DivisorWithCoeffs.coeff (∑ j ∈ s, Finsupp.single (F j) (γ j)) (F j') = 0 := by
-    rw [DivisorWithCoeffs.coeff, Finsupp.finset_sum_apply]
+    rw [DivisorWithCoeffs.coeff, Finsupp.finsetSum_apply]
     refine Finset.sum_eq_zero fun j hj => ?_
     rw [Finsupp.single_apply, if_neg]
     exact fun h => hj' (hF h ▸ hj)
   rw [DivisorWithCoeffs.coeff_restrictPrimeDivisor _ _ h0,
-    ← Finsupp.sum_finset_sum_index (fun _ => smul_zero _) (fun _ _ _ => smul_add _ _ _)]
+    ← Finsupp.sum_finsetSum_index (fun _ => smul_zero _) (fun _ _ _ => smul_add _ _ _)]
   exact Finset.sum_congr rfl fun j _ => Finsupp.sum_single_index (smul_zero _)
 
 /-- The restriction `A'|_{F_{j₀}}` of the test boundary is snc on `F_{j₀}`: its support lies in
@@ -308,7 +308,7 @@ private theorem isSNC_restrictPrimeDivisor_tieBreakerBoundary {k : Type} [Field 
     obtain ⟨j, hj, hjF⟩ := Finset.mem_image.mp hm
     exact hj₀ (h.injective hjF ▸ hj)
   have hsnc := isSNC_single_add h j₀ (∑ E ∈ S.image F, Finsupp.single E (1 : ℤ)) fun E hE => by
-    rw [DivisorWithCoeffs.coeff, Finsupp.finset_sum_apply] at hE
+    rw [DivisorWithCoeffs.coeff, Finsupp.finsetSum_apply] at hE
     obtain ⟨E', hE', hne⟩ := Finset.exists_ne_zero_of_sum_ne_zero hE
     obtain ⟨j, -, rfl⟩ := Finset.mem_image.mp hE'
     exact ⟨j, (Finsupp.single_apply_ne_zero.mp hne).1.symm⟩

@@ -1600,7 +1600,7 @@ private theorem sum_evalHom_repr_deRham_smul_formA
     have := deRhamDifferential_smul_ιMulti_D (A := ℂ) p (Fin.cons c w : Fin (p + 1) → Γ(X, V))
     simpa only [Fin.cons_zero, Fin.cons_succ] using this
   conv_lhs => rw [← (b.exteriorPower p).sum_repr θ]
-  simp only [hBI, map_sum, hd, Finsupp.coe_finset_sum, Finset.sum_apply, Finset.sum_smul]
+  simp only [hBI, map_sum, hd, Finsupp.coe_finsetSum, Finset.sum_apply, Finset.sum_smul]
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun I _ => ?_
   rw [sum_evalHom_repr_ιMulti_smul_formA hφmax hy hyV b z hbz hz']
@@ -2057,7 +2057,6 @@ private theorem exists_Psi {W : X.Opens} (hW : IsAffineOpen W) (z : Fin n → Γ
     congr 1
     erw [PresheafOfModules.germ_smul, LinearEquiv.map_smul, Finsupp.smul_apply, smul_eq_mul,
       map_mul, hval_germ]
-    rfl
   have hdz : ∀ p O (I : Set.powersetCard (Fin n) p) (y' : U O),
       Ψ p O (an p W O (hUW O) (dzForm sX hW z p I)) y' = formA I := by
     intro p O I y'
@@ -2574,7 +2573,7 @@ private lemma differentiableAt_finset_prod {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℂ E] {ι : Type*} (s : Finset ι) {F : ι → E → ℂ} {x : E}
     (h : ∀ i ∈ s, DifferentiableAt ℂ (F i) x) :
     DifferentiableAt ℂ (fun v => ∏ i ∈ s, F i v) x := by
-  classical exact (HasFDerivAt.finset_prod fun i hi => (h i hi).hasFDerivAt).differentiableAt
+  classical exact (HasFDerivAt.finsetProd fun i hi => (h i hi).hasFDerivAt).differentiableAt
 
 private lemma differentiable_finset_prod {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
     {ι : Type*} (s : Finset ι) {F : ι → E → ℂ} (h : ∀ i, Differentiable ℂ (F i)) :
@@ -2641,7 +2640,7 @@ private lemma exists_mem_forall_add_ne (k : ℕ) (c : Fin n → ℂ) {v : Euclid
 private noncomputable def wedgeConsL {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
     {p : ℕ} (ℓ : Fin p → E →L[ℂ] ℂ) : (E →L[ℂ] ℂ) →L[ℂ] E [⋀^Fin (p + 1)]→L[ℂ] ℂ :=
   (ContinuousAlternatingMap.alternatizeUncurryFinCLM ℂ E ℂ).comp
-    ((ContinuousLinearMap.smulRightL ℂ E _).flip (wedge ℓ))
+    ((StrongDual.smulRightL ℂ E _).flip (wedge ℓ))
 
 private lemma wedgeConsL_apply {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
     {p : ℕ} (ℓ : Fin p → E →L[ℂ] ℂ) (L : E →L[ℂ] ℂ) :
@@ -3495,7 +3494,8 @@ section StatementPieces
 variable {X : Scheme.{0}} (sX : X ⟶ Spec (.of ℂ)) {n : ℕ}
 
 /-- The open `φ⁻¹(O)` of `X^an` (inside the source of the chart `φ`), for an open `O ⊆ ℂⁿ`. -/
-public def chartPreimage (φ : OpenPartialHomeomorph (ComplexPoints sX) (EuclideanSpace ℂ (Fin n)))
+public noncomputable def chartPreimage
+    (φ : OpenPartialHomeomorph (ComplexPoints sX) (EuclideanSpace ℂ (Fin n)))
     (O : Opens (EuclideanSpace ℂ (Fin n))) : Opens (space sX) :=
   ⟨φ.source ∩ φ ⁻¹' O, φ.isOpen_inter_preimage O.2⟩
 

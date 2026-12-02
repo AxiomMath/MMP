@@ -997,7 +997,7 @@ public theorem exists_rat_affineSubspace_isCartierCombination {X : Scheme.{u}}
         QDivisor.toRDivisor (B₀ + φ b₀) + ∑ j, c j • QDivisor.toRDivisor (φ (w j)) := by
       refine Finsupp.ext fun E => ?_
       simp only [hφ, map_add, map_sum, toRDivisor_smul, Finsupp.add_apply,
-        Finsupp.finset_sum_apply, Finsupp.smul_apply, toRDivisor_apply, Pi.add_apply,
+        Finsupp.finsetSum_apply, Finsupp.smul_apply, toRDivisor_apply, Pi.add_apply,
         Finset.sum_apply, Pi.smul_apply, smul_eq_mul, add_mul, Finset.sum_add_distrib,
         Finset.sum_mul, Finset.mul_sum]
       rw [Finset.sum_comm (s := Finset.univ (α := ι))]
@@ -1169,7 +1169,7 @@ private theorem one_le_ord_algebraMap_of_mem_maximalIdeal {X : Scheme.{u}} [IsIn
   rw [Scheme.le_ord_iff hz hne]
   have : Ring.KrullDimLE 1 (X.presheaf.stalk Γ.genericPoint) := krullDimLE_of_coheight_le hz.le
   change Multiplicative.ofAdd (1 : ℤ) ≤ Ring.ordFrac Γ.localRing _
-  rw [Ring.ordFrac_eq_ord _ ha0,
+  rw [Ring.ordFrac_eq_ord,
     Ring.ordMonoidWithZeroHom_eq_ord (mem_nonZeroDivisors_of_ne_zero ha0)]
   obtain ⟨n, hn⟩ := ENat.ne_top_iff_exists.mp
     (Ring.ord_ne_top (R := Γ.localRing) (mem_nonZeroDivisors_of_ne_zero ha0))
@@ -1492,12 +1492,12 @@ private theorem exists_mem_pluricanonicalSections_sub_vanishes_of_degree
     obtain ⟨s, hs, hsT⟩ := ih ((Finset.subset_insert _ _).trans hTS)
     set E' : Divisor C := E - ∑ Q ∈ T, Finsupp.single Q 1 with hE'
     have hcoeff' : ∀ Q, E'.coeff Q = E.coeff Q - if Q ∈ T then 1 else 0 := fun Q => by
-      simp only [hE', DivisorWithCoeffs.coeff_apply, Finsupp.sub_apply, Finsupp.finset_sum_apply,
+      simp only [hE', DivisorWithCoeffs.coeff_apply, Finsupp.sub_apply, Finsupp.finsetSum_apply,
         Finsupp.single_apply]
       rw [Finset.sum_ite_eq']
     have hdegE' : (E'.sum fun _ a => a) = (E.sum fun _ a => a) - T.card := by
       rw [hE', Finsupp.sum_sub_index (fun _ _ _ => rfl),
-        ← Finsupp.sum_finset_sum_index (fun _ => rfl) (fun _ _ _ => rfl)]
+        ← Finsupp.sum_finsetSum_index (fun _ => rfl) (fun _ _ _ => rfl)]
       simp
     have hcard : T.card + 1 ≤ S.card := by
       simpa [Finset.card_insert_of_notMem hQ₀] using Finset.card_le_card hTS

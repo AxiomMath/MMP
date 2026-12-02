@@ -350,7 +350,8 @@ theorem toBase_end_eq : β.P.toBase β.P.m = β.e.hom ≫ J'.p ≫ T.fp i := by
   have h4 : ψ.iso.hom ≫ ψ.target.ι ≫ β.P.toBase β.P.m =
       ψ.iso.hom ≫ ψ.target.ι ≫ β.e.hom ≫ J'.p ≫ T.fp i := by
     rw [H]
-    exact ((Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)).mp h2).symm
+    exact ((Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (J.Y ↘ ⊤_ Scheme)
+      (T.Z i ↘ ⊤_ Scheme) (Limits.terminal.hom_ext _ _)).mp h2).symm
   have : IsDominant ψ.target.ι := Opens.isDominant_ι ψ.dense_target
   exact ext_of_isDominant_of_isSeparated (T.Z i ↘ ⊤_ Scheme) (Subsingleton.elim _ _)
     ψ.target.ι ((cancel_epi ψ.iso.hom).mp h4)

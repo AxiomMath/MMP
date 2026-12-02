@@ -61,9 +61,9 @@ def opensInterHomeo : opensInter U N ≃ₜ setInter U N where
   left_inv _ := rfl
   right_inv _ := rfl
   continuous_toFun :=
-    (((continuous_subtype_val.comp continuous_subtype_val).subtype_mk _).subtype_mk _)
+    (((continuous_subtypeVal.comp continuous_subtypeVal).subtype_mk _).subtype_mk _)
   continuous_invFun :=
-    (((continuous_subtype_val.comp continuous_subtype_val).subtype_mk _).subtype_mk _)
+    (((continuous_subtypeVal.comp continuous_subtypeVal).subtype_mk _).subtype_mk _)
 
 /-- The homeomorphism `opensInterHomeo`, as a morphism of `TopCat`. -/
 def opensInterMap : TopCat.of (opensInter U N) ⟶ TopCat.of (setInter U N) :=
@@ -77,7 +77,7 @@ variable {U N}
 
 /-- If `N` is closed in `Y`, then `N ∩ U` is closed in `U`. -/
 lemma isClosed_setInter (hN : IsClosed N) : IsClosed (setInter U N) :=
-  hN.preimage continuous_subtype_val
+  hN.preimage continuous_subtypeVal
 
 end opensInter
 
@@ -171,7 +171,7 @@ lemma restrictChainMap_nbhdSubdiv_small {n : ℕ} (z : (BM R Y).X n)
   rcases nbhdSubdiv_small hA hAN z σ (smul_ne_zero_right hσ) with h2 | h2
   · exact ⟨_, Or.inl rfl, h1.trans (preimage_mono h2)⟩
   · exact ⟨_, Or.inr rfl, (h1.trans (preimage_mono h2)).trans
-      (preimage_interior_subset_interior_preimage continuous_subtype_val)⟩
+      (preimage_interior_subset_interior_preimage continuous_subtypeVal)⟩
 
 /-- `z|_U - (ρ z)|_U` is a boundary. -/
 lemma restrictChainMap_sub_restrictChainMap_nbhdSubdiv {n : ℕ} (z : Cyc (R := R) Y n) :
@@ -329,7 +329,7 @@ lemma exists_isClosed_preimage_subset_nhds {Y : Type*} [TopologicalSpace Y] {U' 
     (hKU' : K ⊆ U') (hO : IsOpen O) (hKO : K ⊆ O) :
     ∃ L : Set Y, IsClosed (Subtype.val ⁻¹' L : Set U') ∧ L ⊆ U' ∧ L ⊆ O ∧ K ⊆ interior L := by
   obtain ⟨u, hu, hsu, hcl⟩ :=
-    normal_exists_closure_subset hK (hO.preimage continuous_subtype_val) (preimage_mono hKO)
+    normal_exists_closure_subset hK (hO.preimage continuous_subtypeVal) (preimage_mono hKO)
   refine ⟨Subtype.val '' closure u, ?_, ?_, ?_, ?_⟩
   · rw [Subtype.val_injective.preimage_image]
     exact isClosed_closure

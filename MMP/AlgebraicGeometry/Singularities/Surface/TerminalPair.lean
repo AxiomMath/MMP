@@ -1249,9 +1249,10 @@ private theorem State.next_ν_comap [IsAlgClosed k] (S : State k) :
   ext t
   simp only [Valuation.comap_apply]
   change S.ν _ = S.ν t
-  refine congrArg S.ν ((RingEquiv.symm_apply_eq _).2 ((RingEquiv.symm_apply_eq _).2 ?_))
-  simp only [RingEquiv.ofBijective_apply, RingHom.coe_toMonoidWithZeroHom,
-    MonoidWithZeroHom.coe_ofClass]
+  congr 1
+  simp only [RingEquiv.toRingHom_eq_coe, RingHom.coe_toMonoidWithZeroHom, RingEquiv.coe_toRingHom,
+    RingEquiv.symm_apply_eq]
+  rfl
 
 /-- The valuation of the next step restricts to the valuation of this one, along the blow-up. -/
 private theorem State.next_ν_comap_comp [IsAlgClosed k] (S : State k) :
@@ -1264,10 +1265,14 @@ private theorem State.next_ν_comap_comp [IsAlgClosed k] (S : State k) :
   haveI := isDominant_opens_ι (⊤ : S.Y.Opens)
   haveI := S.isDominant_blowUpToBase
   haveI : IsIntegral (blowUp S.ideal) := S.next.isIntegral
-  rw [← S.next_ν_comap]
-  refine Eq.trans ?_ (Valuation.comap_comp _ _ _)
-  exact congrArg (fun f => S.next.ν.comap f) (RingHom.ext fun t =>
-    (MMP.Positivity.DivisorOver.functionFieldMap_functionFieldMap_apply _ _ t).symm)
+  -- The instance `S.next.isIntegral` has type `IsIntegral S.next.Y`, which is `IsIntegral
+  -- (blowUp S.ideal)` only after unfolding `State.next`, so `rw` and `simp` cannot rewrite the
+  -- goal; the steps below are first-order matches.
+  refine (Valuation.ext fun t => ?_).trans S.next_ν_comap
+  exact (Valuation.comap_apply _ _ t).trans <| (congrArg S.next.ν
+    (MMP.Positivity.DivisorOver.functionFieldMap_functionFieldMap_apply (blowUpToBase S.ideal)
+      (⊤ : S.Y.Opens).ι t).symm).trans
+      ((Valuation.comap_apply _ _ t).trans (Valuation.comap_apply _ _ _)).symm
 
 /-- A divisor over the next step with the valuation of the next step, regarded as a divisor
 over this one, has the valuation of this one. -/

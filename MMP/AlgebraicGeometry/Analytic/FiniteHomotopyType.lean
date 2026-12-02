@@ -1475,7 +1475,7 @@ private lemma isClosed_face (σ : Finset V) : IsClosed (face σ) := by
     simp only [setOf_forall]
     exact isClosed_iInter fun v ↦ isClosed_le continuous_const (continuous_apply v)
   have h2 : IsClosed {t : V → ℝ | ∑ v, t v = 1} :=
-    isClosed_eq (continuous_finset_sum _ fun v _ ↦ continuous_apply v) continuous_const
+    isClosed_eq (continuous_finsetSum _ fun v _ ↦ continuous_apply v) continuous_const
   have h3 : IsClosed {t : V → ℝ | ∀ v ∉ σ, t v = 0} := by
     simp only [setOf_forall]
     exact isClosed_iInter fun v ↦ isClosed_iInter fun _ ↦
@@ -1647,7 +1647,7 @@ private def realSHomeoCubeS (S : Set (Finset V)) : realS S ≃ₜ cubeS S where
     exact Continuous.subtype_mk (h1.smul continuous_subtype_val) _
   continuous_invFun := by
     have h0 : Continuous fun u : cubeS S ↦ ∑ v, (u : V → ℝ) v :=
-      continuous_finset_sum _ fun v _ ↦ (continuous_apply v).comp continuous_subtype_val
+      continuous_finsetSum _ fun v _ ↦ (continuous_apply v).comp continuous_subtypeVal
     have h1 : Continuous fun u : cubeS S ↦ (∑ v, (u : V → ℝ) v)⁻¹ :=
       h0.inv₀ fun u ↦ (sum_pos_of_mem_cubeS u.2).ne'
     exact Continuous.subtype_mk (h1.smul continuous_subtype_val) _
@@ -1926,7 +1926,7 @@ private lemma exists_homotopyEquiv_gridS (hm : 0 < m) :
     ∃ e : ContinuousMap.HomotopyEquiv (cubeS S) (realS (gridS S m)),
       ∀ u, (e.toFun u : Grid S m → ℝ) = fun g ↦ wt m u g.1 := by
   have hwc : Continuous fun u : cubeS S ↦ fun g : Grid S m ↦ wt m (u : V → ℝ) g.1 :=
-    continuous_pi fun g ↦ continuous_finset_prod _ fun v _ ↦ continuous_tent.comp
+    continuous_pi fun g ↦ continuous_finsetProd _ fun v _ ↦ continuous_tent.comp
       ((continuous_const.mul ((continuous_apply v).comp continuous_subtype_val)).sub
         continuous_const)
   have hmem : ∀ u : cubeS S, (fun g : Grid S m ↦ wt m (u : V → ℝ) g.1) ∈ realS (gridS S m) :=
@@ -1935,7 +1935,7 @@ private lemma exists_homotopyEquiv_gridS (hm : 0 < m) :
     { toFun := fun u ↦ ⟨fun g : Grid S m ↦ wt m (u : V → ℝ) g.1, hmem u⟩
       continuous_toFun := hwc.subtype_mk hmem }
   have hgc : Continuous (gMap (S := S) (m := m)) :=
-    continuous_pi fun v ↦ continuous_finset_sum _ fun g _ ↦
+    continuous_pi fun v ↦ continuous_finsetSum _ fun g _ ↦
       (continuous_apply g).mul continuous_const
   have hgmem : ∀ t : realS (gridS S m), gMap (S := S) (m := m) t ∈ cubeS S := by
     intro t
@@ -1996,7 +1996,7 @@ private lemma exists_realS_homeomorph_space (K : Geometry.SimplicialComplex ℝ 
   let S : Set (Finset P) := emb ⁻¹' K.faces
   have hS : S.Finite := hK.preimage hemb.injOn
   let T : (P → ℝ) → E := fun t ↦ ∑ v, t v • (v : E)
-  have hT : Continuous T := continuous_finset_sum _ fun v _ ↦
+  have hT : Continuous T := continuous_finsetSum _ fun v _ ↦
     (continuous_apply v).smul continuous_const
   have hTσ : ∀ σ : Finset P, ∀ t ∈ face σ, T t = ∑ v ∈ σ, t v • (v : E) := fun σ t ht ↦
     (Finset.sum_subset (Finset.subset_univ σ) fun v _ hv ↦ by simp [ht.2.2 v hv]).symm
@@ -2106,7 +2106,7 @@ variable {W V : Type*} [Fintype W] [Fintype V]
 private def pushV (β : W → V) (t : W → ℝ) : V → ℝ := fun a ↦ ∑ w, if β w = a then t w else 0
 
 private lemma continuous_pushV (β : W → V) : Continuous (pushV β) :=
-  continuous_pi fun a ↦ continuous_finset_sum _ fun w _ ↦
+  continuous_pi fun _ ↦ continuous_finsetSum _ fun w _ ↦
     continuous_if_const _ (fun _ ↦ continuous_apply w) fun _ ↦ continuous_const
 
 private lemma sum_pushV (β : W → V) (t : W → ℝ) : ∑ a, pushV β t a = ∑ w, t w := by
@@ -2407,11 +2407,11 @@ private def sM (z : V₁ ⊕ V₀ ⊕ V₂ → ℝ) : ℝ := ∑ c, pv z c
 private def sB (z : V₁ ⊕ V₀ ⊕ V₂ → ℝ) : ℝ := ∑ b, pw z b
 
 private lemma continuous_sA : Continuous (sA (V₀ := V₀) (V₁ := V₁) (V₂ := V₂)) :=
-  continuous_finset_sum _ fun a _ ↦ (continuous_apply a).comp continuous_pu
+  continuous_finsetSum _ fun a _ ↦ (continuous_apply a).comp continuous_pu
 private lemma continuous_sM : Continuous (sM (V₀ := V₀) (V₁ := V₁) (V₂ := V₂)) :=
-  continuous_finset_sum _ fun a _ ↦ (continuous_apply a).comp continuous_pv
+  continuous_finsetSum _ fun a _ ↦ (continuous_apply a).comp continuous_pv
 private lemma continuous_sB : Continuous (sB (V₀ := V₀) (V₁ := V₁) (V₂ := V₂)) :=
-  continuous_finset_sum _ fun a _ ↦ (continuous_apply a).comp continuous_pw
+  continuous_finsetSum _ fun a _ ↦ (continuous_apply a).comp continuous_pw
 
 /-- Points of the join model lie in a left piece `τ * σ` (with `σ` possibly empty) or a right
 piece. -/

@@ -127,6 +127,36 @@ private theorem isIso_sheafificationHomEquiv_symm_of_isLocallyBijective
     PresheafOfModules.toSheaf_map_sheafificationHomEquiv_symm]
   exact isIso_sheafificationAdjunction_homEquiv_symm_of_isLocallyBijective _ hinj hsurj
 
+/-- A morphism from a presheaf of modules to a sheaf of modules that is locally injective and
+locally surjective has invertible adjoint transpose out of the sealed sheafification
+`Stacks.SheafOfModules.Tensor.sheafification`. -/
+private theorem isIso_sealedSheafificationHomEquiv_symm_of_isLocallyBijective
+    {R' : Sheaf J CommRingCat.{v}}
+    {A : PresheafOfModules.{v} (Stacks.SheafOfModules.Tensor.ringSheaf R').obj}
+    {N : SheafOfModules.{v} (Stacks.SheafOfModules.Tensor.ringSheaf R')}
+    (ψ : A ⟶ (SheafOfModules.forget (Stacks.SheafOfModules.Tensor.ringSheaf R') ⋙
+      PresheafOfModules.restrictScalars (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf R').obj)).obj N)
+    (hinj : Presheaf.IsLocallyInjective J
+      ((PresheafOfModules.toPresheaf (Stacks.SheafOfModules.Tensor.ringSheaf R').obj).map ψ))
+    (hsurj : Presheaf.IsLocallySurjective J
+      ((PresheafOfModules.toPresheaf (Stacks.SheafOfModules.Tensor.ringSheaf R').obj).map ψ)) :
+    IsIso (((Stacks.SheafOfModules.Tensor.sheafificationAdjunction R').homEquiv A N).symm ψ) := by
+  have h : ((Stacks.SheafOfModules.Tensor.sheafificationAdjunction R').homEquiv A N).symm ψ =
+      (Stacks.SheafOfModules.Tensor.sheafificationIso R').inv.app A ≫
+        ((PresheafOfModules.sheafificationAdjunction
+          (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf R').obj)).homEquiv A N).symm ψ := by
+    refine Stacks.SheafOfModules.Tensor.sheafification_hom_ext ?_
+    rw [Stacks.SheafOfModules.Tensor.sheafificationAdjunction_unit_comp_homEquiv_symm,
+      Functor.map_comp, ← Category.assoc,
+      Stacks.SheafOfModules.Tensor.unit_comp_sheafificationIso_inv_app,
+      PresheafOfModules.sheafificationAdjunction_unit_comp_homEquiv_symm]
+  have : IsIso (((PresheafOfModules.sheafificationAdjunction
+      (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf R').obj)).homEquiv A N).symm ψ) := by
+    rw [PresheafOfModules.sheafificationAdjunction, Adjunction.mkOfHomEquiv_homEquiv]
+    exact isIso_sheafificationHomEquiv_symm_of_isLocallyBijective ψ hinj hsurj
+  rw [h]
+  infer_instance
+
 end Sheafification
 
 section
@@ -408,8 +438,7 @@ public theorem isCoherent_divisorialSheaf_and_isIso_divisorialSheafTensorMul {k 
     Stacks.AlgebraicGeometry.CoherentOfFiniteType.isCoherent_of_isQuasicoherent_of_isFiniteType _,
     fun _ _ hg _ hV φ => isDivisorialSection_add_iff D C hg hV φ, fun hC => ?_⟩
   unfold Mori.Divisor.divisorialSheafTensorMul
-  rw [PresheafOfModules.sheafificationAdjunction, Adjunction.mkOfHomEquiv_homEquiv]
-  exact isIso_sheafificationHomEquiv_symm_of_isLocallyBijective _
+  exact isIso_sealedSheafificationHomEquiv_symm_of_isLocallyBijective _
     (isLocallyInjective_divisorialTensorMul hC) (isLocallySurjective_divisorialTensorMul hC)
 
 end MMP.Threefold

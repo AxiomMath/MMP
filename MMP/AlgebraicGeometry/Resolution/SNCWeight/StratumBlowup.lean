@@ -722,7 +722,7 @@ theorem codimension_eq_one_of_eq_support (W : IrreducibleCloseds Y) (F : MMP.Mor
     ext1
     rw [hW]
     exact AlgebraicGeometry.PrimeDivisor.support_eq_closure F
-  rw [this, Stacks.Divisors.PrimeDivisor.codimension_closureSingleton]
+  rw [this, ← AlgebraicGeometry.coheight_eq_codimension_closureSingleton]
   exact MMP.Mori.PrimeDivisor.coheight_genericPoint F
 
 /-- The support of a prime divisor is of pure codimension one. -/
@@ -982,7 +982,7 @@ def primeOfCoheightOne {X : Scheme.{uP}} (x : X) (hx : Order.coheight x = 1) :
   integral := Stacks.Chow.isIntegral_integralComponentAt x
   codimension_one := by
     have := Stacks.Chow.genericPointOf_integralComponentAt x
-    rw [Stacks.Divisors.PrimeDivisor.codimension_closureSingleton]
+    rw [← AlgebraicGeometry.coheight_eq_codimension_closureSingleton]
     convert hx
     exact this
 
@@ -1210,7 +1210,7 @@ theorem codimension_centre_eq_two [IsLocallyNoetherian Y] (hT : T.IsSNC sY)
   have heq : (⟨I.support, hirr, I.support.isClosed⟩ : IrreducibleCloseds Y) =
       IrreducibleCloseds.closureSingleton η := by
     ext1; exact (closure_subschemeι_genericPoint I).symm
-  rw [heq, Stacks.Divisors.PrimeDivisor.codimension_closureSingleton]
+  rw [heq, ← AlgebraicGeometry.coheight_eq_codimension_closureSingleton]
   suffices hd : ringKrullDim (Y.presheaf.stalk η) = 2 by
     have h := ringKrullDim_stalk_eq_coheight (X := Y) η
     rw [hd] at h
@@ -1537,7 +1537,7 @@ theorem ringKrullDim_stalk_map_genericPoint_excE (h : IsSmoothBlowup sY I)
   have heq : (⟨I.support, hirr, I.support.isClosed⟩ : IrreducibleCloseds Y) =
       IrreducibleCloseds.closureSingleton (blowUpToBase I (excE sY h hirr hc).genericPoint) := by
     ext1; exact (closure_map_genericPoint_excE sY h hirr hc).symm
-  rw [heq, Stacks.Divisors.PrimeDivisor.codimension_closureSingleton] at hcc
+  rw [heq, ← AlgebraicGeometry.coheight_eq_codimension_closureSingleton] at hcc
   rw [ringKrullDim_stalk_eq_coheight, hcc]; rfl
 
 /-- Through a point of local dimension two where `F ≠ F'` of an snc divisor meet, no other

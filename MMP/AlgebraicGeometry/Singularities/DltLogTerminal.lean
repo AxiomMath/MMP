@@ -102,8 +102,8 @@ theorem not_isExceptional_of_mem_biregularLocus {k : Type u} [Field k] {X : Sche
 private theorem source_ι_comp_eq_of_toRationalMap_eq {X Y : Scheme.{u}} [IsReduced Y]
     [IsSeparated (X ↘ ⊤_ Scheme)] (f : Y ⟶ X) (e : Y.PartialIso X)
     (he : e.toRationalMap = f.toRationalMap) : e.source.ι ≫ f = e.iso.hom ≫ e.target.ι :=
-  ((Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)).mp
-    (Scheme.PartialMap.toRationalMap_eq_iff.mp he)).symm
+  ((Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (Y ↘ ⊤_ Scheme) (X ↘ ⊤_ Scheme)
+    (Limits.terminal.hom_ext _ _)).mp (Scheme.PartialMap.toRationalMap_eq_iff.mp he)).symm
 
 /-- A representative `g` of the inverse of a birational morphism `f` is a section of `f` on its
 domain. -/
@@ -115,7 +115,8 @@ private theorem apply_hom_eq_of_isInverse {X Y : Scheme.{u}} [IsReduced Y] [IsRe
   have h1 : (g'.compHom f).toRationalMap = (Scheme.PartialMap.id X).toRationalMap := by
     rw [Scheme.RationalMap.compHom_toRationalMap, hg', ← Scheme.RationalMap.compHom_toRationalMap,
       Scheme.PartialMap.toRationalMap_eq_iff,
-      Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)]
+      Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (X ↘ ⊤_ Scheme) (X ↘ ⊤_ Scheme)
+        (Limits.terminal.hom_ext _ _)]
     change e.iso.inv ≫ e.source.ι ≫ f = e.target.ι ≫ 𝟙 X
     rw [source_ι_comp_eq_of_toRationalMap_eq f e he, Iso.inv_hom_id_assoc, Category.comp_id]
   have h2 := MMP.Positivity.PartialMap.hom_apply_eq_of_toRationalMap_eq
@@ -136,7 +137,7 @@ private theorem exists_mem_support_of_mapPrimeDivisors_ne_zero {X Y : Scheme.{u}
   push Not at hne
   refine h ?_
   conv_lhs => rw [← Finsupp.sum_single D]
-  rw [Finsupp.sum, map_sum, Finsupp.finset_sum_apply]
+  rw [Finsupp.sum, map_sum, Finsupp.finsetSum_apply]
   refine Finset.sum_eq_zero fun Γ hΓ => ?_
   rw [DivisorWithCoeffs.mapPrimeDivisors_single]
   rcases hφ : φ Γ with _ | P'

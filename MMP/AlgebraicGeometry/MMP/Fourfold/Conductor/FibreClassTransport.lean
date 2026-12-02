@@ -479,7 +479,7 @@ theorem DoubleSurfaceFamily.mapFun_r_jV (𝔉 : DoubleSurfaceFamily r F T σ U)
   rw [Category.assoc, Category.assoc, 𝔉.comm]
 
 /-- The open of `B(ℂ)` over an open `O` of `Y(ℂ)`. -/
-def DoubleSurfaceFamily.baseOpens (𝔉 : DoubleSurfaceFamily r F T σ U)
+noncomputable def DoubleSurfaceFamily.baseOpens (𝔉 : DoubleSurfaceFamily r F T σ U)
     {O : Set (UnderlyingSpace ℂ Y)} (hO : IsOpen O) :
     TopologicalSpace.Opens (TopCat.of (UnderlyingSpace ℂ 𝔉.B)) :=
   ⟨mapFun (K := ℂ) 𝔉.jB ⁻¹' O, hO.preimage (continuous_mapFun _)⟩

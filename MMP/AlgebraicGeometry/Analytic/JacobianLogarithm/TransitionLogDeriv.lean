@@ -31,7 +31,6 @@ open MMP.Analytic MMP.Analytic.Analytification MMP.Analytic.ComplexPoints
 namespace MMP.JacobianLogarithm
 
 attribute [local instance] hasExt_of_enoughInjectives
-attribute [local implicit_reducible] TopCat.Sheaf
 attribute [local instance] CategoryTheory.Hom.group
 
 section FamilyLogarithm
@@ -443,8 +442,7 @@ theorem transUnit_mul_apply {r : ℕ} {A : Fin r → C.Opens} {V : J.Opens} {s :
   have hv := congrArg (fun w => evalHom T ⟨q, hq⟩ w.val) hcomp
   simp only [Units.val_mul, map_mul] at hv
   rw [mul_comm]
-  exact (congrArg₂ (· * ·) (e r2).symm (e r1).symm).trans
-    ((map_mul (evalHom T ⟨q, hq⟩) _ _).symm.trans (hv.trans (e r3)))
+  exact (congrArg₂ (· * ·) (e r2).symm (e r1).symm).trans (hv.trans (e r3))
 
 /-- **Čech `H¹` of a standard affine cover vanishes, pointwise form.** A family of functions on
 the pairwise intersections of a standard cover of an affine open whose values satisfy the cocycle
@@ -1013,7 +1011,7 @@ theorem contMDiffOn_intervalIntegral {M : Type*} [TopologicalSpace M]
   have hcF : ContinuousOn (Function.uncurry F) ((L ⁻¹' S) ×ˢ Icc 0 1) := by
     have h1 : ContinuousOn (fun p : ℂ × ℝ => (e.symm (L p.1), p.2)) ((L ⁻¹' S) ×ˢ Icc 0 1) :=
       ((continuousOn_extChartAt_symm x).comp (L.continuous.comp continuous_fst).continuousOn
-        fun p hp => hp.1.1).prodMk continuous_snd.continuousOn
+        fun p (hp : p ∈ (L ⁻¹' S) ×ˢ Icc (0 : ℝ) 1) => hp.1.1).prodMk continuous_snd.continuousOn
     exact hc.comp h1 fun p hp => ⟨hp.1.2, hp.2⟩
   have hdF : ∀ s ∈ Icc (0 : ℝ) 1, DifferentiableOn ℂ (fun z => F z s) (L ⁻¹' S) := fun s hs =>
     (hdS s hs).comp L.differentiableOn (fun z hz => hz)
@@ -1040,7 +1038,7 @@ theorem eq_mul_exp_of_hasFDerivAt {n : ℕ} {B : Set (Fin n → ℂ)} (hBc : Con
     simpa [γ] using hBc.add_smul_sub_mem hp hw hs
   let k : ℝ → ℂ := fun s => ∑ i, (w - p) i * κ i (γ (projIcc 0 1 zero_le_one s))
   have hk : Continuous k := by
-    refine continuous_finset_sum _ fun i _ => continuous_const.mul ?_
+    refine continuous_finsetSum _ fun i _ => continuous_const.mul ?_
     exact (hκ i).comp_continuous (by fun_prop) fun s => hγB _ (projIcc 0 1 zero_le_one s).2
   let G : ℝ → ℂ := fun s => U (γ s)
   have hG : ∀ s ∈ Icc (0 : ℝ) 1, HasDerivAt G (G s * k s) s := by
@@ -1091,7 +1089,7 @@ theorem eq_mul_exp_of_decomposition {n : ℕ} {Ω : Set (Fin n → ℂ)} (hΩc :
   have hκc : ∀ i, ContinuousOn (κ i) Ω := by
     intro i
     have : ContinuousOn (fun v => (∑ l, Pv i l * Gv i l v) + H₁ i v - H₀ i v) Ω :=
-      ((continuousOn_finset_sum _ fun l _ => continuousOn_const.mul (hGc i l)).add
+      ((continuousOn_finsetSum _ fun l _ => continuousOn_const.mul (hGc i l)).add
         (hH₁ i)).sub (hH₀ i)
     exact this.congr fun v hv => hdec i v hv
   rw [eq_mul_exp_of_hasFDerivAt hΩc hΩo hp hw hκc hU]
@@ -1111,23 +1109,23 @@ theorem eq_mul_exp_of_decomposition {n : ℕ} {Ω : Set (Fin n → ℂ)} (hΩc :
   rw [intervalIntegral.integral_congr e1]
   have hA : IntervalIntegrable (fun s : ℝ => ∑ i, ∑ l, Pv i l * ((w - p) i *
       Gv i l (p + s • (w - p)))) volume 0 1 :=
-    hint (continuousOn_finset_sum _ fun i _ => continuousOn_finset_sum _ fun l _ =>
+    hint (continuousOn_finsetSum _ fun i _ => continuousOn_finsetSum _ fun l _ =>
       continuousOn_const.mul (continuousOn_const.mul (hcomp (hGc i l))))
   have hB : ∀ H : Fin n → (Fin n → ℂ) → ℂ, (∀ i, ContinuousOn (H i) Ω) →
       IntervalIntegrable (fun s : ℝ => ∑ i, (w - p) i * H i (p + s • (w - p))) volume 0 1 :=
-    fun H hH => hint (continuousOn_finset_sum _ fun i _ => continuousOn_const.mul (hcomp (hH i)))
+    fun H hH => hint (continuousOn_finsetSum _ fun i _ => continuousOn_const.mul (hcomp (hH i)))
   rw [intervalIntegral.integral_sub (hA.add (hB H₁ hH₁)) (hB H₀ hH₀),
     intervalIntegral.integral_add hA (hB H₁ hH₁)]
   congr 2
-  rw [intervalIntegral.integral_finset_sum]
+  rw [intervalIntegral.integral_finsetSum]
   · refine Finset.sum_congr rfl fun i _ => ?_
-    rw [intervalIntegral.integral_finset_sum]
+    rw [intervalIntegral.integral_finsetSum]
     · refine Finset.sum_congr rfl fun l _ => ?_
       rw [intervalIntegral.integral_const_mul]
     · intro l _
       exact hint (continuousOn_const.mul (continuousOn_const.mul (hcomp (hGc i l))))
   · intro i _
-    exact hint (continuousOn_finset_sum _ fun l _ =>
+    exact hint (continuousOn_finsetSum _ fun l _ =>
       continuousOn_const.mul (continuousOn_const.mul (hcomp (hGc i l))))
 
 /-- Exchanging finite sums and a segment integral. -/
@@ -1141,7 +1139,7 @@ theorem sum_sum_mul_integral {n : ℕ} {Ω : Set (Fin n → ℂ)} (hΩc : Convex
   have hc : ∀ i l, IntervalIntegrable (fun s : ℝ => G i l (p + s • (w - p))) volume 0 1 :=
     fun i l => ((hG i l).comp (Continuous.continuousOn (by fun_prop))
       fun s hs => hγ s hs).intervalIntegrable_of_Icc zero_le_one
-  rw [intervalIntegral.integral_finset_sum]
+  rw [intervalIntegral.integral_finsetSum]
   · refine Finset.sum_congr rfl fun i _ => ?_
     have e1 : (∫ s in (0 : ℝ)..1, (w - p) i * ∑ l, a i l * G i l (p + s • (w - p))) =
         ∫ s in (0 : ℝ)..1, ∑ l, a i l * ((w - p) i * G i l (p + s • (w - p))) := by
@@ -1149,13 +1147,13 @@ theorem sum_sum_mul_integral {n : ℕ} {Ω : Set (Fin n → ℂ)} (hΩc : Convex
       rw [Finset.mul_sum]
       refine Finset.sum_congr rfl fun l _ => ?_
       ring
-    rw [e1, intervalIntegral.integral_finset_sum]
+    rw [e1, intervalIntegral.integral_finsetSum]
     · refine Finset.sum_congr rfl fun l _ => ?_
       simp only [intervalIntegral.integral_const_mul]
     · intro l _
       exact ((hc i l).const_mul _).const_mul _
   · intro i _
-    exact IntervalIntegrable.const_mul ((continuousOn_finset_sum _ fun l _ =>
+    exact IntervalIntegrable.const_mul ((continuousOn_finsetSum _ fun l _ =>
       continuousOn_const.mul ((hG i l).comp (Continuous.continuousOn (by fun_prop))
         fun s hs => hγ s hs)).intervalIntegrable_of_Icc zero_le_one) _
 

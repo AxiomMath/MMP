@@ -40,7 +40,7 @@ theorem PartialMap.hom_apply_eq_of_toRationalMap_eq [IsReduced X] [IsSeparated (
     (hx : x ∈ g.domain) (hx' : x ∈ g'.domain) : g.hom ⟨x, hx⟩ = g'.hom ⟨x, hx'⟩ := by
   have e : X.homOfLE (inf_le_left : g.domain ⊓ g'.domain ≤ g.domain) ≫ g.hom =
       X.homOfLE (inf_le_right : g.domain ⊓ g'.domain ≤ g'.domain) ≫ g'.hom :=
-    (Scheme.PartialMap.equiv_iff_of_isSeparated (S := ⊤_ Scheme)).mp
+    (Scheme.PartialMap.equiv_iff_of_isSeparated (X ↘ ⊤_ Scheme) (Y ↘ ⊤_ Scheme)).mp
       (Scheme.PartialMap.toRationalMap_eq_iff.mp h)
   let p : (g.domain ⊓ g'.domain).toScheme :=
     ⟨x, show x ∈ g.domain ⊓ g'.domain from ⟨hx, hx'⟩⟩

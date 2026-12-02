@@ -84,6 +84,7 @@ proper variety is every closed curve, as in `MMP.Mori.QDivisor.IsNef`.
 @[expose] public noncomputable section
 
 open CategoryTheory AlgebraicGeometry TensorProduct
+open scoped Pointwise
 
 attribute [-instance] AlgebraicGeometry.IsVariety.toIsIntegral
 

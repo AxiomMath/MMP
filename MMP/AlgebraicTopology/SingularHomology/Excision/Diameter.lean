@@ -91,8 +91,8 @@ def affine (w : Fin (m + 1) → stdSimplex ℝ (Fin (n + 1))) :
   toFun t := ⟨∑ i, t i • (w i : Fin (n + 1) → ℝ),
     (convex_stdSimplex ℝ _).sum_mem (fun i _ ↦ stdSimplex.zero_le t i) (stdSimplex.sum_eq_one t)
       (fun i _ ↦ (w i).2)⟩
-  continuous_toFun := Continuous.subtype_mk (continuous_finset_sum _ fun i _ ↦
-    ((continuous_apply i).comp continuous_subtype_val).smul continuous_const) _
+  continuous_toFun := Continuous.subtype_mk (continuous_finsetSum _ fun i _ ↦
+    ((continuous_apply i).comp continuous_subtypeVal).smul continuous_const) _
 
 /-- The affine simplex sends `t` to the linear combination of the points `w i` with coefficients
 `t i`. -/
@@ -272,8 +272,9 @@ lemma subdiv_mem_supported (k : ℕ) {D : ℝ} {c : Chain R (stdSimplex ℝ (Fin
     (hc : c ∈ supported R R {w | ∀ i j, dist (w i) (w j) ≤ D}) :
     subdiv R (tupleBary n) (k + 1) c ∈
       supported R R {w | ∀ i j, dist (w i) (w j) ≤ k / (k + 1) * D} :=
-  mem_of_mem_supported _ _ (fun w hw ↦
-    supported_mono (fun _ h ↦ h.2) (subdiv_single_mem R k w hw)) hc
+  mem_of_mem_supported _ _ (fun w hw ↦ by
+    refine supported_mono (fun _ h ↦ ?_) (subdiv_single_mem R k w hw)
+    exact h.2) hc
 
 /-- Any two vertices of `Δⁿ` are at distance at most `1`. -/
 lemma dist_vertex_le (i j : Fin (n + 1)) :

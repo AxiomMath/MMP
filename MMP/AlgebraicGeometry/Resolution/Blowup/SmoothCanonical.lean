@@ -776,7 +776,7 @@ theorem exists_isLocalCoordinates_genericPoint (sY : Y ⟶ Spec (.of k)) (h : Is
     ext1; exact hcl.symm
   have hdim : ringKrullDim (Y.presheaf.stalk (I.subschemeι z)) = c := by
     have h2 : (c : ℕ∞) = Order.coheight (I.subschemeι z) := by
-      rw [hc, heq, Stacks.Divisors.PrimeDivisor.codimension_closureSingleton]
+      rw [hc, heq, ← AlgebraicGeometry.coheight_eq_codimension_closureSingleton]
     rw [ringKrullDim_stalk_eq_coheight, ← h2]
     rfl
   have hdimZ : ringKrullDim (I.subscheme.presheaf.stalk z) = 0 :=

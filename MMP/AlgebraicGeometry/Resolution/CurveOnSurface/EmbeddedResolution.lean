@@ -125,7 +125,7 @@ private theorem mem_of_forall_mem_maximalIdeal_pow_sup {R : Type*} [CommRing R]
     [IsNoetherianRing R] [IsLocalRing R] {J : Ideal R} {F : R}
     (h : ∀ j, F ∈ maximalIdeal R ^ j ⊔ J) : F ∈ J := by
   rw [← Ideal.Quotient.eq_zero_iff_mem]
-  refine (IsHausdorff.of_le_jacobson _ (R ⧸ J) (maximalIdeal_le_jacobson (R := R) ⊥)).haus _
+  refine (IsHausdorff.of_le_jacobson _ (R ⧸ J) (ringJacobson_eq_maximalIdeal R).ge).haus _
     fun n => ?_
   obtain ⟨a, ha, b, hb, rfl⟩ := Submodule.mem_sup.1 (h n)
   rw [SModEq.zero, map_add, Ideal.Quotient.eq_zero_iff_mem.2 hb, add_zero, ← mul_one a,

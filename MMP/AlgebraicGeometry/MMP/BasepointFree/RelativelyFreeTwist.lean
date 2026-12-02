@@ -151,7 +151,7 @@ private lemma exists_maximal_ge {Y : Type*} [TopologicalSpace Y] {C : Set Y} (hC
   obtain ⟨z, hz⟩ := Z.isIrreducible.nonempty
   let W : IrreducibleCloseds Y := ⟨closure (Subtype.val '' t),
     (IsIrreducible.closure ⟨⟨z, ⟨z, hZ hz⟩, hxt hz, rfl⟩,
-      ht.image _ continuous_subtype_val.continuousOn⟩), isClosed_closure⟩
+      ht.image _ continuous_subtypeVal.continuousOn⟩), isClosed_closure⟩
   have hWC : (W : Set Y) ⊆ C := closure_minimal (Set.image_subset_iff.mpr fun y _ ↦ y.2) hC
   refine ⟨W, ⟨hWC, fun W' hW'C hWW' y hy ↦ ?_⟩, fun y hy ↦ subset_closure ⟨⟨y, hZ hy⟩, hxt hy, rfl⟩⟩
   have := hmax _ (isPreirreducible_preimage_val W'.isIrreducible.isPreirreducible hW'C)
@@ -277,7 +277,7 @@ private lemma isSNCSubset_of_le {X : Scheme.{u}} {sX : X ⟶ Spec (.of k)} {S C 
       · rwa [← coe_primeIrr, ← hWE']
   · refine hsnc.of_support_subset ?_
     intro E hE
-    rw [Finsupp.mem_support_iff, Finsupp.finset_sum_apply] at hE ⊢
+    rw [Finsupp.mem_support_iff, Finsupp.finsetSum_apply] at hE ⊢
     simp only [Finsupp.single_apply] at hE ⊢
     rw [Finset.sum_ite_eq'] at hE ⊢
     split_ifs at hE with h1

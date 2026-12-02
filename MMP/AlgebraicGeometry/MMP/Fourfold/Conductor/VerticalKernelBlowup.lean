@@ -1359,7 +1359,7 @@ theorem exists_finset_primeDivisor_eq {X : Scheme.{0}} [NoetherianSpace X] {T : 
     have hW'eq : W' = IrreducibleCloseds.closureSingleton η := by
       ext1
       exact hη.symm
-    rw [hW'eq, Stacks.Divisors.PrimeDivisor.codimension_closureSingleton] at h1
+    rw [hW'eq, ← AlgebraicGeometry.coheight_eq_codimension_closureSingleton] at h1
     refine ⟨AlgebraicGeometry.PrimeDivisor.ofCoheightOne η h1, ?_⟩
     rw [AlgebraicGeometry.PrimeDivisor.support_eq_closure,
       AlgebraicGeometry.PrimeDivisor.genericPoint_ofCoheightOne]
@@ -1560,7 +1560,7 @@ theorem exists_isOpen_inter_subset {X : Scheme.{0}} [IsLocallyNoetherian X]
   obtain ⟨hfin, hcov⟩ := Resolution.Aux.finite_and_cover_componentsOf hT
   set S₁ := {V ∈ Resolution.componentsOf T | x' ∉ V}
   have hS₁ : IsClosed (⋃ V ∈ S₁, V) :=
-    (hfin.subset fun V hV => hV.1).isClosed_biUnion fun V hV =>
+    (hfin.subset (Set.sep_subset _ _)).isClosed_biUnion fun V hV =>
       Resolution.Aux.isClosed_of_mem_componentsOf hT hV.1
   refine ⟨(⋃ V ∈ S₁, V)ᶜ, hS₁.isOpen_compl, ?_, fun y hy hyT => ?_⟩
   · simp only [Set.mem_compl_iff, Set.mem_iUnion, not_exists]
@@ -3758,7 +3758,7 @@ theorem exists_verticalSurfaceCoefficients_jCorrection_one {Z : Scheme.{0}}
     have hCξ : (⟨C, hCirr, hCcl⟩ : IrreducibleCloseds Z) =
         IrreducibleCloseds.closureSingleton ξ := by
       ext1; exact hξ.def.symm
-    rw [hCξ, Stacks.Divisors.PrimeDivisor.codimension_closureSingleton] at h2
+    rw [hCξ, ← AlgebraicGeometry.coheight_eq_codimension_closureSingleton] at h2
     revert h1 h2
     generalize Order.coheight ξ = c
     generalize topologicalKrullDim C = e
@@ -3794,7 +3794,7 @@ theorem exists_verticalSurfaceCoefficients_jCorrection_one {Z : Scheme.{0}}
         rw [Chow.rationalProperPushforward_rationalProperPushforward,
           rationalProperPushforward_congr (Category.assoc _ _ _) _ (comp_over _ _)]
       rw [← e, hct, map_smul] at h
-      exact (smul_eq_zero.1 h).resolve_left ht
+      exact ht.isUnit.smul_eq_zero.1 h
     have hlt := topologicalKrullDim_image_lt_of_rationalProperPushforward_eq_zero r w₀ hw₀ h0
     rw [hW₀C] at hlt
     change topologicalKrullDim (r.base '' C) < ((2 : ℕ) : WithBot ℕ∞) at hlt

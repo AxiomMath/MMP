@@ -1205,7 +1205,8 @@ private theorem snc_step {V : Scheme.{0}} {sV : V ⟶ Spec (.of k)} {D : QDiviso
       have hEP : E ≠ P := fun h => hE' (h ▸ hS.mem)
       have : (Finsupp.single P (1 : ℤ) + ∑ E ∈ D.support.erase P, Finsupp.single E (1 : ℤ)) E
           = 0 := by
-        rw [Finsupp.add_apply, Finsupp.finset_sum_apply, Finsupp.single_apply, if_neg (Ne.symm hEP)]
+        rw [Finsupp.add_apply, Finsupp.finsetSum_apply, Finsupp.single_apply,
+          ite_eq_right (Ne.symm hEP)]
         refine (zero_add _).trans (Finset.sum_eq_zero fun E' hE'' => ?_)
         rw [Finsupp.single_apply, if_neg]
         rintro rfl
@@ -1221,7 +1222,7 @@ private theorem snc_step {V : Scheme.{0}} {sV : V ⟶ Spec (.of k)} {D : QDiviso
     obtain ⟨E, hE, hEP, hy⟩ := hex
     refine Finsupp.mem_support_iff.mpr ?_
     have h0 : (∑ E ∈ D.support.erase P, Finsupp.single E (1 : ℤ) : Divisor V).coeff P = 0 := by
-      rw [DivisorWithCoeffs.coeff_apply, Finsupp.finset_sum_apply]
+      rw [DivisorWithCoeffs.coeff_apply, Finsupp.finsetSum_apply]
       refine Finset.sum_eq_zero fun E' hE' => ?_
       rw [Finsupp.single_apply, if_neg]
       rintro rfl
@@ -1229,18 +1230,18 @@ private theorem snc_step {V : Scheme.{0}} {sV : V ⟶ Spec (.of k)} {D : QDiviso
     change DivisorWithCoeffs.coeff _ Q ≠ 0
     rw [DivisorWithCoeffs.coeff_restrictPrimeDivisor _ _ h0,
       Finsupp.sum_of_support_subset _ (s := D.support.erase P)
-        (Finsupp.support_finset_sum.trans ?_)
+        (Finsupp.support_finsetSum.trans ?_)
         (fun (E : MMP.Mori.PrimeDivisor V) (d : ℤ) => E.intersectionLength j Q • d)
         (fun _ _ => smul_zero _)]
     · have hEm : E ∈ D.support.erase P := Finset.mem_erase.mpr ⟨hEP, hE⟩
       have hpos : ∀ E' ∈ D.support.erase P, 0 ≤ E'.intersectionLength j Q •
           (∑ E ∈ D.support.erase P, Finsupp.single E (1 : ℤ)) E' := fun E' _ =>
         smul_nonneg (Nat.zero_le _) (by
-          rw [Finsupp.finset_sum_apply]
+          rw [Finsupp.finsetSum_apply]
           exact Finset.sum_nonneg fun _ _ => by rw [Finsupp.single_apply]; split_ifs <;> norm_num)
       have hterm : E.intersectionLength j Q •
           (∑ E ∈ D.support.erase P, Finsupp.single E (1 : ℤ)) E = 1 := by
-        rw [intersectionLength_eq_one hD hS hE hEP Q hy, one_smul, Finsupp.finset_sum_apply,
+        rw [intersectionLength_eq_one hD hS hE hEP Q hy, one_smul, Finsupp.finsetSum_apply,
           Finset.sum_eq_single E (fun E' _ hE'E => by rw [Finsupp.single_apply, if_neg hE'E])
             (fun h => absurd hEm h), Finsupp.single_eq_same]
       have := Finset.single_le_sum hpos hEm

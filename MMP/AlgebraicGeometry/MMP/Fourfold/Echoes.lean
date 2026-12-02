@@ -631,7 +631,7 @@ private theorem isSNCSubset_of_isSNCClosedSubset {k : Type u} [Field k] {X : Sch
         rw [hPs]
         exact hxW
     · refine isSNC_of_isSNCFamily hfam _ fun Q hQ => ?_
-      obtain ⟨E, hE, hQE⟩ := Finset.mem_biUnion.1 (Finsupp.support_finset_sum hQ)
+      obtain ⟨E, hE, hQE⟩ := Finset.mem_biUnion.1 (Finsupp.support_finsetSum hQ)
       have hQ' : Q = E := Finset.mem_singleton.1 (Finsupp.support_single_subset hQE)
       obtain ⟨W, -, rfl⟩ := Finset.mem_image.1 hE
       exact ⟨W, by rw [hQ', hP]⟩
@@ -714,7 +714,7 @@ private theorem exists_isResolutionOfVariety_isEffectiveCartierDivisor_comap {k 
     hgenI⟩
   haveI : IsIso (p ∣_ U₀) := MMP.Resolution.TupleResolutionAux.isIso_restrict_of_le p inf_le_left
   have hX₁ : AlgebraicGeometry.IsVariety k (p ≫ sX) := isVariety_toBase B₁ sX hX
-    (let ⟨y, _⟩ := nonempty_preimage_of_isIso_restrict p U₀ hU₀ne; ⟨y⟩)
+    (nonempty_preimage_of_isIso_restrict p U₀ hU₀ne).to_type
   haveI := hX₁
   haveI : IsIntegral B₁.target := hX₁.toIsIntegral
   haveI : IsLocallyNoetherian B₁.target := LocallyOfFiniteType.isLocallyNoetherian (p ≫ sX)
@@ -758,7 +758,7 @@ private theorem exists_isResolutionOfVariety_isEffectiveCartierDivisor_comap {k 
   have hX₂ : AlgebraicGeometry.IsVariety k (g ≫ sX) := by
     rw [hgs]
     exact isVariety_toBase B₂ _ hX₁
-      (let ⟨y, _⟩ := nonempty_preimage_of_isIso_restrict g U₀ hU₀ne; ⟨y⟩)
+      (nonempty_preimage_of_isIso_restrict g U₀ hU₀ne).to_type
   haveI := hX₂
   haveI : IsIntegral B₂.target := hX₂.toIsIntegral
   haveI : IsLocallyNoetherian B₂.target := LocallyOfFiniteType.isLocallyNoetherian (g ≫ sX)
@@ -815,7 +815,7 @@ private theorem exists_isResolutionOfVariety_isEffectiveCartierDivisor_comap {k 
   have hY : AlgebraicGeometry.IsVariety k (f ≫ sX) := by
     rw [hf, Category.assoc]
     exact isVariety_toBase B₃ _ hX₂
-      (let ⟨y, _⟩ := nonempty_preimage_of_isIso_restrict f U₀ hU₀ne; ⟨y⟩)
+      (nonempty_preimage_of_isIso_restrict f U₀ hU₀ne).to_type
   haveI := hY
   haveI : IsIntegral B₃.target := hY.toIsIntegral
   haveI : IsLocallyNoetherian B₃.target := LocallyOfFiniteType.isLocallyNoetherian (f ≫ sX)
@@ -1853,7 +1853,7 @@ private theorem exists_isOpen_inter_subset_closure {T : Type*} [TopologicalSpace
     ∃ W : Set T, IsOpen W ∧ x ∈ W ∧ W ∩ D ⊆ closure {x} := by
   obtain ⟨hfin, hcov⟩ := MMP.Resolution.Aux.finite_and_cover_componentsOf hD
   set C := {W ∈ MMP.Resolution.componentsOf D | x ∉ W}
-  have hcl : IsClosed (⋃₀ C) := (hfin.subset fun W hW => hW.1).isClosed_sUnion
+  have hcl : IsClosed (⋃₀ C) := (hfin.sep _).isClosed_sUnion
     fun W hW => MMP.Resolution.Aux.isClosed_of_mem_componentsOf hD hW.1
   refine ⟨(⋃₀ C)ᶜ, hcl.isOpen_compl, fun ⟨W, hW, hxW⟩ => hW.2 hxW, ?_⟩
   rintro y ⟨hyC, hyD⟩
@@ -2892,8 +2892,8 @@ private theorem exists_isSurfaceEcho_of_genericPoint_mem (hdim : topologicalKrul
           (∅ : Finset (MMP.Mori.PrimeDivisor U.toScheme))).support := by
       intro P hP
       obtain ⟨hPL, hPU⟩ := primeDivisorMap_mem_of_mem_support hsupp U hP
-      exact absurd (Set.disjoint_left.2 fun y hyU hyS => hyU.2 (Set.mem_iUnion₂.2 ⟨_, hPL, hyS⟩))
-        hPU
+      exact (hPU (Set.disjoint_left.2 fun y hyU hyS =>
+        hyU.2 (Set.mem_iUnion₂.2 ⟨_, hPL, hyS⟩))).elim
     have hregU : ∀ u ∈ U, IsRegularLocalRing (Y.presheaf.stalk u) := fun u hu => hregY u hu.1
     have hsm := isSmoothScheme_ι_comp hY.1 U hregU
     haveI : LocallyOfFinitePresentation (U.ι ≫ sY) :=

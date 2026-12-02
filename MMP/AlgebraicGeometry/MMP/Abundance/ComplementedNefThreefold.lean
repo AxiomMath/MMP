@@ -784,7 +784,7 @@ theorem isRelativelyFreeDivisor_add_neg_pullback (hC : topologicalKrullDim C = 1
       ring
     refine ⟨U', hxU', ψ₁⁻¹ * t', fun P hP => ?_, fun P hxP => ?_⟩
     · have hPU : (P.support ∩ f ⁻¹ᵁ U).Nonempty :=
-        hP.mono (Set.inter_subset_inter_right _ fun y hy => hy.1)
+        hP.mono (Set.inter_subset_inter_right _ fun y (hy : y ∈ (f ⁻¹ᵁ U' : Set X)) => hy.1)
       rw [hid P hPU]
       refine (coeff_isPullback_nonneg_and_eq_zero hC p hη hcart hGpb P).1 fun Q hPQ => ?_
       rw [hGQ]

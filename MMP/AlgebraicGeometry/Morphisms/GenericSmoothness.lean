@@ -110,7 +110,7 @@ private theorem formallySmooth_of_isRegularLocalRing {F A : Type*} [CommRing F] 
   have : IsLocalization.AtPrime A q := by rwa [IsLocalization.AtPrime, ← hM]
   have : Algebra.FiniteType F (Algebra.adjoin F (s : Set A)) :=
     ⟨(Subalgebra.fg_top _).mpr (Subalgebra.fg_adjoin_finset s)⟩
-  have := Algebra.isSeparableExtension_of_perfectField F q.ResidueField
+  have := Algebra.isTranscendentalSeparable_of_perfectField F q.ResidueField
   have : Algebra.IsSmoothAt F q := (Algebra.isSmoothAt_iff_isRegularLocalRing q A).mpr ‹_›
   exact Algebra.FormallySmooth.of_equiv
     ((IsLocalization.algEquiv q.primeCompl (Localization.AtPrime q) A).restrictScalars F)

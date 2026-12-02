@@ -207,7 +207,7 @@ theorem height_ker_stalkMap_subschemeι_eq_codimension_closureSingleton (sX : X 
   set ζ := I.subschemeι w with hζ
   have hsp : ζ ⤳ I.subschemeι z := hwz.map I.subschemeι.continuous
   have hdimw : ringKrullDim (I.subscheme.presheaf.stalk w) = 0 := by
-    rw [ringKrullDim_stalk_eq_coheight, ← Stacks.Divisors.PrimeDivisor.codimension_closureSingleton,
+    rw [ringKrullDim_stalk_eq_coheight, AlgebraicGeometry.coheight_eq_codimension_closureSingleton,
       codimension_eq_coheight,
       (Order.coheight_eq_zero (x := IrreducibleCloseds.closureSingleton w)).mpr
         fun (W : IrreducibleCloseds I.subscheme) hW ↦ hw.2 W.isIrreducible hW]
@@ -221,7 +221,7 @@ theorem height_ker_stalkMap_subschemeι_eq_codimension_closureSingleton (sX : X 
     let := hfield.toField
     exact IsLocalRing.eq_maximalIdeal (RingHom.ker_isMaximal_of_surjective _
       (SurjectiveOnStalks.stalkMap_surjective I.subschemeι w))
-  rw [Stacks.Divisors.PrimeDivisor.codimension_closureSingleton]
+  rw [← AlgebraicGeometry.coheight_eq_codimension_closureSingleton]
   let := (X.presheaf.stalkSpecializes hsp).hom.toAlgebra
   have hloc := MMP.Intersection.isLocalization_stalkSpecializes hsp
   set Q := (maximalIdeal (X.presheaf.stalk ζ)).comap (X.presheaf.stalkSpecializes hsp).hom

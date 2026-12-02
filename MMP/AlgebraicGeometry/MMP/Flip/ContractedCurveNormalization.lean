@@ -519,7 +519,7 @@ private theorem intersectionNumber_eq_sum_of_toRDivisor_eq {C : Scheme.{u}} (i :
   have key : π 1 • H = ∑ j, π (r j) • Divisor.toQDivisor (L j) := by
     refine Finsupp.ext fun P => ?_
     have hP := congrArg (fun G : RDivisor X => G P) h
-    simp only [Finsupp.coe_finset_sum, Finset.sum_apply, Finsupp.smul_apply,
+    simp only [Finsupp.coe_finsetSum, Finset.sum_apply, Finsupp.smul_apply,
       smul_eq_mul] at hP ⊢
     change ((H P : ℚ) : ℝ) = ∑ j, r j * ((L j P : ℤ) : ℝ) at hP
     change π 1 * H P = ∑ j, π (r j) * ((L j P : ℤ) : ℚ)

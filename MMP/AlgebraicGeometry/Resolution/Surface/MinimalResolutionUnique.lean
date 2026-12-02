@@ -164,7 +164,7 @@ private theorem isUnit_of_ord_algebraMap_eq_zero [IsIntegral S] [IsLocallyNoethe
   have hJ : J ≠ 0 := fun h => hJ0 (by rw [h, map_zero])
   have : Ring.KrullDimLE 1 P.localRing := krullDimLE_of_coheight_le hz.le
   change Ring.ordFrac P.localRing (algebraMap P.localRing S.functionField J) = 1 at h
-  rw [Ring.ordFrac_eq_ord _ hJ,
+  rw [Ring.ordFrac_eq_ord _,
     Ring.ordMonoidWithZeroHom_eq_ord (mem_nonZeroDivisors_of_ne_zero hJ)] at h
   apply MMP.Intersection.isUnit_of_ord_eq_zero
   cases h' : Ring.ord P.localRing J with

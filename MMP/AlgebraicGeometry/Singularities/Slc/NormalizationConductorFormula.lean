@@ -2588,9 +2588,9 @@ private theorem isWeilDivisorOfCartier_of_isPullback_normalization
   refine ⟨Finsupp.onFinset target.support f hsupp, ?_, ?_⟩
   · intro P
     have hP := isDVR_localRing_normalization hΘ P
-    have := Finsupp.mapDomain_apply_of_injective (Subtype.val_injective (p := fun Γ : MMP.Mori.PrimeDivisor
-      (normalizationScheme X hX) => ∃ _ : IsDomain Γ.localRing, IsDiscreteValuationRing
-          Γ.localRing))
+    have := Finsupp.mapDomain_apply_of_injective (Subtype.val_injective
+      (p := fun Γ : MMP.Mori.PrimeDivisor (normalizationScheme X hX) =>
+        ∃ _ : IsDomain Γ.localRing, IsDiscreteValuationRing Γ.localRing))
       (Finsupp.onFinset target.support f hsupp) (⟨P, hP⟩ : WeilDivisorPrime _)
     change IsOrderAlong L' (primeDivisorSubvariety P)
       ((Finsupp.mapDomain Subtype.val (Finsupp.onFinset target.support f hsupp)) P)

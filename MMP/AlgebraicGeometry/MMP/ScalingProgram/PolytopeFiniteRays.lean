@@ -233,7 +233,7 @@ private theorem curveForm_nonneg_of_isNef [QuasiCompact sX] {D : QDivisor X}
   have hFc : Continuous F := by
     rw [hF, MMP.Fourfold.QDivisor.curveForm, Finsupp.sum, LinearMap.coe_sum]
     rw [Finset.sum_fn]
-    refine continuous_finset_sum _ fun E _ => ?_
+    refine continuous_finsetSum _ fun E _ => ?_
     haveI := (Divisor.mem_cartierSubgroup.mp E.2).isInvertibleModule_divisorialSheaf
     rw [LinearMap.coe_smul]
     exact (NumericalCurveClasses.continuous_degree sX (E : Divisor X).divisorialSheaf).const_smul _

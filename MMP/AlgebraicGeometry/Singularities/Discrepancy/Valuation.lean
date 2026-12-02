@@ -3,7 +3,8 @@ module
 public import MMP.Attr
 public import MMP.AlgebraicGeometry.Morphisms.Birational.Transform
 public import MMP.AlgebraicGeometry.Divisor.Principal
-public import Mathlib.AlgebraicGeometry.OrderOfVanishing
+public import Mathlib.AlgebraicGeometry.OrderOfVanishing.Basic
+public import Mathlib.AlgebraicGeometry.OrderOfVanishing.DVR
 public import StacksFrontier.AlgebraicGeometry.FunctionField.DominantMap
 
 /-!

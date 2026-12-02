@@ -1434,9 +1434,10 @@ private theorem exists_isLogResiduePresentation_pair {m : ℕ} (hm : 0 < m)
   letI := stalkAlgebra sX y
   letI := functionFieldAlgebra sX
   -- the frame at `y`
-  have hσ : Submodule.span (X.presheaf.stalk y) {(exteriorPower.ιMulti (X.presheaf.stalk y) (n' + 2)
-      (fun l => KaehlerDifferential.D k (X.presheaf.stalk y)
-        ((Fin.cons x (Fin.cons y' w) : Fin (n' + 2) → X.presheaf.stalk y) l)))} = ⊤ := by
+  have hσ : Submodule.span (X.presheaf.stalk y)
+      {exteriorPower.ιMulti (X.presheaf.stalk y) (n' + 2)
+        (fun l => KaehlerDifferential.D k (X.presheaf.stalk y)
+          ((Fin.cons x (Fin.cons y' w) : Fin (n' + 2) → X.presheaf.stalk y) l))} = ⊤ := by
     have h := span_ιMulti_cons_eq_top b (KaehlerDifferential.D k _ x)
       (KaehlerDifferential.D k _ y') (fun l => KaehlerDifferential.D k _ (w l))
       (by rw [hb]; congr 1; funext l; fin_cases l <;> rfl)
@@ -2072,7 +2073,7 @@ private theorem exists_isAdjointBoundary :
   have hΔapp : ∀ G : WeilDivisorPrime T, Δ G = ∑ x ∈ S.attach,
       if Γ x.1 (Finset.mem_filter.mp x.2).2 = G then (Θ x.1.1).coeff x.1.2 else 0 := by
     intro G
-    simp only [Δ, Finsupp.finset_sum_apply, Finsupp.single_apply]
+    simp only [Δ, Finsupp.finsetSum_apply, Finsupp.single_apply]
   -- the value of `Δ` at a branch prime
   have hΔΓ : ∀ x (hx : single x), Δ (Γ x hx) = (Θ x.1).coeff x.2 := by
     intro x hx

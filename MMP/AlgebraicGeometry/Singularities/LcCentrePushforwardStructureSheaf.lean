@@ -324,7 +324,7 @@ private theorem sum_single_one_apply {V : Scheme.{0}} [DecidableEq (MMP.Mori.Pri
     (T : Finset (MMP.Mori.PrimeDivisor V))
     (P : MMP.Mori.PrimeDivisor V) :
     (∑ Q ∈ T, Finsupp.single Q (1 : ℤ)) P = if P ∈ T then 1 else 0 := by
-  simp only [Finsupp.coe_finset_sum, Finset.sum_apply, Finsupp.single_apply]
+  simp only [Finsupp.coe_finsetSum, Finset.sum_apply, Finsupp.single_apply]
   rw [Finset.sum_ite_eq']
 
 end Orders
@@ -1156,7 +1156,7 @@ theorem ringKrullDim_stalk_le_card_of_isSNCStratum {V : Scheme.{0}} [IsIntegral 
     rw [hσ.def, hScl.closure_eq]
   change MMP.Mori.closedsCodimension (TopologicalSpace.Closeds.closure S) = _ at hcod
   rw [hcl, MMP.Mori.closedsCodimension_coe,
-    Stacks.Divisors.PrimeDivisor.codimension_closureSingleton, hJ3card] at hcod
+    ← AlgebraicGeometry.coheight_eq_codimension_closureSingleton, hJ3card] at hcod
   rw [hcod]
   norm_cast
 

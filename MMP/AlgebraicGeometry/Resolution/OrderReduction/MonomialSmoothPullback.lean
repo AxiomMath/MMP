@@ -773,7 +773,7 @@ private theorem isClosed_sUnion_isMaxPiece {X : Scheme.{u}} (M : MonomialData X)
     · rintro y ⟨W, ⟨-, P, hP, hWP⟩, hyW⟩
       exact ⟨P, hP, hWP hyW⟩
   rw [heq]
-  refine (hfin.subset fun W hW => hW.1).isClosed_sUnion fun W hW => ?_
+  refine Set.Finite.isClosed_sUnion (hfin.subset fun W hW => hW.1) fun W hW => ?_
   have hW := hW.1
   rw [← closure_subset_iff_isClosed]
   exact hW.2 ⟨hW.1.1.closure, closure_minimal hW.1.2 hS⟩ subset_closure
@@ -1857,7 +1857,8 @@ private theorem stratumWeight_const_withEm (hR : Rel h C D) (J : Finset (Fin C.E
   have hpre : _root_.IsPreconnected
       (h '' connectedComponentIn ((withEm D (C.E.comap h)).stratum J) y) :=
     isPreconnected_connectedComponentIn.image _ h.continuous.continuousOn
-  have hsub := hpre.subset_connectedComponentIn ⟨y, mem_connectedComponentIn hy, rfl⟩ (by
+  have hsub := hpre.subset_connectedComponentIn (F := C.stratum J)
+    ⟨y, mem_connectedComponentIn hy, rfl⟩ (by
     rintro _ ⟨w, hw, rfl⟩
     have := connectedComponentIn_subset _ _ hw
     rw [stratum_withEm_comap] at this

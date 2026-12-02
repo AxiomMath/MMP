@@ -24,6 +24,15 @@ stage (Stacks 01ZR (3)), and then at every still later stage.
 * `MMP.CoefficientModels.MapStageData.exists_unit_cocycle`: from some stage on, the models of
   the morphisms satisfy the unit and cocycle conditions.
 
+## Implementation notes
+
+The identification `(Scheme.Modules.pullbackCongr h).hom.app M` of the pullbacks along equal
+morphisms is an `eqToHom`. Where two spellings of the same composite meet in the kernel (a stage
+`D.obj i` against `Spec R`, the limit `c.pt` against `Spec K`), it unfolds the composites and
+reduces that `eqToHom`, which evaluates the scheme morphisms. The lemmas whose names end in
+`_pullbackCongrApp` state the unit, cocycle and descent identities with this factor sealed as
+`MMP.CoefficientModels.pullbackCongrApp`, which the kernel compares by its arguments.
+
 ## References
 
 * [Stacks Project, Tag 01ZR](https://stacks.math.columbia.edu/tag/01ZR)
@@ -74,6 +83,40 @@ theorem isIso_transport_iff (r : V ⟶ W) {s₁ : W ⟶ T₁} {s₂ : W ⟶ T₂
     infer_instance
   · rw [transport]
     infer_instance
+
+/-- The identification `(Scheme.Modules.pullbackCongr h).hom.app M` of the pullbacks of `M` along
+equal morphisms (`pullbackCongrApp_def`), sealed. Definitions spell this factor with their nested
+proofs abstracted and theorem statements spell it directly; unfolded, the kernel compares the two
+spellings by reducing the `eqToHom`, which evaluates the morphisms, while the sealed form is
+compared by its arguments. -/
+noncomputable irreducible_def pullbackCongrApp {X Y : Scheme.{u}} {f g : X ⟶ Y} (h : f = g)
+    (M : Y.Modules) : (Scheme.Modules.pullback f).obj M ⟶ (Scheme.Modules.pullback g).obj M :=
+  (Scheme.Modules.pullbackCongr h).hom.app M
+
+/-- Transport of the sealed identification of pullbacks along equal morphisms, with the resulting
+equality of morphisms given. -/
+theorem transport_pullbackCongrApp_of_eq (r : V ⟶ W) {s₁ s₂ : W ⟶ T₁} (hs : s₁ = s₂)
+    {t₁ t₂ : V ⟶ T₁} (h₁ : r ≫ s₁ = t₁) (h₂ : r ≫ s₂ = t₂) (ht : t₁ = t₂) :
+    transport r h₁ h₂ (pullbackCongrApp hs A) = (Scheme.Modules.pullbackCongr ht).hom.app A := by
+  rw [pullbackCongrApp_def]
+  exact transport_pullbackCongr_of_eq r hs h₁ h₂ ht
+
+/-- Transport of the sealed identification of pullbacks along equal morphisms is again such an
+identification. -/
+theorem transport_pullbackCongrApp (r : V ⟶ W) {s₁ s₂ : W ⟶ T₁} (hs : s₁ = s₂)
+    {t₁ t₂ : V ⟶ T₁} (h₁ : r ≫ s₁ = t₁) (h₂ : r ≫ s₂ = t₂) :
+    transport r h₁ h₂ (pullbackCongrApp hs A) =
+      (Scheme.Modules.pullbackCongr (h₁.symm.trans (hs ▸ h₂))).hom.app A := by
+  rw [pullbackCongrApp_def]
+  exact transport_pullbackCongr r hs h₁ h₂
+
+/-- The sealed identification of pullbacks along the reversed equality is the inverse of the
+identification along the equality. -/
+theorem pullbackCongrApp_symm {X Y : Scheme.{u}} {f g : X ⟶ Y} (h : f = g) (M : Y.Modules) :
+    pullbackCongrApp h.symm M = (Scheme.Modules.pullbackCongr h).inv.app M := by
+  subst h
+  rw [pullbackCongrApp_def]
+  rfl
 
 end Transport
 
@@ -177,6 +220,29 @@ theorem descent_eq {M₁ : X₁.Modules} {M₂ : X₂.Modules} (p₁ : X₁ ⟶ 
   rw [hμ, hθ₁', hθ₂, transport]
   simp only [Category.assoc, Functor.map_comp]
   rw [reassoc_of% core]
+
+/-- `MMP.CoefficientModels.descent_eq` with the identification of the pullbacks along `hp`
+sealed. -/
+theorem descent_eq_pullbackCongrApp {M₁ : X₁.Modules} {M₂ : X₂.Modules} (p₁ : X₁ ⟶ Y₁)
+    (p₂ : X₂ ⟶ Y₂) (a : X₁ ⟶ X₂) (f : Y₁ ⟶ Y₂) (hp : a ≫ p₂ = p₁ ≫ f) (σ₁ : Y₁ ⟶ T₁)
+    (σ₂ : Y₂ ⟶ T₂) {P₁ : X₁ ⟶ T₁} {P₂ : X₂ ⟶ T₂} (h₁ : p₁ ≫ σ₁ = P₁) (h₂ : p₂ ≫ σ₂ = P₂)
+    (h₁₂ : p₁ ≫ f ≫ σ₂ = a ≫ P₂) (θ₀₁ : M₁ ≅ (Scheme.Modules.pullback P₁).obj N₁)
+    (θ₀₂ : M₂ ≅ (Scheme.Modules.pullback P₂).obj N₂)
+    (θ₁ : (Scheme.Modules.pullback p₁).obj ((Scheme.Modules.pullback σ₁).obj N₁) ≅ M₁)
+    (θ₂ : (Scheme.Modules.pullback p₂).obj ((Scheme.Modules.pullback σ₂).obj N₂) ≅ M₂)
+    (hθ₁ : θ₁.hom = canHom p₁ σ₁ P₁ h₁ N₁ ≫ θ₀₁.inv)
+    (hθ₂ : θ₂.hom = canHom p₂ σ₂ P₂ h₂ N₂ ≫ θ₀₂.inv)
+    (μ : M₁ ⟶ (Scheme.Modules.pullback a).obj M₂)
+    (Ψ : (Scheme.Modules.pullback σ₁).obj N₁ ⟶ (Scheme.Modules.pullback (f ≫ σ₂)).obj N₂)
+    (hΨ : transport p₁ h₁ h₁₂ Ψ = θ₀₁.inv ≫ μ ≫ (Scheme.Modules.pullback a).map θ₀₂.hom ≫
+      canHom a P₂ (a ≫ P₂) rfl N₂) :
+    θ₁.inv ≫ (Scheme.Modules.pullback p₁).map (Ψ ≫ (canIso f σ₂ (f ≫ σ₂) rfl N₂).inv) ≫
+        (Scheme.Modules.pullbackComp p₁ f).hom.app _ ≫
+        pullbackCongrApp hp.symm _ ≫
+        (Scheme.Modules.pullbackComp a p₂).inv.app _ ≫
+        (Scheme.Modules.pullback a).map θ₂.hom = μ :=
+  (congrArg (fun t => _ ≫ _ ≫ _ ≫ t ≫ _ ≫ _) (pullbackCongrApp_symm hp _)).trans
+    (descent_eq p₁ p₂ a f hp σ₁ σ₂ h₁ h₂ h₁₂ θ₀₁ θ₀₂ θ₁ θ₂ hθ₁ hθ₂ μ Ψ hΨ)
 
 end Canonical
 
@@ -310,7 +376,7 @@ def cocycleHom {e e' e'' : E} (φ : e ⟶ e') (ψ : e' ⟶ e'') :
     (s₂ := stageLift (d.H (π.map ψ)) (d.H_w (π.map ψ)) ((ms.ba ≫ md.b₃) ≫ d.b₂) ≫
       stageMap D (d.W (π.obj e'')) (ms.ba ≫ md.bₑ e''))
     (A := md.N₀ e') (B := md.N₀ e'') rfl rfl (ms.Ψ ψ) ≫
-    (Scheme.Modules.pullbackCongr (md.stageLift_stageLift_stageMap ms.ba φ ψ)).hom.app (md.N₀ e'')
+    pullbackCongrApp (md.stageLift_stageLift_stageMap ms.ba φ ψ) (md.N₀ e'')
 
 /-- The right side of the cocycle condition at a later stage is the transport of the one at the
 stage `ms.a`. -/
@@ -373,8 +439,8 @@ theorem stageHom_comp_transport_stageHom {m : Over d.i₀} (bm : m ⟶ ms.a) {e 
     exact transport_congr hsl _ _ _ _ _
   rw [cocycleHom, transport_comp _ _ (ms.stageMap_stageLift_stageMap_bₑ bm φ),
     transport_comp _ _ hmid,
-    transport_pullbackCongr_of_eq _ _ _ _ (md.stageLift_stageLift_stageMap (bm ≫ ms.ba) φ ψ), key,
-    stageHom_def ms bm φ]
+    transport_pullbackCongrApp_of_eq _ _ _ _ (md.stageLift_stageLift_stageMap (bm ≫ ms.ba) φ ψ),
+    key, stageHom_def ms bm φ]
 
 end MapStageData
 
@@ -521,7 +587,7 @@ theorem transport_proj_Ψ_comp
     exact transport_congr (d.proj_stageLift ms.a _ (π.map φ)) _ _ _ _ _
   rw [ms.transport_proj, md.limitMap_comp μ hμcomp, cocycleHom,
     transport_comp _ _ (md.proj_stageLift_stageMap_bₑ ms.ba _ φ),
-    transport_comp _ _ mid₂, ms.transport_proj, key, transport_pullbackCongr]
+    transport_comp _ _ mid₂, ms.transport_proj, key, transport_pullbackCongrApp]
 
 /-- The model of the morphism `μ φ` at a stage later than `ms.a`, as a morphism into the pullback
 of the model of `M e'` along the model of the arrow. -/
@@ -548,6 +614,17 @@ theorem modelHom_id {m : Over d.i₀} (x : m ⟶ ms.a) (e : E)
   rw [modelHom_def, hu]
   exact pullbackCongr_comp_canIso_inv h _ _
 
+/-- The unit condition for the model morphisms, `modelHom_id`, with the identification of the
+pullbacks along `h` sealed (`MMP.CoefficientModels.pullbackCongrApp`). See
+`MMP.CoefficientModels.MapStageData.modelHom_comp_pullbackCongrApp`. -/
+theorem modelHom_id_pullbackCongrApp {m : Over d.i₀} (x : m ⟶ ms.a) (e : E)
+    (hu : ms.stageHom x (𝟙 e) = (Scheme.Modules.pullbackCongr
+      (md.stageMap_eq_stageLift_id (x ≫ ms.ba) e)).hom.app (md.N₀ e))
+    (h : 𝟙 _ = ((d.diagram ((x ≫ ms.ba) ≫ md.b₃)).map (π.map (𝟙 e))).left) :
+    ms.modelHom x (𝟙 e) = (Scheme.Modules.pullbackId _).inv.app (md.module (x ≫ ms.ba) e) ≫
+      pullbackCongrApp h (md.module (x ≫ ms.ba) e) :=
+  (ms.modelHom_id x e hu h).trans (congrArg (fun t => _ ≫ t) (pullbackCongrApp_def h _).symm)
+
 /-- The cocycle condition for the model morphisms. -/
 theorem modelHom_comp {m : Over d.i₀} (x : m ⟶ ms.a) {e e' e'' : E} (φ : e ⟶ e')
     (ψ : e' ⟶ e'')
@@ -569,6 +646,50 @@ theorem modelHom_comp {m : Over d.i₀} (x : m ⟶ ms.a) {e e' e'' : E} (φ : e 
   exact comp_canIso_inv_eq (stageLift (d.H (π.map φ)) (d.H_w _) (((x ≫ ms.ba) ≫ md.b₃) ≫ d.b₂))
     (stageLift (d.H (π.map ψ)) (d.H_w _) (((x ≫ ms.ba) ≫ md.b₃) ≫ d.b₂)) hF' _ _ _ _ _ _ _ hc
 
+/-- The cocycle condition for the model morphisms, `modelHom_comp`, with the identification of
+the pullbacks along `hF` sealed (`MMP.CoefficientModels.pullbackCongrApp`). A statement over
+another spelling of the stage `D.obj m.left`, such as `Spec R` for a stage of
+`MMP.CoefficientModels.specDiagram`, takes this form through `pullbackCongrApp_def`. The kernel
+then compares the sealed factors by their arguments; against an unsealed
+`(Scheme.Modules.pullbackCongr hF).hom.app` it unfolds the composites and evaluates the
+`eqToHom` on both sides, which evaluates the scheme morphisms. -/
+theorem modelHom_comp_pullbackCongrApp {m : Over d.i₀} (x : m ⟶ ms.a) {e e' e'' : E}
+    (φ : e ⟶ e') (ψ : e' ⟶ e'')
+    (hc : ms.stageHom x (φ ≫ ψ) = ms.stageHom x φ ≫ transport (stageLift (d.H (π.map φ))
+      (d.H_w _) (((x ≫ ms.ba) ≫ md.b₃) ≫ d.b₂)) rfl rfl (ms.stageHom x ψ) ≫
+        (Scheme.Modules.pullbackCongr
+          (md.stageLift_stageLift_stageMap (x ≫ ms.ba) φ ψ)).hom.app (md.N₀ e''))
+    (hF : ((d.diagram ((x ≫ ms.ba) ≫ md.b₃)).map (π.map φ)).left ≫
+      ((d.diagram ((x ≫ ms.ba) ≫ md.b₃)).map (π.map ψ)).left =
+        ((d.diagram ((x ≫ ms.ba) ≫ md.b₃)).map (π.map (φ ≫ ψ))).left) :
+    ms.modelHom x (φ ≫ ψ) = ms.modelHom x φ ≫
+      (Scheme.Modules.pullback ((d.diagram ((x ≫ ms.ba) ≫ md.b₃)).map (π.map φ)).left).map
+        (ms.modelHom x ψ) ≫ (Scheme.Modules.pullbackComp _ _).hom.app _ ≫
+        pullbackCongrApp hF (md.module (x ≫ ms.ba) e'') :=
+  (ms.modelHom_comp x φ ψ hc hF).trans
+    (congrArg (fun t => _ ≫ _ ≫ _ ≫ t) (pullbackCongrApp_def hF _).symm)
+
+/-- The descent identity for the model morphisms, `modelHom_descent`, with the identification of
+the pullbacks along `d.proj_map` sealed (`MMP.CoefficientModels.pullbackCongrApp`, along the
+reversed equality, `pullbackCongrApp_symm`). `modelHom_descent` is derived from it. See
+`MMP.CoefficientModels.MapStageData.modelHom_comp_pullbackCongrApp`. -/
+theorem modelHom_descent_pullbackCongrApp {m : Over d.i₀} (x : m ⟶ ms.a) {e e' : E}
+    (φ : e ⟶ e') :
+    (md.moduleIso (x ≫ ms.ba) e).inv ≫
+        (Scheme.Modules.pullback (d.proj m (π.obj e))).map (ms.modelHom x φ) ≫
+        (Scheme.Modules.pullbackComp (d.proj m (π.obj e))
+          ((d.diagram ((x ≫ ms.ba) ≫ md.b₃)).map (π.map φ)).left).hom.app _ ≫
+        pullbackCongrApp (d.proj_map ((x ≫ ms.ba) ≫ md.b₃) (π.map φ)).symm _ ≫
+        (Scheme.Modules.pullbackComp (X.map (π.map φ)).left (d.proj m (π.obj e'))).inv.app _ ≫
+        (Scheme.Modules.pullback (X.map (π.map φ)).left).map (md.moduleIso (x ≫ ms.ba) e').hom =
+      μ φ := by
+  rw [modelHom_def]
+  exact descent_eq_pullbackCongrApp _ _ _ _ (d.proj_map ((x ≫ ms.ba) ≫ md.b₃) (π.map φ)) _ _
+    (md.proj_stageMap_bₑ (x ≫ ms.ba) e) (md.proj_stageMap_bₑ (x ≫ ms.ba) e')
+    (md.proj_stageLift_stageMap_bₑ (x ≫ ms.ba) _ φ) (md.θ₀ e) (md.θ₀ e') _ _
+    (md.moduleIso_hom (x ≫ ms.ba) e) (md.moduleIso_hom (x ≫ ms.ba) e') (μ φ) (ms.stageHom x φ)
+    ((ms.transport_proj_stageHom x φ).trans (by rw [ModuleStageData.limitMap]))
+
 /-- **The model morphisms pull back to the given morphisms**, through the identifications of the
 pullbacks of the models of the modules. -/
 theorem modelHom_descent {m : Over d.i₀} (x : m ⟶ ms.a) {e e' : E} (φ : e ⟶ e') :
@@ -580,12 +701,10 @@ theorem modelHom_descent {m : Over d.i₀} (x : m ⟶ ms.a) {e e' : E} (φ : e �
         (Scheme.Modules.pullbackComp (X.map (π.map φ)).left (d.proj m (π.obj e'))).inv.app _ ≫
         (Scheme.Modules.pullback (X.map (π.map φ)).left).map (md.moduleIso (x ≫ ms.ba) e').hom =
       μ φ := by
-  rw [modelHom_def]
-  exact descent_eq _ _ _ _ (d.proj_map ((x ≫ ms.ba) ≫ md.b₃) (π.map φ)) _ _
-    (md.proj_stageMap_bₑ (x ≫ ms.ba) e) (md.proj_stageMap_bₑ (x ≫ ms.ba) e')
-    (md.proj_stageLift_stageMap_bₑ (x ≫ ms.ba) _ φ) (md.θ₀ e) (md.θ₀ e') _ _
-    (md.moduleIso_hom (x ≫ ms.ba) e) (md.moduleIso_hom (x ≫ ms.ba) e') (μ φ) (ms.stageHom x φ)
-    ((ms.transport_proj_stageHom x φ).trans (by rw [ModuleStageData.limitMap]))
+  -- from the sealed form, in which the kernel compares the identification by its arguments
+  refine Eq.trans
+    (congrArg (fun t => _ ≫ _ ≫ _ ≫ t ≫ _ ≫ _) (pullbackCongrApp_symm _ _).symm) ?_
+  exact ms.modelHom_descent_pullbackCongrApp x φ
 
 variable [IsCofiltered I] [∀ i j : I, Subsingleton (i ⟶ j)]
   [∀ {i j : I} (e : i ⟶ j), IsAffineHom (D.map e)]
@@ -652,6 +771,31 @@ theorem exists_unit_cocycle (hc : IsLimit c) [FinCategory E]
       (Finset.mem_image_of_mem _ (Finset.mem_univ ⟨e, e', e'', φ, ψ⟩))))).some
   exact ⟨b, (hb (Finset.mem_insert_self _ _)).some, fun {m} bm =>
     ⟨fun e => hku e _ (bm ≫ bu e), fun {e e' e''} φ ψ => hkc e e' e'' φ ψ _ (bm ≫ bc φ ψ)⟩⟩
+
+/-- `exists_unit_cocycle` with the identifications of the pullbacks in the unit and cocycle
+conditions for `μ` sealed (`MMP.CoefficientModels.pullbackCongrApp`), along any proof of the
+equality of the morphisms. See `MMP.CoefficientModels.MapStageData.modelHom_comp_pullbackCongrApp`;
+here the other spelling is that of the limit `c.pt`, such as `Spec K` for
+`MMP.CoefficientModels.specCone`. -/
+theorem exists_unit_cocycle_pullbackCongrApp (hc : IsLimit c) [FinCategory E]
+    (hμid : ∀ e (h : 𝟙 _ = (X.map (π.map (𝟙 e))).left), μ (𝟙 e) =
+      (Scheme.Modules.pullbackId _).inv.app (M e) ≫ pullbackCongrApp h (M e))
+    (hμcomp : ∀ {e e' e'' : E} (φ : e ⟶ e') (ψ : e' ⟶ e'')
+      (h : (X.map (π.map φ)).left ≫ (X.map (π.map ψ)).left = (X.map (π.map (φ ≫ ψ))).left),
+      μ (φ ≫ ψ) = μ φ ≫ (Scheme.Modules.pullback (X.map (π.map φ)).left).map (μ ψ) ≫
+        (Scheme.Modules.pullbackComp _ _).hom.app (M e'') ≫ pullbackCongrApp h (M e'')) :
+    ∃ (b : Over d.i₀) (bb : b ⟶ ms.a), ∀ {m : Over d.i₀} (bm : m ⟶ b),
+      (∀ e, ms.stageHom (bm ≫ bb) (𝟙 e) = (Scheme.Modules.pullbackCongr
+          (md.stageMap_eq_stageLift_id ((bm ≫ bb) ≫ ms.ba) e)).hom.app (md.N₀ e)) ∧
+      (∀ {e e' e'' : E} (φ : e ⟶ e') (ψ : e' ⟶ e''), ms.stageHom (bm ≫ bb) (φ ≫ ψ) =
+        ms.stageHom (bm ≫ bb) φ ≫ transport (stageLift (d.H (π.map φ)) (d.H_w _)
+          ((((bm ≫ bb) ≫ ms.ba) ≫ md.b₃) ≫ d.b₂)) rfl rfl (ms.stageHom (bm ≫ bb) ψ) ≫
+        (Scheme.Modules.pullbackCongr
+          (md.stageLift_stageLift_stageMap ((bm ≫ bb) ≫ ms.ba) φ ψ)).hom.app (md.N₀ e'')) :=
+  ms.exists_unit_cocycle hc
+    (fun e => (hμid e _).trans (congrArg (fun t => _ ≫ t) (pullbackCongrApp_def _ _)))
+    (fun φ ψ => (hμcomp φ ψ _).trans
+      (congrArg (fun t => _ ≫ _ ≫ _ ≫ t) (pullbackCongrApp_def _ _)))
 
 /-- **From some stage on, the model morphisms of isomorphisms are isomorphisms** (Stacks 01ZR
 (2), (3)). -/

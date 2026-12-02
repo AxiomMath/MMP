@@ -42,7 +42,6 @@ namespace MMP.Fourfold
 
 attribute [local instance] CategoryTheory.hasExt_of_enoughInjectives
   Stacks.Cohomology.Generators.picardGroupAddCommGroup
-attribute [local implicit_reducible] TopCat.Sheaf
 
 /-- The tensor product of the invertible sheaves of two Cartier divisors is invertible. -/
 private theorem isInvertible_sheafTensor_sheaf {X : Scheme.{0}} (B B' : X.CartierDivisor) :

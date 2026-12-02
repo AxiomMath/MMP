@@ -1382,7 +1382,7 @@ theorem symm_mem_of_flat
 variable (Z φ) in
 /-- The points of `Z` in the source of the chart `φ`, an open subset of `Z`. -/
 def modelSrc : Opens (TopCat.of Z) :=
-  ⟨Subtype.val ⁻¹' φ.source, φ.open_source.preimage continuous_subtype_val⟩
+  ⟨Subtype.val ⁻¹' φ.source, φ.open_source.preimage continuous_subtypeVal⟩
 
 variable (k φ) in
 /-- The points of `ℂᵏ` whose image in `ℂⁿ` lies in the target of `φ`. -/
@@ -1416,11 +1416,11 @@ def modelHomeo (hk : k ≤ n)
     rw [φ.right_inv v.2, coordProj_coordIncl]
   continuous_toFun := by
     refine Continuous.subtype_mk ((coordProj hk).continuous.comp
-      (φ.continuousOn.comp_continuous (continuous_subtype_val.comp continuous_subtype_val)
+      (φ.continuousOn.comp_continuous (continuous_subtypeVal.comp continuous_subtypeVal)
         fun u => show u.1.1 ∈ φ.source from u.2)) _
   continuous_invFun := by
     refine Continuous.subtype_mk (Continuous.subtype_mk
-      (φ.continuousOn_symm.comp_continuous ((coordIncl k n).continuous.comp continuous_subtype_val)
+      (φ.continuousOn_symm.comp_continuous ((coordIncl k n).continuous.comp continuous_subtypeVal)
         fun v => show coordIncl k n v.1 ∈ φ.target from v.2) _) _
 
 /-- A point of `Z` lies in the image of an open subset `B` of `U` exactly when it lies in `U` and
@@ -1497,7 +1497,7 @@ theorem contMDiff_comp_modelPtInv {W' : Opens (TopCat.of (modelTgt φ k))}
   have hwS : ((w : modelTgt φ k) : EuclideanSpace ℂ (Fin k)) ∈ S := ⟨w.1.2, hwU⟩
   refine contMDiffAt_of_eventuallyEq_differentiableOn hSo hG w hwS ?_
   have hopen : IsOpen {w' : W' | ((w' : modelTgt φ k) : EuclideanSpace ℂ (Fin k)) ∈ S} :=
-    hSo.preimage (continuous_subtype_val.comp continuous_subtype_val)
+    hSo.preimage (continuous_subtypeVal.comp continuous_subtypeVal)
   filter_upwards [hopen.mem_nhds hwS] with w' hw'
   rw [hg (modelPtInv hk hflat w') hw'.2]
   exact (Subtype.val_injective.extend_apply (fun q : U => g q) 0 ⟨_, hw'.2⟩).symm

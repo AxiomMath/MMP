@@ -760,7 +760,7 @@ private theorem eq_of_transformDivisor_eq_sum {k : Type u} [Field k] {W Y : Sche
       exists_transformDivisor_apply_eq_of_not_isExceptionalPrimeDivisor hY q hWq hqb P hP
     have hGP : G.coeff P = (RationalMap.transformDivisor q.toRationalMap NW).coeff Q := by
       rw [hNY, hG]
-      simp only [DivisorWithCoeffs.coeff_apply, Finsupp.finset_sum_apply, Finsupp.smul_apply]
+      simp only [DivisorWithCoeffs.coeff_apply, Finsupp.finsetSum_apply, Finsupp.smul_apply]
       refine Finset.sum_congr rfl fun j _ => ?_
       have := MMP.Positivity.coeff_eq_of_isPullback P Q hPQ (hM j) (hM'p j)
       simp only [DivisorWithCoeffs.coeff_apply] at this

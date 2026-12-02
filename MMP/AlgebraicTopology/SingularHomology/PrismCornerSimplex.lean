@@ -216,7 +216,7 @@ theorem exists_isOrientedSimplexAroundZero_barycentric (b : Module.Basis (Fin n)
     exact hu.2
   set K : Set V := (fun t : Fin (n + 1) → ℝ ↦ ∑ k, t k • u' k) '' stdSimplex ℝ (Fin (n + 1))
   have hK : IsCompact K := (isCompact_stdSimplex ℝ _).image
-    (continuous_finset_sum _ fun k _ ↦ (continuous_apply k).smul continuous_const)
+    (continuous_finsetSum _ fun k _ ↦ (continuous_apply k).smul continuous_const)
   obtain ⟨ε, hε0, -, hεK⟩ := FundamentalClass.exists_smul_mem_of_isCompact hK p hW
   refine ⟨fun k ↦ p + ε • u' k, ?_, ?_, ?_⟩
   · have : (fun k ↦ (p + ε • u' k) - p) = ε • u' := by funext k; simp

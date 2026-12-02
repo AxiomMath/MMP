@@ -697,7 +697,7 @@ private theorem fixedPoints_finite_and_ncard_le {σ : K ≃ₐ[k] K} {π π' : P
     Finsupp.single Q₀ ((C.genus : ℤ) + 1)
   have hEapp : ∀ Q, E Q = C.ord Q g + (if P = Q then (C.genus + 1 : ℤ) else 0) +
       (if Q₀ = Q then (C.genus + 1 : ℤ) else 0) := fun Q => by
-    simp only [E, Finsupp.add_apply, div_apply, Finsupp.single_apply]
+    simp only [E, Finsupp.add_apply, ProperCurveFF.div_apply, Finsupp.single_apply]
   have hE : ∀ Q, 0 ≤ E Q := fun Q => by
     rw [hEapp]
     have h1 := hfl Q
@@ -1331,8 +1331,8 @@ private noncomputable def weightDiv [CharZero k] (Dv : Pt →₀ ℤ) : Pt →�
 
 private theorem weightDiv_apply [CharZero k] (Dv : Pt →₀ ℤ) (P : Pt) :
     C.weightDiv Dv P = C.weight Dv P := by
-  simp only [weightDiv, Finsupp.add_apply, div_apply, Finsupp.smul_apply, smul_eq_mul, weight,
-    sum_shifted, (C.wr_ne_zero_and_ord Dv P).2]
+  simp only [weightDiv, Finsupp.add_apply, ProperCurveFF.div_apply, Finsupp.smul_apply,
+    smul_eq_mul, weight, sum_shifted, (C.wr_ne_zero_and_ord Dv P).2]
   ring
 
 private theorem deg_weightDiv [CharZero k] (Dv : Pt →₀ ℤ) :
@@ -1584,7 +1584,7 @@ private theorem const_of_mem_lin_single [CharZero k] (hg : 1 ≤ C.genus) (P : P
     have hgP : C.ord P g = -1 := by
       rw [C.ord_sub_algebraMap_of_neg P hf0 (by omega), hP]
     have hE : ∀ Q', 0 ≤ (C.div g hg0 + Finsupp.single P (1 : ℤ) : Pt →₀ ℤ) Q' := fun Q' => by
-      simp only [Finsupp.add_apply, div_apply, Finsupp.single_apply]
+      simp only [Finsupp.add_apply, ProperCurveFF.div_apply, Finsupp.single_apply]
       by_cases hQ' : P = Q'
       · subst hQ'; rw [if_pos rfl, hgP]; omega
       · rw [if_neg hQ', add_zero]
@@ -1593,7 +1593,7 @@ private theorem const_of_mem_lin_single [CharZero k] (hg : 1 ≤ C.genus) (P : P
     rw [deg_add, C.deg_div_eq_zero, deg_single] at hle
     have hs : (Finsupp.single P (1 : ℤ)) Q = 0 := by
       simp [Finsupp.single_apply, Ne.symm hQP]
-    simp only [Finsupp.add_apply, div_apply, hs, add_zero] at hle
+    simp only [Finsupp.add_apply, ProperCurveFF.div_apply, hs, add_zero] at hle
     have hgQ : C.ord Q g = 1 := by omega
     have hDg := C.ord_der_of_ne_zero hg0 (by rw [hgQ]; omega)
     have hDfg : C.der f = C.der g := by
@@ -1601,7 +1601,7 @@ private theorem const_of_mem_lin_single [CharZero k] (hg : 1 ≤ C.genus) (P : P
     rw [hDfg, hDg.2, hgQ]; ring
   have hdiv : C.div (C.der f) hDP.1 = -C.canon - Finsupp.single P 2 := by
     ext Q
-    simp only [div_apply, Finsupp.sub_apply, Finsupp.neg_apply, Finsupp.single_apply]
+    simp only [ProperCurveFF.div_apply, Finsupp.sub_apply, Finsupp.neg_apply, Finsupp.single_apply]
     by_cases hQP : P = Q
     · subst hQP; rw [if_pos rfl, hDP.2, hP]; ring
     · rw [if_neg hQP, hDQ Q (Ne.symm hQP)]; ring
@@ -1791,7 +1791,7 @@ private theorem twoPoint_action [CharZero k] (hg : C.genus = 0) {P₁ P₂ : Pt}
   have hu0 : u ≠ 0 := div_ne_zero hD0 hf'0
   have hu : ∀ Q, C.ord Q u + C.canon Q + Bd Q = 0 := by
     have hge : ∀ Q, 0 ≤ (C.div u hu0 + C.canon + Bd) Q := fun Q => by
-      simp only [Finsupp.add_apply, div_apply, hBd]
+      simp only [Finsupp.add_apply, ProperCurveFF.div_apply, hBd]
       simp only [u]; rw [C.ord_div Q hD0 hf'0]
       by_cases h1 : Q = P₁
       · subst h1; rw [if_pos (Or.inl rfl), hD1.2, hf1]; omega
@@ -2263,8 +2263,8 @@ private theorem finrank_adjoin_le_two {O O' : Pt} (hOO' : O ≠ O') {x : K} (hO 
       have h3 : q y * p y = 0 := by
         by_contra hne; exact (C.ord_aeval hO hne).1 h2
       have h4 : q y = 0 := (mul_eq_zero.mp h3).resolve_right (hp0 y)
-      have h5 := congrArg (fun r => Polynomial.coeff r (j : ℕ)) h4
-      simp only [q, Polynomial.finset_sum_coeff, Polynomial.coeff_C_mul_X_pow,
+      have h5 := congrArg (fun r : k[X] => r.coeff (j : ℕ)) h4
+      simp only [q, Polynomial.finsetSum_coeff, Polynomial.coeff_C_mul_X_pow,
         Polynomial.coeff_zero] at h5
       rw [Finset.sum_eq_single j (fun j' _ hj' => by
         rw [if_neg]; intro h; exact hj' (Fin.ext h.symm)) (by simp)] at h5

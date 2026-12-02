@@ -504,7 +504,7 @@ theorem mem_support_of_mem_blowUpTransformFamily_inl {Λ : Type*} {D : Λ → Y.
     (h : x' ∈ (blowUpTransformFamily D Z (Sum.inl l)).support) :
     blowUpToBase Z x' ∈ (D l).support := by
   rw [← SetLike.mem_coe, coe_support_blowUpTransformFamily_inl] at h
-  exact closure_minimal (fun _ h => h.1)
+  exact closure_minimal (Set.preimage_mono Set.sdiff_subset)
     ((D l).support.isClosed.preimage (blowUpToBase Z).continuous) h
 
 /-- A point off the centre does not lie on the exceptional divisor. -/
@@ -569,7 +569,8 @@ theorem exists_coordinates_blowUpTransformFamily_of_notMem {k : Type u} [Field k
         (span_singleton_isPrime_of_isRegularSystemOfParameters hw _) fun p =>
           ⟨fun hp => ?_, fun hp => ?_⟩
       · exact (fromSpecStalk_mem_support_iff_stalkMap_mem π x' (D l) (hc ⟨l, hl⟩) p).1
-          (closure_minimal (fun _ h => h.1) ((D l).support.isClosed.preimage π.continuous) hp)
+          (closure_minimal (Set.preimage_mono Set.sdiff_subset)
+            ((D l).support.isClosed.preimage π.continuous) hp)
       · refine subset_closure ⟨(fromSpecStalk_mem_support_iff_stalkMap_mem π x' (D l)
           (hc ⟨l, hl⟩) p).2 hp, fun hZ' => ?_⟩
         exact (Scheme.range_fromSpecStalk.subset ⟨p, rfl⟩ :

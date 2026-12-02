@@ -228,10 +228,11 @@ private theorem compHom_eq_id_of_isInverse {X W : Scheme.{0}} [IsReduced X] [IsR
     h.compHom p = Scheme.Hom.toRationalMap (𝟙 X) := by
   obtain ⟨e, he1, he2⟩ := id hinv
   have hs : e.source.ι ≫ p = e.iso.hom ≫ e.target.ι :=
-    ((Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)).mp
-      (Scheme.PartialMap.toRationalMap_eq_iff.mp he1)).symm
+    ((Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (W ↘ ⊤_ Scheme) (X ↘ ⊤_ Scheme)
+      (Limits.terminal.hom_ext _ _)).mp (Scheme.PartialMap.toRationalMap_eq_iff.mp he1)).symm
   rw [← he2, ← Scheme.RationalMap.compHom_toRationalMap, Scheme.PartialMap.toRationalMap_eq_iff,
-    Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)]
+    Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (X ↘ ⊤_ Scheme) (X ↘ ⊤_ Scheme)
+      (Limits.terminal.hom_ext _ _)]
   change e.iso.inv ≫ e.source.ι ≫ p = e.target.ι ≫ 𝟙 X
   rw [hs, Iso.inv_hom_id_assoc, Category.comp_id]
 
@@ -777,13 +778,14 @@ private theorem comp_eq_comp_of_isInverse {X Y W S : Scheme.{0}} [IsReduced W] [
     (hhq : h.compHom q = φ) : p ≫ g = q ≫ πY := by
   obtain ⟨e, he1, he2⟩ := id hinv
   have hs : e.source.ι ≫ p = e.iso.hom ≫ e.target.ι :=
-    ((Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)).mp
-      (Scheme.PartialMap.toRationalMap_eq_iff.mp he1)).symm
+    ((Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (W ↘ ⊤_ Scheme) (X ↘ ⊤_ Scheme)
+      (Limits.terminal.hom_ext _ _)).mp (Scheme.PartialMap.toRationalMap_eq_iff.mp he1)).symm
   have h1 : ((e.symm.toPartialMap.compHom q).compHom πY).toRationalMap = g.toRationalMap := by
     rw [Scheme.RationalMap.compHom_toRationalMap, Scheme.RationalMap.compHom_toRationalMap]
     change (e.symm.toRationalMap.compHom q).compHom πY = _
     rwa [he2, hhq]
-  have h2 := (Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)).mp
+  have h2 := (Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (X ↘ ⊤_ Scheme)
+    (S ↘ ⊤_ Scheme) (Limits.terminal.hom_ext _ _)).mp
     (Scheme.PartialMap.toRationalMap_eq_iff.mp h1)
   change (e.iso.inv ≫ e.source.ι) ≫ q ≫ πY = e.target.ι ≫ g at h2
   have : IsDominant e.source.ι := Opens.isDominant_ι e.dense_source

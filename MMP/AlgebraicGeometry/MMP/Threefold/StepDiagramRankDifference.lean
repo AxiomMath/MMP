@@ -196,7 +196,7 @@ section Topo
 variable {W S : Scheme.{0}} [W.Over (Spec (.of ℂ))] [S.Over (Spec (.of ℂ))]
 
 /-- The `ℂ`-points of `S` lying over an open `V`, as an open subset of `S(ℂ)`. -/
-private def pointsOverOpens (V : S.Opens) :
+private noncomputable def pointsOverOpens (V : S.Opens) :
     TopologicalSpace.Opens (TopCat.of (UnderlyingSpace ℂ S)) :=
   ⟨UnderlyingSpace.pointsOver (V : Set S), by
     have := UnderlyingSpace.isOpen_setOf_le_preimage (K := ℂ) (X := S) V
@@ -796,7 +796,7 @@ private lemma exists_mem_eq_of_mem_support_sum_single {ι α : Type*} {p : ι �
   by_contra hcon
   push Not at hcon
   apply Finsupp.mem_support_iff.mp ha
-  rw [Finsupp.finset_sum_apply]
+  rw [Finsupp.finsetSum_apply]
   refine Finset.sum_eq_zero fun x hx => ?_
   rw [Finsupp.smul_apply, Finsupp.single_eq_of_ne (hcon x hx).symm, smul_zero]
 
@@ -805,7 +805,7 @@ is `g_i`, for `p` injective and `i ∈ s`. -/
 private lemma mapDomain_sum_single_apply {ι α β : Type*} {p : ι → α} (hp : Function.Injective p)
     {f : α → β} (hf : Function.Injective f) (s : Finset ι) (g : ι → ℚ) {i : ι} (hi : i ∈ s) :
     Finsupp.mapDomain f (∑ x ∈ s, g x • Finsupp.single (p x) (1 : ℚ)) (f (p i)) = g i := by
-  rw [Finsupp.mapDomain_apply_of_injective hf, Finsupp.finset_sum_apply, Finset.sum_eq_single i]
+  rw [Finsupp.mapDomain_apply_of_injective hf, Finsupp.finsetSum_apply, Finset.sum_eq_single i]
   · simp
   · intro x _ hx
     rw [Finsupp.smul_apply, Finsupp.single_eq_of_ne (fun h => hx (hp h.symm)), smul_zero]

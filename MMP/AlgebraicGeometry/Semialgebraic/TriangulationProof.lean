@@ -826,7 +826,7 @@ theorem exists_isOpen_contractibleSpace_inter {σ : Type} [Fintype σ] {V : Set 
     ∃ W : Set (σ → ℝ), IsOpen W ∧ x ∈ W ∧ W ∩ V ⊆ U ∧ ContractibleSpace (W ∩ V : Set _) := by
   classical
   set q : (σ → ℝ) → ℝ := fun y ↦ ∑ i, (y i - x i) ^ 2
-  have hqc : Continuous q := continuous_finset_sum _ fun i _ ↦
+  have hqc : Continuous q := continuous_finsetSum _ fun i _ ↦
     ((continuous_apply i).sub continuous_const).pow 2
   have hqx : q x = 0 := by simp [q]
   have hball : ∀ ρ : ℝ, 0 ≤ ρ → {y | q y ≤ ρ ^ 2} ⊆ Metric.closedBall x ρ := fun _ hρ _ hy ↦

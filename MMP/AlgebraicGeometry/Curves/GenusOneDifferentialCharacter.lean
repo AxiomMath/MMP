@@ -1403,14 +1403,13 @@ private theorem exists_ρ [IsAlgClosed K] [IsCurve K f] [Smooth f] [IsProper f] 
     (hover : eW.hom ≫ projectionOf W = f) :
     ∃ ρ : C ⟶ C, ρ ≫ f = f ∧ ιV W eW x0 ≫ ρ = μ W eW x0 y0 h0 := by
   haveI := isOpenImmersion_ιV W eW x0
-  letI : C.Over (Spec (.of K)) := ⟨f⟩
   let V := (ιV W eW x0).opensRange
   have hVne : (V : Set C).Nonempty := by
     obtain ⟨z⟩ : Nonempty (Spec (.of (LB W x0))) := inferInstance
     exact ⟨_, z, rfl⟩
   have hVd : Dense (V : Set C) := V.isOpen.dense hVne
   let μP : C.PartialMap C := ⟨V, hVd, (ιV W eW x0).isoOpensRange.inv ≫ μ W eW x0 y0 h0⟩
-  have hμP : μP.IsOver (Spec (.of K)) := by
+  have hμP : μP.IsOver f f := by
     constructor
     show ((ιV W eW x0).isoOpensRange.inv ≫ μ W eW x0 y0 h0) ≫ f = V.ι ≫ f
     rw [Category.assoc, μ_f f W eW x0 y0 h0 hover, Iso.inv_comp_eq, ← Category.assoc,
@@ -1421,14 +1420,12 @@ private theorem exists_ρ [IsAlgClosed K] [IsCurve K f] [Smooth f] [IsProper f] 
   haveI : IsNormal (Spec (.of K)) := isNormal_spec_of_isIntegrallyClosed K
   haveI : IsNormal (Over.mk f).left := isNormal_of_smooth f
   obtain ⟨ρo, hρo⟩ := (toRationalMap_bijective K (Over.mk f) (Over.mk f)).2
-    ⟨μP.toRationalMap, inferInstance⟩
+    ⟨μP.toRationalMap, Scheme.RationalMap.isOver_toRationalMap μP f f⟩
   refine ⟨ρo.left, Over.w ρo, ?_⟩
   have h1 : ρo.left.toRationalMap = μP.toRationalMap := congrArg Subtype.val hρo
   have h2 : μP.equiv ρo.left.toPartialMap :=
     Scheme.PartialMap.toRationalMap_eq_iff.1 h1.symm
-  haveI : ρo.left.IsOver (Spec (.of K)) := ⟨Over.w ρo⟩
-  haveI : IsSeparated (C ↘ Spec (.of K)) := (inferInstance : IsSeparated f)
-  rw [Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := Spec (.of K))] at h2
+  rw [Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated f f (Over.w ρo)] at h2
   rw [← (ιV W eW x0).isoOpensRange_hom_ι, Category.assoc]
   change _ ≫ V.ι ≫ ρo.left = _
   rw [← h2]

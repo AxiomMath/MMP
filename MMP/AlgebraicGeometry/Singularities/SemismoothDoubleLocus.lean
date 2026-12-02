@@ -1947,9 +1947,9 @@ private theorem exists_stalkFunctor_map_eq (sU : U ⟶ Spec (.of k)) {n : ℕ} (
     exact ⟨e₀.toRingEquiv⟩
   set u := E.symm (Ideal.Quotient.mk _ (MvPowerSeries.X 0)) with hu
   set v := E.symm (Ideal.Quotient.mk _ (MvPowerSeries.X 1)) with hv
-  have hquot : ∀ i : Fin (m + 1 + 1), Ideal.span {(Ideal.Quotient.mk
-      (Ideal.span {(MvPowerSeries.X 0 * MvPowerSeries.X 1 :
-        MvPowerSeries (Fin (m + 1 + 1)) k)}) (MvPowerSeries.X i))} =
+  have hquot : ∀ i : Fin (m + 1 + 1), Ideal.span
+      {Ideal.Quotient.mk (Ideal.span {(MvPowerSeries.X 0 * MvPowerSeries.X 1 :
+        MvPowerSeries (Fin (m + 1 + 1)) k)}) (MvPowerSeries.X i)} =
       (Ideal.span {E.symm (Ideal.Quotient.mk _ (MvPowerSeries.X i))}).map E := fun i => by
     rw [Ideal.map_span, Set.image_singleton, RingEquiv.apply_symm_apply]
   obtain ⟨hD0, hI0⟩ := isDomain_and_isIntegrallyClosed_quotient_dnc (k := k) (m := m) 0

@@ -292,7 +292,7 @@ private theorem continuous_coeff_of_isRCartierPullback {X Y : Scheme.{u}} [IsLoc
     rw [eq_add_sum_of_isRCartierPullback f b D P hP δ t]
     simp only [DivisorWithCoeffs.coeff_add, hsum, DivisorWithCoeffs.coeff_smul, smul_eq_mul]
   rw [heq]
-  refine (continuous_const.add (continuous_finset_sum _ fun i _ => Continuous.mul ?_
+  refine (continuous_const.add (continuous_finsetSum _ fun i _ => Continuous.mul ?_
     continuous_const)).continuousAt
   exact (continuous_apply i).comp ((b.equivFun.toLinearMap.continuous_of_finiteDimensional).comp
     (continuous_id.vsub continuous_const))
@@ -581,7 +581,7 @@ private lemma monomialValuation_eq_coe_iff {R : Type*} [CommRing R] (x t : R) (j
     Ideal.subset_span ⟨0, 0, Nat.zero_le _, by simp⟩
   have h0 : f ∈ MMP.Resolution.monomialIdeal t x j 0 := by
     rw [Ideal.eq_top_of_isUnit_mem _ h1 isUnit_one]; trivial
-  exact (isGreatest_iff_iSup_eq ⟨0, h0⟩).symm
+  exact (isGreatest_iff_iSup_eq (s := {n | f ∈ MMP.Resolution.monomialIdeal t x j n}) ⟨0, h0⟩).symm
 
 /-- A point whose local ring has a regular system of parameters of length two is the generic
 point of a closed subset of codimension two. -/
@@ -684,8 +684,9 @@ private lemma isMonomialValuationOfWeight_pair_iff {k : Type u} [Field k]
       S ⊆ ⋂ E ∈ ({SU, LU} : Finset _), E.support) (Z : Set W) := by
     simpa only [Finset.set_biInter_insert, Finset.set_biInter_singleton] using hZmax
   have hst : ∀ E : ({SU, LU} : Finset _), IdealSheafData.stalk E.1.idealSheaf
-      Z.isIrreducible.genericPoint = Ideal.span {(W.presheaf.germ ⊤ Z.isIrreducible.genericPoint
-        trivial (if E.1 = SU then xU else tU))} := by
+      Z.isIrreducible.genericPoint = Ideal.span
+        {W.presheaf.germ ⊤ Z.isIrreducible.genericPoint trivial
+          (if E.val = SU then xU else tU)} := by
     rintro ⟨E, hE⟩
     simp only [Finset.mem_insert, Finset.mem_singleton] at hE
     rcases hE with rfl | rfl
@@ -1114,7 +1115,7 @@ private theorem exists_isOpen_inter_subset_closure {T : Type*} [TopologicalSpace
     ∃ W : Set T, IsOpen W ∧ x ∈ W ∧ W ∩ D ⊆ closure {x} := by
   obtain ⟨hfin, hcov⟩ := MMP.Resolution.Aux.finite_and_cover_componentsOf hD
   set C := {W ∈ MMP.Resolution.componentsOf D | x ∉ W}
-  have hcl : IsClosed (⋃₀ C) := (hfin.subset fun W hW => hW.1).isClosed_sUnion
+  have hcl : IsClosed (⋃₀ C) := (hfin.sep _).isClosed_sUnion
     fun W hW => MMP.Resolution.Aux.isClosed_of_mem_componentsOf hD hW.1
   refine ⟨(⋃₀ C)ᶜ, hcl.isOpen_compl, fun ⟨W, hW, hxW⟩ => hW.2 hxW, ?_⟩
   rintro y ⟨hyC, hyD⟩

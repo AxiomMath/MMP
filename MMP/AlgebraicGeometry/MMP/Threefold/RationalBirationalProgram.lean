@@ -808,14 +808,15 @@ private theorem eq_of_comp_eq_of_isIso_morphismRestrict {T Y Z : Scheme.{u}} [Is
 private theorem hom_comp_eq_of_compHom_eq {X X' Z : Scheme.{u}} [IsReduced X]
     [IsSeparated (Z ↘ ⊤_ Scheme)] (f : X ⟶ Z) (fp : X' ⟶ Z) (g : X.PartialMap X')
     (h : g.toRationalMap.compHom fp = f.toRationalMap) : g.hom ≫ fp = g.domain.ι ≫ f :=
-  (Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)).mp
+  (Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (X ↘ ⊤_ Scheme) (Z ↘ ⊤_ Scheme)
+    (Limits.terminal.hom_ext _ _)).mp
     (Scheme.PartialMap.toRationalMap_eq_iff.mp (by
       rw [Scheme.RationalMap.compHom_toRationalMap]; exact h))
 
 /-- The generic point of an irreducible scheme lies in every nonempty open subset. -/
 private theorem genericPoint_mem {X : Scheme.{u}} [IrreducibleSpace X] (U : X.Opens)
     (hU : (U : Set X).Nonempty) : genericPoint X ∈ U :=
-  ((genericPoint_spec X).mem_open_set_iff U.2).mpr (by simpa using hU)
+  ((genericPoint_spec X).mem_open_set_iff U.is_open').mpr (by rwa [Set.univ_inter])
 
 /-- **The birational map between two models over `Z`.** Let `p : W ⟶ Z` and `q : Y ⟶ Z` be
 proper birational morphisms from normal varieties onto a normal variety. There is a birational
@@ -880,7 +881,8 @@ private theorem exists_isBirational_isOver_of_valuation_eq {W Y Z : Scheme.{0}}
     change e₀.toRationalMap.compHom q = p.toPartialMap.toRationalMap
     rw [Scheme.PartialIso.toRationalMap, ← Scheme.RationalMap.compHom_toRationalMap]
     refine Scheme.PartialMap.toRationalMap_eq_iff.mpr
-      ((Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)).mpr ?_)
+      ((Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (W ↘ ⊤_ Scheme) (Z ↘ ⊤_ Scheme)
+        (Limits.terminal.hom_ext _ _)).mpr ?_)
     change (e₀.iso.hom ≫ e₀.target.ι) ≫ q = e₀.source.ι ≫ p
     rw [Category.assoc, he₀]
   refine ⟨e₀.toRationalMap, ⟨e₀, rfl⟩, hover, fun D Q hv => ?_⟩

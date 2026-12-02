@@ -2,9 +2,11 @@ module
 
 public import StacksFrontier.AlgebraicGeometry.RestrictScalarsColimits.Basic
 public import MMP.Algebra.Category.ModuleCat.Sheaf.RelLocallyExact
+public import Mathlib.Algebra.Category.Grp.FilteredColimits
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Abelian
 public import Mathlib.Algebra.Homology.HomologicalComplexAbelian
 public import Mathlib.Algebra.Homology.HomologySequence
+public import Mathlib.Algebra.Homology.ShortComplex.Ab
 public import Mathlib.Algebra.Homology.QuasiIso
 public import Mathlib.CategoryTheory.Sites.LocalSite
 public import Mathlib.Topology.Sheaves.Abelian

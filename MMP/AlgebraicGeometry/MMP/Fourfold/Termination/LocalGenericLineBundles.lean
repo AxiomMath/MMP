@@ -330,13 +330,13 @@ private def famToRes (π : Yt ⟶ Y) (φ : T' ⟶ (To : Scheme.{0})) (V : Opens 
     preimageSpace (analyticMap (famMap π φ) (sY := φ ≫ To.ι ≫ curveι T ≫ sY) rfl)
       (coverOpen φ V) ⟶ preimageSpace (resolutionAnalyticMap sY π) V :=
   TopCat.ofHom ⟨fun x => ⟨famToResolution π φ x.1, famToResolution_mem π φ V x⟩,
-    ((famToResolution π φ).hom.continuous.comp continuous_subtype_val).subtype_mk _⟩
+    ((famToResolution π φ).hom.continuous.comp continuous_subtypeVal).subtype_mk _⟩
 
 /-- The inclusion `f'⁻¹(O) ⟶ 𝓕'(ℂ)`. -/
 private def famIncl (π : Yt ⟶ Y) (φ : T' ⟶ (To : Scheme.{0})) (V : Opens (analyticSpace sY)) :
     preimageSpace (analyticMap (famMap π φ) (sY := φ ≫ To.ι ≫ curveι T ≫ sY) rfl)
       (coverOpen φ V) ⟶ analyticSpace (famMap π φ ≫ φ ≫ To.ι ≫ curveι T ≫ sY) :=
-  TopCat.ofHom ⟨Subtype.val, continuous_subtype_val⟩
+  TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩
 
 /-- **Local flatness of the sheet classes.** Near every point `u₀ ∈ T'(ℂ)` the classes of the
 restrictions of `𝓛'` to the sheets are the restrictions of one class on a neighbourhood of the
@@ -729,7 +729,7 @@ private theorem exists_mem_inter_of_avoidanceChart {X : Type*} [TopologicalSpace
     (hS : ∀ w : W, (w : X) ∈ S ↔ (e w : EuclideanSpace ℂ (Fin n)) ∉ C.excludedSet)
     {x : X} (hx : x ∈ W) {O : Set X} (hO : IsOpen O) (hxO : x ∈ O) : ∃ s ∈ S, s ∈ O := by
   set g : C.ball → X := fun y => (e.symm y : X)
-  have hg : Continuous g := continuous_subtype_val.comp e.symm.continuous
+  have hg : Continuous g := continuous_subtypeVal.comp e.symm.continuous
   set y0 := e ⟨x, hx⟩
   have hgy0 : g y0 = x := by simp [g, y0]
   obtain ⟨t, ht, hte⟩ := isOpen_induced_iff.1 (hO.preimage hg)

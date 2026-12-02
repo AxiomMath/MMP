@@ -88,7 +88,7 @@ private theorem natDegree_aeval_one_X_le {F : MvPolynomial (Fin 2) κ} {m : ℕ}
     (MvPolynomial.aeval ![(1 : κ[X]), Polynomial.X] F).natDegree ≤ m := by
   rw [natDegree_le_iff_coeff_eq_zero]
   intro j hj
-  rw [aeval_eq_sum, finset_sum_coeff]
+  rw [aeval_eq_sum, finsetSum_coeff]
   refine Finset.sum_eq_zero fun d hd => ?_
   have h := add_eq_of_mem_support hF hd
   simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one, one_pow,
@@ -110,7 +110,7 @@ private theorem aeval_one_X_ne_zero {K : Type*} [CommRing K] {F : MvPolynomial (
   rw [F.as_sum, map_sum] at h
   simp only [MvPolynomial.aeval_monomial, Polynomial.algebraMap_eq, hprod] at h
   have h2 := congrArg (fun P : K[X] => P.coeff (d 1)) h
-  simp only [finset_sum_coeff, coeff_C_mul_X_pow, coeff_zero] at h2
+  simp only [finsetSum_coeff, coeff_C_mul_X_pow, coeff_zero] at h2
   rw [Finset.sum_eq_single d] at h2
   · simpa using h2
   · intro v hv hvd
@@ -1286,8 +1286,9 @@ private theorem bijective_and_length_eq {S : Scheme.{u}} [IsNoetherian S] {p : S
       (fun r hr => Ideal.subset_span ⟨⟨r, hr⟩, rfl⟩) _ hpV
     have hqW : q ∈ (blowUpChartOpen I ⟨V, hV⟩ a).1 := ⟨w, trivial, hw⟩
     have hEst : IdealSheafData.stalk (exceptionalIdeal I) q =
-        Ideal.span {(((blowUp I).presheaf.germ _ _ hqW).hom
-          ((blowUpChartMap I ⟨V, hV⟩ a).hom (a : Γ(S, V))))} := by
+        Ideal.span
+          {((blowUp I).presheaf.germ _ _ hqW).hom
+            ((blowUpChartMap I ⟨V, hV⟩ a).hom (a : Γ(S, V)))} := by
       rw [IdealSheafData.stalk_eq_map_germ _ _ _ hqW, ideal_exceptionalIdeal_blowUpChartOpen,
         Ideal.map_span, Set.image_singleton]
     have he : ((blowUp I).presheaf.germ _ _ hqW).hom

@@ -1229,8 +1229,7 @@ private theorem solution
         fun j' => by by_cases h : j' = j <;> simp [h, hs], ?_⟩
       simp only [ite_smul, zero_smul, Finset.sum_ite_eq', Finset.mem_univ, if_true, zero_add,
         add_zero]
-      rw [Finset.sum_eq_single j (fun j' _ h => by simp [h])
-        (fun h => absurd (Finset.mem_univ j) h), if_pos rfl]
+      rfl
     · have : ∃ u ∈ R', u ≠ 0 ∧ 0 ≤ ψ u := by
         by_contra hcon
         refine hR'𝓕 ⟨hR', fun u hu hu0 => ?_⟩

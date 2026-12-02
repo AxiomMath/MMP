@@ -637,7 +637,8 @@ public theorem QDivisor.IsRelativelyBig.exists_isKltPair_add_pullback_sub_isAmpl
   have hres := fun Γ (hΓ : G ≤ Γ) => isEffective_add_smul_sub_smul (H := H) hε0 hε1 hG₀ hEe hΓ
   refine ⟨ε • H, ε • (H + E - G), ?_, isEffective_smul hHe hε0,
     ⟨ε * c, T₀, T₀', w, hT, hw, qLinearlyEquivalent_inv_smul_sub hN hlin⟩,
-    fun Γ hΓ => hres _ (convexHull_min hVG (convex_Ici G) hΓ), fun Γ hΓ => ?_⟩
+    fun Γ hΓ => hres _ (Set.mem_Ici.mp (convexHull_min (s := (V : Set (QDivisor Y)))
+      (t := Set.Ici G) hVG (convex_Ici G) hΓ)), fun Γ hΓ => ?_⟩
   · obtain ⟨m, hm, D, hD, hDc, hDa⟩ := hHa
     refine ⟨m * N, Nat.mul_pos hm hN, D, ?_, hDc, hDa⟩
     rw [hD, smul_smul, hεdef]

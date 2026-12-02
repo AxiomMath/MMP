@@ -185,7 +185,7 @@ private theorem scheme_ord_algebraMap {X : Scheme.{0}} [IsIntegral X] [IsLocally
     rwa [Ne, IsFractionRing.to_map_eq_zero_iff]
   rw [Scheme.ord_eq_iff hz hne]
   unfold Scheme.ordHom
-  rw [Ring.ordFrac_eq_ord _ ha]
+  rw [Ring.ordFrac_eq_ord _]
   have hnzd : a ∈ nonZeroDivisors _ := mem_nonZeroDivisors_of_ne_zero ha
   exact Ring.ordMonoidWithZeroHom_eq_coe (R := X.presheaf.stalk z) hnzd
     (ENat.natCast_toNat (Ring.ord_ne_top hnzd)).symm
@@ -695,7 +695,9 @@ private theorem apply_hom_eq_of_compHom_eq {X Y W : Scheme.{0}} [IsReduced X]
   have h1 : (g'.compHom fp).equiv f.toPartialMap := by
     rw [← Scheme.PartialMap.toRationalMap_eq_iff, Scheme.RationalMap.compHom_toRationalMap, hg',
       h]
-  have h2 := (Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)).mp h1
+  have h2 := (Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated
+      (X ↘ ⊤_ Scheme) (W ↘ ⊤_ Scheme)
+    (Limits.terminal.hom_ext _ _)).mp h1
   have h3 := congrArg (fun φ => φ.base x) h2
   simp only [Scheme.PartialMap.compHom] at h3
   exact h3
@@ -940,8 +942,9 @@ private theorem eq_of_fromSpecStalk_genericPoint_comp_eq {W Z : Scheme.{0}} [IsI
   have hr : a.toRationalMap = b.toRationalMap := by
     apply Scheme.RationalMap.eq_of_fromFunctionField_eq
     rw [MMP.Flips.RationalMap.fromFunctionField_hom, MMP.Flips.RationalMap.fromFunctionField_hom, h]
-  have e := (Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)
-    (f := a.toPartialMap) (g := b)).mp (Scheme.PartialMap.toRationalMap_eq_iff.mp hr)
+  have e := (Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (W ↘ ⊤_ Scheme) (Z ↘ ⊤_ Scheme)
+    (f := a.toPartialMap) (g := b) (Limits.terminal.hom_ext _ _)).mp
+      (Scheme.PartialMap.toRationalMap_eq_iff.mp hr)
   have e' : W.topIso.hom ≫ a = W.topIso.hom ≫ b := by
     refine e.trans ?_
     rw [Scheme.topIso_hom]

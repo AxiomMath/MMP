@@ -190,8 +190,7 @@ private theorem ker_map_int_le_span [Algebra k A] :
   intro x hx
   obtain ⟨y, rfl⟩ := (KaehlerDifferential.exact_mapBaseChange_map ℤ k A x).mp hx
   clear hx
-  induction y using TensorProduct.induction_on with
-  | zero => simp
+  induction y using TensorProduct.inductionOn with
   | tmul a w =>
     rw [mapBaseChange_tmul]
     refine Submodule.smul_mem _ _ ?_
@@ -1661,7 +1660,8 @@ private theorem comp_eq_of_toRationalMap_eq {A X Y : Scheme.{u}} [IsIntegral A] 
       Scheme.RationalMap.fromFunctionField_toRationalMap,
       specMap_functionFieldMap_fromFunctionField a g p hcomm,
       MMP.Flips.RationalMap.fromFunctionField_hom]
-  exact ((Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)).mp
+  exact ((Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (A ↘ ⊤_ Scheme)
+    (Y ↘ ⊤_ Scheme) (Limits.terminal.hom_ext _ _)).mp
     (Scheme.PartialMap.toRationalMap_eq_iff.mp h1)).symm
 
 /-- If `p = g ∘ a` on `a⁻¹(dom g)`, then `p(z) = g(a(z))` for every `z` with `a(z) ∈ dom g`. -/
@@ -1839,8 +1839,8 @@ private theorem hom_eq_of_fromSpecStalkOfMem_eq {W Y : Scheme.{u}} [IsIntegral W
   let P₁ : W.PartialMap Y := ⟨U, hd, f⟩
   let P₂ : W.PartialMap Y := ⟨U, hd, g⟩
   have heqv : P₁.equiv P₂ := Scheme.PartialMap.equiv_of_fromSpecStalkOfMem_eq P₁ P₂ hU hU H
-  have := (Scheme.PartialMap.equiv_iff_of_isSeparated_of_le (S := ⊤_ Scheme) (f := P₁) (g := P₂)
-    hd le_rfl le_rfl).mp heqv
+  have := (Scheme.PartialMap.equiv_iff_of_isSeparated_of_le (W ↘ ⊤_ Scheme) (Y ↘ ⊤_ Scheme)
+    (f := P₁) (g := P₂) hd le_rfl le_rfl).mp heqv
   rwa [Scheme.PartialMap.restrict_id_hom, Scheme.PartialMap.restrict_id_hom] at this
 
 /-- **A morphism agreeing with a rational map at the generic point agrees with each of its
@@ -2087,7 +2087,7 @@ private theorem isDiscrepancy_le_of_not_isExceptional {k : Type u} [Field k] [Pe
       rw [hG]
       change (Mori.RationalMap.transformDivisor φ D_X + ∑ F ∈ Fs, Finsupp.single F (c F)) Q' =
         D_X Q
-      rw [Finsupp.add_apply, Finsupp.finset_sum_apply,
+      rw [Finsupp.add_apply, Finsupp.finsetSum_apply,
         Finset.sum_eq_zero fun F hF =>
           Finsupp.single_eq_of_ne' fun h : F = Q' => hQ'Fs (h ▸ hF),
         add_zero]

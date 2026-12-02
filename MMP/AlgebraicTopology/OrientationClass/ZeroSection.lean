@@ -108,19 +108,18 @@ omit [FiniteDimensional ℂ F] in
 /-- The induced bundle map `π|_{0_E}^* E → E` is an imbedding. -/
 lemma isEmbedding_lift_zeroSectionProj :
     IsEmbedding (Pullback.lift (E := E) (F := F) (zeroSectionProj F E)) := by
-  refine ⟨⟨?_⟩, injective_lift_zeroSectionProj F E⟩
-  rw [Pullback.TotalSpace.topologicalSpace, pullbackTopology_def]
-  refine le_antisymm inf_le_right (le_inf ?_ le_rfl)
+  refine ⟨?_, injective_lift_zeroSectionProj F E⟩
   let g : TotalSpace F E → range (zeroSection F E) :=
     fun p ↦ ⟨zeroSection F E p.proj, p.proj, rfl⟩
   have hg : Continuous g := ((Trivialization.continuous_zeroSection ℂ (F := F) (E := E)).comp
     (FiberBundle.continuous_proj F E)).subtype_mk _
-  have hcomp : (TotalSpace.proj : TotalSpace F ((zeroSectionProj F E : _ → B) *ᵖ E) → _) =
-      g ∘ Pullback.lift (zeroSectionProj F E) := by
+  have hcomp : pullbackTotalSpaceEmbedding (F := F) (E := E) (zeroSectionProj F E : _ → B) =
+      (fun p ↦ (g p, p)) ∘ Pullback.lift (zeroSectionProj F E) := by
     funext ⟨y, v⟩
-    exact Subtype.ext (zeroSection_zeroSectionProj F E y).symm
-  rw [hcomp, ← induced_compose]
-  exact induced_mono (continuous_iff_le_induced.1 hg)
+    exact Prod.ext (Subtype.ext (zeroSection_zeroSectionProj F E y).symm) rfl
+  have h := inducing_pullbackTotalSpaceEmbedding F E (zeroSectionProj F E : _ → B)
+  rw [hcomp] at h
+  exact IsInducing.of_comp (Pullback.continuous_lift F E _) (hg.prodMk continuous_id) h
 
 omit [FiniteDimensional ℂ F] in
 /-- The induced bundle map `π|_{0_E}^* E ≅ E`, as a homeomorphism. -/

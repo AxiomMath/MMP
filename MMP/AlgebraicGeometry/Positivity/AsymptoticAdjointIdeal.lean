@@ -852,7 +852,7 @@ private theorem sum_smul_single_eq (s : Finset (MMP.Mori.PrimeDivisor X))
     ∑ P ∈ s, c P • Divisor.toRDivisor (Finsupp.single P 1 : Divisor X) = B := by
   classical
   refine Finsupp.ext fun Q => ?_
-  rw [Finsupp.finset_sum_apply]
+  rw [Finsupp.finsetSum_apply]
   simp only [Finsupp.smul_apply, smul_eq_mul]
   have h1 : ∀ P, (Divisor.toRDivisor (Finsupp.single P (1 : ℤ) : Divisor X)) Q =
       if P = Q then 1 else 0 := by
@@ -2522,7 +2522,7 @@ private theorem formallySmooth_stalk (x : X) [IsRegularLocalRing (X.presheaf.sta
   have := isScalarTower_section_stalk sX U x'
   have := hU'.isLocalization_stalk x'
   set q := (hU'.primeIdealOf x').asIdeal
-  have := Algebra.isSeparableExtension_of_perfectField ℂ q.ResidueField
+  have := Algebra.isTranscendentalSeparable_of_perfectField ℂ q.ResidueField
   have hs : Algebra.IsSmoothAt ℂ q :=
     (Algebra.isSmoothAt_iff_isRegularLocalRing q (X.presheaf.stalk x)).mpr inferInstance
   have : Algebra.EssFiniteType Γ(X, U) (X.presheaf.stalk x) := .of_isLocalization _ q.primeCompl
@@ -3388,10 +3388,7 @@ private theorem adjoin_eq_top_and_finrank_eq_of_adjoinRoot [CharZero K] [IsDomai
         have := hQ''.1
         by_contra hne
         have hlt : Q'' < Q.comap ψ0 := lt_of_le_of_ne hle fun h => hne (h ▸ le_rfl)
-        have := Ideal.IsIntegral.comap_lt_comap (R := R) hlt
-        simp only [Ideal.under_def] at this
-        rw [hQ'R] at this
-        exact not_lt_bot this
+        exact not_lt_bot ((Ideal.IsIntegral.under_lt_under (R := R) hlt).trans_eq hQ'R)
       obtain ⟨i, hi⟩ := hsurj _ hQ'min
       refine ⟨i, ?_⟩
       have h1 := (IsLocalization.orderIsoOfPrime (Algebra.algebraMapSubmonoid S
@@ -3633,7 +3630,7 @@ private theorem mem_of_isOpen_of_dense_of_maximal {Z : Type*} [TopologicalSpace 
   have hfin := TopologicalSpace.NoetherianSpace.finite_irreducibleComponents (α := Z)
   set O := (⋃ C' ∈ {C' ∈ irreducibleComponents Z | C' ≠ C}, C')ᶜ with hOdef
   have hOo : IsOpen O := by
-    refine (Set.Finite.isClosed_biUnion (hfin.subset fun C' hC' => hC'.1) fun C' hC' =>
+    refine (Set.Finite.isClosed_biUnion (hfin.subset (Set.sep_subset _ _)) fun C' hC' =>
       isClosed_of_mem_irreducibleComponents C' hC'.1).isOpen_compl
   have hwO : w ∈ O := by
     simp only [hOdef, Set.mem_compl_iff, Set.mem_iUnion, not_exists]

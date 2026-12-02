@@ -894,7 +894,7 @@ private theorem coeff_Θ_mem_Ico (J : FourfoldCrepantJunction sX B I) :
   have hsum : (∑ s : I, Finsupp.single (J.E s) (1 - a s) : QDivisor J.Y).coeff Γ =
       ∑ s : I, if J.E s = Γ then 1 - a s else 0 := by
     change (∑ s : I, Finsupp.single (J.E s) (1 - a s)) Γ = _
-    rw [Finsupp.finset_sum_apply]
+    rw [Finsupp.finsetSum_apply]
     exact Finset.sum_congr rfl fun s _ => Finsupp.single_apply
   rw [hΘ, DivisorWithCoeffs.coeff_add, hsum]
   by_cases hΓ : Γ ∈ Set.range J.E

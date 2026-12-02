@@ -215,9 +215,10 @@ private theorem point_mem_supp_of_isContractedBy
   have hpos : 0 < (-H).intersectionNumber ℂ sG C.ι C.dim_le hHnq := by
     rw [QDivisor.intersectionNumber_eq_of_smul ℂ sG C.ι C.dim_le (-H) hHnq hm L hLc hL]
     haveI := hLc.isInvertibleModule_divisorialSheaf
-    have := MMP.Threefold.Resolution.degreeOn_pos_of_isRelativelyAmple_of_isContractedBy
-      (u ≫ fm) _ hamp C hC
-    exact div_pos (Int.cast_pos.mpr this) (Nat.cast_pos.mpr hm)
+    have : 0 < L.degreeOn ℂ sG C.ι C.dim_le hLc :=
+      MMP.Threefold.Resolution.degreeOn_pos_of_isRelativelyAmple_of_isContractedBy
+        (u ≫ fm) _ hamp C hC
+    positivity
   have hq1 : ((-1 : ℚ) • H).IsQCartier := by rwa [neg_one_smul]
   have hneg := intersectionNumber_smul sG C.ι C.dim_le H hHq (-1) hq1
   rw [← intersectionNumber_congr sG C.ι C.dim_le hHnq hq1 (neg_one_smul ℚ H).symm] at hneg

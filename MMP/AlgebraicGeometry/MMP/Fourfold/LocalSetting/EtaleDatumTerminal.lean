@@ -152,8 +152,7 @@ private theorem span_range_kaehlerDifferential_map_eq_top [Algebra.FormallyUnram
   obtain ⟨y, hy⟩ := hsurj (KaehlerDifferential.D k A' x)
   rw [← hy]
   clear hy
-  induction y using TensorProduct.induction_on with
-  | zero => simp
+  induction y using TensorProduct.inductionOn with
   | tmul a ω =>
     rw [KaehlerDifferential.mapBaseChange_tmul]
     exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨ω, rfl⟩)
@@ -712,7 +711,8 @@ private theorem exists_isCanonicalDivisor {K : Type u} [Field K] [PerfectField K
   have hKS : KS.restrictOpen T = KT := by
     ext W
     rw [MMP.Mori.DivisorWithCoeffs.coeff_restrictOpen]
-    exact Finsupp.mapDomain_apply_of_injective (OpenWeilRestriction.primeDivisorMap_injective T.ι) KT W
+    exact Finsupp.mapDomain_apply_of_injective
+      (OpenWeilRestriction.primeDivisorMap_injective T.ι) KT W
   obtain ⟨e₀⟩ := nonempty_divisorialSheaf_restrictOpen_iso KS T
   set T' := MMP.Mori.smoothLocus (T.ι ≫ sS)
   obtain ⟨e₁⟩ := nonempty_restrict_relativeDifferentialForms_iso T'.ι

@@ -117,8 +117,9 @@ private theorem hom_eq_of_fromSpecStalkOfMem_eq {W Y : Scheme.{u}} [IsIntegral W
   have hd : Dense (U : Set W) := U.isOpen.dense ⟨_, hU⟩
   let P₁ : W.PartialMap Y := ⟨U, hd, f⟩
   let P₂ : W.PartialMap Y := ⟨U, hd, g⟩
-  have := (Scheme.PartialMap.equiv_iff_of_isSeparated_of_le (S := ⊤_ Scheme) (f := P₁) (g := P₂)
-    hd le_rfl le_rfl).mp (Scheme.PartialMap.equiv_of_fromSpecStalkOfMem_eq P₁ P₂ hU hU H)
+  have := (Scheme.PartialMap.equiv_iff_of_isSeparated_of_le (W ↘ ⊤_ Scheme) (Y ↘ ⊤_ Scheme)
+    (f := P₁) (g := P₂) hd le_rfl le_rfl).mp
+    (Scheme.PartialMap.equiv_of_fromSpecStalkOfMem_eq P₁ P₂ hU hU H)
   rwa [Scheme.PartialMap.restrict_id_hom, Scheme.PartialMap.restrict_id_hom] at this
 
 /-- If `θ` induces `φ` at the generic points and `ψ` is inverse to `φ`, then

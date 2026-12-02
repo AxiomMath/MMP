@@ -270,7 +270,7 @@ private theorem coeff_sum_single {X : Scheme.{u}} (s : Finset (Mori.PrimeDivisor
     (P : Mori.PrimeDivisor X) [Decidable (P ∈ s)] :
     (∑ E ∈ s, Finsupp.single E (1 : ℤ) : Divisor X).coeff P = if P ∈ s then 1 else 0 := by
   classical
-  simp [DivisorWithCoeffs.coeff_apply, Finsupp.finset_sum_apply, Finsupp.single_apply]
+  simp [DivisorWithCoeffs.coeff_apply, Finsupp.finsetSum_apply, Finsupp.single_apply]
 
 /-- The reduced divisor with components `s` has coefficients `0` and `1`. -/
 private theorem coeff_sum_single_eq_zero_or_eq_one {X : Scheme.{u}}

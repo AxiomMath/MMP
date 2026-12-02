@@ -64,8 +64,9 @@ theorem mem_support_hyperplane_iff (l : MvPolynomial.homogeneousSubmodule (Fin (
   have hideal : (Stacks.ProjectiveSpace.hyperplane l).ideal
       ⟨Proj.basicOpen _ (g : MvPolynomial (Fin (n + 1)) K),
         Proj.isAffineOpen_basicOpen _ _ g.2 Nat.one_pos⟩ =
-      Ideal.span {(Stacks.ProjectiveSpace.degreeOneChartFraction
-        (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) K) g.2 l.2)} :=
+      Ideal.span
+        {Stacks.ProjectiveSpace.degreeOneChartFraction
+          (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) K) g.property l.property} :=
     ProjectiveSpectrum.Proj.zeroScheme_degreeSection_ideal_basicOpen_of_degree_eq _ g.2
       Nat.one_pos 1 (by simp) l (by simp [l.2])
   rw [Scheme.IdealSheafData.mem_support_iff_of_mem

@@ -227,7 +227,7 @@ private theorem ncard_le_finsum_valuationWeight {T : StabilizedSmallKltTail}
             MMP.Intersection.IsCentre ℂ (C.modelStructure x) v Z ∧ 3 ≤ codimension Z), w v := by
   have hF := IsKltTerminalPair.finite_setOf_three_le_codimension_centre hproj hQ hdim hΘ
     (L := (C.modelBoundary x).support) subset_rfl
-  refine ncard_le_finsum_mem_of_one_le (hF.subset ?_) ?_ (hF.subset ?_) ?_
+  refine ncard_le_finsum_mem_of_one_le (S := Set.ofPred _) (hF.subset ?_) ?_ (hF.subset ?_) ?_
   · rintro v ⟨⟨Z, hZ, hcod, -⟩, a, ⟨n, E, -, hEv, hE⟩, ha2⟩
     exact ⟨(isExceptionalValuation_and_exists_isCentre_of_codimension_eq_three hZ hcod).1,
       ⟨a, ha2, n, E, hEv, hE⟩,

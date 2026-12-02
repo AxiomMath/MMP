@@ -285,8 +285,8 @@ then `x^t F` lies in the kernel of `P`, where `F = x^N Q - transport b N Q'`. -/
 private theorem map_X_pow_mul_eq_zero_of_coeffZ {R : Type*} [CommRing R]
     (P : MvPolynomial (Fin 2) K →+* R) (n t N b : ℕ)
     (hP : ∀ Q, P Q = 0 ↔ ∀ e ∈ Q.support, n + 1 ≤ e 1 ∧ t ≤ e 0) (Q Q' F : MvPolynomial (Fin 2) K)
-    (hcoeff : ∀ m p c : ℕ, (X 0 ^ m * F).coeff (Finsupp.single 0 (p + m) + Finsupp.single 1 c)
-      = coeffZ Q ((p : ℤ) - N) c - coeffZ Q' c ((b : ℤ) * c - ((p : ℤ) - N)))
+    (hcoeff : ∀ m p c : ℕ, (X 0 ^ m * F).coeff (Finsupp.single 0 (p + m) + Finsupp.single 1 c) =
+      coeffZ Q ((p : ℤ) - N) c - coeffZ Q' c ((b : ℤ) * c - ((p : ℤ) - N)))
     (h : ∀ a c : ℤ, c ≤ n → coeffZ Q a c = coeffZ Q' c (b * c - a)) :
     P (X 0 ^ t * F) = 0 := by
   rw [hP]
@@ -324,12 +324,14 @@ private theorem map_eq_map_iff_coeffZ {R R' W : Type*} [CommRing R] [CommRing R'
   have key : α (P Q) = β (P' Q') ↔ α (P F) = 0 := by
     rw [hF, map_sub, map_sub, map_mul, map_mul, map_pow, map_pow, ← hA, ← mul_sub,
       (hξ.pow N).mul_right_eq_zero, sub_eq_zero]
-  have hcoeff : ∀ (m p c : ℕ), (X 0 ^ m * F).coeff (Finsupp.single 0 (p + m) + Finsupp.single 1 c)
-      = coeffZ Q ((p : ℤ) - N) c - coeffZ Q' c ((b : ℤ) * c - ((p : ℤ) - N)) := by
+  have hcoeff : ∀ (m p c : ℕ),
+      (X 0 ^ m * F).coeff (Finsupp.single 0 (p + m) + Finsupp.single 1 c) =
+        coeffZ Q ((p : ℤ) - N) c - coeffZ Q' c ((b : ℤ) * c - ((p : ℤ) - N)) := by
     intro m p c
     rw [coeff_single_add_single_X_pow_mul,
       show ((p + m : ℕ) : ℤ) - m = ((p : ℕ) : ℤ) by push_cast; ring,
-      coeffZ_natCast, hF, coeff_sub, coeff_single_add_single_X_pow_mul, coeff_transport b N Q' hN]
+      coeffZ_natCast, hF, AddMonoidAlgebra.coeff_sub_apply, coeff_single_add_single_X_pow_mul,
+      coeff_transport b N Q' hN]
     congr 2; ring
   rw [key]
   constructor
@@ -463,7 +465,8 @@ private theorem coeff_eq_of_chartPres_eq
   have h0 : chartPres sX I V x y j n (Q₁ - Q₂) = 0 := by rw [map_sub, h, sub_self]
   rw [chartPres_eq_zero_iff hker] at h0
   by_contra hne
-  have := h0 e (by rw [mem_support_iff, coeff_sub]; exact sub_ne_zero.mpr hne)
+  have := h0 e (by
+    rw [mem_support_iff, AddMonoidAlgebra.coeff_sub_apply]; exact sub_ne_zero.mpr hne)
   omega
 
 variable (hsurj : ∀ j n, Function.Surjective (chartPres sX I V x y j n))
@@ -551,15 +554,14 @@ private noncomputable def chartCoeffsHom :
         ((0 : I.formalNeighborhoodRing).1 (ordc r j e))) =
         chartPres sX I V x y j (ordc r j e) 0 := by
       rw [chartPres_repc, map_zero]; exact map_zero _
-    rw [coeff_eq_of_chartPres_eq hker this le_rfl, MvPolynomial.coeff_zero, Finsupp.coe_zero,
-      Pi.zero_apply]
+    rw [coeff_eq_of_chartPres_eq hker this le_rfl, AddMonoidAlgebra.coeff_zero, Finsupp.zero_apply]
     rfl
   map_add' a b := funext fun j => MvPowerSeries.ext fun e => by
     change MvPowerSeries.coeff e (chartCoeffs hsurj (a + b) j) =
       MvPowerSeries.coeff e (chartCoeffs hsurj a j + chartCoeffs hsurj b j)
     rw [map_add, coeff_chartCoeffs hcomp hsurj hker (a + b) j le_rfl,
       coeff_chartCoeffs hcomp hsurj hker a j le_rfl, coeff_chartCoeffs hcomp hsurj hker b j le_rfl,
-      ← MvPolynomial.coeff_add]
+      ← Finsupp.add_apply, ← AddMonoidAlgebra.coeff_add]
     refine coeff_eq_of_chartPres_eq (j := j) (n := ordc r j e) hker ?_ le_rfl
     rw [map_add, chartPres_repc, chartPres_repc, chartPres_repc]
     exact map_add _ _ _
@@ -900,7 +902,7 @@ private theorem plumbingSet_subset_range_chartCoeffsHom :
     rw [← ρS_resS_top, hsN (n + 1) j, ρS_chartPres sX I V x y hcomp, hsN n j, ← sub_eq_zero,
       ← map_sub, chartPres_eq_zero_iff hker]
     intro e he
-    rw [mem_support_iff, coeff_sub, hT, hT] at he
+    rw [mem_support_iff, AddMonoidAlgebra.coeff_sub_apply, hT, hT] at he
     by_contra hlt
     rw [if_pos (by omega), if_pos (by omega), sub_self] at he
     exact he rfl

@@ -250,12 +250,10 @@ private theorem ordForm_linePow {k : Type u} [Field k] [PerfectField k] {X : Sch
   obtain ⟨σ, hσ, h0⟩ := Γ.exists_topForms_generator hd
   rw [Γ.ordForm_eq _ hσ h0, Γ.ordForm_eq _ hσ h0]
   let τ' : PluriForms k X.functionField d (m : ℤ) := τ
-  have hc : formCoeff (k := k) Γ.localRing hσ h0 τ' ≠ 0 := by
-    rwa [Ne, formCoeff_eq_zero_iff]
   have e := formCoeff_linePow (k := k) hσ h0 b m a τ'
   unfold formPow
   erw [e]
-  exact Scheme.ord_pow hc a _
+  exact Scheme.ord_pow _ _ a
 
 /-- An integral scheme is its own unique irreducible component. -/
 private theorem univ_mem_irreducibleComponents (X : Type*) [TopologicalSpace X]
@@ -296,7 +294,7 @@ private theorem scheme_ord_algebraMap {X : Scheme.{u}} [IsIntegral X] [IsLocally
     rwa [Ne, IsFractionRing.to_map_eq_zero_iff]
   rw [Scheme.ord_eq_iff hz hne]
   unfold Scheme.ordHom
-  rw [Ring.ordFrac_eq_ord _ ha]
+  rw [Ring.ordFrac_eq_ord _]
   have hnzd : a ∈ nonZeroDivisors _ := mem_nonZeroDivisors_of_ne_zero ha
   exact Ring.ordMonoidWithZeroHom_eq_coe (R := X.presheaf.stalk z) hnzd
     (ENat.natCast_toNat (Ring.ord_ne_top hnzd)).symm
@@ -305,7 +303,7 @@ private theorem scheme_ord_algebraMap {X : Scheme.{u}} [IsIntegral X] [IsLocally
 private theorem scheme_ord_inv {X : Scheme.{u}} [IsIntegral X] [IsLocallyNoetherian X]
     {v : X.functionField} (hv : v ≠ 0) (z : X) : X.ord v⁻¹ z = -X.ord v z := by
   have := Scheme.ord_mul (x := z) hv (inv_ne_zero hv)
-  rw [mul_inv_cancel₀ hv, Scheme.ord_one] at this
+  rw [mul_inv_cancel₀ hv, Scheme.ord_one, Pi.zero_apply] at this
   omega
 
 open MMP.Intersection in
@@ -3752,7 +3750,7 @@ private theorem exists_isAdjointGeneratorOn_twist
       show ((Γ.ordForm (((φ i)⁻¹ ^ m) • formPow (hb i) m a (s i)) : ℤ) : ℚ) +
         ((m * a : ℕ) : ℚ) * (Θ' i).coeff Γ = 0
       rw [Γ.ordForm_smul (htr i) (pow_ne_zero _ (inv_ne_zero (hφ0 i))) (hpow0 i),
-        ordForm_linePow (htr i) _ m a (hs.1 i).1 Γ, Scheme.ord_pow (inv_ne_zero (hφ0 i)),
+        ordForm_linePow (htr i) _ m a (hs.1 i).1 Γ, Scheme.ord_pow,
         scheme_ord_inv (hφ0 i),
         hord, hΘ']
       have ha' : (a : ℚ) ≠ 0 := by positivity

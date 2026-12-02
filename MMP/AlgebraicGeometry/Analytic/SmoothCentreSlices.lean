@@ -508,7 +508,7 @@ end RestrictOpen
 private lemma support_sum_single_one {α : Type*} [DecidableEq α] (s : Finset α) :
     (∑ a ∈ s, Finsupp.single a (1 : ℤ)).support = s := by
   ext a
-  simp [Finsupp.finset_sum_apply, Finsupp.single_apply]
+  simp [Finsupp.finsetSum_apply, Finsupp.single_apply]
 
 /-- **Punctured slice germs, for snc data on all of `Z`.** The form of
 `exists_homeomorph_prod_and_stalk_iso_of_relativeSNC` in which `Z` itself is smooth over `B`,
@@ -607,7 +607,15 @@ section Helpers
 
 open MMP.Analytic
 
+/-- `pushforward_additive` at a subspace `TopCat.of S`. `TopCat.Sheaf` is reducible upstream, so
+the keys of the instance stated for an arbitrary space do not match the carrier of
+`TopCat.of S`. -/
+private lemma pushforward_additive' {X Y : TopCat.{0}} (S : Set X) (f : TopCat.of S ⟶ Y) :
+    (TopCat.Sheaf.pushforward (ModuleCat.{0} ℚ) f).Additive :=
+  pushforward_additive f
+
 attribute [local instance] pushforward_additive pushforward_preservesInjectiveObjects
+  pushforward_additive'
 
 /-- A morphism in `D⁺` of sheaves of `ℚ`-vector spaces is an isomorphism as soon as it induces
 isomorphisms on the stalks of all cohomology sheaves. -/
@@ -1476,7 +1484,8 @@ private theorem exists_model
   calc DerivedCategory.Plus.Qh.map (m ≫ F.mapHomotopyCategoryPlus.map (resolutionHom J)) ≫
         (F.rightDerivedFunctorPlusUnith.app P ≫ F.rightDerivedFunctorPlus.map (inv q))
       = DerivedCategory.Plus.Qh.map m ≫ ((DerivedCategory.Plus.Qh.map
-          (F.mapHomotopyCategoryPlus.map (resolutionHom J)) ≫ F.rightDerivedFunctorPlusUnith.app P) ≫
+          (F.mapHomotopyCategoryPlus.map (resolutionHom J)) ≫
+            F.rightDerivedFunctorPlusUnith.app P) ≫
           F.rightDerivedFunctorPlus.map (inv q)) := by
         simp only [Functor.map_comp, Category.assoc]
     _ = DerivedCategory.Plus.Qh.map m ≫ ((F.rightDerivedFunctorPlusUnith.app S ≫
@@ -1593,7 +1602,7 @@ private theorem stalkH_bound_of_homeomorph {V : Scheme.{0}} (sV : V ⟶ Spec (.o
     let bAn := analyticMap (blowUpToBase I) rfl
     let QV := ratSheaf (analyticSpace sV)
     let F := TopCat.Sheaf.pushforward (ModuleCat.{0} ℚ) bAn
-    haveI : F.Additive := Functor.additive_of_preserves_binary_products F
+    haveI : F.Additive := pushforward_additive bAn
     let QV' := (TopCat.Sheaf.pullback (ModuleCat.{0} ℚ) bAn).obj QV
     let K := F.rightDerivedFunctorPlus.obj (DerivedCategory.Plus.Qh.obj
       ((HomotopyCategory.Plus.singleFunctor _ 0).obj QV'))
@@ -1611,6 +1620,8 @@ private theorem stalkH_bound_of_homeomorph {V : Scheme.{0}} (sV : V ⟶ Spec (.o
       ((HomotopyCategory.Plus.singleFunctor _ 0).obj QV')) x n
   haveI : PreservesFiniteLimits (TopCat.Sheaf.pullback (ModuleCat.{0} ℚ) ι) :=
     pullback_preservesFiniteLimits ι
+  have := (TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat.{0} ℚ)
+    ι).leftAdjoint_preservesColimits
   haveI : PreservesBinaryBiproducts (TopCat.Sheaf.pullback (ModuleCat.{0} ℚ) ι) :=
     preservesBinaryBiproducts_of_preservesBinaryCoproducts _
   haveI : (TopCat.Sheaf.pullback (ModuleCat.{0} ℚ) ι).Additive :=
@@ -2746,7 +2757,7 @@ private theorem exists_splitting_data {V : Scheme.{0}}
       (constantSheaf (Opens.grothendieckTopology (analyticSpace sV)) (ModuleCat.{0} ℚ)).obj
         (ModuleCat.of ℚ ℚ)
     (let F := TopCat.Sheaf.pushforward (ModuleCat.{0} ℚ) bAn
-    haveI : F.Additive := Functor.additive_of_preserves_binary_products F
+    haveI : F.Additive := pushforward_additive bAn
     let QV' := (TopCat.Sheaf.pullback (ModuleCat.{0} ℚ) bAn).obj QV
     let η := (TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat.{0} ℚ) bAn).unit.app QV
     let S := HomotopyCategory.Plus.singleFunctor (TopCat.Sheaf (ModuleCat.{0} ℚ) (analyticSpace sV))
@@ -2781,6 +2792,7 @@ private theorem exists_splitting_data {V : Scheme.{0}}
       (∀ a : Fin (c - 1), ∀ x ∈ T, (stalkH (2 * (a + 1 : ℕ)) x).map
         (DerivedCategory.Plus.Qh.map (singleHomOfCocycle C (ζ a) (hζd a)) ≫ M.hom) ≠ 0)) := by
   intro bAn iAn QV F QV' η S S' m unit iQ p K
+  have : F.Additive := pushforward_additive bAn
   let T : Set (analyticSpace sV) := Set.range iAn
   have hT : ∀ x, x ∈ T ↔ x.toScheme ∈ I.support := fun x => by
     rw [show T = _ from range_analyticMap_subschemeι sV I]; rfl
@@ -2903,7 +2915,7 @@ private theorem exists_biprod_iso_rightDerivedFunctorPlus_of_isSmoothBlowup {V :
     let QV := (constantSheaf (Opens.grothendieckTopology (analyticSpace sV)) (ModuleCat.{0} ℚ)).obj
       (ModuleCat.of ℚ ℚ)
     (let F := TopCat.Sheaf.pushforward (ModuleCat.{0} ℚ) bAn
-    haveI : F.Additive := Functor.additive_of_preserves_binary_products F
+    haveI : F.Additive := pushforward_additive bAn
     let QV' := (TopCat.Sheaf.pullback (ModuleCat.{0} ℚ) bAn).obj QV
     let η := (TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat.{0} ℚ) bAn).unit.app QV
     let S := HomotopyCategory.Plus.singleFunctor (TopCat.Sheaf (ModuleCat.{0} ℚ) (analyticSpace sV))
@@ -2922,6 +2934,7 @@ private theorem exists_biprod_iso_rightDerivedFunctorPlus_of_isSmoothBlowup {V :
       biprod.inl ≫ e.hom = unit)
     := by
   intro bAn iAn QV F QV' η S S' m unit iQ
+  have : F.Additive := pushforward_additive bAn
   obtain ⟨φ, hφ⟩ : ∃ φ : ∀ a : Fin (c - 1),
       DerivedCategory.Plus.Qh.obj ((S (2 * (a + 1 : ℕ))).obj iQ) ⟶
         F.rightDerivedFunctorPlus.obj (DerivedCategory.Plus.Qh.obj ((S' 0).obj QV')),
@@ -2943,6 +2956,7 @@ private def HasRestrictedUnitRetraction {W Y : Over (Spec (.of ℂ))} (g : W ⟶
         let Qan : Set (analyticSpace Y.hom) := {x | toScheme x ∈ Q}
         let gQ : TopCat.of (gAn ⁻¹' Qan) ⟶ TopCat.of Qan :=
           TopCat.ofHom ⟨Qan.restrictPreimage gAn, gAn.hom.continuous.restrictPreimage⟩
+        haveI : (TopCat.Sheaf.pushforward (ModuleCat.{0} ℚ) gQ).Additive := pushforward_additive gQ
         HasUnitRetraction (TopCat.Sheaf.pushforward (ModuleCat.{0} ℚ) gQ) (constUnit gQ)
 
 private lemma hasRestrictedUnitRetraction_id (Y : Over (Spec (.of ℂ))) :
@@ -2997,6 +3011,7 @@ private theorem hasRestrictedUnitRetraction_of_isSmoothBlowup :
   obtain ⟨E, hE⟩ := exists_biprod_iso_rightDerivedFunctorPlus_of_isSmoothBlowup Y.hom J hJ d hd
     hcodim
   let bAn := analyticMap (sY := Y.hom) (blowUpToBase J) rfl
+  have : (TopCat.Sheaf.pushforward (ModuleCat.{0} ℚ) bAn).Additive := pushforward_additive bAn
   have hU : HasUnitRetraction (TopCat.Sheaf.pushforward (ModuleCat.{0} ℚ) bAn)
       ((TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat.{0} ℚ) bAn).unit.app
         ((constantSheaf (Opens.grothendieckTopology (analyticSpace Y.hom)) (ModuleCat.{0} ℚ)).obj
@@ -3057,7 +3072,7 @@ private theorem exists_retraction_sheafCohomology_of_multiplicativeClosure :
         let gQ : TopCat.of (gAn ⁻¹' Qan) ⟶ TopCat.of Qan :=
           TopCat.ofHom ⟨Qan.restrictPreimage gAn, gAn.hom.continuous.restrictPreimage⟩
         let G := TopCat.Sheaf.pushforward (ModuleCat.{0} ℚ) gQ
-        haveI : G.Additive := Functor.additive_of_preserves_binary_products G
+        haveI : G.Additive := pushforward_additive gQ
         haveI : G.PreservesInjectiveObjects :=
           haveI : PreservesFiniteLimits (TopCat.Sheaf.pullback (ModuleCat.{0} ℚ) gQ) :=
             (fun {A B : TopCat.{0}} (k : A ⟶ B) =>
@@ -3096,6 +3111,8 @@ private theorem exists_retraction_sheafCohomology_of_multiplicativeClosure :
           (Γ.rightDerivedFunctorPlus.map u ≫ e.inv.app _) ≫ r = 𝟙 _
     := by
   intro P W Y g hg Q _ k gAn Qan gQ G QQ QQ' c T T' m u Γ Γ' e
+  have : G.Additive := pushforward_additive gQ
+  have : G.PreservesInjectiveObjects := pushforward_preservesInjectiveObjects gQ
   have h : HasUnitRetraction G c := hasRestrictedUnitRetraction_of_multiplicativeClosure g hg Q
   have : Γ.Additive := ⟨fun {_ _ _ _} => rfl⟩
   exact exists_retraction_homology_of_hasUnitRetraction G Γ h (k : ℤ)
@@ -3123,7 +3140,7 @@ public theorem exists_biprod_iso_rightDerivedFunctorPlus_blowUpToBase {V : Schem
     let QV := (constantSheaf (Opens.grothendieckTopology (analyticSpace sV)) (ModuleCat.{0} ℚ)).obj
       (ModuleCat.of ℚ ℚ)
     (let F := TopCat.Sheaf.pushforward (ModuleCat.{0} ℚ) bAn
-    haveI : F.Additive := Functor.additive_of_preserves_binary_products F
+    haveI : F.Additive := MMP.Analytic.pushforward_additive bAn
     let QV' := (TopCat.Sheaf.pullback (ModuleCat.{0} ℚ) bAn).obj QV
     let η := (TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat.{0} ℚ) bAn).unit.app QV
     let S := HomotopyCategory.Plus.singleFunctor (TopCat.Sheaf (ModuleCat.{0} ℚ) (analyticSpace sV))
@@ -3154,7 +3171,7 @@ public theorem exists_biprod_iso_rightDerivedFunctorPlus_blowUpToBase {V : Schem
         let gQ : TopCat.of (gAn ⁻¹' Qan) ⟶ TopCat.of Qan :=
           TopCat.ofHom ⟨Qan.restrictPreimage gAn, gAn.hom.continuous.restrictPreimage⟩
         let G := TopCat.Sheaf.pushforward (ModuleCat.{0} ℚ) gQ
-        haveI : G.Additive := Functor.additive_of_preserves_binary_products G
+        haveI : G.Additive := MMP.Analytic.pushforward_additive gQ
         haveI : G.PreservesInjectiveObjects :=
           haveI : PreservesFiniteLimits (TopCat.Sheaf.pullback (ModuleCat.{0} ℚ) gQ) :=
             (fun {A B : TopCat.{0}} (k : A ⟶ B) =>

@@ -71,7 +71,6 @@ open MMP.JacobianLogarithm
 namespace MMP.Analytic.SurfaceHodge
 
 attribute [local instance] hasExt_of_enoughInjectives
-attribute [local implicit_reducible] TopCat.Sheaf
 
 section Defs
 
@@ -211,7 +210,7 @@ theorem exists_primeDivisor_idealSheaf_eq_zeroScheme {X : Scheme.{0}} [IsIntegra
     (hs : s ≠ 0) [IsIntegral (zeroScheme X L s).subscheme] :
     ∃ P : Mori.PrimeDivisor X, P.idealSheaf = zeroScheme X L s := by
   refine ⟨⟨zeroScheme X L s, inferInstance, ?_⟩, rfl⟩
-  rw [Stacks.Divisors.PrimeDivisor.codimension_closureSingleton]
+  rw [← AlgebraicGeometry.coheight_eq_codimension_closureSingleton]
   have hcart := isEffectiveCartierDivisor_zeroScheme_of_ne_zero L s hs
   have hξ : closure ({genericPoint (zeroScheme X L s).subscheme} :
       Set (zeroScheme X L s).subscheme) = Set.univ := genericPoint_spec _
@@ -414,6 +413,12 @@ theorem mem_range_of_expPicOf_analyticRestrictionH1_eq_zero
   exact mem_range_map_one_of_pullback_iso_unit (X ↘ Spec (.of ℂ)) hsm hn le_rfl P hC LX hL hLXan w
     hcl'.symm
 
+set_option maxHeartbeats 1300000 in
+-- Heartbeat workaround: 836,727 heartbeats measured, 16,367 in the kernel. The cost is in the
+-- elaborator's `rw`s over the `Sheaf.H` maps (1.2 to 1.9 s each, profiled); the kernel part is the
+-- junctions of `analyticO` and `expPicOf` with their unfoldings. Not reduced by removing the
+-- `Abelian` wrappers upstream (measured). Revisit at the bump that brings mathlib4#46589 (`HasExt`
+-- a reducible def), which makes these instance comparisons cheap.
 /-- **The image of `H¹(X^an, ℤ)` spans `H¹(X, 𝒪_X)` over `ℝ`**, from the rationality of `V`
 (`span_ℝ (V ∩ Λ) = V`), the period kernel and injectivity of the restriction to the curve. -/
 theorem span_real_range_sheafH_map_eq_top
@@ -488,6 +493,11 @@ theorem span_real_range_sheafH_map_eq_top
   change φ.symm (res (E.symm (E _))) = v
   rw [AddEquiv.symm_apply_apply, hx, hw, AddEquiv.symm_apply_apply]
 
+set_option maxHeartbeats 400000 in
+-- Heartbeat workaround: 275,776 heartbeats measured, 597 in the kernel. The cost is in the
+-- elaborator: the `obtain` that builds `V` takes 3.4 s (profiled), in its `rw [map_add, …]` over
+-- the `Sheaf.H` maps. Not reduced by removing the `Abelian` wrappers upstream (measured). Revisit
+-- at the bump that brings mathlib4#46589 (`HasExt` a reducible def).
 /-- **The subspace `V` and its rationality.** For the pinned uniformisation `Φ` of the Jacobian
 of a curve `ι : C ⟶ X` on a smooth projective surface, with period lattice `Λ`, the preimage `V`
 under `φ` of the image of `H¹(X^an, 𝒪)` is a complex subspace spanned over `ℝ` by `V ∩ Λ`. -/
@@ -550,6 +560,13 @@ theorem exists_submodule_span_inter_eq
     (fun x μ hμ => map_add_eq_of_mem (injective_cls _ hdim σ hσ eJ) hadd hker x hμ) V T' hT'
     hdT' hcov⟩
 
+set_option maxHeartbeats 1300000 in
+-- Heartbeat workaround: 841,043 heartbeats measured, 95,689 in the kernel; the elaborator's
+-- `obtain`s take 1 to 1.75 s each (profiled). The largest kernel check (5.2 s) joins `analyticO`
+-- and `expPicOf` with their unfoldings in the statement of `exists_submodule_span_inter_eq`, inside
+-- the instance arguments of `Sheaf.H`; `HasExt` is an abbrev in this Mathlib, so the kernel
+-- compares two `HasExt` arguments by unfolding them. Revisit at the bump that brings mathlib4#46589
+-- (`HasExt` a reducible def).
 /-- **Rationality of the restricted `H¹(𝒪)`.** For a smooth projective connected curve `Z` on a
 smooth projective surface `X`, there are the exponential `e` of `Z^an`, `ℂ`-linear coordinates
 `φ : ℂⁿ ≃ H¹(Z^an, 𝒪)`, a set `Λ ⊆ ℂⁿ` of periods (`exp ∘ φ` vanishes on `Λ`) and the preimage

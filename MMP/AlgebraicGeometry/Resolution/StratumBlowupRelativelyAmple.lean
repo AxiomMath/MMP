@@ -318,7 +318,7 @@ private theorem coeff_eq_one_of_isDiscrepancy_eq_neg_one {k : Type u} [Field k]
   set S : Finset (MMP.Mori.PrimeDivisor X) := B.support with hS
   have hsupp : B.support = (∑ G ∈ S, Finsupp.single G (1 : ℤ) : Divisor X).support := by
     ext G'
-    simp [Finsupp.finset_sum_apply, Finsupp.single_apply, hS]
+    simp [Finsupp.finsetSum_apply, Finsupp.single_apply, hS]
   have hsnc : DivisorWithCoeffs.IsSNC sX (∑ G ∈ S, Finsupp.single G (1 : ℤ) : Divisor X) :=
     (DivisorWithCoeffs.isSNC_iff_of_support_eq hsupp).mp hXB.isSNC
   obtain ⟨hB, hmain⟩ := MMP.Mori.sum_le_add_one_of_isSNC sX hX hsm hn2 hK S subset_rfl hsnc
@@ -366,7 +366,7 @@ private theorem exists_coeff_ne_zero_of_isDiscrepancy_eq_neg_one {k : Type u} [F
   let U' : X.Opens := U ⊓ B.supp.compl
   have hgen0 : GeneratesOn (0 : QDivisor X) m U' τ0 := by
     refine ⟨hτ0.1, fun Γ hΓ => ?_⟩
-    have e := hτ0.2 Γ (hΓ.mono fun y hy => ⟨hy.1, hy.2.1⟩)
+    have e := hτ0.2 Γ (hΓ.mono fun y (hy : y ∈ Γ.support ∩ (U' : Set X)) => ⟨hy.1, hy.2.1⟩)
     have hb : B.coeff Γ = 0 := by
       by_contra hb
       obtain ⟨y, hyΓ, hyU'⟩ := hΓ
@@ -963,7 +963,7 @@ private theorem support_sum_single {X : Scheme.{u}} (s : Finset (Mori.PrimeDivis
     (∑ E ∈ s, Finsupp.single E (1 : ℤ) : Divisor X).support = s := by
   classical
   ext E
-  simp [Finsupp.finset_sum_apply, Finsupp.single_apply]
+  simp [Finsupp.finsetSum_apply, Finsupp.single_apply]
 
 section SNCHelpers
 
@@ -1425,7 +1425,7 @@ private theorem one_le_codimension_of_subset_support {Y : Scheme.{u}} [IsIntegra
       IrreducibleCloseds.closureSingleton ξ := by
     ext1
     exact hgen.symm
-  rw [heq, Stacks.Divisors.PrimeDivisor.codimension_closureSingleton, ← P.coheight_genericPoint]
+  rw [heq, ← AlgebraicGeometry.coheight_eq_codimension_closureSingleton, ← P.coheight_genericPoint]
   exact Order.coheight_anti <| Scheme.le_iff_specializes.mpr <|
     MMP.Fourfold.SNCWeight.LocalEquation.specializes_of_mem P (hZP (hgen ▸ subset_closure rfl))
 

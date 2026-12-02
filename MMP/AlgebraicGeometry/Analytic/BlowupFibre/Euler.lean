@@ -205,8 +205,9 @@ lemma stalk_eq_span_germ_canonicalCoord (j : MMP.Modules.Chart (divisorDualSheaf
 the germ of `π^*x_k`. -/
 lemma stalk_exceptionalIdeal_eq_span_germ (hU : IsAffineOpen c.U) (k : Fin c.r) (y : blowUp I)
     (hy : y ∈ c.chart k) :
-    IdealSheafData.stalk (exceptionalIdeal I) y = Ideal.span {((blowUpToBase I).stalkMap y
-      (X.presheaf.germ c.U _ (blowUpToBase_mem_of_mem_chart c hy) (c.x k)))} := by
+    IdealSheafData.stalk (exceptionalIdeal I) y = Ideal.span
+      {(blowUpToBase I).stalkMap y
+        (X.presheaf.germ c.U _ (blowUpToBase_mem_of_mem_chart c hy) (c.x k))} := by
   have hyU := blowUpToBase_mem_of_mem_chart c hy
   have hy2 := hy
   rw [chart_eq_blowUpChartOpen c hU k, mem_blowUpChartOpen_iff I _ _ y hyU] at hy2

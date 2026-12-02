@@ -335,6 +335,36 @@ lemma analyticMap_comp {Z : Scheme.{0}} {sZ : Z ⟶ Spec (.of ℂ)} (g : X ⟶ Y
 
 end MMP.Analytic.ComplexPoints
 
+namespace MMP.Analytic
+
+open MMP.Analytic.ComplexPoints
+
+variable {X Y : Scheme.{0}} {sX : X ⟶ Spec (.of ℂ)} {sY : Y ⟶ Spec (.of ℂ)}
+
+/-! Instance search does not find the exactness of the inverse image along `analyticMap g hg`:
+`analyticSpace sX` unfolds to `TopCat.of _`, and since `TopCat.Sheaf` is reducible, the keys of the
+instances stated for an arbitrary space no longer match the carrier of `TopCat.of _`. The three
+facts are stated here once; the files that need them install them as local instances. -/
+
+/-- The inverse image of sheaves of abelian groups along `analyticMap g hg` is additive. -/
+theorem additive_pullback_analyticMap (g : X ⟶ Y) (hg : g ≫ sY = sX) :
+    (TopCat.Sheaf.pullback AddCommGrpCat.{0} (analyticMap g hg)).Additive :=
+  Stacks.Cohomology.BaseChange.abelianInverseImage_additive _
+
+/-- The inverse image of sheaves of abelian groups along `analyticMap g hg` is left exact. -/
+theorem preservesFiniteLimits_pullback_analyticMap (g : X ⟶ Y) (hg : g ≫ sY = sX) :
+    PreservesFiniteLimits (TopCat.Sheaf.pullback AddCommGrpCat.{0} (analyticMap g hg)) :=
+  TopCat.Sheaf.pullback_preservesFiniteLimits _
+
+/-- The inverse image of sheaves of abelian groups along `analyticMap g hg` is right exact. -/
+theorem preservesFiniteColimits_pullback_analyticMap (g : X ⟶ Y) (hg : g ≫ sY = sX) :
+    PreservesFiniteColimits (TopCat.Sheaf.pullback AddCommGrpCat.{0} (analyticMap g hg)) :=
+  have := (TopCat.Sheaf.pullbackPushforwardAdjunction AddCommGrpCat.{0}
+    (analyticMap g hg)).leftAdjoint_preservesColimits
+  inferInstance
+
+end MMP.Analytic
+
 namespace MMP.Fourfold
 
 open MMP.Mori MMP.Analytic MMP.Analytic.ComplexPoints

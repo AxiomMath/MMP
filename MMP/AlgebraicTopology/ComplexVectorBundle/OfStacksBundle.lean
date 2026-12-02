@@ -284,7 +284,7 @@ lemma chartTrivialization_baseSet (c : Chart E r) :
 /-- `𝐕(ℰ)(ℂ) → X(ℂ)` is a fibre bundle with fibre `ℂʳ`, trivialized by the charts. -/
 instance instFiberBundleFibre : FiberBundle (Fin r → ℂ) (Fibre E r) where
   totalSpaceMk_isInducing' _ :=
-    ((isInducing_totalSpaceEquiv E r).of_comp_iff).1 IsInducing.subtypeVal
+    ((isInducing_totalSpaceEquiv E r).of_comp_iff).1 IsEmbedding.subtypeVal.isInducing
   trivializationAtlas' := range chartTrivialization
   trivializationAt' x := chartTrivialization (chartAt E r x)
   mem_baseSet_trivializationAt' x := mem_chartBase_chartAt E r x

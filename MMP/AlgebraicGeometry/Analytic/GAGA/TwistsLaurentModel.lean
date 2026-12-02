@@ -53,8 +53,6 @@ open Stacks.AlgebraicGeometry.ProjPolyChart (polyGrading)
 namespace MMP.Analytic.ProjectiveTwists
 
 attribute [local instance] MvPolynomial.gradedAlgebra
-attribute [local instance_reducible] ProjectiveSpectrum.top
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
 /-- The twisting sheaf `𝒪(k)` of `ℙᴺ_ℂ = Proj ℂ[x₀, …, x_N]`. -/
 local notation3 (prettyPrint := false) "𝒪ℙ[" N ", " k "]" =>
@@ -196,7 +194,7 @@ def proj (N : ℕ) : CoeffCochain N →+ CoeffCochain N :=
 /-- The homotopy `homot N` satisfies `d ∘ h + h ∘ d = id - proj N`. -/
 lemma coeffDiff_homot_add (c : CoeffCochain N) :
     coeffDiff N (homot N c) + homot N (coeffDiff N c) = c - proj N c := by
-  simp only [homot, AddMonoidHom.finset_sum_apply, AddMonoidHom.comp_apply, map_sum,
+  simp only [homot, AddMonoidHom.finsetSum_apply, AddMonoidHom.comp_apply, map_sum,
     ← Finset.sum_add_distrib, tpart_coeffDiff, coeffDiff_contr_add]
   have hpair : (Finset.univ.filter fun T : Finset (Fin (N + 1)) => ¬(T ≠ ∅ ∧ T ≠ Finset.univ))
       = {∅, Finset.univ} := by
@@ -397,7 +395,7 @@ lemma contr_tpart_mem_poly {k : ℤ} {q : ℕ} {T : Finset (Fin (N + 1))} {v : F
 /-- The homotopy maps analytic cochains of degree `q + 1` to analytic cochains of degree `q`. -/
 lemma homot_mem {k : ℤ} {q : ℕ} {c : CoeffCochain N} (hc : c ∈ anCochains N k (q + 1)) :
     homot N c ∈ anCochains N k q := by
-  rw [homot, AddMonoidHom.finset_sum_apply]
+  rw [homot, AddMonoidHom.finsetSum_apply]
   refine AddSubgroup.sum_mem _ fun T hT => contr_tpart_mem (firstOut_notMem ?_) hc
   exact (Finset.mem_filter.1 hT).2.2
 
@@ -405,7 +403,7 @@ lemma homot_mem {k : ℤ} {q : ℕ} {c : CoeffCochain N} (hc : c ∈ anCochains 
 `q`. -/
 lemma homot_mem_poly {k : ℤ} {q : ℕ} {c : CoeffCochain N}
     (hc : c ∈ polyCochains N k (q + 1)) : homot N c ∈ polyCochains N k q := by
-  rw [homot, AddMonoidHom.finset_sum_apply]
+  rw [homot, AddMonoidHom.finsetSum_apply]
   refine AddSubgroup.sum_mem _ fun T hT => contr_tpart_mem_poly (firstOut_notMem ?_) hc
   exact (Finset.mem_filter.1 hT).2.2
 
@@ -413,7 +411,7 @@ lemma homot_mem_poly {k : ℤ} {q : ℕ} {c : CoeffCochain N}
 lemma homot_eq_zero {k : ℤ} {c : CoeffCochain N} (hc : c ∈ anCochains N k 0) :
     homot N c = 0 := by
   funext S β
-  rw [homot, AddMonoidHom.finset_sum_apply, Finset.sum_apply, Finset.sum_apply]
+  rw [homot, AddMonoidHom.finsetSum_apply, Finset.sum_apply, Finset.sum_apply]
   refine Finset.sum_eq_zero fun T hT => ?_
   obtain ⟨-, hT0, hTu⟩ := Finset.mem_filter.1 hT
   rw [AddMonoidHom.comp_apply, contr_apply]

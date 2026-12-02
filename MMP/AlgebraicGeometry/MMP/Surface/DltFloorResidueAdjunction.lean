@@ -212,7 +212,7 @@ private theorem one_le_ord_of_mem_maximalIdeal' {X : Scheme.{0}} [IsIntegral X]
   have h1 : X.ord (algebraMap _ X.functionField ϖ) z = 1 :=
     (Scheme.ord_eq_iff hz hϖ0).mpr (Ring.ordFrac_irreducible hϖ)
   have h2 : 0 ≤ X.ord (algebraMap _ X.functionField b) z :=
-    (Scheme.mem_range_algebraMap_stalk_iff_zero_le_ord hz hb0).mp ⟨b, rfl⟩
+    (Scheme.mem_range_algebraMap_stalk_iff_zero_le_ord hz).mp ⟨b, rfl⟩
   rw [map_mul, Scheme.ord_mul hb0 hϖ0, h1]
   omega
 
@@ -373,7 +373,7 @@ private theorem ordGE_dlogPow_sub (hX : IsNormalVariety k sX) (hdim : topologica
         c • PiTensorProduct.tprod X.functionField (fun _ : Fin 1 => a) := fun c a => by
     have := (PiTensorProduct.tprod X.functionField (s := fun _ : Fin 1 =>
       ⋀[X.functionField]^1 Ω[X.functionField⁄k])).map_update_smul (fun _ => a) 0 c a
-    simpa only [update_const_fin_one] using this
+    simpa only [update_const_fin_one, RingHom.id_apply] using this
   have h1 : dlogPow sX z' 1 = dlogPow sX z 1 + u⁻¹ • δ := by
     rw [hdl, hdl, hη, hlin1, hsm1 u⁻¹]
     rfl
@@ -413,10 +413,9 @@ private theorem ordGE_dlogPow_sub (hX : IsNormalVariety k sX) (hdim : topologica
   have hf : (1 + ψ) ^ m - 1 = 0 ∨ 1 ≤ X.ord ((1 + ψ) ^ m - 1) P.genericPoint := by
     rcases hψ1 with rfl | hψ1
     · left; rw [add_zero, one_pow, sub_self]
-    have hψ0 : ψ ≠ 0 := by rintro rfl; simp at hψ1
     have := P.isDiscreteValuationRing_localRing
     have hcoh := P.coheight_genericPoint
-    obtain ⟨a, rfl⟩ := (Scheme.mem_range_algebraMap_stalk_iff_zero_le_ord hcoh hψ0).mpr
+    obtain ⟨a, rfl⟩ := (Scheme.mem_range_algebraMap_stalk_iff_zero_le_ord hcoh (z := ψ)).mpr
       (by omega)
     have ha : a ∈ IsLocalRing.maximalIdeal (X.presheaf.stalk P.genericPoint) := by
       by_contra ha
@@ -645,7 +644,7 @@ private theorem ordForm_eq_of_generatesOn (hdim : topologicalKrullDim S = 2)
   have hQa : 0 ≤ T.ord a Q.genericPoint := zero_le_ord_germToFunctionField _ Q hQW
   have hQb : 0 ≤ T.ord b Q.genericPoint := zero_le_ord_germToFunctionField _ Q hQW'
   have hsum : T.ord b Q.genericPoint + T.ord a Q.genericPoint = 0 := by
-    rw [← Scheme.ord_mul hb0 ha0, hab1, AlgebraicGeometry.ord_one']
+    rw [← Scheme.ord_mul hb0 ha0, hab1, Scheme.ord_one, Pi.zero_apply]
   rw [hρeq, Q.ordForm_smul htr ha0 hρ0]
   omega
 
@@ -669,7 +668,7 @@ private theorem one_le_ord_of_mem_maximalIdeal {X : Scheme.{0}} [IsIntegral X]
   have h1 : X.ord (algebraMap _ X.functionField ϖ) P.genericPoint = 1 :=
     (Scheme.ord_eq_iff hz hϖ0).mpr (Ring.ordFrac_irreducible hϖ)
   have h2 : 0 ≤ X.ord (algebraMap _ X.functionField b) P.genericPoint :=
-    (Scheme.mem_range_algebraMap_stalk_iff_zero_le_ord hz hb0).mp ⟨b, rfl⟩
+    (Scheme.mem_range_algebraMap_stalk_iff_zero_le_ord hz).mp ⟨b, rfl⟩
   rw [map_mul, Scheme.ord_mul hb0 hϖ0, h1]
   omega
 
@@ -2311,7 +2310,7 @@ private theorem false_of_notMem_smoothLocus {k : Type} [Field k] [IsAlgClosed k]
     refine ⟨m, fun j => (r j : ℝ), L, hL, ?_⟩
     refine DivisorWithCoeffs.ext' fun P => ?_
     have hc := congrArg (fun D : QDivisor _ => D.coeff P) hsum
-    simp only [DivisorWithCoeffs.coeff, Finsupp.finset_sum_apply, Finsupp.smul_apply,
+    simp only [DivisorWithCoeffs.coeff, Finsupp.finsetSum_apply, Finsupp.smul_apply,
       smul_eq_mul, Finsupp.add_apply] at hc ⊢
     change ((K.restrictOpen V) (OpenWeilRestriction.primeDivisorMap (⊤ : V.toScheme.Opens).ι P) : ℝ) +
       ((Bg (OpenWeilRestriction.primeDivisorMap (⊤ : V.toScheme.Opens).ι P) : ℚ) : ℝ) = _
@@ -3688,7 +3687,7 @@ private theorem exists_residueDifferent (hdlt : IsDltPair sS 2 K B) (hQ : IsQFac
     obtain ⟨E, ⟨-, hE1, hEΓ⟩, hzE⟩ := hz
     exact hQ' E hE1 hEΓ hzE
   have hτV : GeneratesOn B'' (m₂ * m₁) V τ := ⟨hτ.1, fun E hE => by
-    have h1 := hτ.2 E (hE.mono (Set.inter_subset_inter_right _ fun z hz => hz.1))
+    have h1 := hτ.2 E (hE.mono (Set.inter_subset_inter_right _ fun z (hz : z ∈ V) => hz.1))
     by_cases hEB : B''.coeff E = B.coeff E
     · rwa [hEB]
     · exfalso
@@ -3907,7 +3906,7 @@ private theorem isPoincareResidue_nodeForm {T : Scheme.{0}} [IsIntegral T]
     have : z 1 = 0 := IsFractionRing.injective _ S.functionField (h0.trans (map_zero _).symm)
     rw [this]; exact zero_mem _
   obtain ⟨r, hr⟩ := (Scheme.mem_range_algebraMap_stalk_iff_zero_le_ord hcoh
-    (inv_ne_zero hbne)).mpr (by
+    (z := (algebraMap _ S.functionField (φ (z 1)))⁻¹)).mpr (by
       have := Scheme.ord_mul (x := j.base (genericPoint T)) hbne (inv_ne_zero hbne)
       rw [mul_inv_cancel₀ hbne, CyclicChartDifferent.Aux.ord_one', hb0] at this
       omega)
@@ -4878,7 +4877,7 @@ private theorem exists_floorDifferent (hSp : AlgebraicGeometry.IsProjectiveVarie
           fun Q => Γ.idealSheaf.subschemeι.base Q.genericPoint).subset ?_
         rintro x ⟨hΓ', Q, hQ, rfl⟩
         exact ⟨Q, hQ, rfl⟩
-      · convert Set.finite_empty
+      · convert Set.finite_empty using 1
         ext x
         simp only [Set.mem_setOf_eq, Set.mem_empty_iff_false, iff_false]
         rintro ⟨hΓ', -⟩
@@ -5334,7 +5333,7 @@ private theorem ord_algebraMap_eq_zero_of_isUnit {x : X} {b : X.presheaf.stalk x
   have : Ring.KrullDimLE 1 (X.presheaf.stalk Q.genericPoint) :=
     krullDimLE_of_coheight_le hz.le
   change Ring.ordFrac _ (algebraMap _ X.functionField b') = _
-  rw [Ring.ordFrac_eq_ord _ hb'.ne_zero]
+  rw [Ring.ordFrac_eq_ord _]
   simp [Ring.ordMonoidWithZeroHom, hb'.mem_nonZeroDivisors, Ring.ord_of_isUnit hb',
     IsDiscreteValuationRing.addVal_eq_zero_iff.2 hb']
 
@@ -5591,7 +5590,7 @@ private theorem map_genericPoint_mem_of_dense {k : Type} [Field k] {C : Scheme.{
     TopologicalSpace.NoetherianSpace.finite_irreducibleComponents
   set V : Set C := (⋃ W ∈ {W : Set C | W ∈ irreducibleComponents C ∧ W ≠ closure {g}}, W)ᶜ
   have hVo : IsOpen V :=
-    isOpen_compl_iff.2 ((hfin.subset fun W hW => hW.1).isClosed_biUnion fun W hW =>
+    isOpen_compl_iff.2 ((hfin.subset (Set.sep_subset _ _)).isClosed_biUnion fun W hW =>
       isClosed_of_mem_irreducibleComponents W hW.1)
   have hcomp : ∀ W ∈ irreducibleComponents C, g ∈ W → W = closure {g} := by
     intro W hWc hgW
@@ -6945,7 +6944,7 @@ private theorem exists_residueSection {k : Type} [Field k] [IsAlgClosed k] [Char
     set Δ' : QDivisor (N.X i) := Δi i + ∑ r ∈ R' i, Finsupp.single r 1 with hΔ'
     have hΔ'c : ∀ P, Δ'.coeff P = (Δi i).coeff P + if P ∈ R' i then 1 else 0 := by
       intro P
-      simp only [hΔ', DivisorWithCoeffs.coeff_apply, Finsupp.add_apply, Finsupp.finset_sum_apply,
+      simp only [hΔ', DivisorWithCoeffs.coeff_apply, Finsupp.add_apply, Finsupp.finsetSum_apply,
         Finsupp.single_apply]
       rw [Finset.sum_ite_eq']
     have hΔ'0 : Δ'.IsEffective := fun P => by
@@ -6977,7 +6976,7 @@ private theorem exists_residueSection {k : Type} [Field k] [IsAlgClosed k] [Char
           Finsupp.sum_nonneg fun P _ => (hΔic i P).1
         have hsum : (Δ'.sum fun _ a => a) = ((Δi i).sum fun _ a => a) + (R' i).card := by
           rw [hΔ', Finsupp.sum_add_index' (fun _ => rfl) (fun _ _ _ => rfl),
-            ← Finsupp.sum_finset_sum_index (fun _ => rfl) (fun _ _ _ => rfl)]
+            ← Finsupp.sum_finsetSum_index (fun _ => rfl) (fun _ _ _ => rfl)]
           simp
         rw [hsum, hcard]
         push_cast

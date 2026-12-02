@@ -367,7 +367,7 @@ private theorem map_genericPoint_mem_supp_of_coeff_ne_zero {Y Z : Scheme.{u}} [I
     h Q.genericPoint ∈ (B.supp : Set Z) := by
   classical
   rw [birationalInverseTransform, ← Finsupp.sum_single B, Finsupp.sum, map_sum,
-    DivisorWithCoeffs.coeff, Finsupp.finset_sum_apply] at hQ
+    DivisorWithCoeffs.coeff, Finsupp.finsetSum_apply] at hQ
   obtain ⟨P, hPB, hne⟩ := Finset.exists_ne_zero_of_sum_ne_zero hQ
   rw [Mori.RationalMap.transformDivisor_single] at hne
   obtain ⟨Q', hPQ⟩ : ∃ Q', Mori.RationalMap.transformPrimeDivisor
@@ -383,11 +383,12 @@ private theorem map_genericPoint_mem_supp_of_coeff_ne_zero {Y Z : Scheme.{u}} [I
   have hcomp : (g'.compHom h).toRationalMap = (Scheme.PartialMap.id Z).toRationalMap := by
     rw [Scheme.RationalMap.compHom_toRationalMap, hg', ← he',
       ← Scheme.RationalMap.compHom_toRationalMap, Scheme.PartialMap.toRationalMap_eq_iff,
-      Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)]
+      Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (Z ↘ ⊤_ Scheme) (Z ↘ ⊤_ Scheme)
+        (Limits.terminal.hom_ext _ _)]
     change e.iso.inv ≫ e.source.ι ≫ h = e.target.ι ≫ 𝟙 Z
     have hs : e.source.ι ≫ h = e.iso.hom ≫ e.target.ι :=
-      ((Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)).mp
-        (Scheme.PartialMap.toRationalMap_eq_iff.mp he)).symm
+      ((Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (Y ↘ ⊤_ Scheme) (Z ↘ ⊤_ Scheme)
+        (Limits.terminal.hom_ext _ _)).mp (Scheme.PartialMap.toRationalMap_eq_iff.mp he)).symm
     rw [hs, Iso.inv_hom_id_assoc, Category.comp_id]
   have hmap := MMP.Positivity.PartialMap.hom_apply_eq_of_toRationalMap_eq hcomp hP trivial
   change (g'.hom ≫ h) ⟨P.genericPoint, hP⟩ = (Z.topIso.hom ≫ 𝟙 Z) ⟨P.genericPoint, trivial⟩

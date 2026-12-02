@@ -393,11 +393,9 @@ theorem hom_ext_projectiveSpace_of_appLE_coordFrac {W : Scheme.{u}} {n : ℕ} (i
       D.topIso.inv ≫ c.appTop = c0.appLE D ⊤ hc0 := by
     intro c c0 hc hc0
     subst hc
-    have hι : D.ι.appLE D ⊤ (Stacks.AlgebraicGeometry.ProjTwistMono.preimage_self_eq_top D).ge =
-        D.topIso.inv := by
+    have hι : D.ι.appLE D ⊤ D.ι_preimage_self.ge = D.topIso.inv := by
       rw [Scheme.Opens.ι_appLE]; rfl
-    have := Scheme.Hom.appLE_comp_appLE c D.ι D ⊤ ⊤
-      (Stacks.AlgebraicGeometry.ProjTwistMono.preimage_self_eq_top D).ge le_rfl
+    have := Scheme.Hom.appLE_comp_appLE c D.ι D ⊤ ⊤ D.ι_preimage_self.ge le_rfl
     rw [hι] at this
     have e2 : c.appLE ⊤ ⊤ le_rfl = c.appTop := by
       simp only [Scheme.Hom.appLE, Scheme.Hom.appTop]

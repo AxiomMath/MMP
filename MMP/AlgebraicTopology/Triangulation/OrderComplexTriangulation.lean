@@ -825,7 +825,8 @@ theorem IsRadialModel.isRadialCell {Q : Set E} {c : E} {μ : E → ℝ} (hm : Is
   · have hgc : ContinuousOn g (closure A \ A) :=
       (continuousOn_invFunOn_of_isCompact hQ hθ hinj).mono (hcl ▸ sdiff_subset)
     refine hθ.comp (continuousOn_const.add ((continuousOn_snd).smul
-      ((hgc.comp continuousOn_fst fun p hp ↦ hp.1).sub continuousOn_const))) ?_
+      ((hgc.comp continuousOn_fst fun p (hp : p ∈ (closure A \ A) ×ˢ Icc (0 : ℝ) 1) ↦ hp.1).sub
+        continuousOn_const))) ?_
     intro p hp
     exact (hm.segment_mem _ (hg p.1 hp.1).1.1 (hg p.1 hp.1).1.2 p.2 hp.2).1
   · exact fun q _ ↦ by simp

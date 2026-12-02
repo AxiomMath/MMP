@@ -735,13 +735,13 @@ private theorem continuous_toReal_lintegral_of_ae_eq {Y : Type*} [MeasurableSpac
     refine mul_le_mul_of_nonneg_right ?_ (Finset.sum_nonneg fun j _ =>
       Real.rpow_nonneg (norm_nonneg _) _)
     exact Real.rpow_le_rpow (by positivity) (by gcongr) hp.le
-  · refine Integrable.const_mul (integrable_finset_sum _ fun j _ => ?_) _
+  · refine Integrable.const_mul (integrable_finsetSum _ fun j _ => ?_) _
     exact integrable_toReal_of_lintegral_ne_top (hρm _).aemeasurable (hfin j).ne
   · filter_upwards [hρ] with y hy
     simp_rw [hy, ENNReal.toReal_ofReal (Real.rpow_nonneg (norm_nonneg _) _)]
     refine Continuous.continuousAt ?_
     refine Continuous.rpow_const (continuous_norm.comp ?_) fun _ => Or.inr hp.le
-    exact continuous_finset_sum _ fun j _ => (continuous_apply j).mul continuous_const
+    exact continuous_finsetSum _ fun j _ => (continuous_apply j).mul continuous_const
 
 end Measure
 
@@ -817,7 +817,7 @@ private theorem continuous_gluedMeasure_univ_sum (hX : AlgebraicGeometry.IsProje
     funext a
     rw [hdec, ENNReal.toReal_sum fun i _ => ((hle _ i).trans_lt (hfin a)).ne]
   rw [hsum]
-  refine continuous_finset_sum _ fun i _ => ?_
+  refine continuous_finsetSum _ fun i _ => ?_
   -- the coefficients of the `tⱼ` on the chart `c i`, and their values
   let φ : Fin k → X.functionField := fun j => pluriformCoeff sX (t j) (c i).U (c i).z
   let w : ComplexPoints sX → Fin k → ℂ := fun y j =>

@@ -481,7 +481,8 @@ private theorem monomialValuation_self {R : Type*} [CommRing R] [IsLocalRing R] 
   have hxm : x ∈ IsLocalRing.maximalIdeal R := hm ▸ Ideal.subset_span (by simp)
   have htm : t ∈ IsLocalRing.maximalIdeal R := hm ▸ Ideal.subset_span (by simp)
   rw [MMP.Resolution.monomialValuation]
-  refine (isGreatest_iff_iSup_eq ⟨j, ?_⟩).1 ⟨?_, fun n hn => ?_⟩
+  refine (isGreatest_iff_iSup_eq (s := {ν | x ∈ MMP.Resolution.monomialIdeal t x j ν})
+    ⟨j, ?_⟩).1 ⟨?_, fun n hn => ?_⟩
   · exact Ideal.subset_span ⟨0, 1, by simp, by simp⟩
   · exact Ideal.subset_span ⟨0, 1, by simp, by simp⟩
   · by_contra hlt'

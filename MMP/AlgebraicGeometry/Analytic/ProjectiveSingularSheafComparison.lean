@@ -55,9 +55,19 @@ identifies the two cochain complexes, compatibly with the action of `R` on `A`.
 open CategoryTheory Limits AlgebraicGeometry Opposite TopologicalSpace Abelian Topology
 open MMP.Analytic.ComplexPoints MMP MMP.Mori AlgebraicTopology Simplicial
 
+/- At a space given as a variable (`T : TopCat`), instance search answers
+`Abelian (Sheaf (Opens.grothendieckTopology T) _)` with the wrapper `TopCat.Sheaf.instAbelian` of
+`Mathlib.Topology.Sheaves.Abelian` (`TopCat.Sheaf` is an abbrev since Mathlib #34094), so the
+`HasExt` argument of a `Sheaf.H` or `Ext` built here proves `HasExt` for the wrapper, while
+`Sheaf.H` expects it for `sheafIsAbelian`. `HasExt` is an abbrev: the kernel compares the two by
+unfolding them, measured at 0.5 s for each such `Sheaf.H` (2 ms without the wrappers). Without the
+wrappers the terms built here carry `sheafIsAbelian`, as Mathlib's `Sheaf.H` and the
+Stacks project's `PicardSequence` do. Delete this line at the bump that brings mathlib4#46591,
+which deletes the wrappers. -/
+attribute [-instance] TopCat.Sheaf.instAbelian TopCat.Sheaf.instIsGrothendieckAbelian
+
 namespace MMP.Analytic
 
-attribute [-instance] Stacks.Cohomology.SpectralLimit.hasSheafifyOpensMax
 attribute [local instance] MMP.Analytic.globalSections_additive
 
 /-- A topological space is *metrizable and locally contractible* when it is metrizable and every
@@ -241,6 +251,15 @@ private abbrev psi (S : TopCat.{0}) (n : ℕ) :=
   ModuleSheafCohomology.extFunctorObjIsoRightDerived (MMP.Analytic.globalSections S) (zS S)
     (corep S) n
 
+/-- `psi` folded. Unifying a composite that contains `psi S n` with one that contains its unfolding
+makes the elaborator unfold both sides through the `AddCommGrpCat` composition (seconds per
+occurrence), so the Stacks lemmas stated with `extFunctorObjIsoRightDerived` are rewritten to `psi`
+first. -/
+private lemma extFunctorObjIsoRightDerived_eq_psi (S : TopCat.{0}) (n : ℕ) :
+    ModuleSheafCohomology.extFunctorObjIsoRightDerived (MMP.Analytic.globalSections S) (zS S)
+      (corep S) n = psi S n :=
+  rfl
+
 /-- `constPullbackComparison` at `ℤ`, typed with `zS`. -/
 private def alphaZ {Z W : TopCat.{0}} (f : Z ⟶ W) :
     zS Z ⟶ (TopCat.Sheaf.pullback AddCommGrpCat.{0} f).obj (zS W) :=
@@ -370,6 +389,24 @@ private def gZ : ((MMP.Analytic.globalSections W).mapHomologicalComplex (Complex
       (injectiveResolution ((PB f).obj F)).cocomplex :=
   ((MMP.Analytic.globalSections W).mapHomologicalComplex (ComplexShape.up ℕ)).map (gmap f F)
 
+/- `star_succ_π` joins `cycles_level` with `extFunctorObjIsoRightDerived_succ_π_comp`, which the
+Stacks project states for an abelian category `A` with `[HasInjectiveResolutions A]` and an
+additive functor `H`: there the `Preadditive` and `HasZeroMorphisms` instances come from
+`Abelian`, the injective resolution from `HasInjectiveResolutions.out` and
+`H.PreservesZeroMorphisms` from `H.Additive`. Elsewhere in this file instance search answers these
+with the full-subcategory instances of `TopCat.Sheaf`,
+`InjectiveResolution.instHasInjectiveResolution` and this project's instance for `globalSections`,
+so the two statements differ in data instances and unifying them unfolds `sheafIsAbelian`
+(322,278 heartbeats for `star_succ_π`, measured). In this section `i_level` and `cycles_level` are
+elaborated with the Stacks project's instances, which their statements then share with that lemma
+(118,828 heartbeats for `star_succ_π`). -/
+section AlignedSpelling
+
+attribute [-instance] CategoryTheory.Preadditive.fullSubcategory
+  CategoryTheory.ObjectProperty.instHasZeroMorphismsFullSubcategory
+  CategoryTheory.InjectiveResolution.instHasInjectiveResolution
+  MMP.Analytic.instPreservesZeroMorphismsSheafAddCommGrpCatGlobalSections
+
 private lemma i_level (k : ℕ) :
     AddCommGrpCat.ofHom (Stacks.Cohomology.ModuleComparison.extCocycleComp (PB f)
         (injectiveResolution F) (injectiveResolution ((PB f).obj F)) (phi f F)
@@ -421,6 +458,8 @@ private lemma cycles_level (k : ℕ) (hi : (ComplexShape.up ℕ).prev (k + 1) = 
         (extLeftHomologyData (injectiveResolution F) (zS W) k)))
     (i_level f F k)
 
+end AlignedSpelling
+
 open ModuleSheafCohomology Stacks.Cohomology.ModuleComparison in
 private lemma star_succ_π (k : ℕ) :
     ((extLeftHomologyData (injectiveResolution F) (zS W) k).π ≫
@@ -439,6 +478,7 @@ private lemma star_succ_π (k : ℕ) :
     (injectiveResolution ((PB f).obj F)) (phi f F) (phi_spec f F) (alphaZ f) k
   have h2 := extFunctorObjIsoRightDerived_succ_π_comp (MMP.Analytic.globalSections Z) (zS Z)
     (corep Z) ((PB f).obj F) k hi hk
+  rw [extFunctorObjIsoRightDerived_eq_psi] at h2
   have h3 := extFunctorObjIsoRightDerived_succ_π_comp (MMP.Analytic.globalSections W) (zS W)
     (corep W) F k hi hk
   have h4 := cycles_level f F k hi hk
@@ -461,6 +501,14 @@ private lemma star_succ_π (k : ℕ) :
         ((injectiveResolution ((PB f).obj F)).isoRightDerivedObj
           (MMP.Analytic.globalSections Z) (k + 1)).inv) h3
   exact (step1.trans step2).trans (key.trans step3.symm)
+
+open ModuleSheafCohomology in
+/-- The projection `π` of `extLeftHomologyData` sends a cocycle to its class `extCyclesMap`. -/
+private lemma extLeftHomologyData_π_apply {S : TopCat.{0}} {Y : TopCat.Sheaf AddCommGrpCat.{0} S}
+    (I : InjectiveResolution Y) (X : TopCat.Sheaf AddCommGrpCat.{0} S) (n : ℕ)
+    (t : (AddCommGrpCat.Hom.hom (homShortComplex I X n).g).ker) :
+    (extLeftHomologyData I X n).π t = extCyclesMap I X n t :=
+  rfl
 
 open ModuleSheafCohomology Stacks.Cohomology.ModuleComparison in
 private lemma star_succ (k : ℕ)
@@ -619,7 +667,10 @@ private lemma psi_pullback (n : ℕ) (e : Abelian.Ext (zS W) F n) :
   | succ k =>
     obtain ⟨t, rfl⟩ :=
       ModuleSheafCohomology.extCyclesMap_surjective (injectiveResolution F) (zS W) k e
-    exact (star_succ f F k t).trans (ConcreteCategory.comp_apply _ _ _)
+    have h := star_succ f F k t
+    rw [extFunctorObjIsoRightDerived_eq_psi, extLeftHomologyData_π_apply,
+      ConcreteCategory.comp_apply] at h
+    exact h
 
 private lemma tau_pullback (n : ℕ) (e : Abelian.Ext (zS W) F n) :
     tau Z ((PB f).obj F) n
@@ -912,7 +963,6 @@ private lemma relIso_naturality {Z W : TopCat.{0}} (f : Z ⟶ W) (n : ℕ) :
   erw [HomologicalComplex.extendHomologyIso_hom_naturality_assoc]
   rw [Category.assoc, ← HomologicalComplex.homologyMap_comp, ← HomologicalComplex.homologyMap_comp,
     relativeSingularCochainComplex.map_ι]
-  rfl
 
 variable (R A) in
 /-- The cohomology of `R`-linear singular cochains, as an abelian group, is that of additive
@@ -1078,6 +1128,9 @@ private theorem isMetrizableLocallyContractible_analyticSpace {X : Scheme.{0}}
     (h.symm.image V).symm.contractibleSpace⟩, ?_⟩
   rintro _ ⟨y, hy, rfl⟩
   exact hVt hy
+
+attribute [local instance] additive_pullback_analyticMap preservesFiniteLimits_pullback_analyticMap
+  preservesFiniteColimits_pullback_analyticMap
 
 /-- **Constant-sheaf and singular cohomology of projective complex schemes.** For an abelian
 group `A` and `n : ℕ` there are isomorphisms

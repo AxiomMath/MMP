@@ -36,7 +36,7 @@ theorem height_eq_of_liesOver {A B : Type*} [CommRing A] [CommRing B] [IsDomain 
   rw [Ideal.height_eq_height_add_of_liesOver_of_hasGoingDown 𝔭 Q]
   set I := 𝔭.map (algebraMap A B)
   suffices h : (Q.map (Ideal.Quotient.mk I)).height = 0 by rw [h, add_zero]
-  have hcomap : Q.comap (algebraMap A B) = 𝔭 := (Ideal.LiesOver.over (P := Q) (p := 𝔭)).symm
+  have hcomap : Q.under A = 𝔭 := (Ideal.LiesOver.over (P := Q) (p := 𝔭)).symm
   have hIQ : I ≤ Q := Ideal.map_le_iff_le_comap.2 hcomap.ge
   have hker : RingHom.ker (Ideal.Quotient.mk I) ≤ Q := by rw [Ideal.mk_ker]; exact hIQ
   have hQ' : (Q.map (Ideal.Quotient.mk I)).IsPrime :=
@@ -56,8 +56,8 @@ theorem height_eq_of_liesOver {A B : Type*} [CommRing A] [CommRing B] [IsDomain 
     simp [J', Ideal.mem_comap, Ideal.Quotient.eq_zero_iff_mem.2 hx, J.zero_mem]
   have hJ'eq : J' = Q := by
     by_contra hne
-    have hlt := Ideal.IsIntegral.comap_lt_comap (R := A) (lt_of_le_of_ne hJ'Q hne)
-    rw [show Q.under A = 𝔭 from hcomap] at hlt
+    have hlt := Ideal.IsIntegral.under_lt_under (R := A) (lt_of_le_of_ne hJ'Q hne)
+    rw [hcomap] at hlt
     exact (lt_irrefl _) (lt_of_le_of_lt (Ideal.le_comap_of_map_le hIJ') hlt)
   rw [← hJ'eq, Ideal.map_comap_of_surjective _ Ideal.Quotient.mk_surjective]
 

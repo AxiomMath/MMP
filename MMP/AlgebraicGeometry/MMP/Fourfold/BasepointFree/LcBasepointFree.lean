@@ -248,7 +248,7 @@ private theorem support_sum_single (s : Finset (MMP.Mori.PrimeDivisor Y)) :
     (∑ E ∈ s, Finsupp.single E (1 : ℤ) : Divisor Y).support = s := by
   classical
   ext E
-  simp [Finsupp.finset_sum_apply, Finsupp.single_apply]
+  simp [Finsupp.finsetSum_apply, Finsupp.single_apply]
 
 /-- A prime divisor whose generic point lies on finitely many prime divisors is one of them. -/
 private theorem mem_of_genericPoint_mem_iUnion {Y : Scheme.{u}}
@@ -457,7 +457,7 @@ private theorem coeff_sum_single {Y : Scheme.{u}} (S : Finset (MMP.Mori.PrimeDiv
     DivisorWithCoeffs.coeff (∑ E ∈ S, Finsupp.single E (1 : ℤ) : Divisor Y) F =
       if F ∈ S then 1 else 0 := by
   change (∑ E ∈ S, Finsupp.single E (1 : ℤ)) F = _
-  rw [Finsupp.finset_sum_apply]
+  rw [Finsupp.finsetSum_apply]
   simp [Finsupp.single_apply]
 
 open Classical in

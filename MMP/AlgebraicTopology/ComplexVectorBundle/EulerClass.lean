@@ -335,7 +335,8 @@ lemma exists_log_coord {e : Trivialization ℂ (π ℂ E)} [MemTrivializationAtl
     {τ : Simplex (TotalSpace ℂ E) n} (hτ : Set.range ((projMap E).comp τ) ⊆ e.baseSet)
     (h0 : Set.range τ ⊆ (Set.range (zeroSection ℂ E))ᶜ) :
     ∃ L : C(stdSimplex ℝ (Fin (n + 1)), ℂ), ∀ x, exp (L x) = coord e (τ x) :=
-  exists_continuous_log_comp τ ((continuousOn_coord e).mono Set.inter_subset_left)
+  exists_continuous_log_comp τ
+    ((continuousOn_coord e).mono (Set.inter_subset_left (t := (Set.range (zeroSection ℂ E))ᶜ)))
     (fun _ hp ↦ coord_ne_zero hp.1 hp.2)
     (fun _ ⟨x, hx⟩ ↦ hx ▸ ⟨hτ ⟨x, rfl⟩, h0 ⟨x, rfl⟩⟩)
 

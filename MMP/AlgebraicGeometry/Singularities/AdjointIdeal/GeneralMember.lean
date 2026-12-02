@@ -340,13 +340,13 @@ private theorem ord_algebraMap_nonneg {Y : Scheme.{u}} [IsIntegral Y] [IsLocally
   have : Ring.KrullDimLE 1 (Y.presheaf.stalk P.genericPoint) := krullDimLE_of_coheight_le hx.le
   have hb0 : b ≠ 0 := fun hb => by simp [hb] at ha
   change _ ≤ Ring.ordFrac (Y.presheaf.stalk P.genericPoint) _
-  rw [Ring.ordFrac_eq_ord _ hb0]
+  rw [Ring.ordFrac_eq_ord]
   have hnz : b ∈ nonZeroDivisors (Y.presheaf.stalk P.genericPoint) :=
     mem_nonZeroDivisors_of_ne_zero hb0
   obtain ⟨n, hn⟩ := ENat.ne_top_iff_exists.mp (Ring.ord_ne_top hnz)
   simp only [Ring.ordMonoidWithZeroHom, MonoidWithZeroHom.coe_mk, ZeroHom.coe_mk, hnz, if_true,
     ← hn]
-  simp only [ENat.recTopCoe_coe, WithZero.one_le_coe]
+  simp only [ENat.recTopCoe_natCast]
   exact WithZero.coe_le_coe.mpr (Multiplicative.ofAdd_le.mpr (by exact_mod_cast Nat.zero_le n))
 
 /-- A unit of the local ring at `y` has order zero along every prime divisor through `y`. -/
@@ -360,7 +360,7 @@ private theorem ord_algebraMap_eq_zero_of_isUnit {Y : Scheme.{u}} [IsIntegral Y]
   have h2 : algebraMap (Y.presheaf.stalk y) Y.functionField ((w⁻¹ : (Y.presheaf.stalk y)ˣ) :
       Y.presheaf.stalk y) ≠ 0 := (w⁻¹.isUnit.map _).ne_zero
   have h3 := Scheme.ord_mul (x := P.genericPoint) h1 h2
-  rw [← map_mul, Units.mul_inv, map_one, Scheme.ord_one] at h3
+  rw [← map_mul, Units.mul_inv, map_one, Scheme.ord_one, Pi.zero_apply] at h3
   have := ord_algebraMap_nonneg P hP _ h1
   have := ord_algebraMap_nonneg P hP _ h2
   omega

@@ -166,7 +166,7 @@ theorem formallySmooth_localRing [PerfectField k] [IsLocallyNoetherian X] [IsNor
   have := hU'.isLocalization_stalk x
   have := Γ.isDiscreteValuationRing_localRing
   set q := (hU'.primeIdealOf x).asIdeal
-  have := Algebra.isSeparableExtension_of_perfectField k q.ResidueField
+  have := Algebra.isTranscendentalSeparable_of_perfectField k q.ResidueField
   have hs : Algebra.IsSmoothAt k q :=
     (Algebra.isSmoothAt_iff_isRegularLocalRing q Γ.localRing).mpr inferInstance
   have : Algebra.EssFiniteType Γ(X, U) Γ.localRing := .of_isLocalization _ q.primeCompl

@@ -692,6 +692,16 @@ private lemma singleHyperShift_comparison {G : TopCat.Sheaf AddCommGrpCat.{u} T}
 
 end Godement
 
+/-- The inverse image of sheaves of abelian groups along `toSchemeHom sX` is a left adjoint.
+Instance search does not find it: `space sX` is `TopCat.of _`, and since `TopCat.Sheaf` is
+reducible upstream, the keys of the instances stated for an arbitrary space no longer match the
+carrier of `TopCat.of _`. -/
+theorem pullback_toSchemeHom_isLeftAdjoint {X : Scheme.{0}} (sX : X ⟶ Spec (.of ℂ)) :
+    (TopCat.Sheaf.pullback AddCommGrpCat.{0} (toSchemeHom sX)).IsLeftAdjoint :=
+  (TopCat.Sheaf.pullbackPushforwardAdjunction AddCommGrpCat.{0} (toSchemeHom sX)).isLeftAdjoint
+
+attribute [local instance] pullback_toSchemeHom_isLeftAdjoint
+
 /-- `comparisonMap` is the hypercohomology comparison of the one-term complexes in degree `0`. -/
 private lemma comparisonMap_eq {X : Scheme.{0}} (sX : X ⟶ Spec (.of ℂ)) (F : X.Modules) (q : ℤ) :
     comparisonMap sX F q = hypercohomologyPullback (toSchemeHom sX) _ q ≫

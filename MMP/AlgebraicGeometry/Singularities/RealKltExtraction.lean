@@ -126,7 +126,7 @@ private theorem coeff_mapPrimeDivisors {R : Type*} [AddCommMonoid R] {X Y : Sche
     (DivisorWithCoeffs.mapPrimeDivisors φ D).coeff Γ =
       ∑ P ∈ D.support, if φ P = some Γ then D P else 0 := by
   rw [DivisorWithCoeffs.coeff_apply, DivisorWithCoeffs.mapPrimeDivisors, Finsupp.liftAddHom_apply,
-    Finsupp.sum, Finsupp.finset_sum_apply]
+    Finsupp.sum, Finsupp.finsetSum_apply]
   refine Finset.sum_congr rfl fun P _ => ?_
   cases h : φ P with
   | none => simp
@@ -138,7 +138,7 @@ private theorem coeff_sum_single_coe {R : Type*} [AddCommMonoid R] {X : Scheme.{
     (s : Finset (MMP.Mori.PrimeDivisor X)) (f : s → R) (Γ : MMP.Mori.PrimeDivisor X) :
     (∑ i : s, Finsupp.single i.1 (f i) : DivisorWithCoeffs R X).coeff Γ =
       if h : Γ ∈ s then f ⟨Γ, h⟩ else 0 := by
-  rw [DivisorWithCoeffs.coeff_apply, Finsupp.finset_sum_apply]
+  rw [DivisorWithCoeffs.coeff_apply, Finsupp.finsetSum_apply]
   split_ifs with h
   · rw [Finset.sum_eq_single ⟨Γ, h⟩ (fun i _ hi => by
       simp only [Finsupp.single_apply]
@@ -153,7 +153,7 @@ private theorem coeff_sum_smul_mapCoeffs {R : Type*} [Ring R] {X : Scheme.{u}} {
     (r : Fin m → R) (L : Fin m → Divisor X) (Γ : MMP.Mori.PrimeDivisor X) :
     (∑ j, r j • (L j).mapCoeffs (Int.cast : ℤ → R) Int.cast_zero).coeff Γ =
       ∑ j, r j * ((L j).coeff Γ : R) := by
-  simp [DivisorWithCoeffs.coeff_apply, Finsupp.finset_sum_apply, DivisorWithCoeffs.mapCoeffs,
+  simp [DivisorWithCoeffs.coeff_apply, Finsupp.finsetSum_apply, DivisorWithCoeffs.mapCoeffs,
     Finsupp.mapRange_apply]
 
 end Coefficients
@@ -232,7 +232,7 @@ private theorem nonneg_and_isRealKltPair_and_exists_isRCartierPullback
     have hBVc : BV.coeff P = (inverseTransformDivisor p B).coeff P +
         ∑ j, (Finsupp.single (F j) (1 - a j) : RDivisor V) P := by
       rw [hBV, DivisorWithCoeffs.coeff_add, DivisorWithCoeffs.coeff_apply (∑ j, _),
-        Finsupp.finset_sum_apply]
+        Finsupp.finsetSum_apply]
     by_cases hP : P ∈ Set.range F
     · obtain ⟨j, rfl⟩ := hP
       have haj := MMP.Threefold.Bridges.IsLogDiscrepancy.eq_of_valuation_eq (hlogP (F j)) (ha j)

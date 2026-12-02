@@ -274,6 +274,7 @@ private theorem t2Space_numericalCurveClasses : T2Space (NumericalCurveClasses s
 
 end Topology
 
+open scoped Pointwise in
 /-- The closed cone of curves of a projective variety is salient. -/
 private theorem closedConeOfCurves_inter_neg_eq_zero {k : Type} [Field k] {X : Scheme.{0}}
     [IsIntegral X] [IsLocallyNoetherian X] [IsNormal X] [CompactSpace X]

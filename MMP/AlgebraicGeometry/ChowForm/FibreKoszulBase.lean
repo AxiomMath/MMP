@@ -934,8 +934,8 @@ theorem exists_dvd_of_zeroLocus_subset {ι κ : Type*} {H : MvPolynomial σ k} (
   have hp : (Ideal.span {H}).IsPrime := (Ideal.span_singleton_prime hH.ne_zero).mpr hH.prime
   rw [MvPolynomial.IsPrime.vanishingIdeal_zeroLocus, Ideal.mem_span_singleton] at hF
   rcases hH.prime.dvd_or_dvd hF with h1 | h1
-  · exact (Prime.dvd_finset_prod_iff hH.prime _).1 h1
-  · obtain ⟨j, hj, hd⟩ := (Prime.dvd_finset_prod_iff hH.prime _).1 h1
+  · exact (Prime.dvd_finsetProd_iff hH.prime _).1 h1
+  · obtain ⟨j, hj, hd⟩ := (Prime.dvd_finsetProd_iff hH.prime _).1 h1
     exact absurd hd (hk j hj)
 
 /-- **A polynomial whose zeros lie on given irreducible hypersurfaces (and on intersections of

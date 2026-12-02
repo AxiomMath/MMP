@@ -282,7 +282,6 @@ lemma chartIso_hom_over_ι (c : Chart E r) :
     Iso.op_hom, Scheme.Spec_map, Quiver.Hom.unop_op, Category.assoc,
     AffineSpace.map_over_assoc, AffineSpace.SpecIso_inv_over_assoc]
   rw [← Spec.map_comp_assoc, hC, ← specIso_hom_specSectionsι_assoc, specSectionsι_toBase]
-  rfl
 
 /-- The chart isomorphism lies over `V`, as the restriction of `π` to `π⁻¹V`. -/
 lemma chartIso_hom_over (c : Chart E r) :
@@ -438,7 +437,6 @@ lemma eval_totalSections_structureMap (V : X.affineOpens)
   have hg : (mapFun (proj E) p).toHom = g ≫ V.1.ι := by
     rw [toHom_mapFun, ← liftSpec_ι E V p hp, Category.assoc, specSectionsι_toBase]
     simp only [g, Category.assoc]
-    rfl
   have key : ∀ (k : Spec (.of ℂ) ⟶ X) (hk : ⊤ ≤ k ⁻¹ᵁ V.1)
       (t : Γ(V.1.toScheme, ⊤)), k = g ≫ V.1.ι → k.appLE V.1 ⊤ hk (V.1.topIso.hom t) =
         g.appTop t := by

@@ -186,7 +186,7 @@ private theorem hom_comp_eq_of_isOver {W Y Z : Scheme.{0}} [IsReduced W]
     (hg : g.toRationalMap = φ) : g.hom ≫ q = g.domain.ι ≫ π := by
   have heq : W.homOfLE (inf_le_left : g.domain ⊓ ⊤ ≤ g.domain) ≫ g.hom ≫ q =
       W.homOfLE inf_le_right ≫ W.topIso.hom ≫ π := by
-    have := (Scheme.PartialMap.equiv_iff_of_isSeparated (S := ⊤_ Scheme)).mp
+    have := (Scheme.PartialMap.equiv_iff_of_isSeparated (W ↘ ⊤_ Scheme) (Z ↘ ⊤_ Scheme)).mp
       (Scheme.PartialMap.toRationalMap_eq_iff.mp
         ((Scheme.RationalMap.compHom_toRationalMap g q).trans ((congrArg _ hg).trans hover)))
     simp only [Scheme.PartialMap.restrict_hom, Scheme.PartialMap.compHom_hom,

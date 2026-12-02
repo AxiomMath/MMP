@@ -555,7 +555,7 @@ private theorem coeff_eq_of_isFBirationalTransform {n : ℕ} {K : Divisor X} {D_
   change MMP.Mori.RationalMap.transformDivisor φ D_X F +
     (∑ F ∈ Fs, Finsupp.single F (c F)) F = c F
   rw [show MMP.Mori.RationalMap.transformDivisor φ D_X F = 0 from
-      mapPrimeDivisors_apply_eq_zero_of_forall_ne hF D_X, zero_add, Finsupp.finset_sum_apply,
+      mapPrimeDivisors_apply_eq_zero_of_forall_ne hF D_X, zero_add, Finsupp.finsetSum_apply,
     Finset.sum_eq_single_of_mem F ((hFs F).mpr hF) fun b _ hb => Finsupp.single_eq_of_ne' hb]
   exact Finsupp.single_eq_same
 
@@ -664,11 +664,12 @@ private theorem apply_hom_eq_of_isInverse {X Y : Scheme.{u}} [IsReduced Y] [IsRe
   have h1 : (g'.compHom f).toRationalMap = (Scheme.PartialMap.id X).toRationalMap := by
     rw [Scheme.RationalMap.compHom_toRationalMap, hg', ← Scheme.RationalMap.compHom_toRationalMap,
       Scheme.PartialMap.toRationalMap_eq_iff,
-      Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)]
+      Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (X ↘ ⊤_ Scheme) (X ↘ ⊤_ Scheme)
+        (Limits.terminal.hom_ext _ _)]
     change e.iso.inv ≫ e.source.ι ≫ f = e.target.ι ≫ 𝟙 X
     have hf : e.source.ι ≫ f = e.iso.hom ≫ e.target.ι :=
-      ((Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)).mp
-        (Scheme.PartialMap.toRationalMap_eq_iff.mp he)).symm
+      ((Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (Y ↘ ⊤_ Scheme) (X ↘ ⊤_ Scheme)
+        (Limits.terminal.hom_ext _ _)).mp (Scheme.PartialMap.toRationalMap_eq_iff.mp he)).symm
     rw [hf, Iso.inv_hom_id_assoc, Category.comp_id]
   have h2 := MMP.Positivity.PartialMap.hom_apply_eq_of_toRationalMap_eq
     (g := g'.compHom f) (g' := Scheme.PartialMap.id X) h1 hx trivial
@@ -1016,7 +1017,7 @@ private theorem isGermLogDiscrepancyVector_one_add {B : QDivisor X}
       sub_eq_iff_eq_add]
     refine Finsupp.ext fun Γ => ?_
     have h := congrArg (fun D : RDivisor Y => l (D Γ)) heq
-    simp only [Finsupp.add_apply, Finsupp.finset_sum_apply, map_add, map_sum,
+    simp only [Finsupp.add_apply, Finsupp.finsetSum_apply, map_add, map_sum,
       Finsupp.smul_apply, smul_eq_mul] at h ⊢
     have e1 : ∀ D : Divisor Y, l ((Divisor.toRDivisor D) Γ) = (Divisor.toQDivisor D) Γ :=
       fun D => by exact_mod_cast linearMap_ratCast hl (D Γ)
@@ -1119,7 +1120,8 @@ private theorem isCartierCombination_of_restrictOpen {k : Type u} [Field k]
   set ι := OpenWeilRestriction.primeDivisorMap V.ι with hι
   have hinj : Function.Injective ι := OpenWeilRestriction.primeDivisorMap_injective V.ι
   let L' : Fin m → Divisor X := fun j => Finsupp.mapDomain ι (L j)
-  have hL' : ∀ j W, L' j (ι W) = L j W := fun j W => Finsupp.mapDomain_apply_of_injective hinj _ _
+  have hL' : ∀ j W, L' j (ι W) = L j W := fun j W =>
+    Finsupp.mapDomain_apply_of_injective hinj _ _
   let R : RDivisor X := D - ∑ j, r j • Divisor.toRDivisor (L' j)
   have hDW : ∀ W, D (ι W) = ∑ j, r j * (L j W : ℝ) := fun W => by
     have := congrArg (fun F : RDivisor V => F W) hD

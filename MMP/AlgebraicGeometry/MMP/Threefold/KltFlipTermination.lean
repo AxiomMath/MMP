@@ -69,7 +69,7 @@ not an isomorphism (it has `ρ = 1`), so carries a curve in its positive bad loc
 finitely many steps do. -/
 private theorem isEmpty_stabilizedTail : IsEmpty StabilizedTail := by
   refine ⟨fun T => Set.infinite_univ (α := ℕ) ?_⟩
-  convert T.finite_setOf_exists_curve_subset_badLocusPlusAt
+  convert T.finite_setOf_exists_curve_subset_badLocusPlusAt using 1
   refine (Set.eq_univ_of_forall fun i => ?_).symm
   exact (T.isThreefoldStepDiagram i).exists_irreducibleCloseds_subset_badLocusPlus
     (T.isSmallMorphism i)

@@ -628,8 +628,7 @@ private lemma card_le_length_quotient {A N : Type u} [CommRing A] [IsLocalRing A
   have haq : ∀ q ∈ F, algebraMap A N a ∈ q := by
     intro q hq
     haveI := hF q hq
-    rw [← Ideal.mem_comap, ← Ideal.under_def]
-    rwa [IsLocalRing.eq_maximalIdeal
+    rwa [← Ideal.mem_under, IsLocalRing.eq_maximalIdeal
       (Ideal.isMaximal_under_of_isIntegral_of_isMaximal (R := A) q)]
   let g : N →ₗ[A] (∀ q : F, N ⧸ q.1) :=
     LinearMap.pi fun q => (Ideal.Quotient.mkₐ A q.1).toLinearMap
@@ -953,7 +952,7 @@ private lemma exists_maximal_comap_eq [Algebra.IsIntegral R RB] (𝔫 : Ideal RB
     apply hs
     rw [SetLike.mem_coe, Ideal.mem_map_C_iff]
     intro n
-    have h2 := congrArg (fun p => Polynomial.coeff p n) h1
+    have h2 := congrArg (fun p : (RB ⧸ 𝔫)[X] => p.coeff n) h1
     simp only [Polynomial.coeff_map, phi, Polynomial.coe_mapRingHom, Polynomial.coeff_zero] at h2
     rw [← hcomap, Ideal.mem_comap]
     exact Ideal.Quotient.eq_zero_iff_mem.1 h2
@@ -1053,7 +1052,7 @@ private lemma ker_psi : RingHom.ker (psi p) = Ideal.map (algebraMap O (XLoc O)) 
     have h4 : f ∈ Ideal.map (C : O →+* O[X]) p := by
       rw [Ideal.mem_map_C_iff]
       intro n
-      have := congrArg (fun q => Polynomial.coeff q n) h3
+      have := congrArg (fun q : (O ⧸ p)[X] => q.coeff n) h3
       simp only [Polynomial.coeff_map, Polynomial.coeff_zero] at this
       exact Ideal.Quotient.eq_zero_iff_mem.1 this
     have h5 : algebraMap O[X] (XLoc O) f ∈ Ideal.map (algebraMap O (XLoc O)) p := by

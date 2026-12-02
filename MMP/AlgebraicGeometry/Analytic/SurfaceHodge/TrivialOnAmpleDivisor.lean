@@ -312,8 +312,16 @@ section PeriodKernel
 
 attribute [local instance] hasExt_of_enoughInjectives
   Stacks.Cohomology.Generators.picardGroupAddCommGroup
-attribute [local implicit_reducible] TopCat.Sheaf
 
+set_option maxHeartbeats 500000 in
+-- Heartbeat workaround: 328,560 heartbeats measured, 108,743 in the kernel. The kernel checks of
+-- 5.9 s and 2.2 s (profiled) join `Sheaf.H` with `AddCommGrpCat.of (Sheaf.H F 1)` and the
+-- Stacks project's `ShortComplex.X₂` with this file's sheaves: this file's `Sheaf.H` has
+-- `UnivLE.zero` in its `HasSheafify` proof, `instTopologicalSpace` and
+-- `hasExt_of_enoughInjectives`, the Stacks project's universe-polymorphic terms at `space sX` have
+-- `UnivLE.self`, `(space sX).str` and `IsGrothendieckAbelian.hasExt`. `HasExt` is an abbrev in this
+-- Mathlib, so the kernel compares two `HasExt` arguments by unfolding them. Revisit at the bump
+-- that brings mathlib4#46589 (`HasExt` a reducible def).
 /-- **The period kernel.** Let `X` be a smooth projective complex variety of dimension `n ≥ 2`
 and `C ⊂ X` a prime divisor such that `C - D` and `C + D` are ample for every numerically
 trivial divisor `D`. Let `0 → ℤ → 𝒪 → 𝒪^× → 0` be the exponential sequence on `X^an`, and let

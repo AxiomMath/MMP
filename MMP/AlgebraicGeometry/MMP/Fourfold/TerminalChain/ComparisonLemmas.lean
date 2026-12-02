@@ -1841,7 +1841,7 @@ theorem decreasedBoundary_apply_E
         exact subset_closure rfl, hη⟩
     rw [D.coheight_genericPoint] at h2
     exact absurd h2 (by decide)
-  rw [hΘ', Finsupp.add_apply, hinv, zero_add, Finsupp.finset_sum_apply,
+  rw [hΘ', Finsupp.add_apply, hinv, zero_add, Finsupp.finsetSum_apply,
     Finset.sum_eq_single s
       (fun t _ hts => Finsupp.single_eq_of_ne fun h => hts (J.injective h.symm))
       (fun h => absurd (Finset.mem_univ s) h)]
@@ -2188,8 +2188,8 @@ theorem comp_eq_toBase_of_compHom_eq {V Z X : Scheme.{0}} [IsIntegral V]
   rw [RelativeFourfoldProgram.compositeMap, ← hψ, Scheme.PartialIso.toRationalMap,
     ← Scheme.RationalMap.compHom_toRationalMap, ← Scheme.RationalMap.compHom_toRationalMap,
     Scheme.PartialMap.toRationalMap_eq_iff] at h
-  have h3 := (Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated
-    (S := ⊤_ Scheme)).mp h
+  have h3 := (Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (V ↘ ⊤_ Scheme)
+    (Z ↘ ⊤_ Scheme) (Limits.terminal.hom_ext _ _)).mp h
   have h4 : ψ.iso.hom ≫ ψ.target.ι ≫ P.toBase P.m = ψ.iso.hom ≫ ψ.target.ι ≫ u ≫ f := by
     rw [H]
     exact h3.symm

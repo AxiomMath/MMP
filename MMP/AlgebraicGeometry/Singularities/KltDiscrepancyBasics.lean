@@ -625,7 +625,7 @@ private theorem exists_isIrreducible_ne_singleton {T : Type*} [TopologicalSpace 
   have hx : IsClosed ({x} : Set T) :=
     H t₀ (Set.subset_sUnion_of_mem ht₀) (hScl t₀ ht₀) (hSirr t₀ ht₀) hxt₀ ▸ hScl t₀ ht₀
   have hK : IsClosed (⋃₀ {t ∈ S | x ∉ t}) :=
-    (hSfin.subset fun _ h => h.1).isClosed_sUnion fun t ht => hScl t ht.1
+    (hSfin.subset fun _ (h : _ ∈ {t ∈ S | x ∉ t}) => h.1).isClosed_sUnion fun t ht => hScl t ht.1
   rcases isPreconnected_iff_subset_of_disjoint_closed.mp hF _ _ hx hK
     (fun z ⟨t, ht, hzt⟩ => by
       by_cases hxt : x ∈ t
@@ -1209,7 +1209,7 @@ private theorem mem_smoothLocus_of_isRegularLocalRing' {Y : Scheme.{v}} (f : Y �
   let : Algebra k (Y.residueField y) :=
     ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop ≫ Y.Γevaluation y).hom.toAlgebra
   have hsm := (smoothAt_iff_isRegularLocalRing_stalk f y
-    (Algebra.isSeparableExtension_of_perfectField _ _)).mpr h
+    (Algebra.isTranscendentalSeparable_of_perfectField _ _)).mpr h
   exact Scheme.Hom.mem_smoothLocus.mpr (hsm.formallySmooth_stalkMap _ _)
 
 /-- A point of a closed subscheme is a regular point exactly when the quotient of the local ring
@@ -1483,7 +1483,7 @@ private theorem exists_blowUp_step_of_data {W : Scheme.{v}} (sW : W ⟶ Spec (.o
     simp only [Finset.mem_image, Finset.mem_univ, true_and, not_exists]
     exact fun j h => hS'E j h
   have hcoeff_S' : ∀ j, Δ'.coeff (S' j) = ΔW.coeff (S j) := fun j => by
-    simp only [Δ', DivisorWithCoeffs.coeff_apply, Finsupp.add_apply, Finsupp.finset_sum_apply,
+    simp only [Δ', DivisorWithCoeffs.coeff_apply, Finsupp.add_apply, Finsupp.finsetSum_apply,
       Finsupp.single_apply]
     rw [if_neg (hS'E j).symm, zero_add, Finset.sum_eq_single j]
     · rw [if_pos rfl]
@@ -1491,10 +1491,10 @@ private theorem exists_blowUp_step_of_data {W : Scheme.{v}} (sW : W ⟶ Spec (.o
       rw [if_neg (fun h => hij (hS'inj h))]
     · intro h; exact absurd (Finset.mem_univ j) h
   have hcoeff_E : Δ'.coeff E = ΔW.coeff a + ΔW.coeff b - 1 := by
-    simp only [Δ', DivisorWithCoeffs.coeff_apply, Finsupp.add_apply, Finsupp.finset_sum_apply,
+    simp only [Δ', DivisorWithCoeffs.coeff_apply, Finsupp.add_apply, Finsupp.finsetSum_apply,
       Finsupp.single_apply, if_true, hS'E, if_false, Finset.sum_const_zero, add_zero]
   have hcoeff_other : ∀ F, F ≠ E → (∀ j, F ≠ S' j) → Δ'.coeff F = 0 := fun F hFE hFS => by
-    simp only [Δ', DivisorWithCoeffs.coeff_apply, Finsupp.add_apply, Finsupp.finset_sum_apply,
+    simp only [Δ', DivisorWithCoeffs.coeff_apply, Finsupp.add_apply, Finsupp.finsetSum_apply,
       Finsupp.single_apply]
     rw [if_neg (Ne.symm hFE), Finset.sum_eq_zero fun j _ => if_neg (Ne.symm (hFS j)), add_zero]
   have hEsupp : (E.support : Set (blowUp I)) = p ⁻¹' I.support := by
@@ -1571,7 +1571,7 @@ private theorem exists_blowUp_step_of_data {W : Scheme.{v}} (sW : W ⟶ Spec (.o
         exact_mod_cast h.symm
       have hmemT : ∀ Γ ∈ T, Γ ∈ (∑ P ∈ T, Finsupp.single P (1 : ℤ) : Divisor W).support := by
         intro Γ hΓ
-        simp [Finsupp.finset_sum_apply, Finsupp.single_apply, hΓ]
+        simp [Finsupp.finsetSum_apply, Finsupp.single_apply, hΓ]
       have hmult : ∀ Γ ∈ ΔW.support, ((Γ.multiplicityAlong Z').toNat : ℚ) =
           (if Γ = a then 1 else 0) + (if Γ = b then 1 else 0) := by
         intro Γ hΓ

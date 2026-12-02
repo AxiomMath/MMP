@@ -210,7 +210,8 @@ theorem biUnion_convexHull_subset_space (p : Finset E → Prop) :
 /-- A union of closed faces of a finite simplicial complex is compact. -/
 theorem isCompact_biUnion_convexHull (hK : K.faces.Finite) (p : Finset E → Prop) :
     IsCompact (⋃ s ∈ {s ∈ K.faces | p s}, convexHull ℝ (s : Set E)) :=
-  (hK.subset fun _ hs ↦ hs.1).isCompact_biUnion fun s _ ↦ s.finite_toSet.isCompact_convexHull ℝ
+  (hK.subset fun t (ht : t ∈ {s ∈ K.faces | p s}) ↦ ht.1).isCompact_biUnion fun s _ ↦
+    s.finite_toSet.isCompact_convexHull ℝ
 
 /-- The space of a simplicial complex is covered by the closed star of `u` and the closed faces
 not containing `u`. -/

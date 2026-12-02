@@ -117,11 +117,12 @@ private theorem apply_hom_eq_of_isInverse [IsReduced Y] [IsReduced X]
   have h1 : (g'.compHom f).toRationalMap = (Scheme.PartialMap.id X).toRationalMap := by
     rw [Scheme.RationalMap.compHom_toRationalMap, hg', ← Scheme.RationalMap.compHom_toRationalMap,
       Scheme.PartialMap.toRationalMap_eq_iff,
-      Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)]
+      Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (X ↘ ⊤_ Scheme) (X ↘ ⊤_ Scheme)
+        (Limits.terminal.hom_ext _ _)]
     change e.iso.inv ≫ e.source.ι ≫ f = e.target.ι ≫ 𝟙 X
     have hs : e.source.ι ≫ f = e.iso.hom ≫ e.target.ι :=
-      ((Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)).mp
-        (Scheme.PartialMap.toRationalMap_eq_iff.mp he)).symm
+      ((Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (Y ↘ ⊤_ Scheme) (X ↘ ⊤_ Scheme)
+        (Limits.terminal.hom_ext _ _)).mp (Scheme.PartialMap.toRationalMap_eq_iff.mp he)).symm
     rw [hs, Iso.inv_hom_id_assoc, Category.comp_id]
   have h2 := MMP.Positivity.PartialMap.hom_apply_eq_of_toRationalMap_eq
     (g := g'.compHom f) (g' := Scheme.PartialMap.id X) h1 hx trivial
@@ -550,7 +551,7 @@ theorem _root_.MMP.Mori.IsLogResolution.isSNC_of_support_subset {k : Type u} [Fi
     obtain ⟨E, hE, hPE⟩ := Set.mem_iUnion₂.mp hP'
     have hEP := MMP.Intersection.primeDivisor_eq_of_genericPoint_mem_support hPE
     subst hEP
-    rw [Finsupp.mem_support_iff, Finsupp.finset_sum_apply]
+    rw [Finsupp.mem_support_iff, Finsupp.finsetSum_apply]
     simp [Finsupp.single_apply, hE]
 
 /-- **The log resolution model.** A projective dlt pair `(S, B)` of dimension at most three has a

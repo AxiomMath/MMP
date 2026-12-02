@@ -228,7 +228,7 @@ private theorem exists_immersion_line {k : Type u} [Field k] {L : Scheme.{u}}
   · exact ⟨e.hom ≫ (projectiveLineIsoProjectiveSpaceOver k).hom, inferInstance, inferInstance,
       by rw [Category.assoc, projectiveLineIsoProjectiveSpaceOver_hom_fst]⟩
   · let φ : Polynomial k ≃ₐ[k] MvPolynomial PUnit.{u + 1} k :=
-      (MvPolynomial.pUnitAlgEquiv k).symm
+      (MvPolynomial.uniqueAlgEquiv k PUnit.{u + 1}).symm
     let c : 𝔸(PUnit.{u + 1}; Spec (.of k)) ⟶ Spec (.of (Polynomial k)) :=
       (AffineSpace.SpecIso PUnit.{u + 1} (.of k)).hom ≫
         Spec.map (CommRingCat.ofHom φ.toRingEquiv.toRingHom)

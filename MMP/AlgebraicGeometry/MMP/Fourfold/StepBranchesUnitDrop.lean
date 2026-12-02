@@ -477,7 +477,7 @@ private theorem eq_of_le_of_comap_eq_of_isIntegral {R S : Type*} [CommRing R]
   letI := φ.toAlgebra
   haveI : Algebra.IsIntegral R S := ⟨hφ⟩
   by_contra hne
-  exact (Ideal.IsIntegral.comap_lt_comap (R := R) (lt_of_le_of_ne hPQ hne)).ne h
+  exact (Ideal.IsIntegral.under_lt_under (R := R) (lt_of_le_of_ne hPQ hne)).ne h
 
 /-- Incomparability on spectra. -/
 private theorem eq_of_specializes_of_isIntegral_specMap {R S : CommRingCat} (φ : R ⟶ S)
@@ -2794,8 +2794,9 @@ private theorem isRelativelyNef_neg_toRDivisor (h : IsFourfoldStepDiagram sXm sZ
     rw [hxd]
     simp only [Fin.sum_univ_one, Matrix.cons_val_zero]
     rw [h0]
-    have : (0 : ℝ) < (L.degreeOn ℂ (D.u ≫ sXm) C.ι C.dim_le hL : ℝ) := by exact_mod_cast hp
-    exact mul_nonneg (by positivity) this.le
+    have : (0 : ℝ) < ((![L] 0).degreeOn ℂ (D.u ≫ sXm) C.ι C.dim_le (hL' 0) : ℝ) := by
+      exact_mod_cast hp
+    positivity
 
 /-- **The graph divisor is effective**, by the negativity lemma: `-H` is `g`-nef, and `H`
 vanishes along every prime divisor of `G` that is not exceptional over `Z`, since such a divisor

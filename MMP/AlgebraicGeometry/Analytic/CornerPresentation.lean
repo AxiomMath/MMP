@@ -410,7 +410,8 @@ namespace BlowupData
 variable {Y : Type} [TopologicalSpace Y] {d : ℕ} {J A : Type} (B : BlowupData Y d J A)
 
 /-- The domain of the transition map from chart `a` to chart `b`. -/
-private def dom (a b : A) : Set (Fin d → ℂ) := (B.e a).target ∩ (B.e a).symm ⁻¹' (B.e b).source
+private noncomputable def dom (a b : A) : Set (Fin d → ℂ) :=
+  (B.e a).target ∩ (B.e a).symm ⁻¹' (B.e b).source
 
 /-- The axioms of the data. -/
 private structure IsGood : Prop where
@@ -457,10 +458,10 @@ private def Eall : Set Y := ⋃ j, B.E j
 private noncomputable def Φ (y : Y) : A × J → ℂ := fun p ↦ (B.ψ p.1 y : ℂ) * unitDir (B.f p.1 p.2 y)
 
 /-- The graph of `Φ` over `Y ∖ E`. -/
-private def graph : Set (Y × (A × J → ℂ)) := {p | p.1 ∉ B.Eall ∧ p.2 = B.Φ p.1}
+private noncomputable def graph : Set (Y × (A × J → ℂ)) := {p | p.1 ∉ B.Eall ∧ p.2 = B.Φ p.1}
 
 /-- The real oriented blow-up, as the closure of the graph. -/
-private def Mset : Set (Y × (A × J → ℂ)) := closure B.graph
+private noncomputable def Mset : Set (Y × (A × J → ℂ)) := closure B.graph
 
 private lemma continuousOn_f (a : A) (j : J) : ContinuousOn (B.f a j) (B.e a).source := by
   unfold f
@@ -2000,7 +2001,7 @@ private theorem exists_etale_coordinates_adapted_of_isSNC {X : Scheme.{0}}
   set p := toScheme x with hp
   have hsupp : ∀ E, E ∈ (∑ E ∈ s, Finsupp.single E (1 : ℤ)).support ↔ E ∈ s := by
     intro E
-    rw [Finsupp.mem_support_iff, Finsupp.finset_sum_apply]
+    rw [Finsupp.mem_support_iff, Finsupp.finsetSum_apply]
     by_cases hE : E ∈ s
     · rw [Finset.sum_eq_single E (fun b _ hb ↦ by rw [Finsupp.single_apply, if_neg hb])
         (fun h ↦ (h hE).elim), Finsupp.single_eq_same]
@@ -2191,7 +2192,7 @@ private theorem mem_smoothLocus_of_mem_irreducibleComponents {X W : Scheme.{0}}
   have hfin : (irreducibleComponents X).Finite := finite_irreducibleComponents_of_isNoetherian
   set others : Set X := ⋃ Z' ∈ {Z' | Z' ∈ irreducibleComponents X ∧ Z' ≠ Z}, Z'
   have hothers : IsClosed others :=
-    (hfin.subset fun Z' h ↦ h.1).isClosed_biUnion fun Z' h ↦
+    (hfin.sep (· ≠ Z)).isClosed_biUnion fun Z' h ↦
       isClosed_of_mem_irreducibleComponents Z' h.1
   let V : X.Opens := ⟨((S : Set X) ∪ others)ᶜ, (S.isClosed.union hothers).isOpen_compl⟩
   have hwZ : ι w ∈ Z := hrange ▸ ⟨w, rfl⟩

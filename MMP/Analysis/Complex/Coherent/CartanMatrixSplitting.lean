@@ -245,7 +245,8 @@ private theorem exists_exp_factorization
     exact this.comp_continuousWithinAt (hGc p hp)
   let Ψ : (ℝ × (ι → ℂ)) × (ℝ × (ι → ℂ)) → Matrix m m ℂ := fun q => Ring.inverse (G q.1) * G q.2
   have hΨc : ContinuousOn Ψ (Kc ×ˢ Kc) :=
-    (hHc.comp continuousOn_fst fun q hq => hq.1).mul (hGc.comp continuousOn_snd fun q hq => hq.2)
+    (hHc.comp continuousOn_fst fun q (hq : q ∈ Kc ×ˢ Kc) => hq.1).mul
+      (hGc.comp continuousOn_snd fun q (hq : q ∈ Kc ×ˢ Kc) => hq.2)
   have hΨu := (hKc.prod hKc).uniformContinuousOn_of_continuous hΨc
   obtain ⟨ε, hε, hεN⟩ := Metric.isOpen_iff.1 hNo 1 hN1
   obtain ⟨δ, hδ, hδΨ⟩ := Metric.uniformContinuousOn_iff.1 hΨu ε hε
@@ -1109,6 +1110,19 @@ private theorem isUnit_of_norm_sub_one_le {A : Matrix m m ℂ} (h : ‖A - 1‖ 
   have h' : ‖1 - A‖ < 1 := by rw [norm_sub_rev]; linarith
   exact ⟨Units.oneSub (1 - A) h', by simp⟩
 
+omit [Fintype ι] [DecidableEq ι] [DecidableEq m] in
+/-- The product rule for matrix-valued maps, with the multiplication of matrices that instance
+search finds here. `DifferentiableWithinAt.mul` multiplies through the normed ring
+`Matrix.linftyOpNormedRing`; matching that multiplication with this one on concrete products is
+costly, since `Complex.mulAux` is not exposed and unification falls back to unfolding the matrix
+products. -/
+private lemma differentiableWithinAt_matrix_mul {F : Type*} [NormedAddCommGroup F]
+    [NormedSpace ℂ F] {f g : F → Matrix m m ℂ} {s : Set F} {z : F}
+    (hf : DifferentiableWithinAt ℂ f s z) (hg : DifferentiableWithinAt ℂ g s z) :
+    DifferentiableWithinAt ℂ (fun y => f y * g y) s z := by
+  classical
+  exact hf.mul hg
+
 /-- The near-identity splitting on slabs: a holomorphic `h` uniformly close to `1` near
 `rectC a c d (2 μ)` satisfies `h g'' = g'` near the cut, with `g'`, `g''` holomorphic and
 invertible on the half-strips `N'`, `N''`. The factors are the limits of the products of
@@ -1234,7 +1248,10 @@ private theorem near_one_split (i₀ : ι)
               by linarith [hw1.2.2, N8 k]⟩, hwO⟩
         have h3 : DifferentiableWithinAt ℂ (F k) (slab i₀ Ob (rectO a c d (σ (k + 1)))) z :=
           (ih.1 z (slab_mono hsub hz)).mono (slab_mono hsub)
-        exact (((differentiableAt_inverse hu).comp_differentiableWithinAt z h1).mul h3).mul h2
+        have k0 : DifferentiableAt ℂ (Ring.inverse : Matrix m m ℂ → Matrix m m ℂ)
+            (1 + splitP (F k) i₀ a c d (ρ k) z) := differentiableAt_inverse hu
+        have k1 := k0.comp_differentiableWithinAt z h1
+        exact differentiableWithinAt_matrix_mul (differentiableWithinAt_matrix_mul k1 h3) h2
       · have hz' : z ∈ slab i₀ Ob (rectO a c d (σ (k + 1))) :=
           slab_mono (rectC_subset_rectO (N2 (k + 1))) hz
         have hzk : z ∈ slab i₀ Ob (rectC a c d (ρ k)) :=

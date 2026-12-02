@@ -665,7 +665,8 @@ private theorem tsum_encard_lt_tsum_encard {ι α β : Type*} {s : ι → Set α
   have hsub : F '' s i ⊂ t i := Set.ssubset_iff_subset_ne.2 ⟨(h i).image_subset, fun he => ha <|
     by obtain ⟨b, hb, hba⟩ : F a ∈ F '' s i := he ▸ hFa; exact hF hba ▸ hb⟩
   have hfinS : (t i).Finite := Set.encard_ne_top_iff.mp
-    (ne_top_of_le_ne_top hfin ((summable_enat fun i => (t i).encard).le_tsum i fun _ _ => zero_le'))
+    (ne_top_of_le_ne_top hfin
+      ((summable_enat fun j => (t j).encard).le_tsum i fun _ _ => zero_le))
   rw [← hF.injOn.encard_image]
   exact (hfinS.subset hsub.subset).encard_lt_encard hsub
 
@@ -1206,7 +1207,7 @@ private noncomputable def levelDivisor (c : ℚ) : Divisor X :=
 private theorem coeff_levelDivisor {c : ℚ} (hc : c ≠ 0) (Q : Mori.PrimeDivisor X) :
     (levelDivisor D c).coeff Q = if D.coeff Q = c then 1 else 0 := by
   classical
-  rw [DivisorWithCoeffs.coeff_apply, levelDivisor, Finsupp.finset_sum_apply]
+  rw [DivisorWithCoeffs.coeff_apply, levelDivisor, Finsupp.finsetSum_apply]
   simp only [Finsupp.single_apply, Finset.sum_ite_eq', Finset.mem_filter]
   by_cases h : D.coeff Q = c
   · have h' : Q ∈ D.support := by

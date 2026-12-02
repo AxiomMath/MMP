@@ -85,7 +85,7 @@ private theorem algebraMap_mem_of_mem_maximalIdeal (P : MaximalSpectrum B) {a : 
     (ha : a ∈ maximalIdeal A) : algebraMap A B a ∈ P.asIdeal := by
   have := P.isMaximal
   have := Ideal.isMaximal_under_of_isIntegral_of_isMaximal (R := A) P.asIdeal
-  rw [← Ideal.mem_comap, ← Ideal.under_def, IsLocalRing.eq_maximalIdeal this]
+  rw [← Ideal.mem_under, IsLocalRing.eq_maximalIdeal this]
   exact ha
 
 /-- If every nonzero localization `M_𝔓` at a maximal ideal has depth at least `k`, then `M` has

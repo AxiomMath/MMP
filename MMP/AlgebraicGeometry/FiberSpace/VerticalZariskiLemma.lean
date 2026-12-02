@@ -691,8 +691,8 @@ private theorem coeff_pos_of_isPullback {X Z : Scheme.{u}} [IsLocallyNoetherian 
   obtain ⟨U₁, ϖ₁, φ₁, hyU₁, hϖ₁m, hφ₁W, hφ₁⟩ :=
     MMP.Fourfold.exists_isLocalEquation_single_of_eq C (f E.genericPoint) hE.symm
   have hloc : B.IsLocalEquation (U₁ ⊓ U₀) φ₁ := fun P hP => by
-    rw [hagree P (hP.mono (Set.inter_subset_inter_right _ fun x hx => hx.2)),
-      hφ₁ P (hP.mono (Set.inter_subset_inter_right _ fun x hx => hx.1))]
+    rw [hagree P (hP.mono (Set.inter_subset_inter_right _ fun x (hx : x ∈ U₁ ⊓ U₀) => hx.2)),
+      hφ₁ P (hP.mono (Set.inter_subset_inter_right _ fun x (hx : x ∈ U₁ ⊓ U₀) => hx.1))]
   have hyU : f E.genericPoint ∈ U₁ ⊓ U₀ := ⟨hyU₁, hE ▸ hηU₀⟩
   have hEU : (E.support ∩ f ⁻¹ᵁ (U₁ ⊓ U₀)).Nonempty := (E.genericPoint_mem_iff _).mp hyU
   rw [h _ φ₁ hloc E hEU]
@@ -869,7 +869,8 @@ public theorem exists_restrictOpen_eq_smul_of_isPullback_of_intersectionNumber_n
   have : Nonempty U := ⟨⟨_, hηU⟩⟩
   have : Nonempty (f ⁻¹ᵁ U) := ⟨⟨x₀, show f x₀ ∈ U from hx₀ ▸ hηU⟩⟩
   obtain ⟨hCart, hB, F', hF', hF'coeff⟩ := exists_isPullback_restrictOpen f hgen C U hB₀c
-    (fun P hP => hagree P (hP.mono (Set.inter_subset_inter_right _ fun x hx => hx.1))) hFxc h₁
+    (fun P hP => hagree P (hP.mono (Set.inter_subset_inter_right _ fun x (hx : x ∈ U) => hx.1)))
+    hFxc h₁
   refine ⟨U, ⟨C.genericPoint, MMP.Positivity.PrimeDivisor.genericPoint_mem_support' C, hηU⟩,
     hCart, t, hB, F', hF', ?_⟩
   ext E'

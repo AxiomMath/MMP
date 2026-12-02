@@ -1234,7 +1234,7 @@ private theorem exists_finset_primeDivisor_eq {X : Scheme.{0}} [NoetherianSpace 
     have hW'eq : W' = IrreducibleCloseds.closureSingleton η := by
       ext1
       exact hη.symm
-    rw [hW'eq, Stacks.Divisors.PrimeDivisor.codimension_closureSingleton] at h1
+    rw [hW'eq, ← AlgebraicGeometry.coheight_eq_codimension_closureSingleton] at h1
     refine ⟨AlgebraicGeometry.PrimeDivisor.ofCoheightOne η h1, ?_⟩
     rw [AlgebraicGeometry.PrimeDivisor.support_eq_closure,
       AlgebraicGeometry.PrimeDivisor.genericPoint_ofCoheightOne]
@@ -1448,7 +1448,7 @@ private theorem exists_isOpen_inter_subset {X : Scheme.{0}} [IsLocallyNoetherian
   obtain ⟨hfin, hcov⟩ := Resolution.Aux.finite_and_cover_componentsOf hT
   set S₁ := {V ∈ Resolution.componentsOf T | x' ∉ V}
   have hS₁ : IsClosed (⋃ V ∈ S₁, V) :=
-    (hfin.subset fun V hV => hV.1).isClosed_biUnion fun V hV =>
+    (hfin.subset (Set.sep_subset _ _)).isClosed_biUnion fun V hV =>
       Resolution.Aux.isClosed_of_mem_componentsOf hT hV.1
   refine ⟨(⋃ V ∈ S₁, V)ᶜ, hS₁.isOpen_compl, ?_, fun y hy hyT => ?_⟩
   · simp only [Set.mem_compl_iff, Set.mem_iUnion, not_exists]
@@ -3809,7 +3809,7 @@ private theorem topologicalKrullDim_image_le_two {Z : Scheme.{0}}
   have hCξ : (⟨C, hCirr, hCcl⟩ : IrreducibleCloseds Z) =
       IrreducibleCloseds.closureSingleton ξ := by
     ext1; exact hξ.def.symm
-  rw [hCξ, Stacks.Divisors.PrimeDivisor.codimension_closureSingleton] at h2
+  rw [hCξ, ← AlgebraicGeometry.coheight_eq_codimension_closureSingleton] at h2
   revert h1 h2
   generalize Order.coheight ξ = c
   generalize topologicalKrullDim C = e
@@ -3900,7 +3900,7 @@ private theorem exists_verticalSurfaceCoefficients_jCorrection_one {Z : Scheme.{
       have h := hL E
       rw [rationalPushforward_congr (Category.assoc _ _ _).symm, rationalPushforward_comp, hct,
         map_smul] at h
-      exact (smul_eq_zero.1 h).resolve_left ht
+      exact ht.isUnit.smul_eq_zero.1 h
     have hlt := topologicalKrullDim_image_lt_of_rationalPushforward_eq_zero r r.isClosedMap w₀
       hw₀ h0
     rw [hW₀C] at hlt
@@ -5388,7 +5388,7 @@ private theorem exists_injective_verticalDefect_blowUp {Z : Scheme.{0}}
   haveI : IsComplexScheme Y :=
     MMP.Analytic.isComplexScheme_of_isProjective Y hY.isProjective.isProjective
   classical
-  set K := MMP.Resolution.componentsOfCodimAtLeastTwo (I.support : Set Z) with hKdef
+  set! K := MMP.Resolution.componentsOfCodimAtLeastTwo (I.support : Set Z) with hKdef
   have hvarZ : AlgebraicGeometry.IsVariety ℂ (Z ↘ Spec (.of ℂ)) :=
     hM.comp_eq ▸ hM.isResolution.2.1
   have : IsIntegral Z := hvarZ.toIsIntegral
@@ -5412,7 +5412,7 @@ private theorem exists_injective_verticalDefect_blowUp {Z : Scheme.{0}}
   have : IsLocallyNoetherian (blowUp I) := LocallyOfFiniteType.isLocallyNoetherian ((blowUp I) ↘ Spec (.of ℂ))
   obtain ⟨e, he, he', he_inj, hH⟩ :=
     exists_strictTransform (Y ↘ Spec (.of ℂ)) r hM I hIs hIc hM' hI F hFex F' hF'ex
-  set ρ : ∀ P : F.support, (e P).1.idealSheaf.subscheme ⟶ P.1.idealSheaf.subscheme :=
+  set! ρ : ∀ P : F.support, (e P).val.idealSheaf.subscheme ⟶ P.val.idealSheaf.subscheme :=
     fun P => Scheme.IdealSheafData.subschemeMap _ _ (blowUpToBase I) (hH P) with hρdef
   have hρ : ∀ P, ρ P ≫ P.1.idealSheaf.subschemeι = (e P).1.idealSheaf.subschemeι ≫ (blowUpToBase I) :=
     fun P => Scheme.IdealSheafData.subschemeMap_subschemeι _ _ _ _
@@ -5466,7 +5466,7 @@ private theorem exists_injective_verticalDefect_blowUp {Z : Scheme.{0}}
     rw [← Finset.sum_image (fun P _ P' _ h => he_inj h), himg]
     exact Finset.sum_filter_of_ne fun E _ hE h => hE (hf E h)
   -- push-downs of representatives
-  set push : (∀ E : F'.support, RatCycles E.1.idealSheaf.subscheme 2) →ₗ[ℚ]
+  set! push : (∀ E : F'.support, RatCycles E.val.idealSheaf.subscheme 2) →ₗ[ℚ]
       (∀ P : F.support, RatCycles P.1.idealSheaf.subscheme 2) :=
     LinearMap.pi fun P => ratPush (ρ P) 2 ∘ₗ LinearMap.proj (e P) with hpushdef
   have hpush : ∀ L P, push L P = ratPush (ρ P) 2 (L (e P)) := fun _ _ => rfl
@@ -5518,13 +5518,13 @@ private theorem exists_injective_verticalDefect_blowUp {Z : Scheme.{0}}
     intro L
     exact (mem_exceptionalKernel F).2 ⟨fun P => Submodule.mem_map.2 ⟨push L.1 P,
       LinearMap.mem_ker.2 ((hpushV L.1 L.2).1 P), rfl⟩, (hpushV L.1 L.2).2⟩
-  set α : V' →ₗ[ℚ] verticalKernel ((blowUpToBase I) ≫ r) F' :=
+  set! α : V' →ₗ[ℚ] verticalKernel ((blowUpToBase I) ≫ r) F' :=
     LinearMap.codRestrict _ (componentCycleClasses F' ∘ₗ V'.subtype) hαmem with hαdef
-  set β : V' →ₗ[ℚ] verticalKernel r F :=
+  set! β : V' →ₗ[ℚ] verticalKernel r F :=
     LinearMap.codRestrict _ (componentCycleClasses F ∘ₗ push ∘ₗ V'.subtype) hβmem with hβdef
-  set α' := ((verticalSurfaceClasses ((blowUpToBase I) ≫ r) F').comap (verticalKernel ((blowUpToBase I) ≫ r) F').subtype).mkQ
-    ∘ₗ α with hα'def
-  set β' := ((verticalSurfaceClasses r F).comap (verticalKernel r F).subtype).mkQ ∘ₗ β
+  set! α' := ((verticalSurfaceClasses ((blowUpToBase I) ≫ r) F').comap
+      (verticalKernel ((blowUpToBase I) ≫ r) F').subtype).mkQ ∘ₗ α with hα'def
+  set! β' := ((verticalSurfaceClasses r F).comap (verticalKernel r F).subtype).mkQ ∘ₗ β
     with hβ'def
   -- every class over `Q` has a representative in `V'` whose push-down lies over `Q`
   have hDQ : ∀ (Q : Set Y) (x : verticalKernel ((blowUpToBase I) ≫ r) F'),

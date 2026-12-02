@@ -285,8 +285,9 @@ theorem stalk_zeroScheme_eq_span_coord {X : Scheme.{u}} (M : X.Modules)
     haveI : SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property M :=
       ‹Stacks.Ample.IsInvertibleModule X M›
     IdealSheafData.stalk (zeroScheme X M s) y =
-      Ideal.span {((Stacks.EnriquesSeveriZariski.isStalkBasis_Γgerm_of_mem_nonvanishingLocus M e
-        he).coord ((M.presheaf.Γgerm y).hom s))} := by
+      Ideal.span
+        {(Stacks.EnriquesSeveriZariski.isStalkBasis_Γgerm_of_mem_nonvanishingLocus M e he).coord
+          ((M.presheaf.Γgerm y).hom s)} := by
   haveI : SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property M :=
     ‹Stacks.Ample.IsInvertibleModule X M›
   have hb := Stacks.EnriquesSeveriZariski.isStalkBasis_Γgerm_of_mem_nonvanishingLocus M e he
@@ -1246,7 +1247,7 @@ theorem coeffMapAdd_single (e : Fin (N + 1) → Fin (N + 1) ⊕ Fin (N + 1)) {A 
     [AddCommGroup A] [AddCommGroup B] (φ : Fin (N + 1) → (A →+ B)) (a : Mon) (m : A) :
     coeffMapAdd e φ (Finsupp.single a m) =
       ∑ i, Finsupp.single (a + Finsupp.single (e i) 1) (φ i m) := by
-  simp [coeffMapAdd, AddMonoidHom.finset_sum_apply, Finsupp.mapDomain_single]
+  simp [coeffMapAdd, AddMonoidHom.finsetSum_apply, Finsupp.mapDomain_single]
 
 /-- Applying additive maps `f` and `g` coefficientwise commutes with `coeffMapAdd` when
 `g ∘ φᵢ = φ'ᵢ ∘ f` for every `i`. -/
@@ -1574,8 +1575,8 @@ theorem enc_injective : Function.Injective (enc (N := N) ι b) := by
   ext a
   have := congrArg (fun f => b.repr (f a) i) h
   simp only [enc_apply, map_sum, map_smul, Module.Basis.repr_self, Finsupp.smul_single,
-    Finsupp.finset_sum_apply, Finsupp.single_apply, smul_eq_mul, mul_ite, mul_one, mul_zero,
-    Finset.sum_ite_eq, Finset.sum_ite_eq', Finset.mem_univ, if_true] at this
+    Finsupp.finsetSum_apply, Finsupp.single_apply, smul_eq_mul, mul_one,
+    Finset.sum_ite_eq', Finset.mem_univ, ite_true] at this
   exact ι.injective this
 
 /-- `enc ι b` is surjective. -/

@@ -958,7 +958,6 @@ private theorem constantSheafAdj_unit_app {A : TopCat.{0}} (E : ModuleCat.{0} �
       (toSheafify (Opens.grothendieckTopology A) ((Functor.const (Opens A)ᵒᵖ).obj E)).app
         (op ⊤) := by
   simp [constantSheafAdj, Adjunction.comp_unit_app]
-  rfl
 
 /-- **Trivialization by flat families.** A linear family `Φ` of flat families along `f` whose
 evaluations are bijective at every point identifies `f^* F` with the constant sheaf. -/
@@ -1576,17 +1575,32 @@ private lemma morL_comp {V W U : Opens X} (h₁ : V ≤ W) (h₂ : W ≤ U) :
     morL F h₁ ≫ morL F h₂ = morL F (h₁.trans h₂) :=
   morL_eq F _ (by rw [Category.assoc, morL_spec, morL_spec])
 
+/-- `E^q(V) = H^q_c(X, F_V)`, computed with a family `G` of functors in place of `HcF X`. -/
+private abbrev EHG (G : ℤ → TopCat.Sheaf (ModuleCat.{0} ℚ) X ⥤ ModuleCat.{0} ℚ) (q : ℤ)
+    (V : Opens X) : ModuleCat.{0} ℚ :=
+  (G q).obj (LU F V)
+
+/-- The extension map `E^q(V) ⟶ E^q(U)`, computed with `G`. -/
+private def morEG (G : ℤ → TopCat.Sheaf (ModuleCat.{0} ℚ) X ⥤ ModuleCat.{0} ℚ) (q : ℤ)
+    {V U : Opens X} (h : V ≤ U) : EHG F G q V →ₗ[ℚ] EHG F G q U :=
+  ((G q).map (morL F h)).hom
+
+private lemma morEG_comp (G : ℤ → TopCat.Sheaf (ModuleCat.{0} ℚ) X ⥤ ModuleCat.{0} ℚ) (q : ℤ)
+    {V W U : Opens X} (h₁ : V ≤ W) (h₂ : W ≤ U) (v : EHG F G q V) :
+    morEG F G q h₂ (morEG F G q h₁ v) = morEG F G q (h₁.trans h₂) v := by
+  simp only [morEG, ← morL_comp F h₁ h₂, Functor.map_comp, ModuleCat.hom_comp, LinearMap.comp_apply]
+
 /-- `E^q(V) = H^q_c(X, F_V)`. -/
 private abbrev EH (q : ℤ) (V : Opens X) : ModuleCat.{0} ℚ :=
-  (HcF X q).obj (LU F V)
+  EHG F (HcF X) q V
 
 /-- The extension map `E^q(V) ⟶ E^q(U)`. -/
 private def morE (q : ℤ) {V U : Opens X} (h : V ≤ U) : EH F q V →ₗ[ℚ] EH F q U :=
-  ((HcF X q).map (morL F h)).hom
+  morEG F (HcF X) q h
 
 private lemma morE_comp (q : ℤ) {V W U : Opens X} (h₁ : V ≤ W) (h₂ : W ≤ U) (v : EH F q V) :
-    morE F q h₂ (morE F q h₁ v) = morE F q (h₁.trans h₂) v := by
-  simp only [morE, ← morL_comp F h₁ h₂, Functor.map_comp, ModuleCat.hom_comp, LinearMap.comp_apply]
+    morE F q h₂ (morE F q h₁ v) = morE F q (h₁.trans h₂) v :=
+  morEG_comp F (HcF X) q h₁ h₂ v
 
 variable {F}
 
@@ -1834,16 +1848,28 @@ private lemma Good.homeomorph {V : ι → Opens X} (hV : Good V) (k : ι)
   obtain ⟨φ⟩ := hV {k} (Finset.singleton_nonempty k) (e ▸ hk)
   exact ⟨(Homeomorph.setCongr e.symm).trans φ⟩
 
+/-- The sum of the extension maps `⨁_{i ∈ s} E²(V i) → E²(W)`, computed with a family `G` of
+functors in place of `HcF X`. -/
+private def σG (G : ℤ → TopCat.Sheaf (ModuleCat.{0} ℚ) X ⥤ ModuleCat.{0} ℚ) (s : Finset ι)
+    (V : ι → Opens X) (W : Opens X) : (∀ i, EHG F G 2 (V i)) →ₗ[ℚ] EHG F G 2 W :=
+  ∑ i ∈ s, (if h : V i ≤ W then morEG F G 2 h else 0) ∘ₗ LinearMap.proj i
+
+omit [LinearOrder ι] in
+private lemma σG_apply (G : ℤ → TopCat.Sheaf (ModuleCat.{0} ℚ) X ⥤ ModuleCat.{0} ℚ)
+    (s : Finset ι) (V : ι → Opens X) (W : Opens X) (x : ∀ i, EHG F G 2 (V i)) :
+    σG F G s V W x = ∑ i ∈ s, if h : V i ≤ W then morEG F G 2 h (x i) else 0 := by
+  simp only [σG, LinearMap.sum_apply, LinearMap.comp_apply, LinearMap.proj_apply]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  split_ifs <;> rfl
+
 /-- The sum of the extension maps `⨁_{i ∈ s} E²(V i) → E²(W)`. -/
 private def σ (s : Finset ι) (V : ι → Opens X) (W : Opens X) :
     (∀ i, EH F 2 (V i)) →ₗ[ℚ] EH F 2 W :=
-  ∑ i ∈ s, (if h : V i ≤ W then morE F 2 h else 0) ∘ₗ LinearMap.proj i
+  σG F (HcF X) s V W
 
 private lemma σ_apply (s : Finset ι) (V : ι → Opens X) (W : Opens X) (x : ∀ i, EH F 2 (V i)) :
-    σ F s V W x = ∑ i ∈ s, if h : V i ≤ W then morE F 2 h (x i) else 0 := by
-  simp only [σ, LinearMap.sum_apply, LinearMap.comp_apply, LinearMap.proj_apply]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  split_ifs <;> rfl
+    σ F s V W x = ∑ i ∈ s, if h : V i ≤ W then morE F 2 h (x i) else 0 :=
+  σG_apply F (HcF X) s V W x
 
 private lemma σ_congr (s : Finset ι) (V : ι → Opens X) (W : Opens X) {x y : ∀ i, EH F 2 (V i)}
     (hxy : ∀ i ∈ s, x i = y i) : σ F s V W x = σ F s V W y := by
@@ -1861,15 +1887,22 @@ private lemma σ_insert {s : Finset ι} {k : ι} (hk : k ∉ s) (V : ι → Open
     σ F (insert k s) V W x = morE F 2 hAW (σ F s V A x) + morE F 2 hkW (x k) := by
   rw [morE_σ F s V hle hAW, σ_apply, σ_apply, Finset.sum_insert hk, dite_eq_left hkW, add_comm]
 
-/-- `(e, -e)` on the generator `y ∈ E²(V i ∩ V j)` of the pair `p = (i, j)`. -/
-private def dPair (V : ι → Opens X) (p : {p : ι × ι // p.1 < p.2})
-    (y : EH F 2 (V p.1.1 ⊓ V p.1.2)) : ∀ i, EH F 2 (V i) :=
-  Pi.single p.1.1 (morE F 2 inf_le_left y) - Pi.single p.1.2 (morE F 2 inf_le_right y)
+/-- `(e, -e)` on the generator `y ∈ E²(V i ∩ V j)` of the pair `p = (i, j)`, computed with a
+family `G` of functors in place of `HcF X`. -/
+private def dPairG (G : ℤ → TopCat.Sheaf (ModuleCat.{0} ℚ) X ⥤ ModuleCat.{0} ℚ)
+    (V : ι → Opens X) (p : {p : ι × ι // p.1 < p.2}) (y : EHG F G 2 (V p.val.1 ⊓ V p.val.2)) :
+    ∀ i, EHG F G 2 (V i) :=
+  Pi.single p.val.1 (morEG F G 2 inf_le_left y) - Pi.single p.val.2 (morEG F G 2 inf_le_right y)
+
+/-- The relations coming from pairs inside `s`, computed with `G`. -/
+private def pairRelSpanG (G : ℤ → TopCat.Sheaf (ModuleCat.{0} ℚ) X ⥤ ModuleCat.{0} ℚ)
+    (s : Finset ι) (V : ι → Opens X) : Submodule ℚ (∀ i, EHG F G 2 (V i)) :=
+  Submodule.span ℚ {x | ∃ (p : {p : ι × ι // p.1 < p.2}) (y : EHG F G 2 (V p.val.1 ⊓ V p.val.2)),
+    p.val.1 ∈ s ∧ p.val.2 ∈ s ∧ x = dPairG F G V p y}
 
 /-- The relations coming from pairs inside `s`. -/
 private def pairRelSpan (s : Finset ι) (V : ι → Opens X) : Submodule ℚ (∀ i, EH F 2 (V i)) :=
-  Submodule.span ℚ {x | ∃ (p : {p : ι × ι // p.1 < p.2}) (y : EH F 2 (V p.1.1 ⊓ V p.1.2)),
-    p.1.1 ∈ s ∧ p.1.2 ∈ s ∧ x = dPair F V p y}
+  pairRelSpanG F (HcF X) s V
 
 private lemma pairRelSpan_mono {s t : Finset ι} (hst : s ⊆ t) (V : ι → Opens X) :
     pairRelSpan F s V ≤ pairRelSpan F t V :=
@@ -1975,6 +2008,19 @@ private theorem induction_step
       rw [this]
       exact Submodule.add_mem _ (pairRelSpan_mono F (Finset.subset_insert k s) V hxu) hu
 
+/-- `induction_step` for a family `G` of functors equal to `HcF X`. -/
+private theorem induction_step_of_eq
+    (G : ℤ → TopCat.Sheaf (ModuleCat.{0} ℚ) X ⥤ ModuleCat.{0} ℚ) (hG : G = HcF X)
+    (hP : ∀ V : Opens X, Nonempty (V ≃ₜ EuclideanSpace ℝ (Fin 2)) → ∀ q : ℤ, q ≠ 2 →
+      IsZero (EH F q V)) (s : Finset ι) :
+    ∀ V : ι → Opens X, Good V → ∀ W : Opens X, W = ⨆ i ∈ s, V i →
+      (∀ q : ℤ, 2 < q → IsZero (EHG F G q W)) ∧
+      (∀ z : EHG F G 2 W, ∃ x : ∀ i, EHG F G 2 (V i), (∀ i ∉ s, x i = 0) ∧ σG F G s V W x = z) ∧
+      (∀ x : ∀ i, EHG F G 2 (V i), (∀ i ∉ s, x i = 0) → σG F G s V W x = 0 →
+        x ∈ pairRelSpanG F G s V) := by
+  subst hG
+  exact induction_step F hP s
+
 end Induction
 
 /-! ### Planes -/
@@ -2055,6 +2101,111 @@ end Plane
 /-! ### The theorem -/
 
 open scoped Classical in
+/-- `MMP.Fourfold.compactSupportCohomology_two_of_goodCover` for a family `Hc` of functors equal to
+`HcF S`. -/
+private lemma two_of_goodCover_of_eq
+    (H : Type*) [NormedAddCommGroup H] [NormedSpace ℝ H] [FiniteDimensional ℝ H]
+    (hH : Module.finrank ℝ H = 2) (S : TopCat.{0}) [T2Space S] [ChartedSpace H S]
+    (hS : MMP.IsOrientedAtlas H S) {ι : Type} [Fintype ι] [LinearOrder ι]
+    (U : ι → Opens S)
+    (hU : ⨆ i, U i = ⊤)
+    (hgood : ∀ I : Finset ι, I.Nonempty → (⋂ i ∈ I, (U i : Set S)).Nonempty →
+      Nonempty ((⋂ i ∈ I, (U i : Set S)) ≃ₜ EuclideanSpace ℝ (Fin 2)))
+    (L : TopCat.Sheaf (ModuleCat.{0} ℚ) S) (hL : IsLocalSystem L)
+    (Hc : ℤ → (TopCat.Sheaf (ModuleCat.{0} ℚ) S ⥤ ModuleCat.{0} ℚ)) (hHc : Hc = HcF S) :
+    let res : ∀ V : Opens S, TopCat.Sheaf (ModuleCat.{0} ℚ) S ⥤
+        TopCat.Sheaf (ModuleCat.{0} ℚ) ((Opens.toTopCat S).obj V) := fun V =>
+      haveI := V.isOpenEmbedding.functor_isContinuous
+      V.isOpenEmbedding.functor.sheafPushforwardContinuous _ _ _
+    let ext : ∀ V : Opens S, TopCat.Sheaf (ModuleCat.{0} ℚ) ((Opens.toTopCat S).obj V) ⥤
+        TopCat.Sheaf (ModuleCat.{0} ℚ) S := fun V =>
+      haveI := V.isOpenEmbedding.functor_isContinuous
+      V.isOpenEmbedding.functor.sheafPullback _ _ _
+    let adj : ∀ V : Opens S, ext V ⊣ res V := fun V =>
+      haveI := V.isOpenEmbedding.functor_isContinuous
+      V.isOpenEmbedding.functor.sheafAdjunctionContinuous _ _ _
+    let E : Opens S → ModuleCat.{0} ℚ := fun V => (Hc 2).obj ((ext V).obj ((res V).obj L))
+    (∀ q : ℤ, 2 < q → IsZero (compactSupportCohomology ℚ q L)) ∧
+    ∀ (m₁ : ∀ p : {p : ι × ι // p.1 < p.2},
+        (ext (U p.1.1 ⊓ U p.1.2)).obj ((res (U p.1.1 ⊓ U p.1.2)).obj L) ⟶
+          (ext (U p.1.1)).obj ((res (U p.1.1)).obj L))
+      (m₂ : ∀ p : {p : ι × ι // p.1 < p.2},
+        (ext (U p.1.1 ⊓ U p.1.2)).obj ((res (U p.1.1 ⊓ U p.1.2)).obj L) ⟶
+          (ext (U p.1.2)).obj ((res (U p.1.2)).obj L)),
+      (∀ p, m₁ p ≫ (adj (U p.1.1)).counit.app L = (adj (U p.1.1 ⊓ U p.1.2)).counit.app L) →
+      (∀ p, m₂ p ≫ (adj (U p.1.2)).counit.app L = (adj (U p.1.1 ⊓ U p.1.2)).counit.app L) →
+      let e₁ : ∀ p : {p : ι × ι // p.1 < p.2},
+          (E (U p.1.1 ⊓ U p.1.2)).carrier →ₗ[ℚ] (E (U p.1.1)).carrier :=
+        fun p => ((Hc 2).map (m₁ p)).hom
+      let e₂ : ∀ p : {p : ι × ι // p.1 < p.2},
+          (E (U p.1.1 ⊓ U p.1.2)).carrier →ₗ[ℚ] (E (U p.1.2)).carrier :=
+        fun p => ((Hc 2).map (m₂ p)).hom
+      let c : ∀ i, (E (U i)).carrier →ₗ[ℚ] ((Hc 2).obj L).carrier :=
+        fun i => ((Hc 2).map ((adj (U i)).counit.app L)).hom
+      let d : (∀ p : {p : ι × ι // p.1 < p.2}, (E (U p.1.1 ⊓ U p.1.2)).carrier) →ₗ[ℚ]
+          (∀ i, (E (U i)).carrier) :=
+        ∑ p : {p : ι × ι // p.1 < p.2},
+          (LinearMap.single ℚ (fun i => (E (U i)).carrier) p.1.1 ∘ₗ e₁ p -
+          LinearMap.single ℚ (fun i => (E (U i)).carrier) p.1.2 ∘ₗ e₂ p) ∘ₗ
+            LinearMap.proj (R := ℚ) (φ := fun p : {p : ι × ι // p.1 < p.2} =>
+              (E (U p.1.1 ⊓ U p.1.2)).carrier) p
+      let σ : (∀ i, (E (U i)).carrier) →ₗ[ℚ] ((Hc 2).obj L).carrier :=
+        ∑ i : ι, c i ∘ₗ LinearMap.proj (R := ℚ) (φ := fun i => (E (U i)).carrier) i
+      LinearMap.range d = LinearMap.ker σ ∧ Function.Surjective σ := by
+  intro res ext adj E
+  haveI : LocallyCompactSpace S := ChartedSpace.locallyCompactSpace H S
+  have hP := fun V hV q hq => isZero_EH_plane H hH S hS L hL V hV q hq
+  obtain ⟨hA, hB, hC⟩ :=
+    induction_step_of_eq L Hc hHc hP Finset.univ U hgood ⊤ (by rw [← hU]; simp)
+  haveI : IsIso (cU L ⊤) := isIso_of_isoBelow_top _ (isoBelow_cU (extHyp ⊤) L)
+  let Θ : ∀ q : ℤ, EHG L Hc q ⊤ ≅ (Hc q).obj L := fun q => (Hc q).mapIso (asIso (cU L ⊤))
+  refine ⟨fun q hq => ?_, fun m₁ m₂ h₁ h₂ => ?_⟩
+  · have h := (hA q hq).of_iso (Θ q).symm
+    subst hHc
+    exact h
+  intro e₁ e₂ c d σ'
+  have hm₁ : ∀ p, m₁ p = morL L (inf_le_left : U p.1.1 ⊓ U p.1.2 ≤ U p.1.1) :=
+    fun p => morL_eq L _ (h₁ p)
+  have hm₂ : ∀ p, m₂ p = morL L (inf_le_right : U p.1.1 ⊓ U p.1.2 ≤ U p.1.2) :=
+    fun p => morL_eq L _ (h₂ p)
+  have he₁ : ∀ p y, e₁ p y = morEG L Hc 2 inf_le_left y := fun p y => by
+    simp only [e₁, hm₁]; rfl
+  have he₂ : ∀ p y, e₂ p y = morEG L Hc 2 inf_le_right y := fun p y => by
+    simp only [e₂, hm₂]; rfl
+  have hc : ∀ i v, c i v = (Θ 2).hom.hom (morEG L Hc 2 (le_top : U i ≤ ⊤) v) := fun i v => by
+    simp only [c, Θ, Functor.mapIso_hom, asIso_hom, morEG]
+    rw [hom_comp_apply, ← Functor.map_comp, morL_spec]
+  have hσ' : ∀ x, σ' x = (Θ 2).hom.hom (σG L Hc Finset.univ U ⊤ x) := fun x => by
+    simp only [σ', LinearMap.sum_apply, LinearMap.comp_apply, LinearMap.proj_apply, σG_apply,
+      map_sum, hc]
+    exact Finset.sum_congr rfl fun i _ => by rw [dite_eq_left le_top]
+  have hσs : ∀ i v, σ' (Pi.single i v) = c i v := fun i v => by
+    simp only [σ', LinearMap.sum_apply, LinearMap.comp_apply, LinearMap.proj_apply]
+    rw [Finset.sum_eq_single i (fun j _ hj => by rw [Pi.single_eq_of_ne hj, map_zero])
+      (fun h => absurd (Finset.mem_univ i) h), Pi.single_eq_same]
+  have hd : ∀ p y, d (Pi.single p y) = dPairG L Hc U p y := fun p y => by
+    simp only [d, LinearMap.sum_apply, LinearMap.comp_apply, LinearMap.proj_apply]
+    rw [Finset.sum_eq_single p (fun b _ hb => by rw [Pi.single_eq_of_ne hb, map_zero])
+      (fun h => absurd (Finset.mem_univ p) h), Pi.single_eq_same]
+    simp only [LinearMap.sub_apply, LinearMap.comp_apply, LinearMap.single_apply, he₁, he₂,
+      dPairG]
+  refine ⟨le_antisymm ?_ ?_, fun z => ?_⟩
+  · rintro _ ⟨y, rfl⟩
+    rw [LinearMap.mem_ker, ← Finset.univ_sum_single y, map_sum, map_sum]
+    refine Finset.sum_eq_zero fun p _ => ?_
+    rw [hd, dPairG, map_sub, hσs, hσs, hc, hc, morEG_comp, morEG_comp, sub_self]
+  · intro x hx
+    rw [LinearMap.mem_ker, hσ'] at hx
+    have h0 : σG L Hc Finset.univ U ⊤ x = 0 := by
+      have := congrArg (Θ 2).inv.hom hx
+      rwa [Iso.hom_inv_id_apply, map_zero] at this
+    refine Submodule.span_le.mpr ?_ (hC x (fun i hi => absurd (Finset.mem_univ i) hi) h0)
+    rintro _ ⟨p, y, -, -, rfl⟩
+    exact ⟨Pi.single p y, hd p y⟩
+  · obtain ⟨x, -, hx⟩ := hB ((Θ 2).inv.hom z)
+    exact ⟨x, by rw [hσ', hx, Iso.inv_hom_id_apply]⟩
+
+open scoped Classical in
 /-- **Top compactly supported cohomology from a good cover.** Let `S` be a Hausdorff surface
 with an oriented atlas modelled on a real normed plane `H`, with a finite cover by opens `U i`,
 indexed by a finite linearly ordered type `ι`, such that every nonempty intersection
@@ -2095,78 +2246,33 @@ public theorem compactSupportCohomology_two_of_goodCover
     let E : Opens S → ModuleCat.{0} ℚ := fun V => (Hc 2).obj ((ext V).obj ((res V).obj L))
     (∀ q : ℤ, 2 < q → IsZero (compactSupportCohomology ℚ q L)) ∧
     ∀ (m₁ : ∀ p : {p : ι × ι // p.1 < p.2},
-        (ext (U p.1.1 ⊓ U p.1.2)).obj ((res (U p.1.1 ⊓ U p.1.2)).obj L) ⟶
-          (ext (U p.1.1)).obj ((res (U p.1.1)).obj L))
+        (ext (U p.val.1 ⊓ U p.val.2)).obj ((res (U p.val.1 ⊓ U p.val.2)).obj L) ⟶
+          (ext (U p.val.1)).obj ((res (U p.val.1)).obj L))
       (m₂ : ∀ p : {p : ι × ι // p.1 < p.2},
-        (ext (U p.1.1 ⊓ U p.1.2)).obj ((res (U p.1.1 ⊓ U p.1.2)).obj L) ⟶
-          (ext (U p.1.2)).obj ((res (U p.1.2)).obj L)),
-      (∀ p, m₁ p ≫ (adj (U p.1.1)).counit.app L = (adj (U p.1.1 ⊓ U p.1.2)).counit.app L) →
-      (∀ p, m₂ p ≫ (adj (U p.1.2)).counit.app L = (adj (U p.1.1 ⊓ U p.1.2)).counit.app L) →
+        (ext (U p.val.1 ⊓ U p.val.2)).obj ((res (U p.val.1 ⊓ U p.val.2)).obj L) ⟶
+          (ext (U p.val.2)).obj ((res (U p.val.2)).obj L)),
+      (∀ p, m₁ p ≫ (adj (U p.val.1)).counit.app L = (adj (U p.val.1 ⊓ U p.val.2)).counit.app L) →
+      (∀ p, m₂ p ≫ (adj (U p.val.2)).counit.app L = (adj (U p.val.1 ⊓ U p.val.2)).counit.app L) →
       let e₁ : ∀ p : {p : ι × ι // p.1 < p.2},
-          (E (U p.1.1 ⊓ U p.1.2)).carrier →ₗ[ℚ] (E (U p.1.1)).carrier :=
+          (E (U p.val.1 ⊓ U p.val.2)).carrier →ₗ[ℚ] (E (U p.val.1)).carrier :=
         fun p => ((Hc 2).map (m₁ p)).hom
       let e₂ : ∀ p : {p : ι × ι // p.1 < p.2},
-          (E (U p.1.1 ⊓ U p.1.2)).carrier →ₗ[ℚ] (E (U p.1.2)).carrier :=
+          (E (U p.val.1 ⊓ U p.val.2)).carrier →ₗ[ℚ] (E (U p.val.2)).carrier :=
         fun p => ((Hc 2).map (m₂ p)).hom
       let c : ∀ i, (E (U i)).carrier →ₗ[ℚ] ((Hc 2).obj L).carrier :=
         fun i => ((Hc 2).map ((adj (U i)).counit.app L)).hom
-      let d : (∀ p : {p : ι × ι // p.1 < p.2}, (E (U p.1.1 ⊓ U p.1.2)).carrier) →ₗ[ℚ]
+      let d : (∀ p : {p : ι × ι // p.1 < p.2}, (E (U p.val.1 ⊓ U p.val.2)).carrier) →ₗ[ℚ]
           (∀ i, (E (U i)).carrier) :=
         ∑ p : {p : ι × ι // p.1 < p.2},
-          (LinearMap.single ℚ (fun i => (E (U i)).carrier) p.1.1 ∘ₗ e₁ p -
-          LinearMap.single ℚ (fun i => (E (U i)).carrier) p.1.2 ∘ₗ e₂ p) ∘ₗ
+          (LinearMap.single ℚ (fun i => (E (U i)).carrier) p.val.1 ∘ₗ e₁ p -
+          LinearMap.single ℚ (fun i => (E (U i)).carrier) p.val.2 ∘ₗ e₂ p) ∘ₗ
             LinearMap.proj (R := ℚ) (φ := fun p : {p : ι × ι // p.1 < p.2} =>
-              (E (U p.1.1 ⊓ U p.1.2)).carrier) p
+              (E (U p.val.1 ⊓ U p.val.2)).carrier) p
       let σ : (∀ i, (E (U i)).carrier) →ₗ[ℚ] ((Hc 2).obj L).carrier :=
         ∑ i : ι, c i ∘ₗ LinearMap.proj (R := ℚ) (φ := fun i => (E (U i)).carrier) i
       LinearMap.range d = LinearMap.ker σ ∧ Function.Surjective σ := by
   intro res ext adj Hc E
-  haveI : LocallyCompactSpace S := ChartedSpace.locallyCompactSpace H S
-  have hP := fun V hV q hq => isZero_EH_plane H hH S hS L hL V hV q hq
-  obtain ⟨hA, hB, hC⟩ := induction_step L hP Finset.univ U hgood ⊤ (by rw [← hU]; simp)
-  haveI : IsIso (cU L ⊤) := isIso_of_isoBelow_top _ (isoBelow_cU (extHyp ⊤) L)
-  let Θ : ∀ q : ℤ, EH L q ⊤ ≅ (HcF S q).obj L := fun q => (HcF S q).mapIso (asIso (cU L ⊤))
-  refine ⟨fun q hq => (hA q hq).of_iso (Θ q).symm, fun m₁ m₂ h₁ h₂ => ?_⟩
-  intro e₁ e₂ c d σ'
-  have hm₁ : ∀ p, m₁ p = morL L (inf_le_left : U p.1.1 ⊓ U p.1.2 ≤ U p.1.1) :=
-    fun p => morL_eq L _ (h₁ p)
-  have hm₂ : ∀ p, m₂ p = morL L (inf_le_right : U p.1.1 ⊓ U p.1.2 ≤ U p.1.2) :=
-    fun p => morL_eq L _ (h₂ p)
-  have he₁ : ∀ p y, e₁ p y = morE L 2 inf_le_left y := fun p y => by
-    simp only [e₁, hm₁]; rfl
-  have he₂ : ∀ p y, e₂ p y = morE L 2 inf_le_right y := fun p y => by
-    simp only [e₂, hm₂]; rfl
-  have hc : ∀ i v, c i v = (Θ 2).hom.hom (morE L 2 (le_top : U i ≤ ⊤) v) := fun i v => by
-    simp only [c, Θ, Functor.mapIso_hom, asIso_hom, morE]
-    rw [hom_comp_apply, ← Functor.map_comp, morL_spec]
-  have hσ' : ∀ x, σ' x = (Θ 2).hom.hom (σ L Finset.univ U ⊤ x) := fun x => by
-    simp only [σ', LinearMap.sum_apply, LinearMap.comp_apply, LinearMap.proj_apply, σ_apply,
-      map_sum, hc]
-    exact Finset.sum_congr rfl fun i _ => by rw [dite_eq_left le_top]
-  have hσs : ∀ i v, σ' (Pi.single i v) = c i v := fun i v => by
-    simp only [σ', LinearMap.sum_apply, LinearMap.comp_apply, LinearMap.proj_apply]
-    rw [Finset.sum_eq_single i (fun j _ hj => by rw [Pi.single_eq_of_ne hj, map_zero])
-      (fun h => absurd (Finset.mem_univ i) h), Pi.single_eq_same]
-  have hd : ∀ p y, d (Pi.single p y) = dPair L U p y := fun p y => by
-    simp only [d, LinearMap.sum_apply, LinearMap.comp_apply, LinearMap.proj_apply]
-    rw [Finset.sum_eq_single p (fun b _ hb => by rw [Pi.single_eq_of_ne hb, map_zero])
-      (fun h => absurd (Finset.mem_univ p) h), Pi.single_eq_same]
-    simp only [LinearMap.sub_apply, LinearMap.comp_apply, LinearMap.single_apply, he₁, he₂, dPair]
-  refine ⟨le_antisymm ?_ ?_, fun z => ?_⟩
-  · rintro _ ⟨y, rfl⟩
-    rw [LinearMap.mem_ker, ← Finset.univ_sum_single y, map_sum, map_sum]
-    refine Finset.sum_eq_zero fun p _ => ?_
-    rw [hd, dPair, map_sub, hσs, hσs, hc, hc, morE_comp, morE_comp, sub_self]
-  · intro x hx
-    rw [LinearMap.mem_ker, hσ'] at hx
-    have h0 : σ L Finset.univ U ⊤ x = 0 := by
-      have := congrArg (Θ 2).inv.hom hx
-      rwa [Iso.hom_inv_id_apply, map_zero] at this
-    refine Submodule.span_le.mpr ?_ (hC x (fun i hi => absurd (Finset.mem_univ i) hi) h0)
-    rintro _ ⟨p, y, -, -, rfl⟩
-    exact ⟨Pi.single p y, hd p y⟩
-  · obtain ⟨x, -, hx⟩ := hB ((Θ 2).inv.hom z)
-    exact ⟨x, by rw [hσ', hx, Iso.inv_hom_id_apply]⟩
+  exact two_of_goodCover_of_eq H hH S hS U hU hgood L hL Hc rfl
 
 end GoodCover
 

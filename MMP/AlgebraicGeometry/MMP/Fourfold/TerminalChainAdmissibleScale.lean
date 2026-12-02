@@ -1596,7 +1596,7 @@ private theorem coeff_le_of_isDecreasedBoundary {T : StabilizedTail} {i : ℕ}
     exact_mod_cast this
   rw [hΘ]
   classical
-  simp only [DivisorWithCoeffs.coeff, Finsupp.add_apply, Finsupp.finset_sum_apply]
+  simp only [DivisorWithCoeffs.coeff, Finsupp.add_apply, Finsupp.finsetSum_apply]
   gcongr with s
   rw [Finsupp.single_apply, Finsupp.single_apply]
   split_ifs

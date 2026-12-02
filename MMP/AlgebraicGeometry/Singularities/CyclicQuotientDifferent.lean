@@ -61,7 +61,8 @@ theorem irreducible_X_pow_sub_C_of_sum_eq_zero {A KA P : Type*} [CommRing A] [Is
     IsFractionRing.lift_algebraMap _ a
   set z := algebraMap P FP x'
   have hmon : (Polynomial.X ^ m - Polynomial.C (algebraMap A KA f)).Monic := monic_X_pow_sub_C _ hm.ne'
-  have hdeg : (Polynomial.X ^ m - Polynomial.C (algebraMap A KA f)).natDegree = m := natDegree_X_pow_sub_C
+  have hdeg : (Polynomial.X ^ m - Polynomial.C (algebraMap A KA f)).natDegree = m :=
+    natDegree_X_pow_sub_C _
   have hno : ∀ g : Polynomial KA, g ≠ 0 → g.natDegree < m → eval₂ ι z g ≠ 0 := by
     intro g hg hgd h0
     obtain ⟨s, hs⟩ := IsLocalization.exist_integer_multiples_of_finset (nonZeroDivisors A)
@@ -136,7 +137,7 @@ theorem injective_lift_of_sum_eq_zero {A KA L R P : Type*} [CommRing A] [IsDomai
       refine ⟨s, nonZeroDivisors.ne_zero s.2, fun i => a i • r, ?_⟩
       have ho : (s : A) • o = ∑ i : Fin pb.dim, a i • t ^ (i : ℕ) := by
         apply Subtype.ext
-        simp only [SetLike.val_smul, AddSubmonoidClass.coe_finset_sum, SubmonoidClass.coe_pow]
+        simp only [SetLike.val_smul, AddSubmonoidClass.coe_finsetSum, SubmonoidClass.coe_pow]
         conv_lhs => rw [← pb.basis.sum_repr (o : L), Finset.smul_sum]
         refine Finset.sum_congr rfl fun i _ => ?_
         rw [pb.basis_eq_pow, ← algebraMap_smul KA (a i), ha i, smul_assoc]
@@ -2414,7 +2415,7 @@ theorem ιMulti_cons_cons_smul {R M : Type*} [CommRing R] [AddCommGroup M] [Modu
       Fin (n + 1 + 1) → M) =
       (a * b) • exteriorPower.ιMulti R (n + 1 + 1) (Fin.cons v₀ (Fin.cons v₁ w) :
         Fin (n + 1 + 1) → M) := by
-  have h := (exteriorPower.ιMulti R (n + 1 + 1)).toMultilinearMap.map_smul_univ
+  have h := (exteriorPower.ιMulti R (n + 1 + 1)).map_smul_univ
     (Fin.cons a (Fin.cons b fun _ => 1) : Fin (n + 1 + 1) → R)
     (Fin.cons v₀ (Fin.cons v₁ w) : Fin (n + 1 + 1) → M)
   rw [Fin.prod_cons, Fin.prod_cons] at h
@@ -4084,7 +4085,7 @@ public theorem _root_.MMP.Fourfold.coeff_residueDifferent_eq_of_cyclicInvariants
     map_componentGenericPoint_notMem_supp j P hP (by
       rw [hDG, DivisorWithCoeffs.coeff_add, Divisor.coeff_toQDivisor, DivisorWithCoeffs.coeff_add,
         DivisorWithCoeffs.coeff_single_self, coeff_divisorOfForm, hτ, DivisorWithCoeffs.coeff_apply,
-        Finsupp.finset_sum_apply]
+        Finsupp.finsetSum_apply]
       simp [Finsupp.single_apply, Ne.symm (hBi _)])
   obtain ⟨R₀, hR₀, -⟩ := hD.existsUnique_isPullback hgen
   set BS := R₀ - Divisor.toQDivisor (divisorOfForm ρ)
@@ -4094,12 +4095,12 @@ public theorem _root_.MMP.Fourfold.coeff_residueDifferent_eq_of_cyclicInvariants
     rwa [add_sub_cancel]
   have hlt := coeff_lt_one_of_isPltPair_of_charZero sX hX hdim j hT P hP τ hτ0 hτ ρ hρ Q
     (∑ i, b i • Finsupp.single (Bi i) 1) (fun E => by
-      rw [DivisorWithCoeffs.coeff_apply, Finsupp.finset_sum_apply]
+      rw [DivisorWithCoeffs.coeff_apply, Finsupp.finsetSum_apply]
       exact Finset.sum_nonneg fun i _ => by
         rw [Finsupp.smul_apply, smul_eq_mul]
         exact mul_nonneg (hb i) (by rw [Finsupp.single_apply]; split_ifs <;> simp))
     (by
-      rw [DivisorWithCoeffs.coeff_apply, Finsupp.finset_sum_apply]
+      rw [DivisorWithCoeffs.coeff_apply, Finsupp.finsetSum_apply]
       simp [Finsupp.single_apply, Ne.symm (hBi _)])
     hplt BS ⟨hgen, hBS⟩
   rw [hformula BS ⟨hgen, hBS⟩] at hlt

@@ -70,7 +70,7 @@ namespace MMP.Proofs.lem_mmp_threefold_surface_blowup_genus_drop
 
 /-- The underlying closed set `C' = closure (π⁻¹(C ∖ {y}))` of the strict transform of `C` under
 the blow-up `π` of the closed point `y`. -/
-private abbrev strictTransformCloseds {Y : Scheme.{w}} (C : Closeds Y) {y : Y}
+private noncomputable abbrev strictTransformCloseds {Y : Scheme.{w}} (C : Closeds Y) {y : Y}
     (hy : IsClosed ({y} : Set Y)) :
     Closeds (blowUp (Scheme.IdealSheafData.vanishingIdeal ⟨{y}, hy⟩)) :=
   ⟨closure ((blowUpToBase (Scheme.IdealSheafData.vanishingIdeal ⟨{y}, hy⟩)).base ⁻¹'
@@ -1012,9 +1012,8 @@ private theorem exists_transversal {k A : Type*} [Field k] [Infinite k] [CommRin
     rw [← hFf, pow_succ']
     refine aeval_mem_mul_pow_of_coeff_mem 𝔪 𝔪 v (fun i => ?_) hF (fun d => ?_)
     · rw [← hv]; exact Ideal.subset_span ⟨i, rfl⟩
-    · have : (map mk F).coeff d = 0 := by
-        rw [h0, AddMonoidAlgebra.coeff_zero, Finsupp.coe_zero, Pi.zero_apply]
-      rw [coeff_map] at this
+    · have := congrArg (fun p => p.coeff d) h0
+      rw [coeff_map, AddMonoidAlgebra.coeff_zero, Finsupp.zero_apply] at this
       exact Ideal.Quotient.eq_zero_iff_mem.mp this
   have hD : MMP.Resolution.dehomogenize K (1 : Fin 2) (map mk F) ≠ 0 := fun h =>
     hFbar (MMP.Resolution.eq_zero_of_isHomogeneous_of_dehomogenize_eq_zero (hF.map mk) h)
@@ -1221,8 +1220,8 @@ private theorem exists_isPrime_lt_maximalIdeal_stalk {Y : Scheme.{w}} (C : Close
     hη.specializes (subset_closure ⟨s₀, hsZ rfl, rfl⟩)
   have hne : η ≠ (Scheme.IdealSheafData.vanishingIdeal C).subschemeι x₀ := by
     intro h
-    have hclW : closure (Subtype.val '' Z : Set Y) = {((Scheme.IdealSheafData.vanishingIdeal
-        C).subschemeι x₀)} := by
+    have hclW : closure (Subtype.val '' Z : Set Y) =
+        {(Scheme.IdealSheafData.vanishingIdeal C).subschemeι x₀} := by
       rw [← hη.def, h, hy.closure_eq]
     have hZs : Z = {s₀} := by
       refine Set.Subset.antisymm (fun z hz => ?_) (Set.singleton_subset_iff.mpr (hsZ rfl))
@@ -1895,8 +1894,8 @@ private theorem mem_blowUpChartOpen_of_blowUpToBase_eq {Y : Scheme.{w}} (C : Clo
     rw [(mem_blowUpChartOpen_iff I _ _ q hyU').mp hqb]
     have h1 := congrArg ((blowUp I).presheaf.germ Ot.1 q hqb).hom hρx
     rw [map_mul, germ_blowUpChartMap, germ_blowUpChartMap] at h1
-    change _ = Ideal.span {(((blowUpToBase I).stalkMap q).hom
-      ((Y.presheaf.germ U (π q) hyU').hom x))}
+    change _ = Ideal.span
+      {((blowUpToBase I).stalkMap q).hom ((Y.presheaf.germ U (π q) hyU').hom x)}
     rw [h1]
     exact (Ideal.span_singleton_mul_right_unit hu _).symm
   -- the residual equation `f₂` is a unit at `q`
@@ -2541,10 +2540,10 @@ private theorem valuation_toComponent_eq_length {X : Scheme.{w}} [IsLocallyNoeth
   have := Q.isDiscreteValuationRing_localRing
   change Ring.ordFrac Q.localRing (IsLocalization.algEquiv (nonZeroDivisors Q.localRing) _
     (FractionRing Q.localRing) (algebraMap Q.localRing _ t)) = _
-  rw [AlgEquiv.commutes, Ring.ordFrac_eq_ord _ ht]
+  rw [AlgEquiv.commutes, Ring.ordFrac_eq_ord _]
   have hnz : t ∈ nonZeroDivisors Q.localRing := mem_nonZeroDivisors_of_ne_zero ht
   rw [Ring.ordMonoidWithZeroHom_eq_coe _ hnz (n := (Ring.ord Q.localRing t).toNat)
-    (ENat.coe_toNat (Ring.ord_ne_top hnz)).symm]
+    (ENat.natCast_toNat (Ring.ord_ne_top hnz)).symm]
   rfl
 
 /-- **Gluing local equations into an effective Cartier divisor.** On a locally Noetherian normal
@@ -2615,7 +2614,7 @@ private theorem exists_cartierDivisor_of_localEquations
       (Additive.ofMul (hu x).unit) (by
         change (MMP.Intersection.toTotalQuotient (U x : Y.Opens) (g x)) *
           MMP.Intersection.toTotalQuotient (U x : Y.Opens) 1 = _
-        rw [map_one, mul_one]; rfl)
+        rw [map_one, mul_one])
       ((hC x).symm.trans (MMP.Intersection.cartierClass_eq_raw _ _))]
   have h1 : Module.length (Y.presheaf.stalk Q.genericPoint)
       ((Y.presheaf.stalk Q.genericPoint) ⧸
@@ -4260,7 +4259,7 @@ private theorem isIntersectionNumber_canonical_add_single {k : Type u} [Field k]
   convert h using 1
   rw [MMP.Mori.arithmeticGenus]
   push_cast
-  try ring
+  ring
 
 /-- The intersection numbers of the log canonical divisor of a candidate vector `a`: for every
 canonical divisor `K_Y`,

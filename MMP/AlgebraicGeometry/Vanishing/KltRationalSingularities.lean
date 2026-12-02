@@ -947,7 +947,7 @@ private theorem mem_componentsOf_of_support_subset {X : Scheme.{0}} {S : Set X} 
     ⟨hW.1.2, fun W' hW' hle => hW.2 ⟨W'.isIrreducible, hW'⟩ hle⟩
   have hcod := hpure _ hmax
   have hξc : Order.coheight ξ = 1 := by
-    rw [← Stacks.Divisors.PrimeDivisor.codimension_closureSingleton]
+    rw [AlgebraicGeometry.coheight_eq_codimension_closureSingleton]
     convert hcod using 2
     ext1
     exact hξ.def
@@ -2382,7 +2382,7 @@ private theorem exists_resolutionData
     intro G hG
     refine hs.of_support_subset fun P hP => ?_
     have hPs := hG P (Finsupp.mem_support_iff.mp hP)
-    rw [Finsupp.mem_support_iff, Finsupp.finset_sum_apply]
+    rw [Finsupp.mem_support_iff, Finsupp.finsetSum_apply]
     simp [Finsupp.single_apply, hPs]
   have hnot : ∀ P, P ∉ S → F.coeff P = 0 ∧ (pb hY p E).coeff P = 0 ∧ J.coeff P = 0 := by
     intro P hP
@@ -3542,7 +3542,7 @@ private theorem mem_support_sum_single {V : Scheme.{0}} (s : Finset (MMP.Mori.Pr
     {E : MMP.Mori.PrimeDivisor V} (hE : E ∈ s) :
     E ∈ (∑ P ∈ s, Finsupp.single P (1 : ℤ)).support := by
   classical
-  rw [Finsupp.mem_support_iff, Finsupp.finset_sum_apply]
+  rw [Finsupp.mem_support_iff, Finsupp.finsetSum_apply]
   simp [Finsupp.single_apply, hE]
 
 /-- The crepant boundary of `(Y, B)` on a birational model `p : V ⟶ Y` vanishes along every
@@ -4504,7 +4504,7 @@ private theorem isSNC_of_forall_genericPoint_mem {k : Type u} [Field k] {Y : Sch
     rw [← SetLike.mem_coe, ← hs, Set.mem_iUnion₂] at h
     obtain ⟨E', hE', hm⟩ := h
     obtain rfl := MMP.Flips.eq_of_genericPoint_mem_primeDivisor_support hm
-    rw [Finsupp.mem_support_iff, Finsupp.finset_sum_apply]
+    rw [Finsupp.mem_support_iff, Finsupp.finsetSum_apply]
     simp [Finsupp.single_apply, hE']
 
 /-- The discrepancy of a non-exceptional divisor `(Y, f, E)` over a pair `(X, Δ)` is

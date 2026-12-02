@@ -85,21 +85,7 @@ open RingedSpaceModuleAdjunction
 
 /- These global instances of imported files unify against an arbitrary morphism and exhaust the
 instance-search budget in the proofs of this section. -/
-attribute [-instance]
-  Stacks.Models.RegularModelSituation.commRingR
-  Stacks.Models.RegularModelSituation.isDomainR
-  Stacks.Models.RegularModelSituation.isDiscreteValuationRingR
-  Stacks.Models.RegularModelSituation.fieldK
-  Stacks.Models.RegularModelSituation.algebraRK
-  Stacks.Models.RegularModelSituation.isFractionRingRK
-  Stacks.Models.RegularModelSituation.fieldk
-  Stacks.Models.RegularModelSituation.algebraRk
-  Stacks.Models.RegularModelSituation.isCurve
-  Stacks.Models.RegularModelSituation.smooth
-  Stacks.Models.RegularModelSituation.flat
-  Stacks.Models.RegularModelSituation.locallyOfFiniteType
-  Stacks.Models.RegularModelSituation.quasiCompact
-  AlgebraicGeometry.quasiSeparated_of_locallyOfFiniteType
+attribute [-instance] AlgebraicGeometry.quasiSeparated_of_locallyOfFiniteType
 
 /-- H-projectivity of an iterated base change `(X ×_Z Y) ×_Y T ⟶ T` is H-projectivity of the
 single base change of `f` along any morphism `T ⟶ Z` equal to the composite `T ⟶ Y ⟶ Z`. -/

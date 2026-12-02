@@ -104,9 +104,7 @@ private lemma ordFrac_algebraMap_eq {R : Type*} [CommRing R] [IsDomain R] [IsNoe
     [Ring.KrullDimLE 1 R] {K K' : Type*} [Field K] [Field K'] [Algebra R K] [Algebra R K']
     [IsFractionRing R K] [IsFractionRing R K'] (x : R) :
     Ring.ordFrac R (algebraMap R K x) = Ring.ordFrac R (algebraMap R K' x) := by
-  by_cases hx : x = 0
-  · simp [hx]
-  · rw [Ring.ordFrac_eq_ord (K := K) R hx, Ring.ordFrac_eq_ord (K := K') R hx]
+  rw [Ring.ordFrac_eq_ord (K := K) R, Ring.ordFrac_eq_ord (K := K') R]
 
 /-- The order of vanishing is invariant under an `R`-algebra map of fraction fields of `R`. -/
 private lemma ordFrac_algHom {R : Type*} [CommRing R] [IsDomain R] [IsNoetherianRing R]
@@ -264,7 +262,7 @@ private lemma ofAdd_one_le_ordFrac {R : Type*} [CommRing R] [IsDomain R] [IsNoet
   have : Nontrivial (R ⧸ Ideal.span {x}) :=
     Ideal.Quotient.nontrivial_iff.mpr (by rwa [ne_eq, Ideal.span_singleton_eq_top])
   have hpos : 0 < Ring.ord R x := Module.length_pos
-  rw [Ring.ordFrac_eq_ord R hx0, Ring.ordMonoidWithZeroHom_eq_coe R hnz hn.symm]
+  rw [Ring.ordFrac_eq_ord R, Ring.ordMonoidWithZeroHom_eq_coe R hnz hn.symm]
   have : 1 ≤ n := by
     rw [← hn] at hpos; exact_mod_cast hpos
   exact_mod_cast (Multiplicative.ofAdd_le.mpr (by exact_mod_cast this))

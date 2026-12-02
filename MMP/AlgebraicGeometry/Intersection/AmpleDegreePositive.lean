@@ -221,7 +221,7 @@ private theorem intersectionNumber_cycle_toReal {k : Type u} [Field k] {X : Sche
     (C.cycle ℝ).intersectionNumber (KCartierDivisor.toReal D) =
       D.sum fun E q => (q : ℝ) * (C.degree k (MMP.CartierDivisor.sheaf E) : ℝ) := by
   rw [OneCycle.intersectionNumber_eq_sum, KCartierDivisor.toReal]
-  simp only [AddMonoidHom.coe_coe, Finsupp.mapRange.addMonoidHom_apply]
+  simp only [Finsupp.mapRange.addMonoidHom_apply]
   rw [Finsupp.sum_mapRange_index (by simp)]
   refine Finsupp.sum_congr fun E _ => ?_
   rw [ProperCurve.cycle, Finsupp.sum_single_index (by simp)]

@@ -119,7 +119,7 @@ theorem exists_algHom_lyingOver [IsAlgClosed k] [Algebra.FiniteType k A] [IsDoma
   obtain ⟨Q, -, hQp, hQ⟩ := Ideal.exists_ideal_over_prime_of_isIntegral (RingHom.ker χ)
     (⊥ : Ideal A) fun y hy ↦ by
       rw [RingHom.mem_ker, show y = 0 from Subtype.ext (hy : (y : A) = 0), map_zero]
-  have : Q.IsMaximal := Ideal.isMaximal_of_isIntegral_of_isMaximal_under (R := R') Q (hQ ▸ hP)
+  have : Q.IsMaximal := Ideal.isMaximal_of_isIntegral_of_isMaximal_under Q (hQ ▸ hP)
   obtain ⟨ψ, hψ⟩ := exists_algHom_ker_eq (k := k) Q
   have key : ∀ y : R', χ y = 0 → ψ y = 0 := fun y hy ↦
     (hψ _).2 (show y ∈ Q.under R' from hQ ▸ hy)
@@ -161,7 +161,7 @@ theorem exists_separating [Infinite k] [Algebra.FiniteType k A]
     [Algebra.IsIntegral (MvPolynomial σ k) A] (φ : A →ₐ[k] k) :
     ∃ a : A, ∀ ψ : A →ₐ[k] k, proj σ ψ = proj σ φ → ψ a = φ a → ψ = φ := by
   set F := {ψ : A →ₐ[k] k | proj σ ψ = proj σ φ ∧ ψ ≠ φ}
-  have : Finite F := ((finite_fibre (proj σ φ)).subset fun ψ hψ ↦ hψ.1).to_subtype
+  have : Finite F := ((finite_fibre (proj σ φ)).subset fun ψ (hψ : ψ ∈ F) ↦ hψ.1).to_subtype
   let p : F → Submodule k A := fun ψ ↦ LinearMap.ker (ψ.1.toLinearMap - φ.toLinearMap)
   have hp : ∀ ψ, p ψ ≠ ⊤ := by
     intro ψ h

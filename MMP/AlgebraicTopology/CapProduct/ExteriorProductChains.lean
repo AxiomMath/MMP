@@ -424,7 +424,7 @@ lemma mapDomain_opS_front_crossSimplexVerticalEnd (p q j : ℕ) (σ : Simp X p)
       crossSimplex (p + q) σ (opS (front q (j + q) (by omega)) τ) := by
   rw [crossSimplexVerticalEnd, ← Finsupp.mapDomain_comp,
     Finsupp.mapDomain_congr (g := pathSimplex (p + q) σ (opS (front q (j + q) (by omega)) τ) ∘
-      List.take (p + q + 1)) fun l hl ↦ by
+      List.take (p + q + 1)) rfl fun l hl ↦ by
         rw [Finsupp.support_filter, Finset.mem_filter] at hl
         exact opS_front_pathSimplex p q j σ τ hl.1 hl.2,
     Finsupp.mapDomain_comp, mapDomain_take_filter_shuffleSum']

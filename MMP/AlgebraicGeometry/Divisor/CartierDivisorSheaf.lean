@@ -219,7 +219,7 @@ theorem mem_inv {D : X.CartierDivisor} {U : X.Opens} {f : (X.totalQuotientSheaf.
   obtain ⟨u, hu⟩ := exists_units_eq_mul_inv hg (isLocalEquation_restrict h hf)
   refine ⟨u, ?_⟩
   have := congrArg Units.val hu
-  simp only [Units.coe_map, MonoidHom.coe_coe, Units.val_mul, Units.coe_map_inv] at this
+  simp only [Units.coe_map, Units.val_mul, Units.coe_map_inv] at this
   exact this.trans (mul_comm _ _)
 
 /-- On an open `V ⊆ U`, where `f` is a local equation of `D` on `U`, the sections of `𝒪_X(D)` are
@@ -380,7 +380,7 @@ theorem exists_transition (D : X.CartierDivisor) {U V : X.Opens}
   obtain ⟨u, hu⟩ := exists_units_eq_mul_inv (isLocalEquation_restrict (inf_le_left : U ⊓ V ≤ U) hf)
     (isLocalEquation_restrict (inf_le_right : U ⊓ V ≤ V) hg)
   have hu' := congrArg Units.val hu
-  simp only [Units.coe_map, MonoidHom.coe_coe, Units.val_mul, Units.coe_map_inv] at hu'
+  simp only [Units.coe_map, Units.val_mul, Units.coe_map_inv] at hu'
   exact ⟨u, hu', resK_inv_eq_of_toK_eq _ hu'⟩
 
 end CartierDivisor

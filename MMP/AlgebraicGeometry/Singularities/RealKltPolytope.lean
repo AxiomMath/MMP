@@ -172,7 +172,7 @@ theorem _root_.MMP.Fourfold.coeff_sum_single {ι : Type*} [Fintype ι] {R : Type
     (p : ι → MMP.Mori.PrimeDivisor X) (y : ι → R) (P : MMP.Mori.PrimeDivisor X) :
     (∑ i, Finsupp.single (p i) (y i) : DivisorWithCoeffs R X).coeff P =
       ∑ i, if p i = P then y i else 0 := by
-  simp [DivisorWithCoeffs.coeff_apply, Finsupp.finset_sum_apply, Finsupp.single_apply]
+  simp [DivisorWithCoeffs.coeff_apply, Finsupp.finsetSum_apply, Finsupp.single_apply]
 
 /-- Casting the coefficients of `∑ᵢ vᵢ pᵢ` from `ℚ` to `ℝ`. -/
 theorem _root_.MMP.Fourfold.toRDivisor_sum_single {Y : Scheme.{u}} {ι : Type*} [Fintype ι]
@@ -288,7 +288,7 @@ theorem _root_.MMP.Fourfold.convex_setOf_lt_isLogDiscrepancy_add {ι : Type*} [F
   have key : ∀ v : ι → ℝ, MMP.Intersection.IsLogDiscrepancy sX n
       (B₀ + ∑ i, v i • Divisor.toRDivisor (C i)) D (a - ∑ i, (v i - y i) * μ i) := fun v =>
     hμ n _ _ _ a ha fun Γ => by
-      simp only [DivisorWithCoeffs.coeff_apply, Finsupp.add_apply, Finsupp.finset_sum_apply,
+      simp only [DivisorWithCoeffs.coeff_apply, Finsupp.add_apply, Finsupp.finsetSum_apply,
         Finsupp.smul_apply, smul_eq_mul, add_assoc, ← Finset.sum_add_distrib]
       congr 1
       refine Finset.sum_congr rfl fun i _ => ?_
@@ -325,7 +325,7 @@ theorem _root_.MMP.Fourfold.convex_setOf_lt_isLogDiscrepancy {ι : Type*} [Finty
         ((m i : ℤ) • Finsupp.single (p i) (1 : ℤ) : Divisor X) := fun y => by
     refine DivisorWithCoeffs.ext' fun P => ?_
     rw [coeff_sum_single, zero_add]
-    simp only [DivisorWithCoeffs.coeff_apply, Finsupp.finset_sum_apply, Finsupp.smul_apply,
+    simp only [DivisorWithCoeffs.coeff_apply, Finsupp.finsetSum_apply, Finsupp.smul_apply,
       smul_eq_mul]
     refine Finset.sum_congr rfl fun i _ => ?_
     have hm0 : (m i : ℝ) ≠ 0 := by exact_mod_cast (hm i).ne'
@@ -877,7 +877,7 @@ public theorem eventually_isRealKltPair_and_isRealTerminalPair {k : Type u} [Fie
     have hcont : ∀ P, Continuous fun y : ι → ℝ =>
         (∑ i, Finsupp.single (p i) (y i) : RDivisor X).coeff P := fun P => by
       simp_rw [coeff_sum_single]
-      refine continuous_finset_sum _ fun i _ => ?_
+      refine continuous_finsetSum _ fun i _ => ?_
       split_ifs
       exacts [continuous_apply i, continuous_const]
     have : ∀ᶠ y in 𝓝 x, ∀ j, (∑ i, Finsupp.single (p i) (y i) : RDivisor X).coeff (p j) < 1 :=

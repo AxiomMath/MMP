@@ -545,7 +545,7 @@ private theorem formallySmooth_of_essFiniteType {K R : Type*} [Field K] [Perfect
   have : IsLocalization.AtPrime R q := by
     have := Algebra.EssFiniteType.isLocalization K R
     rwa [hS] at this
-  have := Algebra.isSeparableExtension_of_perfectField K q.ResidueField
+  have := Algebra.isTranscendentalSeparable_of_perfectField K q.ResidueField
   have hs : Algebra.IsSmoothAt K q :=
     (Algebra.isSmoothAt_iff_isRegularLocalRing q R).mpr inferInstance
   exact Algebra.FormallySmooth.of_equiv
@@ -678,11 +678,13 @@ public theorem exact_mapBaseChange_map_localRing
     (Module.Free Γ.localRing Ω[Γ.localRing⁄K] ∧ Module.Finite Γ.localRing Ω[Γ.localRing⁄K] ∧
       Module.finrank Γ.localRing Ω[Γ.localRing⁄K] = n - m) ∧
     ∀ ω : Fin (n - m) → Ω[Γ.localRing⁄k],
-      (Submodule.span Γ.localRing {(exteriorPower.ιMulti Γ.localRing (m + (n - m))
-          (Fin.append (fun i => D k Γ.localRing (X.presheaf.germ ⊤ Γ.genericPoint trivial (t i)))
-            ω))} = ⊤ ↔
-        Submodule.span Γ.localRing {(exteriorPower.ιMulti Γ.localRing (n - m)
-          (fun j => map k K Γ.localRing Γ.localRing (ω j)))} = ⊤) := by
+      (Submodule.span Γ.localRing
+          {exteriorPower.ιMulti Γ.localRing (m + (n - m))
+            (Fin.append (fun i => D k Γ.localRing (X.presheaf.germ ⊤ Γ.genericPoint trivial (t i)))
+              ω)} = ⊤ ↔
+        Submodule.span Γ.localRing
+          {exteriorPower.ιMulti Γ.localRing (n - m)
+            (fun j => map k K Γ.localRing Γ.localRing (ω j))} = ⊤) := by
   letI := stalkAlgebra sX Γ.genericPoint
   haveI := hT
   obtain ⟨hV, hN⟩ := hX
@@ -1905,7 +1907,8 @@ public theorem totalTransformStep_eq {X : Scheme.{v}} (Z : X.IdealSheafData) {A 
     ClosedBlowupSequence.totalTransformStep Z A = blowUpToBase Z ⁻¹' (A ∪ Z.support) := by
   apply subset_antisymm
   · rintro y (hy | hy)
-    · exact Or.inl (closure_minimal (fun y hy => hy.1) (hA.preimage (blowUpToBase Z).continuous) hy)
+    · exact Or.inl (closure_minimal (Set.preimage_mono Set.sdiff_subset)
+        (hA.preimage (blowUpToBase Z).continuous) hy)
     · exact Or.inr hy
   · rintro y (hy | hy)
     · by_cases hyZ : blowUpToBase Z y ∈ (Z.support : Set X)

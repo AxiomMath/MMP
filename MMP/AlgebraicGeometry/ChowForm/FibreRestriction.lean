@@ -1515,7 +1515,7 @@ theorem totalDegree_sum_C_mul_X {K : Type*} [Field K] {n : ℕ} (l : Fin n → K
       MvPolynomial (Fin n) K).totalDegree = 1 := by
   classical
   apply le_antisymm
-  · refine (MvPolynomial.totalDegree_finset_sum _ _).trans (Finset.sup_le fun j _ => ?_)
+  · refine (MvPolynomial.totalDegree_finsetSum _ _).trans (Finset.sup_le fun j _ => ?_)
     exact (MvPolynomial.totalDegree_mul _ _).trans (by simp)
   · obtain ⟨j, hj⟩ : ∃ j, l j ≠ 0 := by
       by_contra h; push Not at h; exact hl (funext h)

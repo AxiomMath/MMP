@@ -123,7 +123,7 @@ private theorem constantCoeff_pderiv_eq_zero_of_mem_sq (l : Fin m) {f : MvPowerS
 
 private theorem X_ne_zero' (i : Fin m) : (X i : MvPowerSeries (Fin m) k) ≠ 0 := by
   intro h
-  simpa using congrArg (pderiv i) h
+  simpa using congrArg (pderiv (R := k) i) h
 
 private theorem X_mem_maximalIdeal (i : Fin m) :
     (X i : MvPowerSeries (Fin m) k) ∈ maximalIdeal (MvPowerSeries (Fin m) k) :=
@@ -230,11 +230,11 @@ private theorem isRegularLocalRing_localization_iff {h : MvPowerSeries (Fin m) k
     let : Algebra ℤ (MvPowerSeries (Fin m) k) := Ring.toIntAlgebra _
     exact Stacks.isRegularLocalRing_localization_quotient_span_singleton_of_notMem_sq h q
       (Stacks.notMem_sq_of_derivation
-        { toFun := pderiv l
+        { toFun := pderiv (R := k) l
           map_add' := map_add _
-          map_smul' := fun r a => map_zsmul (pderiv l) r a
-          map_one_eq_zero' := (pderiv l).map_one_eq_zero
-          leibniz' := (pderiv l).leibniz } hl)
+          map_smul' := fun r a => map_zsmul (pderiv (R := k) l) r a
+          map_one_eq_zero' := (pderiv (R := k) l).map_one_eq_zero
+          leibniz' := (pderiv (R := k) l).leibniz } hl)
 
 namespace Pub
 
@@ -271,7 +271,7 @@ private theorem pderiv_one_pinchEq :
 
 private theorem pinchEq_ne_zero : pinchEq k m ≠ 0 := by
   intro h
-  have := congrArg (pderiv 1) h
+  have := congrArg (pderiv (R := k) 1) h
   rw [pderiv_one_pinchEq, map_zero, neg_eq_zero] at this
   exact X_ne_zero' (k := k) (2 : Fin (m + 1 + 1 + 1)) (pow_eq_zero_iff two_ne_zero |>.mp this)
 

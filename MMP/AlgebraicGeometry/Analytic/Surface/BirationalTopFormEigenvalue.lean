@@ -595,7 +595,7 @@ private lemma bd_mapDomain {R : Type*} [CommRing R] {Y' Z : Type*} [TopologicalS
       show (single (g.comp σ) a : Chain R Z (n + 1)) = a • single (g.comp σ) 1 by
         rw [smul_single, smul_eq_mul, mul_one],
       map_smul, map_smul, bd_single, bd_single, Finsupp.mapDomain_smul,
-      Finsupp.mapDomain_finset_sum]
+      Finsupp.mapDomain_finsetSum]
     congr 1
     refine Finset.sum_congr rfl fun i _ => ?_
     rw [Finsupp.mapDomain_smul, Finsupp.mapDomain_single, ContinuousMap.comp_assoc]
@@ -743,7 +743,7 @@ private lemma eval_eq_zero_of_forall_int {n : ℕ} (φ : Simplex Y (n + 1) → �
     c.support.biUnion fun σ => (B.repr (c σ)).support
   have hc' : c = ∑ i ∈ I, B i • rchain (algebraMap ℚ ℂ) (achain (B.coord i).toAddMonoidHom c) := by
     ext σ
-    simp only [Finsupp.coe_finset_sum, Finset.sum_apply, Finsupp.coe_smul, Pi.smul_apply,
+    simp only [Finsupp.coe_finsetSum, Finset.sum_apply, Finsupp.coe_smul, Pi.smul_apply,
       rchain_apply, smul_eq_mul]
     have hsub : (B.repr (c σ)).support ⊆ I := by
       by_cases hσ : σ ∈ c.support
@@ -829,8 +829,8 @@ private lemma span_image_eq_top_of_isBaseChange
     (ρ : MMP.Analytic.singularCohomology ℤ Y 2 →ₗ[ℤ] MMP.Analytic.singularCohomology ℚ Y 2)
     (hbc : IsBaseChange ℚ ρ) {G : Set (MMP.Analytic.singularCohomology ℤ Y 2)}
     (hG : Submodule.span ℤ G = ⊤) : Submodule.span ℚ (ρ '' G) = ⊤ := by
-  refine eq_top_iff.2 fun n _ =>
-    hbc.inductionOn n (motive := (· ∈ Submodule.span ℚ (ρ '' G))) (fun m => ?_) (fun s n hn => Submodule.smul_mem _ s hn) (fun _ _ => add_mem)
+  refine eq_top_iff.2 fun n _ => hbc.inductionOn n
+    (fun m => ?_) (fun s n hn => Submodule.smul_mem _ s hn) (fun _ _ => add_mem)
   have hm : m ∈ Submodule.span ℤ G := by rw [hG]; trivial
   induction hm using Submodule.span_induction with
   | mem x hx => exact Submodule.subset_span ⟨x, hx, rfl⟩
@@ -1186,7 +1186,6 @@ private theorem eigen_comp {μ ν : ℂ} (Ua : X.Opens) (fa : Ua.toScheme ⟶ Y)
   refine (key _ _ _).trans ?_
   congr 1
   simp only [map_mul]
-  rfl
 
 /-- The composite of two eigen-maps: `g ∘ f` on `f⁻¹(V)`, with eigenvalue `ν μ`. -/
 private noncomputable def EigenMap.comp [IsIntegral Y] {μ ν : ℂ} (a : EigenMap sX sY ωX ωY μ)

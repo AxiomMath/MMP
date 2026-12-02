@@ -568,13 +568,13 @@ private theorem exists_divisorOver_isDiscrepancy {k : Type u} [Field k] [IsAlgCl
     rw [Scheme.Hom.comp_apply, hE]
   · convert hGd using 1
     have hmemt : ∀ Γ ∈ t, Γ ∈ (∑ P ∈ t, Finsupp.single P (1 : ℤ)).support := fun Γ hΓ => by
-      rw [Finsupp.mem_support_iff, Finsupp.finset_sum_apply,
+      rw [Finsupp.mem_support_iff, Finsupp.finsetSum_apply,
         Finset.sum_eq_single_of_mem Γ hΓ fun Q _ hQΓ => Finsupp.single_eq_of_ne hQΓ.symm,
         Finsupp.single_eq_same]
       exact one_ne_zero
     have hsum : (ΔY.sum fun Γ c => c * ((Γ.multiplicityAlong W).toNat : ℚ)) =
         ∑ Γ ∈ t, -a Γ * (if y ∈ Γ.support then 1 else 0) := by
-      rw [hΔY, ← Finsupp.sum_finset_sum_index (fun _ => zero_mul _) (fun _ _ _ => add_mul _ _ _)]
+      rw [hΔY, ← Finsupp.sum_finsetSum_index (fun _ => zero_mul _) (fun _ _ _ => add_mul _ _ _)]
       refine Finset.sum_congr rfl fun Γ hΓ => ?_
       rw [Finsupp.smul_single, Finsupp.sum_single_index (zero_mul _), smul_eq_mul, mul_one]
       congr 1
@@ -1493,7 +1493,7 @@ private theorem isSNCSubset_of_isSNCClosedSubset {k : Type u} [Field k] {X : Sch
         rw [hPs]
         exact hxW
     · refine isSNC_of_isSNCFamily hfam _ fun Q hQ => ?_
-      obtain ⟨E, hE, hQE⟩ := Finset.mem_biUnion.1 (Finsupp.support_finset_sum hQ)
+      obtain ⟨E, hE, hQE⟩ := Finset.mem_biUnion.1 (Finsupp.support_finsetSum hQ)
       have hQ' : Q = E := Finset.mem_singleton.1 (Finsupp.support_single_subset hQE)
       obtain ⟨W, -, rfl⟩ := Finset.mem_image.1 hE
       exact ⟨W, by rw [hQ', hP]⟩
@@ -1737,8 +1737,9 @@ private theorem exists_isLogResolution_disjoint_isEffectiveCartierDivisor {k : T
       · rw [hmemD0, hg]
         exact hηC
       · rw [AlgebraicGeometry.PrimeDivisor.support_eq_closure]
-        change x ∈ closure {(MMP.Mori.PrimeDivisor.genericPoint
-          (AlgebraicGeometry.PrimeDivisor.ofCoheightOne η hcoh))}
+        change x ∈ closure
+          {MMP.Mori.PrimeDivisor.genericPoint
+            (AlgebraicGeometry.PrimeDivisor.ofCoheightOne η hcoh)}
         rw [hg]
         exact specializes_iff_mem_closure.1 hηx
     · have hxD : p0 x ∈ (Δ.supp : Set X) := hx.resolve_left hxI
@@ -2179,7 +2180,7 @@ private theorem stalk_facts_of_isSmoothScheme [PerfectField k] [LocallyOfFiniteT
   have := hU'.isLocalization_stalk x
   have := hreg y
   set q := (hU'.primeIdealOf x).asIdeal
-  have := Algebra.isSeparableExtension_of_perfectField k q.ResidueField
+  have := Algebra.isTranscendentalSeparable_of_perfectField k q.ResidueField
   have hs : Algebra.IsSmoothAt k q :=
     (Algebra.isSmoothAt_iff_isRegularLocalRing q (Y.presheaf.stalk y)).mpr inferInstance
   have : Algebra.EssFiniteType Γ(Y, U) (Y.presheaf.stalk y) := .of_isLocalization _ q.primeCompl
@@ -2659,7 +2660,7 @@ private theorem ord_algebraMap_eq_ringOrd {Y : Scheme.{u}} [IsIntegral Y] [IsLoc
     (map_ne_zero_iff _ (IsFractionRing.injective _ _)).mpr hb
   rw [Scheme.ord_eq_iff h1 hne]
   change Ring.ordFrac (Y.presheaf.stalk y) (algebraMap _ _ b) = _
-  rw [Ring.ordFrac_eq_ord _ hb,
+  rw [Ring.ordFrac_eq_ord _,
     Ring.ordMonoidWithZeroHom_eq_coe _ hnz (ENat.natCast_toNat hfin).symm]
 
 omit [IsLocallyNoetherian X] [IsNormal X] [IsIntegral X] [CompactSpace X] [IsNormal Y] in
@@ -2970,7 +2971,7 @@ private theorem isSmoothScheme_aux
   have hEP : E = P' := MMP.Threefold.Mori.primeDivisor_eq_of_genericPoint_mem_support E P' hPE
   subst hEP
   have hsupp : E ∈ (∑ E ∈ s, Finsupp.single E (1 : ℤ)).support := by
-    rw [Finsupp.mem_support_iff, Finsupp.finset_sum_apply,
+    rw [Finsupp.mem_support_iff, Finsupp.finsetSum_apply,
       Finset.sum_eq_single_of_mem E hE (fun b _ hb => Finsupp.single_eq_of_ne' hb)]
     simp
   have hsm := hsnc.1 E hsupp
@@ -3405,7 +3406,7 @@ private theorem ordForm_eq_mul_sum_of_isPoincareResidue {k : Type u} [Field k] [
   obtain ⟨t, ht, htsnc⟩ := exists_finset_isSNC_of_isLogResolution hf
   rw [QDivisor.supp_toRDivisor] at ht
   have hmemt : ∀ Γ ∈ t, Γ ∈ (∑ P ∈ t, Finsupp.single P (1 : ℤ)).support := fun Γ hΓ => by
-    rw [Finsupp.mem_support_iff, Finsupp.finset_sum_apply,
+    rw [Finsupp.mem_support_iff, Finsupp.finsetSum_apply,
       Finset.sum_eq_single_of_mem Γ hΓ fun Q _ hQΓ => Finsupp.single_eq_of_ne hQΓ.symm,
       Finsupp.single_eq_same]
     exact one_ne_zero

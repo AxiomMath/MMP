@@ -1752,7 +1752,7 @@ private theorem coeff_sum_single {ι : Type*} [Fintype ι] {R : Type*} [AddCommM
     (∑ i, Finsupp.single (p i) (y i) : DivisorWithCoeffs R X).coeff P =
       ∑ i, if p i = P then y i else 0 := by
   classical
-  simp [DivisorWithCoeffs.coeff_apply, Finsupp.finset_sum_apply, Finsupp.single_apply]
+  simp [DivisorWithCoeffs.coeff_apply, Finsupp.finsetSum_apply, Finsupp.single_apply]
 /-- **Adding Cartier divisors to the boundary.** For Cartier divisors `Cᵢ` and a divisor `D` over
 `X`, there are numbers `μᵢ` (the orders along `D` of the pull-backs of the `Cᵢ`) such that a log
 discrepancy `a` of `D` for `(X, B)` gives the log discrepancy `a - ∑ sᵢ μᵢ` for
@@ -2706,7 +2706,7 @@ private theorem isRCartier_of_eq_sum [IsIntegral X] {D : RDivisor X} {m : ℕ} {
     (hD : D = ∑ j, r j • Divisor.toRDivisor (L j)) : RDivisor.IsRCartier D :=
   ⟨m, r, L, hL, fun Γ => by
     subst hD
-    simp [DivisorWithCoeffs.coeff, Finsupp.finset_sum_apply]
+    simp [DivisorWithCoeffs.coeff, Finsupp.finsetSum_apply]
     rfl⟩
 
 end Divisors
@@ -2760,7 +2760,7 @@ private theorem isRealLcPair_add_smul_of_le {X : Scheme.{0}} [IsIntegral X]
   · have h1 := hcoeff Γ
     have h2 : C.coeff Γ = ∑ j, ρ j * ((G j).coeff Γ : ℝ) := by
       rw [hCG]
-      simp [DivisorWithCoeffs.coeff, Finsupp.finset_sum_apply]
+      simp [DivisorWithCoeffs.coeff, Finsupp.finsetSum_apply]
       rfl
     rw [Fin.sum_univ_add]
     simp only [Fin.append_left, Fin.append_right, mul_assoc, ← Finset.mul_sum]
@@ -3889,7 +3889,7 @@ private theorem mapPrimeDivisors_apply_eq_sum {X Y : Scheme.{0}}
     MMP.Mori.DivisorWithCoeffs.mapPrimeDivisors τ D E =
       ∑ P ∈ D.support, if τ P = some E then D P else 0 := by
   rw [MMP.Mori.DivisorWithCoeffs.mapPrimeDivisors, Finsupp.liftAddHom_apply, Finsupp.sum,
-    Finsupp.finset_sum_apply]
+    Finsupp.finsetSum_apply]
   refine Finset.sum_congr rfl fun P _ => ?_
   rcases τ P with _ | Q
   · simp
@@ -5850,7 +5850,7 @@ private theorem toRationalMap_trans {X Y Z : Scheme.{0}} [IsIntegral X] [IsInteg
   haveI := isDominant_partialIso_hom e
   rw [Scheme.RationalMap.toRationalMap_comp, Scheme.PartialIso.toRationalMap,
     Scheme.PartialMap.toRationalMap_eq_iff,
-    Scheme.PartialMap.equiv_iff_of_isSeparated (S := ⊤_ Scheme)]
+    Scheme.PartialMap.equiv_iff_of_isSeparated (X ↘ ⊤_ Scheme) (Z ↘ ⊤_ Scheme)]
   set U : Y.Opens := e.target ⊓ e'.source with hUdef
   have hU : Dense (U : Set Y) := e.dense_target.inter_of_isOpen_right e'.dense_source e'.source.2
   set rS' := e.symm.restrictSource U hU inf_le_left with hrS'
@@ -6186,7 +6186,8 @@ private theorem partialIso_isOver_of_isOver {X Y T : Scheme.{0}} [IsReduced X]
     (h : MMP.Flips.RationalMap.IsOver p q e.toRationalMap) : e.IsOver p q := by
   have h1 : (e.toPartialMap.compHom q).toRationalMap = p.toPartialMap.toRationalMap := by
     rw [Scheme.RationalMap.compHom_toRationalMap]; exact h
-  have h2 := (Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)).mp
+  have h2 := (Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (X ↘ ⊤_ Scheme)
+    (T ↘ ⊤_ Scheme) (Limits.terminal.hom_ext _ _)).mp
     (Scheme.PartialMap.toRationalMap_eq_iff.mp h1)
   have h3 : (e.iso.hom ≫ e.target.ι) ≫ q = e.source.ι ≫ p := h2
   exact (Category.assoc _ _ _).symm.trans h3
@@ -6224,7 +6225,8 @@ private theorem eq_of_transformPrimeDivisor_eq_some {X Y S : Scheme.{0}} [IsInte
         rw [hr]; exact MMP.Fourfold.Crepant.comp_eq_comp_of_eq hg _
       rw [← Scheme.RationalMap.toRationalMap_comp, hgr']
       exact MMP.Fourfold.Crepant.comp_eq_id_of_isInverse H
-    have h2 := (Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)).mp
+    have h2 := (Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (X ↘ ⊤_ Scheme)
+      (X ↘ ⊤_ Scheme) (Limits.terminal.hom_ext _ _)).mp
       (Scheme.PartialMap.toRationalMap_eq_iff.mp hid)
     rw [Category.comp_id] at h2
     have h3 : (g.comp r).hom ⟨P.genericPoint, hxc⟩ = P.genericPoint :=

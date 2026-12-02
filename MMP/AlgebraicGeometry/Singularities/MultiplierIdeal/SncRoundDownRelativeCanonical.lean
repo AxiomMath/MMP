@@ -483,10 +483,10 @@ private theorem exists_coeff_weilPullback_eq_sum {k : Type u} [Field k]
     · rw [MMP.Mori.DivisorWithCoeffs.coeff_apply, Finsupp.notMem_support_iff.mp h, zero_mul]
   let cf : MMP.Mori.PrimeDivisor X →₀ ℕ := ∑ p ∈ P', Finsupp.single (Qf p) (v (ψ p))
   have hcf1 : cf.sum (fun P m => wD.coeff P * m) = ∑ p ∈ P', wD.coeff (Qf p) * v (ψ p) := by
-    rw [← Finsupp.sum_finset_sum_index (fun _ => by simp) (fun _ _ _ => by push_cast; ring)]
+    rw [← Finsupp.sum_finsetSum_index (fun _ => by simp) (fun _ _ _ => by push_cast; ring)]
     exact Finset.sum_congr rfl fun p _ => Finsupp.sum_single_index (by simp)
   have hcf2 : cf.sum (fun _ m => (m : ℤ)) = ∑ p ∈ P', (v (ψ p) : ℤ) := by
-    rw [← Finsupp.sum_finset_sum_index (fun _ => by simp) (fun _ _ _ => by push_cast; ring)]
+    rw [← Finsupp.sum_finsetSum_index (fun _ => by simp) (fun _ _ _ => by push_cast; ring)]
     exact Finset.sum_congr rfl fun p _ => Finsupp.sum_single_index (by simp)
   refine ⟨cf, hFE''.trans hcf1.symm, fun hc => ?_⟩
   rw [hcf2]
@@ -605,9 +605,7 @@ private theorem exists_coeff_weilPullback_eq_sum {k : Type u} [Field k]
     (fun i hi => by
       have e' : dz i = z₁ ^ e i * bT i := hbi i hi
       simp only [e']
-      rw [D_pow_mul_eq _ _ (Finset.mem_filter.mp hi).2]
-      simp only [cb, bT]
-      norm_cast)
+      rw [D_pow_mul_eq _ _ (Finset.mem_filter.mp hi).2])
   have hbij := bijective_smul_ιMulti_D_stalk_of_isVariety (X' ↘ Spec (.of k)) hn' y hz
   obtain ⟨J', hJ'⟩ := hbij.2 ω
   have hJeq : J = z₁ ^ (∑ i ∈ I', e i - 1) * J' := by

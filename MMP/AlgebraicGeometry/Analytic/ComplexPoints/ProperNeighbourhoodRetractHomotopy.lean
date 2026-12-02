@@ -92,7 +92,8 @@ theorem exists_isClosed_isProperMap_retraction_homotopy {Y : Type*} [Topological
   set seg : (Fin n → ℝ) → ℝ → Fin n → ℝ := fun p t ↦ p + t • (r' p - p) with hseg
   have hsegc : ContinuousOn (fun q : (Fin n → ℝ) × ℝ ↦ seg q.1 q.2) (U ×ˢ univ) :=
     continuousOn_fst.add (continuousOn_snd.smul
-      ((hr'c.comp continuousOn_fst fun q hq ↦ hq.1).sub continuousOn_fst))
+      ((hr'c.comp continuousOn_fst fun q (hq : q ∈ U ×ˢ (univ : Set ℝ)) ↦ hq.1).sub
+        continuousOn_fst))
   -- the points whose segment to their image stays in `V''`
   set W : Set (Fin n → ℝ) := {p | p ∈ U ∧ ∀ t ∈ Icc (0 : ℝ) 1, seg p t ∈ V''}
   have hW : IsOpen W := by
@@ -139,8 +140,8 @@ theorem exists_isClosed_isProperMap_retraction_homotopy {Y : Type*} [Topological
     have : F' ∘ G = fun q ↦ ρ (seg (F' q.1) q.2) := funext hFG
     rw [this]
     refine hρc.comp_continuous ?_ fun q ↦ (hsegV _ q.1.2 _ q.2.2).1
-    exact hsegc.comp_continuous ((hF'.continuous.comp (continuous_subtype_val.comp
-      continuous_fst)).prodMk (continuous_subtype_val.comp continuous_snd))
+    exact hsegc.comp_continuous ((hF'.continuous.comp (continuous_subtypeVal.comp
+      continuous_fst)).prodMk (continuous_subtypeVal.comp continuous_snd))
       fun q ↦ ⟨hN'U q.1.2, trivial⟩
   have hGO : ∀ q, F' (G q) ∈ O := fun q ↦ by
     rw [hFG]; exact (hsegV _ q.1.2 _ q.2.2).2.2.2

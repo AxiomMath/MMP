@@ -324,7 +324,7 @@ variable {Y : TopCat.{u}} (U : TopologicalSpace.Opens Y) {U' : TopologicalSpace.
 
 /-- An open subset `U'` of `Y`, as an open subset of `U`: the points of `U` lying in `U'`. -/
 def subOpens (U' : TopologicalSpace.Opens Y) : TopologicalSpace.Opens (TopCat.of U) :=
-  ⟨Subtype.val ⁻¹' (U' : Set Y), U'.isOpen.preimage continuous_subtype_val⟩
+  ⟨Subtype.val ⁻¹' (U' : Set Y), U'.isOpen.preimage continuous_subtypeVal⟩
 
 /-- A point of `U` lies in `subOpens U U'` exactly when its image in `Y` lies in `U'`. -/
 @[simp]
@@ -337,8 +337,8 @@ def subOpensHomeo (h : U' ≤ U) : U' ≃ₜ subOpens U U' where
   invFun x := ⟨x.1.1, x.2⟩
   left_inv _ := rfl
   right_inv _ := rfl
-  continuous_toFun := (continuous_subtype_val.subtype_mk _).subtype_mk _
-  continuous_invFun := (continuous_subtype_val.comp continuous_subtype_val).subtype_mk _
+  continuous_toFun := (continuous_subtypeVal.subtype_mk _).subtype_mk _
+  continuous_invFun := (continuous_subtypeVal.comp continuous_subtypeVal).subtype_mk _
 
 /-- The homeomorphism `subOpensHomeo`, as a morphism of spaces. -/
 def subOpensMap (h : U' ≤ U) : TopCat.of U' ⟶ TopCat.of (subOpens U U') :=
@@ -481,7 +481,7 @@ to the singular `(n + 1)`-simplices of `subOpens U U'`. -/
 lemma isAdmissibleKernel_homKernel (h : U' ≤ U) (n : ℕ) :
     IsAdmissibleKernel (fun x : subOpens U U' ↦ x.1.1) (singularSimplexImage Y (n := op ⦋n⦌))
       (singularSimplexImage (TopCat.of (subOpens U U')) (n := op ⦋n + 1⦌)) (homKernel U n) where
-  continuous := continuous_subtype_val.comp continuous_subtype_val
+  continuous := continuous_subtypeVal.comp continuous_subtypeVal
   image_subset σ ω hk := by
     rw [← range_subInclSimplex]
     exact ((range_subset_of_homCoeff_ne_zero hk).trans inter_subset_left).trans
@@ -490,7 +490,7 @@ lemma isAdmissibleKernel_homKernel (h : U' ≤ U) (n : ℕ) :
     obtain ⟨W, hW, hxW, hfin⟩ := exists_finite_homCoeff_ne_zero (R := ℤ) U.isOpen U'.isOpen h
       (SingularCochain.simplexEquiv Y n σ) x.2
     refine ⟨(fun x : subOpens U U' ↦ x.1.1) ⁻¹' W,
-      (hW.preimage (continuous_subtype_val.comp continuous_subtype_val)).mem_nhds hxW,
+      (hW.preimage (continuous_subtypeVal.comp continuous_subtypeVal)).mem_nhds hxW,
       (hfin.preimage (subInclSimplex_injective U (n + 1)).injOn).subset ?_⟩
     rintro ω ⟨hω, y, hy, hyW⟩
     refine ⟨hω, y.1.1, ?_, hyW⟩

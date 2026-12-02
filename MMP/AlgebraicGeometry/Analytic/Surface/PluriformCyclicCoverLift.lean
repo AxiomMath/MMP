@@ -914,7 +914,7 @@ private theorem exists_ringHom_of_adjoin_eq_top {K A : Type*} [Field K] [CommRin
     (w : A) (hw : w ^ m = algebraMap K A (g f)) :
     ∃ Φ : A →+* A, (∀ a, Φ (algebraMap K A a) = algebraMap K A (g a)) ∧ Φ z = w := by
   have hmon : (Polynomial.X ^ m - Polynomial.C f).Monic := monic_X_pow_sub_C f hm.ne'
-  have hdeg : (Polynomial.X ^ m - Polynomial.C f).natDegree = m := natDegree_X_pow_sub_C
+  have hdeg : (Polynomial.X ^ m - Polynomial.C f).natDegree = m := natDegree_X_pow_sub_C f
   have haev : aeval z (Polynomial.X ^ m - Polynomial.C f) = 0 := by simp [hzf]
   let φ := AdjoinRoot.liftAlgHom (Polynomial.X ^ m - Polynomial.C f) (Algebra.ofId K A) z haev
   have hroot : φ (AdjoinRoot.root _) = z := AdjoinRoot.liftAlgHom_root _ _ _ _

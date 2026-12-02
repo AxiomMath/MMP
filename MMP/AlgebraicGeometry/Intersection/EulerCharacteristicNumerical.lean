@@ -62,7 +62,7 @@ private theorem eval_one_eq_eval_zero_of_bddAbove (q : Polynomial ℚ)
   suffices hd : q.degree ≤ 0 by rw [Polynomial.eq_C_of_degree_le_zero hd]; simp
   by_contra hd
   obtain ⟨C, hC⟩ := h
-  obtain ⟨n, hn⟩ := (((Polynomial.abs_tendsto_atTop q (not_le.mp hd)).comp
+  obtain ⟨n, hn⟩ := (((Polynomial.abs_tendsto_atTop (not_le.mp hd)).comp
     tendsto_natCast_atTop_atTop).eventually (Filter.eventually_gt_atTop C)).exists
   exact absurd (hC ⟨n, rfl⟩) (not_le.mpr hn)
 

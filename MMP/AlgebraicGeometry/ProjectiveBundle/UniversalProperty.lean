@@ -141,9 +141,12 @@ private theorem overQuotientMap_comp_pullbackComp {X : Scheme.{u}} (E : X.Module
       (Stacks.ProjectiveBundleSplitting.tautologicalMap E
         (Stacks.SymGraded.isQuasicoherentPieces_of_isQuasicoherent E))
   simp only [Functor.comp_map] at nat
+  -- Stated at `(symGradedBundle E).toBase`, the spelling of the base map in
+  -- `tautologicalDatumUniv`: matched against the `projectiveBundleToBase E` spelling inside the
+  -- module maps, the kernel evaluates the glued base map.
   have coh := pullbackComp_coherence h (Stacks.RelativeProj.bundlePresentationIso E).inv
-    (projectiveBundleToBase E) _ (Stacks.RelativeProj.bundlePresentationIso_inv_comp_toBase E)
-    p hh hf E
+    (Stacks.RelativeProj.symGradedBundle E).toBase _
+    (Stacks.RelativeProj.bundlePresentationIso_inv_comp_toBase E) p hh hf E
   unfold Stacks.RelativeProj.TautologicalDatum.overQuotientMap
   dsimp only [Stacks.RelativeProj.tautologicalDatum]
   unfold Stacks.RelativeProj.tautologicalDatumUniv

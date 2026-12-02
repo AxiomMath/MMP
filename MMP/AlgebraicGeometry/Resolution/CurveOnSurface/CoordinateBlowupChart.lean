@@ -876,8 +876,9 @@ private theorem algebraMap_mul_divElem (hx : x ≠ 0) :
 private theorem map_span_pair_eq_span (hx : x ≠ 0) :
     (Ideal.span {x, y}).map
         (algebraMap R (Algebra.adjoin R {z : K | algebraMap R K x * z = algebraMap R K y})) =
-      Ideal.span {(algebraMap R
-        (Algebra.adjoin R {z : K | algebraMap R K x * z = algebraMap R K y}) x)} := by
+      Ideal.span
+        {algebraMap R
+          (Algebra.adjoin R {z : K | algebraMap R K x * z = algebraMap R K y}) x} := by
   rw [Ideal.map_span, Set.image_pair, ← algebraMap_mul_divElem hx, Ideal.span_insert, sup_eq_left,
     Ideal.span_le, Set.singleton_subset_iff, SetLike.mem_coe, Ideal.mem_span_singleton]
   exact dvd_mul_right _ _
@@ -960,7 +961,7 @@ noncomputable def residueFieldEquivQuotient.{v} {S : Scheme.{v}} {p : S}
   haveI := c.isAffineOpen.isLocalization_stalk ⟨p, c.mem⟩
   haveI := c.isAffineOpen.primeIdealOf_isMaximal_of_isClosed ⟨p, c.mem⟩ hp
   (IsLocalization.AtPrime.equivQuotMaximalIdeal
-    (c.isAffineOpen.primeIdealOf ⟨p, c.mem⟩).asIdeal (S.presheaf.stalk p)).toRingEquiv.symm
+    (c.isAffineOpen.primeIdealOf ⟨p, c.mem⟩).asIdeal (S.presheaf.stalk p)).symm.toRingEquiv
 
 /-- `κ(p) ≃ R / 𝔪_p` is compatible with the evaluation `R → κ(p)`. -/
 private theorem residueFieldEquivQuotient_evaluation.{v} {S : Scheme.{v}} {p : S}
@@ -970,7 +971,7 @@ private theorem residueFieldEquivQuotient_evaluation.{v} {S : Scheme.{v}} {p : S
   let := TopCat.Presheaf.algebra_section_stalk S.presheaf (⟨p, c.mem⟩ : c.U)
   have := c.isAffineOpen.isLocalization_stalk ⟨p, c.mem⟩
   have := c.isAffineOpen.primeIdealOf_isMaximal_of_isClosed ⟨p, c.mem⟩ hp
-  exact (RingEquiv.symm_apply_eq _).mpr rfl
+  exact (RingEquiv.eq_symm_apply _).mp rfl
 
 /-- **The exceptional curve chart isomorphism** `κ(p)[Y] ≃ R[y/x] / x R[y/x]`, for a closed
 point `p` of a Noetherian scheme `S` with `𝒪_{S,p}` regular of dimension `2` and a coordinate
@@ -1150,8 +1151,8 @@ private theorem eval_mem_pow_succ_of_map_eq_zero {A : Type*} [CommRing A] [IsLoc
   refine Ideal.sum_mem _ fun d hd => ?_
   have hdeg := add_eq_of_mem_support hG hd
   have hc : G.coeff d ∈ maximalIdeal A := by
-    have := congrArg (·.coeff d) h0
-    rw [coeff_map, MvPolynomial.coeff_zero, Finsupp.coe_zero, Pi.zero_apply] at this
+    have := congrArg (fun q : MvPolynomial (Fin 2) (ResidueField A) => q.coeff d) h0
+    rw [coeff_map, AddMonoidAlgebra.coeff_zero, Finsupp.zero_apply] at this
     exact (residue_eq_zero_iff _).mp this
   have hp : (∏ i, (![x, y] : Fin 2 → A) i ^ d i) ∈ maximalIdeal A ^ m := by
     rw [Fin.prod_univ_two, ← hdeg, pow_add]
@@ -1351,7 +1352,7 @@ private theorem aeval_one_X_ne_zero {K : Type*} [CommRing K] {F : MvPolynomial (
   rw [F.as_sum, map_sum] at h
   simp only [MvPolynomial.aeval_monomial, Polynomial.algebraMap_eq, hprod] at h
   have h2 := congrArg (fun P : Polynomial K => P.coeff (d 1)) h
-  simp only [Polynomial.finset_sum_coeff, Polynomial.coeff_C_mul_X_pow, Polynomial.coeff_zero] at h2
+  simp only [Polynomial.finsetSum_coeff, Polynomial.coeff_C_mul_X_pow, Polynomial.coeff_zero] at h2
   rw [Finset.sum_eq_single d] at h2
   · simpa using h2
   · intro v hv hvd

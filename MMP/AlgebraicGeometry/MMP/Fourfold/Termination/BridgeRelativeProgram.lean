@@ -926,7 +926,7 @@ private theorem eq_smul_relativeClass (h : MMP.Flips.relativePicardNumber sX f =
       have := Cardinal.toENat_eq_natCast.mp (h.trans (by norm_num : (1 : ℕ∞) = ((1 : ℕ) : ℕ∞)))
       exact_mod_cast this
     exact Module.finrank_eq_of_rank_eq (by rw [h1]; norm_num)
-  have hspan := (finrank_eq_one_iff_of_nonzero' _ hq₀).mp hfin
+  have hspan := (finrank_eq_one_iff_of_ne_zero' _ hq₀).mp hfin
   -- `φ` is injective
   have hinj : ∀ w, φ w = 0 → w = 0 := by
     intro w hw
@@ -1332,7 +1332,7 @@ private theorem exists_scalingBoundary {X Z : Scheme.{0}} [IsIntegral X] [Compac
     have h := congrArg (fun D : RDivisor X => D.coeff Γ) hpres
     change DivisorWithCoeffs.coeff (Divisor.toRDivisor K + QDivisor.toRDivisor Δ) Γ = _
     rw [h]
-    simp only [DivisorWithCoeffs.coeff_apply, Finsupp.coe_finset_sum, Finset.sum_apply,
+    simp only [DivisorWithCoeffs.coeff_apply, Finsupp.coe_finsetSum, Finset.sum_apply,
       Finsupp.smul_apply, smul_eq_mul]
     rfl
   have hdim2 : (2 : WithBot ℕ∞) ≤ topologicalKrullDim X := by rw [hdim]; norm_num
@@ -1341,7 +1341,7 @@ private theorem exists_scalingBoundary {X Z : Scheme.{0}} [IsIntegral X] [Compac
   set H : RDivisor X := ∑ j, h j • Divisor.toRDivisor (Finsupp.single (P j) 1)
   refine ⟨H, fun Q => ?_, ?_, hklt, ?_⟩
   · change (0 : ℝ) ≤ (∑ j, h j • Divisor.toRDivisor (Finsupp.single (P j) 1)) Q
-    rw [Finsupp.finset_sum_apply]
+    rw [Finsupp.finsetSum_apply]
     refine Finset.sum_nonneg fun j _ => ?_
     rw [Finsupp.smul_apply, smul_eq_mul]
     refine mul_nonneg (hh j).1.le ?_
@@ -1567,7 +1567,7 @@ private theorem exists_isStep (hZ : MMP.Mori.IsProjectiveVariety ℂ sZ)
         (∑ j, r j • Divisor.toRDivisor (L j)).coeff P
       rw [show MMP.Flips.logCanonicalDivisor s.K (QDivisor.toRDivisor s.Θ) =
         Divisor.toRDivisor s.K + QDivisor.toRDivisor s.Θ from rfl, hD P]
-      simp [DivisorWithCoeffs.coeff_apply, Finsupp.finset_sum_apply]
+      simp [DivisorWithCoeffs.coeff_apply, Finsupp.finsetSum_apply]
       rfl
     exact ⟨m, r, L, hL, heq, fun u hu hu0 => hneg m r L hL heq u hu hu0⟩
   -- the elementary step of the ray

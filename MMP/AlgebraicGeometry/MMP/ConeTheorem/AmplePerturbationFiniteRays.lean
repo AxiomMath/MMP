@@ -46,7 +46,7 @@ private theorem curveForm_nonneg_of_isNef {k : Type} [Field k] {X : Scheme.{0}}
   have hcont : Continuous (MMP.Fourfold.QDivisor.curveForm sX D h) := by
     unfold MMP.Fourfold.QDivisor.curveForm Finsupp.sum
     rw [LinearMap.coe_sum, Finset.sum_fn]
-    refine continuous_finset_sum _ fun E _ => ?_
+    refine continuous_finsetSum _ fun E _ => ?_
     haveI := (Divisor.mem_cartierSubgroup.mp E.2).isInvertibleModule_divisorialSheaf
     exact (NumericalCurveClasses.continuous_degree sX _).const_smul _
   intro z hz
@@ -134,8 +134,7 @@ private theorem exists_coneDatum_linearEquiv {k : Type} [Field k]
   refine ⟨‹_›, ‹_›, D, LinearEquiv.ofBijective _ hbij, fun w => ?_, fun w => ?_⟩
   · rw [← SetLike.mem_coe, hDcone]
     rfl
-  induction w using TensorProduct.induction_on with
-  | zero => simp
+  induction w using TensorProduct.inductionOn with
   | tmul r z =>
     simp [realOfRatForm_tmul, LinearEquiv.ofBijective_apply, LinearMap.liftBaseChange_tmul,
       hDform]

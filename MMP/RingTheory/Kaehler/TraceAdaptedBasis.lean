@@ -101,7 +101,7 @@ theorem isLocalization_algebraMapSubmonoid_of_isFractionRing {A B L : Type*} [Co
       nonZeroDivisors.ne_zero ha (hinj (h.trans (map_zero _).symm))
   · intro c hc
     obtain ⟨a, ha, ha0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot
-      (Ideal.comap_ne_bot_of_integral_mem (nonZeroDivisors.ne_zero hc)
+      (Ideal.under_ne_bot_of_integral_mem (nonZeroDivisors.ne_zero hc)
         (Ideal.mem_span_singleton_self c) (Algebra.IsIntegral.isIntegral (R := A) c))
     exact ⟨algebraMap A B a, ⟨a, mem_nonZeroDivisors_of_ne_zero ha0, rfl⟩,
       Ideal.mem_span_singleton.1 ha⟩
@@ -150,8 +150,8 @@ theorem exists_algebraMap_eq_trace_of_forall_isMaximal [IsDomain A] [IsDomain B]
   -- `b₀` lies in every prime of `B` over the maximal ideal of `A`
   have hb₀Q : ∀ Q : Ideal B, Q.IsPrime → Q.comap (algebraMap A B) = maximalIdeal A → b₀ ∈ Q := by
     intro Q hQ hQA
-    have hQm : Q.IsMaximal := Ideal.isMaximal_of_isIntegral_of_isMaximal_under (R := A) Q
-      (by rw [Ideal.under_def, hQA]; exact maximalIdeal.isMaximal A)
+    have hQm : Q.IsMaximal := Ideal.isMaximal_of_isIntegral_of_isMaximal_under Q
+      (hQA ▸ maximalIdeal.isMaximal A)
     obtain ⟨b, hb, c, hc, hcb⟩ := hx Q hQm
     rw [hb₀, ← map_mul] at hcb
     exact (hQ.mem_or_mem (IsFractionRing.injective B L hcb ▸ hb)).resolve_left hc

@@ -234,7 +234,7 @@ private theorem mult_algebraMap_pres_le {σ R A S : Type*} [Finite σ]
     intro m
     have h1 : map α Q = 0 := (rename_injective e e.injective) (by simpa [θ0] using h0)
     have h2 : α (Q.coeff m) = 0 := by
-      rw [← coeff_map, h1, AddMonoidAlgebra.coeff_zero, Finsupp.coe_zero, Pi.zero_apply]
+      rw [← coeff_map, h1, AddMonoidAlgebra.coeff_zero, Finsupp.zero_apply]
     have h3 : Ideal.Quotient.mk 𝔭 (Q.coeff m) = 0 :=
       (IsFractionRing.injective Rb K) (by simpa [α] using h2)
     exact Ideal.Quotient.eq_zero_iff_mem.1 h3

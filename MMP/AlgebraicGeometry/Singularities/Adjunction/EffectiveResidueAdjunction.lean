@@ -279,7 +279,7 @@ private theorem smooth_comp_of_isLogResolution {X Y T' : Scheme.{0}} (sX : X ⟶
   obtain ⟨E, hEs, hE⟩ := Set.mem_iUnion₂.mp hmemS
   obtain rfl := MMP.Intersection.primeDivisor_eq_of_genericPoint_mem_support hE
   have hcoef : E ∈ (∑ E ∈ s, Finsupp.single E (1 : ℤ)).support := by
-    rw [Finsupp.mem_support_iff, Finsupp.finset_sum_apply]
+    rw [Finsupp.mem_support_iff, Finsupp.finsetSum_apply]
     simp [Finsupp.single_apply, hEs]
   have hsm := hsnc.1 E hcoef
   have : LocallyOfFinitePresentation (E.idealSheaf.subschemeι ≫ p ≫ sX) :=

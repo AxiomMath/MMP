@@ -339,7 +339,7 @@ theorem coeff_toPolynomial (W : Y.Opens) (r : A.situation.sectionRing W) (m : �
   induction r using DirectSum.induction_on with
   | zero => rw [map_zero, coeff_zero, DirectSum.zero_apply, map_zero]
   | of n a =>
-    rw [toPolynomial_of, coeff_monomial]
+    rw [toPolynomial_of, coeff_monomial_apply]
     by_cases h : n = m
     · subst h; simp
     · have h0 : (DirectSum.of (A.situation.sectionPieces W) n a) m = 0 :=
@@ -475,7 +475,7 @@ theorem divisorialAlgebraSectionsRestrict_algebraMap {U V : X.Opens} (h : V ≤ 
 theorem monomial_mem_divisorialAlgebraSections {U : X.Opens} (m : ℕ)
     {c : (rationalFunctionsPresheaf X).obj (op U)} (hc : c ∈ (m • B).divisorialSubmodule U) :
     monomial m c ∈ B.divisorialAlgebraSections U := fun k => by
-  rw [coeff_monomial]
+  rw [coeff_monomial_apply]
   split_ifs with h
   · exact h ▸ hc
   · exact zero_mem _
@@ -871,13 +871,13 @@ theorem coeff_toPolynomial_mem_of_mem_adjoin {e : ℕ} (he : 0 < e) {U : X.Opens
   | mem y hy =>
     intro m
     rcases hy with ⟨c, rfl⟩ | ⟨c, rfl⟩
-    · rw [hP, coeff_monomial]
+    · rw [hP, coeff_monomial_apply]
       split_ifs with hm
       · subst hm
         simp only [T, dvd_zero, if_true, Nat.zero_div, pow_zero]
         exact divisorialSubmodule_zero_le_one U ((zero_smul ℤ B) ▸ hPmem 0 c)
       · exact zero_mem _
-    · rw [hP, coeff_monomial]
+    · rw [hP, coeff_monomial_apply]
       split_ifs with hm
       · subst hm
         simp only [T, dvd_refl, if_true, Nat.div_self he, pow_one]
@@ -947,7 +947,7 @@ theorem divisorialSubmodule_le_pow_of_adjoin_eq {e : ℕ} (he : 0 < e) {U : X.Op
   have : (P (DirectSum.of _ (n * e) c)).coeff (n * e) ∈
       if e ∣ n * e then M ^ (n * e / e) else ⊥ :=
     coeff_toPolynomial_mem_of_mem_adjoin B he hA _ hxv (n * e)
-  rw [hx, coeff_monomial, if_pos rfl] at this
+  rw [hx, coeff_monomial_apply, ite_eq_left rfl] at this
   simpa only [dvd_mul_left, if_true, Nat.mul_div_cancel _ he] using this
 
 /-- **The divisorial algebra is the graded algebra of a cone.** If `𝒪_X(D)` is coherent and on

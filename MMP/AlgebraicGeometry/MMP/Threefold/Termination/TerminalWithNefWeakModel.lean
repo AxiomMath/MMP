@@ -913,7 +913,8 @@ private theorem source_ι_comp_eq_of_toRationalMap_eq {X Y : Scheme.{0}} [IsRedu
     [IsSeparated (X ↘ CategoryTheory.Limits.terminal Scheme)] (f : Y ⟶ X) (e : Y.PartialIso X)
     (he : e.toRationalMap = f.toRationalMap) : e.source.ι ≫ f = e.iso.hom ≫ e.target.ι :=
   ((Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated
-    (S := CategoryTheory.Limits.terminal Scheme)).mp
+    (Y ↘ CategoryTheory.Limits.terminal Scheme) (X ↘ CategoryTheory.Limits.terminal Scheme)
+    (CategoryTheory.Limits.terminal.hom_ext _ _)).mp
     (Scheme.PartialMap.toRationalMap_eq_iff.mp he)).symm
 
 /-- A representative `g'` of the inverse of a birational morphism `f` is a section of `f` on its
@@ -927,7 +928,8 @@ private theorem apply_hom_eq_of_isInverse {X Y : Scheme.{0}} [IsReduced Y] [IsRe
     rw [Scheme.RationalMap.compHom_toRationalMap, hg', ← Scheme.RationalMap.compHom_toRationalMap,
       Scheme.PartialMap.toRationalMap_eq_iff,
       Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated
-        (S := CategoryTheory.Limits.terminal Scheme)]
+        (X ↘ CategoryTheory.Limits.terminal Scheme) (X ↘ CategoryTheory.Limits.terminal Scheme)
+        (CategoryTheory.Limits.terminal.hom_ext _ _)]
     change e.iso.inv ≫ e.source.ι ≫ f = e.target.ι ≫ 𝟙 X
     rw [source_ι_comp_eq_of_toRationalMap_eq f e he, Iso.inv_hom_id_assoc, Category.comp_id]
   have h2 := MMP.Positivity.PartialMap.hom_apply_eq_of_toRationalMap_eq
@@ -1882,7 +1884,7 @@ private theorem hom_eq_of_toRationalMap_eq {X Y : Scheme.{0}} [IsReduced X]
       (⟨U, hU, g⟩ : X.PartialMap Y).toRationalMap) :
     f = g := by
   have := (Scheme.PartialMap.equiv_iff_of_domain_eq_of_isSeparated
-    (S := CategoryTheory.Limits.terminal Scheme)
+    (X ↘ CategoryTheory.Limits.terminal Scheme) (Y ↘ CategoryTheory.Limits.terminal Scheme)
     (f := ⟨U, hU, f⟩) (g := ⟨U, hU, g⟩) rfl).mp (Scheme.PartialMap.toRationalMap_eq_iff.mp h)
   injection this
 
@@ -1915,7 +1917,8 @@ private theorem compHom_eq_of_isInverse {X Y : Scheme.{0}} [IsReduced X] [IsRedu
   obtain ⟨e, he1, he2⟩ := id hinv
   rw [← he2, ← Scheme.RationalMap.compHom_toRationalMap, Scheme.PartialMap.toRationalMap_eq_iff,
     Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated
-      (S := CategoryTheory.Limits.terminal Scheme)]
+      (X ↘ CategoryTheory.Limits.terminal Scheme) (X ↘ CategoryTheory.Limits.terminal Scheme)
+      (CategoryTheory.Limits.terminal.hom_ext _ _)]
   change e.iso.inv ≫ e.source.ι ≫ p = e.target.ι ≫ 𝟙 X
   rw [source_ι_comp_eq_of_toRationalMap_eq p e he1, Iso.inv_hom_id_assoc, Category.comp_id]
 
@@ -2369,14 +2372,16 @@ private theorem weakModel_step (hS : MMP.Mori.IsProjectiveVariety ℂ sS) (hZQ :
     rw [← Scheme.RationalMap.compHom_toRationalMap]
     exact Scheme.PartialMap.toRationalMap_eq_iff.mpr
       ((Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated
-        (S := CategoryTheory.Limits.terminal Scheme)).mpr hhom)
+        (X ↘ CategoryTheory.Limits.terminal Scheme) (Zs ↘ CategoryTheory.Limits.terminal Scheme)
+        (CategoryTheory.Limits.terminal.hom_ext _ _)).mpr hhom)
   -- at a divisorial step, `g'` is the morphism `f ≫ (f⁺)⁻¹`
   have hrep : ∀ (_ : IsIso fp), g' = (f ≫ inv fp).toRationalMap := by
     intro hiso
     show e.toPartialMap.toRationalMap = (f ≫ inv fp).toPartialMap.toRationalMap
     refine Scheme.PartialMap.toRationalMap_eq_iff.mpr
       ((Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated
-        (S := CategoryTheory.Limits.terminal Scheme)).mpr ?_)
+        (X ↘ CategoryTheory.Limits.terminal Scheme) (X' ↘ CategoryTheory.Limits.terminal Scheme)
+        (CategoryTheory.Limits.terminal.hom_ext _ _)).mpr ?_)
     refine (cancel_mono fp).mp ?_
     change e.toPartialMap.hom ≫ fp = (e.toPartialMap.domain.ι ≫ f ≫ inv fp) ≫ fp
     rw [hhom, Category.assoc, Category.assoc, IsIso.inv_hom_id, Category.comp_id]

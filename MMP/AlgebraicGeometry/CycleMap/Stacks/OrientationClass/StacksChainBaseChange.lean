@@ -246,7 +246,8 @@ variable {i : X ⟶ Y} {i' : X' ⟶ Y'} {f : Y' ⟶ Y} {g : X' ⟶ X} [i.IsOver 
 
 /-- The map `f⁻¹(V) → V` induced by `f`. -/
 def nbhdMap : C((mapFun f ⁻¹' D.nbhd : Set (UnderlyingSpace ℂ Y')), D.nbhd) :=
-  ⟨fun y ↦ ⟨mapFun f y.1, y.2⟩, ((continuous_mapFun f).comp continuous_subtype_val).subtype_mk _⟩
+  ⟨fun y ↦ ⟨mapFun f y.val, y.property⟩,
+    ((continuous_mapFun f).comp continuous_subtypeVal).subtype_mk _⟩
 
 /-- The quotient map `𝐕(f^*ℰ)(ℂ)|_{f⁻¹V} → f^*Q`. -/
 def pullbackQuot
@@ -267,14 +268,12 @@ lemma lift_pullbackQuot (p) : Pullback.lift D.nbhdMap (D.pullbackQuot (f := f) p
 
 /-- The quotient map `𝐕(f^*ℰ)(ℂ)|_{f⁻¹V} → f^*Q` is continuous. -/
 lemma continuous_pullbackQuot : Continuous (D.pullbackQuot (f := f)) := by
-  change Continuous[_, pullbackTopology D.F D.Q D.nbhdMap] _
-  rw [pullbackTopology_def]
-  refine continuous_inf_rng.2 ⟨continuous_induced_rng.2
-    (((continuous_mapFun _).comp continuous_subtype_val).subtype_mk _),
-    continuous_induced_rng.2 ?_⟩
-  exact (D.continuous_quot.comp
-    (((continuous_mapFun _).comp continuous_subtype_val).subtype_mk _)).congr
-      fun p ↦ (D.lift_pullbackQuot p).symm
+  refine (inducing_pullbackTotalSpaceEmbedding D.F D.Q (D.nbhdMap (f := f))).continuous_iff.2
+    (Continuous.prodMk ?_ ?_)
+  · exact ((continuous_mapFun _).comp continuous_subtypeVal).subtype_mk _
+  · exact (D.continuous_quot.comp
+      (((continuous_mapFun _).comp continuous_subtypeVal).subtype_mk _)).congr
+        fun p ↦ (D.lift_pullbackQuot p).symm
 
 /-- `f̃ ∘ f^*σ = σ ∘ f` on complex points. -/
 lemma mapFun_baseChangeMap_pullbackSectionMap (y : UnderlyingSpace ℂ Y') :
@@ -392,7 +391,8 @@ def pullback [IsClosedImmersion i] (hi : IsRegularClosedImmersionOfCodim i d)
       rw [Submodule.orderIsoMapComap_symm_apply, Submodule.orderIsoMapComap_symm_apply] at this
       rw [hN]
       convert this using 1
-      all_goals first | rfl | exact LinearMap.ker_comp _ _
+      · exact LinearMap.ker_comp _ _
+      · rfl
   quot_sec_notMem y hy := by
     rintro ⟨b, hb⟩
     have hy' : (D.nbhdMap (f := f) y).1 ∉ range (UnderlyingSpace.map (K := ℂ) i) :=
@@ -502,9 +502,9 @@ theorem IsRegularImbeddingOrientationClass.pullback_of_isPullback [IsClosedImmer
     refine Eq.trans (rfl : _ = ModuleCat.Hom.hom
       (relativeSingularCohomology.map R _ (TopCat.ofHom (UnderlyingSpace.map (K := ℂ) f)) _ _ ≫
         relativeSingularCohomology.map R _ (𝟙 _) _ _ ≫
-        relativeSingularCohomology.map R _ (TopCat.ofHom ⟨Subtype.val, continuous_subtype_val⟩)
+        relativeSingularCohomology.map R _ (TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩)
           _ _) u) (Eq.trans ?_ (rfl : ModuleCat.Hom.hom
-      (relativeSingularCohomology.map R _ (TopCat.ofHom ⟨Subtype.val, continuous_subtype_val⟩)
+      (relativeSingularCohomology.map R _ (TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩)
           _ _ ≫ relativeSingularCohomology.map R _ (TopCat.ofHom D.nbhdMap) _ _) u = _))
     refine congrArg (fun φ ↦ ModuleCat.Hom.hom φ u) ?_
     refine (congrArg (_ ≫ ·)

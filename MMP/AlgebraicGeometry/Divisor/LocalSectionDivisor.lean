@@ -194,10 +194,10 @@ theorem span_evalAt_eq_span_of_isLocalEquation_of_nonneg
     (hloc : Divisor.IsLocalEquation D₀ V φ)
     (hφ : ∀ (Z : irreducibleComponents Y) (hZ : componentGenericPoint Y Z ∈ V),
       (φ : RationalFunctions Y) Z = (Y.presheaf.germ V _ hZ).hom f) :
-    Ideal.span ({(evalAt (Divisor.divisorialSheaf D₀)
-      (dualBasisCoord (Divisor.divisorialSheaf D₀) b)
-      ((Divisor.divisorialSheaf D₀).presheaf.map
-        (homOfLE le_top).op ((Divisor.divisorialSheafOneSection hD0).eval (Opposite.op ⊤))))} :
+    Ideal.span
+        ({evalAt (Divisor.divisorialSheaf D₀) (dualBasisCoord (Divisor.divisorialSheaf D₀) b)
+            ((Divisor.divisorialSheaf D₀).presheaf.map (homOfLE le_top).op
+              ((Divisor.divisorialSheafOneSection hD0).eval (Opposite.op ⊤)))} :
           Set Γ(Y, V)) =
       Ideal.span {f} := by
   set c := evalAt _ (dualBasisCoord _ b)

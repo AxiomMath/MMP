@@ -395,7 +395,7 @@ private theorem isSNC_of_isLogResolution {k : Type u} [Field k] {S Y : Scheme.{u
     obtain ⟨E, hE, hPE⟩ := Set.mem_iUnion₂.mp hP'
     have hEP := MMP.Intersection.primeDivisor_eq_of_genericPoint_mem_support hPE
     subst hEP
-    rw [Finsupp.mem_support_iff, Finsupp.finset_sum_apply]
+    rw [Finsupp.mem_support_iff, Finsupp.finsetSum_apply]
     simp [Finsupp.single_apply, hE]
 
 /- ### Relative nefness of a difference of crepant boundaries -/

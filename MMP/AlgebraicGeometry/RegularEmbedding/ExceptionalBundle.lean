@@ -874,7 +874,8 @@ private theorem map_genericPoint_mem_of_inverseTransformPrimeDivisor_eq_some {X 
   rw [hs] at hP
   have hcl : IsClosed (f ⁻¹' (Q'.support : Set Y)) :=
     (Q'.idealSheaf.support.isClosed).preimage f.continuous
-  exact closure_minimal (fun z hz => hz.1) hcl hP
+  refine closure_minimal (fun z hz => ?_) hcl hP
+  exact hz.1
 
 /-- Only `Q` has inverse transform `P`, when `f(η_P) = η_Q`. -/
 private theorem eq_of_inverseTransformPrimeDivisor_eq_some {X Y : Scheme.{u}} {f : X ⟶ Y}
@@ -1468,7 +1469,7 @@ private theorem sum_single_apply_self {Y : Scheme.{u}} {ι : Type*} [Fintype ι]
     {E : ι → MMP.Mori.PrimeDivisor Y} (hE : Function.Injective E) (c : ι → ℚ) (t : ι) :
     (∑ s, Finsupp.single (E s) (c s) : QDivisor Y) (E t) = c t := by
   classical
-  rw [Finsupp.finset_sum_apply, Finset.sum_eq_single t]
+  rw [Finsupp.finsetSum_apply, Finset.sum_eq_single t]
   · simp
   · intro b _ hb
     rw [Finsupp.single_apply, if_neg (fun h => hb (hE h))]
@@ -1479,7 +1480,7 @@ private theorem sum_single_apply_of_notMem_range {Y : Scheme.{u}} {ι : Type*} [
     {E : ι → MMP.Mori.PrimeDivisor Y} (c : ι → ℚ) {P : MMP.Mori.PrimeDivisor Y}
     (hP : P ∉ Set.range E) : (∑ s, Finsupp.single (E s) (c s) : QDivisor Y) P = 0 := by
   classical
-  rw [Finsupp.finset_sum_apply]
+  rw [Finsupp.finsetSum_apply]
   refine Finset.sum_eq_zero fun t _ => ?_
   rw [Finsupp.single_apply, if_neg (fun h' => hP ⟨t, h'⟩)]
 

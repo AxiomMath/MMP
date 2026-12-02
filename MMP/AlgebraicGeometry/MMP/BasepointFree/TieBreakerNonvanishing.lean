@@ -125,12 +125,12 @@ private theorem coeff_restrictPrimeDivisor_sum_single [IsLocallyNoetherian Y] [C
   classical
   haveI : IsNoetherian Y := ⟨⟩
   have h0 : DivisorWithCoeffs.coeff (∑ j ∈ s, Finsupp.single (F j) (γ j)) (F j') = 0 := by
-    rw [DivisorWithCoeffs.coeff, Finsupp.finset_sum_apply]
+    rw [DivisorWithCoeffs.coeff, Finsupp.finsetSum_apply]
     refine Finset.sum_eq_zero fun j hj => ?_
     rw [Finsupp.single_apply, if_neg]
     exact fun h => hj' (hF h ▸ hj)
   rw [DivisorWithCoeffs.coeff_restrictPrimeDivisor _ _ h0,
-    ← Finsupp.sum_finset_sum_index (fun _ => smul_zero _) (fun _ _ _ => smul_add _ _ _)]
+    ← Finsupp.sum_finsetSum_index (fun _ => smul_zero _) (fun _ _ _ => smul_add _ _ _)]
   exact Finset.sum_congr rfl fun j _ => Finsupp.sum_single_index (smul_zero _)
 
 /-- A sum `∑_{j ∈ s} ℓ_j β_j` of natural multiples with `∑_{j ∈ s} ℓ_j = 1` is one of the
@@ -291,14 +291,14 @@ variable {Y : Scheme.{0}} {s : ℕ} {F : Fin s → MMP.Mori.PrimeDivisor Y}
 private theorem mem_support_sum_single_one (hF : Function.Injective F) (j : Fin s) :
     F j ∈ (∑ i, Finsupp.single (F i) (1 : ℤ)).support := by
   classical
-  rw [Finsupp.mem_support_iff, Finsupp.finset_sum_apply]
+  rw [Finsupp.mem_support_iff, Finsupp.finsetSum_apply]
   simp [Finsupp.single_apply, hF.eq_iff]
 
 /-- The test boundary `∑_{j ≠ j'} (-c r_j + a_j - p_j) F_j` does not contain `F_{j'}`. -/
 private theorem coeff_tieBreakerBoundary_self (hF : Function.Injective F) (r a p : Fin s → ℚ)
     (j' : Fin s) (c : ℚ) : (tieBreakerBoundary F r a p j' c).coeff (F j') = 0 := by
   classical
-  rw [tieBreakerBoundary, DivisorWithCoeffs.coeff, Finsupp.finset_sum_apply]
+  rw [tieBreakerBoundary, DivisorWithCoeffs.coeff, Finsupp.finsetSum_apply]
   refine Finset.sum_eq_zero fun j hj => ?_
   rw [Finsupp.single_apply, if_neg]
   exact fun h' => (Finset.mem_erase.mp hj).1 (hF h')
@@ -313,7 +313,7 @@ private theorem support_single_add_tieBreakerBoundary_subset (hF : Function.Inje
   rcases Finset.mem_union.mp (Finsupp.support_add hP) with h1 | h2
   · rw [Finset.mem_singleton.mp (Finsupp.support_single_subset h1)]
     exact mem_support_sum_single_one hF j'
-  · obtain ⟨j, -, hj⟩ := Finset.mem_biUnion.mp (Finsupp.support_finset_sum h2)
+  · obtain ⟨j, -, hj⟩ := Finset.mem_biUnion.mp (Finsupp.support_finsetSum h2)
     rw [Finset.mem_singleton.mp (Finsupp.support_single_subset hj)]
     exact mem_support_sum_single_one hF j
 

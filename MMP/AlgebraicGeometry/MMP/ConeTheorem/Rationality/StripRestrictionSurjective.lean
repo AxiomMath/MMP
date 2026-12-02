@@ -96,12 +96,12 @@ private theorem isSNC_tieBreakerBoundary {k : Type} [Field k]
     (h : IsStripAdaptedResolution sX n K Δ a H p q f F aj pj rj) (r : Fin s → ℚ) (j₀ : Fin s)
     (c : ℚ) : (tieBreakerBoundary F r aj pj j₀ c).IsSNC (f ≫ sX) := by
   refine h.isSNC.of_support_subset fun E hE => ?_
-  rw [tieBreakerBoundary, Finsupp.mem_support_iff, Finsupp.finset_sum_apply] at hE
+  rw [tieBreakerBoundary, Finsupp.mem_support_iff, Finsupp.finsetSum_apply] at hE
   obtain ⟨j, -, hj⟩ := Finset.exists_ne_zero_of_sum_ne_zero hE
   obtain rfl : F j = E := by
     by_contra hne
     exact hj (Finsupp.single_eq_of_ne' hne)
-  rw [Finsupp.mem_support_iff, Finsupp.finset_sum_apply, Finset.sum_eq_single j
+  rw [Finsupp.mem_support_iff, Finsupp.finsetSum_apply, Finset.sum_eq_single j
     (fun b _ hb => Finsupp.single_eq_of_ne' (h.injective.ne hb)) (by simp)]
   simp
 

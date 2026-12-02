@@ -862,8 +862,8 @@ private theorem biUnion_closure_subset_of_isPreconnected {Y : Type*} [Topologica
     · exact Or.inl (Set.mem_biUnion ⟨hη, hηN⟩ hx)
     · exact Or.inr (Set.mem_biUnion ⟨hη, hηN⟩ hx)
   rcases isPreconnected_iff_subset_of_disjoint_closed.mp hF A B
-    ((hE.subset fun _ h => h.1).isClosed_biUnion fun _ _ => isClosed_closure)
-    ((hE.subset fun _ h => h.1).isClosed_biUnion fun _ _ => isClosed_closure) hcover
+    ((hE.subset (Set.sep_subset _ _)).isClosed_biUnion fun _ _ => isClosed_closure)
+    ((hE.subset (Set.sep_subset _ _)).isClosed_biUnion fun _ _ => isClosed_closure) hcover
     (Set.eq_empty_of_forall_notMem fun x ⟨_, hxA, hxB⟩ => hBN x hxB (hAN hxA)) with h | h
   · exact h.trans hAN
   · exact absurd hx₀N (hBN x₀ (h hx₀))
@@ -1149,7 +1149,7 @@ private theorem isIso_relativeDifferentialsMap_of_isIso_stalkMap {X Y S : Scheme
       (ConcreteCategory.isIso_iff_bijective _).mpr (key x)
     exact TopCat.Presheaf.isIso_of_stalkFunctor_map_iso _
   exact @isIso_of_reflects_iso _ _ _ _ _ _ _ (SheafOfModules.toSheaf X.ringCatSheaf) this
-    (PresheafOfModules.instReflectsIsomorphismsSheafOfModulesSheafAddCommGrpCatToSheaf_1
+    (PresheafOfModules.instReflectsIsomorphismsSheafOfModulesSheafAddCommGrpCatToSheaf
       (R := X.ringCatSheaf))
 
 /-! ### Regular points over a perfect field are smooth -/
@@ -1175,7 +1175,7 @@ private theorem mem_smoothLocus_of_isRegularLocalRing {k : Type u} [Field k] [Pe
     have := isScalarTower_section_stalk sX U x'
     have := hU'.isLocalization_stalk x'
     set q := (hU'.primeIdealOf x').asIdeal
-    have := Algebra.isSeparableExtension_of_perfectField k q.ResidueField
+    have := Algebra.isTranscendentalSeparable_of_perfectField k q.ResidueField
     have hs : Algebra.IsSmoothAt k q :=
       (Algebra.isSmoothAt_iff_isRegularLocalRing q (X.presheaf.stalk x)).mpr inferInstance
     exact Algebra.FormallySmooth.of_equiv
@@ -1408,11 +1408,13 @@ private theorem span_evalAt_eq_span_of_isLocalEquation' {Y : Scheme.{u}}
     (hloc : Divisor.IsLocalEquation (Finsupp.single P 1 : Divisor Y) V φ)
     (hφ : ∀ (Z : irreducibleComponents Y) (hZ : componentGenericPoint Y Z ∈ V),
       (φ : RationalFunctions Y) Z = (Y.presheaf.germ V _ hZ).hom f) :
-    Ideal.span ({(evalAt (Divisor.divisorialSheaf (Finsupp.single P 1 : Divisor Y))
-      (dualBasisCoord (Divisor.divisorialSheaf (Finsupp.single P 1 : Divisor Y)) b)
-      ((Divisor.divisorialSheaf (Finsupp.single P 1 : Divisor Y)).presheaf.map
-        (homOfLE le_top).op ((Divisor.divisorialSheafOneSection hD0).eval (Opposite.op ⊤))))} :
-        Set Γ(Y, V)) =
+    Ideal.span
+        ({evalAt (Divisor.divisorialSheaf (Finsupp.single P 1 : Divisor Y))
+            (dualBasisCoord (Divisor.divisorialSheaf (Finsupp.single P 1 : Divisor Y)) b)
+            ((Divisor.divisorialSheaf (Finsupp.single P 1 : Divisor Y)).presheaf.map
+              (homOfLE le_top).op
+              ((Divisor.divisorialSheafOneSection hD0).eval (Opposite.op ⊤)))} :
+          Set Γ(Y, V)) =
       Ideal.span {f} := by
   set c := evalAt _ (dualBasisCoord _ b)
       ((Divisor.divisorialSheaf (Finsupp.single P 1 : Divisor Y)).presheaf.map (homOfLE le_top).op

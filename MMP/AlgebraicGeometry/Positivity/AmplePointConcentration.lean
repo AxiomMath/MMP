@@ -170,7 +170,7 @@ private theorem eventually_neg_mul_pow_le_eval {d : ℕ} (P : Polynomial ℚ)
     ∀ᶠ n : ℕ in atTop, -ε * (n : ℚ) ^ d ≤ P.eval (n : ℚ) := by
   have hdeg : P.degree < (Polynomial.X ^ d : Polynomial ℚ).degree := by
     rwa [Polynomial.degree_X_pow]
-  have h := (Polynomial.div_tendsto_atTop_zero_of_degree_lt P (Polynomial.X ^ d) hdeg).comp
+  have h := (Polynomial.div_tendsto_atTop_zero_of_degree_lt hdeg).comp
     tendsto_natCast_atTop_atTop
   filter_upwards [h.eventually (lt_mem_nhds (neg_lt_zero.mpr hε)), eventually_ge_atTop 1]
     with n hn hn1

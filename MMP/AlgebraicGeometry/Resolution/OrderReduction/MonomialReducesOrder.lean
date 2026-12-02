@@ -196,9 +196,9 @@ private theorem prod_pow_notMem_of_ofList {R : Type*} [CommRing R] [IsRegularLoc
     simpa using hmem
   rw [hz, ← map_zero (AssociatedGraded.polyGradedHom (maximalIdeal R)
     (fun i : Fin xs.length => xs[i]) hx)] at h0
-  have h1 := congrArg (·.coeff e) (hinj h0)
-  rw [MvPolynomial.coeff_monomial, if_pos rfl, MvPolynomial.coeff_zero, Finsupp.coe_zero,
-    Pi.zero_apply, Ideal.Quotient.eq_zero_iff_mem] at h1
+  have h1 := MvPolynomial.ext_iff.mp (hinj h0) e
+  rw [MvPolynomial.coeff_monomial, ite_eq_left rfl, AddMonoidAlgebra.coeff_zero,
+    Finsupp.zero_apply, Ideal.Quotient.eq_zero_iff_mem] at h1
   exact (maximalIdeal.isMaximal R).ne_top (Ideal.eq_top_of_isUnit_mem _ h1 isUnit_one)
 
 /-- In a Noetherian local ring with a regular system of parameters `z`, the monomial `z^e` does

@@ -368,10 +368,11 @@ private theorem exists_tube_deformation {Y B T : Type*} [TopologicalSpace Y] [To
   have hWO : ∀ y : p ⁻¹' (V ∩ (p '' Oᶜ)ᶜ), (y : Y) ∈ O := fun y ↦ by
     by_contra h
     exact y.2.2 ⟨y, h, rfl⟩
-  obtain ⟨secN, hjsec⟩ := exists_continuous_lift_of_isOpenEmbedding hj continuous_subtype_val hWO
+  obtain ⟨secN, hjsec⟩ := exists_continuous_lift_of_isOpenEmbedding hj continuous_subtypeVal hWO
   let ρ : C(p ⁻¹' (V ∩ (p '' Oᶜ)ᶜ), Z) :=
-    ⟨fun y ↦ ⟨j (r (secN y)), (r (secN y)).2⟩, ((hj.continuous.comp continuous_subtype_val).comp
-      (r.continuous.comp secN.continuous)).subtype_mk _⟩
+    ⟨fun y ↦ ⟨j (r (secN y)), (r (secN y)).property⟩,
+      ((hj.continuous.comp continuous_subtypeVal).comp
+        (r.continuous.comp secN.continuous)).subtype_mk _⟩
   refine ⟨ρ, fun y hy ↦ ?_, ?_⟩
   · change j (r (secN y)) = y
     have hsecZ : ((secN y : N) : T) ∈ ZT := by
@@ -984,13 +985,13 @@ private def famToRes (π : Yt ⟶ Y) (φ : T' ⟶ (To : Scheme.{0})) (V : Opens 
     preimageSpace (analyticMap (famMap π φ) (sY := φ ≫ To.ι ≫ curveι T ≫ sY) rfl)
       (coverOpen φ V) ⟶ preimageSpace (resolutionAnalyticMap sY π) V :=
   TopCat.ofHom ⟨fun x => ⟨famToResolution π φ x.1, famToResolution_mem π φ V x⟩,
-    ((famToResolution π φ).hom.continuous.comp continuous_subtype_val).subtype_mk _⟩
+    ((famToResolution π φ).hom.continuous.comp continuous_subtypeVal).subtype_mk _⟩
 
 /-- The inclusion `f'⁻¹(O) ⟶ 𝓕'(ℂ)`. -/
 private def famIncl (π : Yt ⟶ Y) (φ : T' ⟶ (To : Scheme.{0})) (V : Opens (analyticSpace sY)) :
     preimageSpace (analyticMap (famMap π φ) (sY := φ ≫ To.ι ≫ curveι T ≫ sY) rfl)
       (coverOpen φ V) ⟶ analyticSpace (famMap π φ ≫ φ ≫ To.ι ≫ curveι T ≫ sY) :=
-  TopCat.ofHom ⟨Subtype.val, continuous_subtype_val⟩
+  TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩
 
 /-- **Local flatness of the sheet classes.** Near every point `u₀ ∈ T'(ℂ)` the classes of the
 restrictions of `𝓛'` to the sheets are the restrictions of one class on a neighbourhood of the
@@ -1630,7 +1631,7 @@ public theorem exists_finiteEtaleCover_pointFibreChernClass_transport
       {C | C ∈ irreducibleComponents (M α) ∧ closure (g α '' C) ≠ Set.univ}, ?_, ?_, ?_⟩
   · refine Set.countable_iUnion fun α => ?_
     haveI := hnoeth α
-    exact ((NoetherianSpace.finite_irreducibleComponents).subset fun C hC => hC.1).image _
+    exact ((NoetherianSpace.finite_irreducibleComponents).subset (Set.sep_subset _ _)).image _
       |>.countable
   · intro Z hZ
     obtain ⟨α, C, hC, rfl⟩ := Set.mem_iUnion.1 hZ

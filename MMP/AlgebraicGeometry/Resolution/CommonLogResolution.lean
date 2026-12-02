@@ -159,13 +159,13 @@ private theorem support_sum_single {X : Scheme.{u}} (s : Finset (MMP.Mori.PrimeD
     (∑ E ∈ s, Finsupp.single E (1 : ℤ) : Divisor X).support = s := by
   classical
   ext E
-  simp [Finsupp.finset_sum_apply, Finsupp.single_apply]
+  simp [Finsupp.finsetSum_apply, Finsupp.single_apply]
 
 private theorem coeff_sum_single {X : Scheme.{u}} (s : Finset (MMP.Mori.PrimeDivisor X))
     (P : MMP.Mori.PrimeDivisor X) [Decidable (P ∈ s)] :
     (∑ E ∈ s, Finsupp.single E (1 : ℤ) : Divisor X).coeff P = if P ∈ s then 1 else 0 := by
   classical
-  simp [DivisorWithCoeffs.coeff_apply, Finsupp.finset_sum_apply, Finsupp.single_apply]
+  simp [DivisorWithCoeffs.coeff_apply, Finsupp.finsetSum_apply, Finsupp.single_apply]
 
 /-- The reduced divisor with components `s` has coefficients `0` and `1`. -/
 private theorem coeff_sum_single_eq_zero_or_eq_one {X : Scheme.{u}}
@@ -216,7 +216,7 @@ private theorem exists_isSNCDivisor_of_isSNCSubset {k : Type u} [Field k] {Y : S
       · simp [hP]
     · refine hsnc.of_support_subset ?_
       intro E hE
-      rw [Finsupp.mem_support_iff, Finsupp.finset_sum_apply] at hE ⊢
+      rw [Finsupp.mem_support_iff, Finsupp.finsetSum_apply] at hE ⊢
       simp only [Finsupp.single_apply] at hE ⊢
       rw [Finset.sum_ite_eq'] at hE ⊢
       split_ifs at hE with h1
@@ -300,7 +300,7 @@ private theorem isSNCSubset_of_isSNCClosedSubset {k : Type u} [Field k] {X : Sch
         rw [hPs]
         exact hxW
     · refine isSNC_of_isSNCFamily hfam _ fun Q hQ => ?_
-      obtain ⟨E, hE, hQE⟩ := Finset.mem_biUnion.1 (Finsupp.support_finset_sum hQ)
+      obtain ⟨E, hE, hQE⟩ := Finset.mem_biUnion.1 (Finsupp.support_finsetSum hQ)
       have hQ' : Q = E := Finset.mem_singleton.1 (Finsupp.support_single_subset hQE)
       obtain ⟨W, -, rfl⟩ := Finset.mem_image.1 hE
       exact ⟨W, by rw [hQ', hP]⟩
@@ -319,7 +319,7 @@ private theorem exists_apply_ne_zero_of_mapPrimeDivisors_apply_ne_zero {X Y : Sc
   push Not at hne
   refine h ?_
   conv_lhs => rw [← Finsupp.sum_single D]
-  rw [Finsupp.sum, map_sum, Finsupp.finset_sum_apply]
+  rw [Finsupp.sum, map_sum, Finsupp.finsetSum_apply]
   refine Finset.sum_eq_zero fun Q hQ => ?_
   rw [DivisorWithCoeffs.mapPrimeDivisors_single]
   rcases hφ : φ Q with _ | E
@@ -330,8 +330,8 @@ private theorem exists_apply_ne_zero_of_mapPrimeDivisors_apply_ne_zero {X Y : Sc
 private theorem source_ι_comp_eq_of_toRationalMap_eq {X Y : Scheme.{u}} [IsReduced Y]
     [IsSeparated (X ↘ ⊤_ Scheme)] (f : Y ⟶ X) (e : Y.PartialIso X)
     (he : e.toRationalMap = f.toRationalMap) : e.source.ι ≫ f = e.iso.hom ≫ e.target.ι :=
-  ((Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)).mp
-    (Scheme.PartialMap.toRationalMap_eq_iff.mp he)).symm
+  ((Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (Y ↘ ⊤_ Scheme) (X ↘ ⊤_ Scheme)
+    (Limits.terminal.hom_ext _ _)).mp (Scheme.PartialMap.toRationalMap_eq_iff.mp he)).symm
 
 /-- If `e` is a partial isomorphism representing `f : Y ⟶ X` and `g'` a partial map representing
 `e⁻¹`, then `f ∘ g'` is the identity where `g'` is defined. -/
@@ -343,7 +343,8 @@ private theorem apply_hom_eq_of_isInverse {X Y : Scheme.{u}} [IsReduced Y] [IsRe
   have h1 : (g'.compHom f).toRationalMap = (Scheme.PartialMap.id X).toRationalMap := by
     rw [Scheme.RationalMap.compHom_toRationalMap, hg', ← Scheme.RationalMap.compHom_toRationalMap,
       Scheme.PartialMap.toRationalMap_eq_iff,
-      Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)]
+      Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (X ↘ ⊤_ Scheme) (X ↘ ⊤_ Scheme)
+        (Limits.terminal.hom_ext _ _)]
     change e.iso.inv ≫ e.source.ι ≫ f = e.target.ι ≫ 𝟙 X
     rw [source_ι_comp_eq_of_toRationalMap_eq f e he, Iso.inv_hom_id_assoc, Category.comp_id]
   have h2 := MMP.Positivity.PartialMap.hom_apply_eq_of_toRationalMap_eq

@@ -87,8 +87,7 @@ section ProjectionFormula
 open RingedSpaceModuleAdjunction Stacks.RingedSpace Stacks.AffineProjectionFormula
 open scoped CategoryTheory.Prod
 
-attribute [local implicit_reducible] TopCat.Sheaf CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf TopCat.Presheaf.IsSheaf PresheafOfModules.tensorObj
+attribute [local implicit_reducible] PresheafOfModules.tensorObj
   Stacks.SheafOfModules.Tensor.ringSheaf
 
 /-- The unit `L ⟶ f_* f^* L` followed by `f_*` of `f^*L ≅ 𝒪_Z ⊗ f^*L ⟶ M ⊗ f^*L`, for a map

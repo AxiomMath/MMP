@@ -407,7 +407,7 @@ private theorem exists_mem_support_of_mapPrimeDivisors_ne_zero {X Y : Scheme.{0}
   push Not at hne
   refine h ?_
   conv_lhs => rw [← Finsupp.sum_single D]
-  rw [Finsupp.sum, map_sum, Finsupp.finset_sum_apply]
+  rw [Finsupp.sum, map_sum, Finsupp.finsetSum_apply]
   refine Finset.sum_eq_zero fun Γ hΓ => ?_
   rw [DivisorWithCoeffs.mapPrimeDivisors_single]
   rcases hφ : φ Γ with _ | P'

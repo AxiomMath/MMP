@@ -238,7 +238,7 @@ private theorem IsRatAffineFamily.exists_affineMap {F : (Fin s → ℝ) → RDiv
     simp only [lin, LinearMap.sum_apply, LinearMap.smulRight_apply, coeff_finset_sum,
       DivisorWithCoeffs.coeff_smul, DivisorWithCoeffs.coeff_apply, Finsupp.single_apply,
       smul_eq_mul, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq, Finset.sum_ite_eq']
-    rw [Finsupp.finset_sum_apply]
+    rw [Finsupp.finsetSum_apply]
     simp only [Finsupp.smul_apply, Finsupp.single_apply, smul_eq_mul, mul_ite, mul_one, mul_zero,
       Finset.sum_ite_eq, Finset.sum_ite_eq']
     split_ifs with hP
@@ -751,10 +751,10 @@ private theorem coeff_sum_single_of_injective {R : Type*} [AddCommMonoid R] {r :
       ∀ P, P ∉ Set.range pr → DivisorWithCoeffs.coeff (∑ i, Finsupp.single (pr i) (x i)) P = 0 := by
   classical
   refine ⟨fun j => ?_, fun P hP => ?_⟩
-  · rw [DivisorWithCoeffs.coeff_apply, Finsupp.finset_sum_apply,
+  · rw [DivisorWithCoeffs.coeff_apply, Finsupp.finsetSum_apply,
       Finset.sum_eq_single j (fun i _ hij => Finsupp.single_eq_of_ne' (hpr.ne hij))
         (fun h => absurd (Finset.mem_univ j) h), Finsupp.single_eq_same]
-  · rw [DivisorWithCoeffs.coeff_apply, Finsupp.finset_sum_apply]
+  · rw [DivisorWithCoeffs.coeff_apply, Finsupp.finsetSum_apply]
     exact Finset.sum_eq_zero fun i _ => Finsupp.single_eq_of_ne' fun h => hP ⟨i, h⟩
 
 private theorem toRDivisor_sum_single_of_injective {r : ℕ} {pr : Fin r → MMP.Mori.PrimeDivisor Y}

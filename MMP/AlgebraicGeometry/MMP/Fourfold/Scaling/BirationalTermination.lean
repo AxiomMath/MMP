@@ -1368,7 +1368,9 @@ private theorem isOver_of_isOver_toRationalMap {X Y S : Scheme.{0}} [IsReduced X
     (he : MMP.Flips.RationalMap.IsOver sX sY e.toRationalMap) : e.IsOver sX sY := by
   have h1 : (e.toPartialMap.compHom sY).equiv sX.toPartialMap :=
     Scheme.PartialMap.toRationalMap_eq_iff.mp he
-  have h2 := (Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)).mp h1
+  have h2 := (Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated
+      (X ↘ ⊤_ Scheme) (S ↘ ⊤_ Scheme)
+    (Limits.terminal.hom_ext _ _)).mp h1
   change (e.iso.hom ≫ e.target.ι) ≫ sY = e.source.ι ≫ sX at h2
   rw [Category.assoc] at h2
   exact h2
@@ -2081,7 +2083,7 @@ private theorem exists_cartier_spanning {k : Type} [Field k] {X W : Scheme.{0}} 
     change G.coeff P = (∑ j, (G.coeff (q j) / m j) • Divisor.toRDivisor (v j)).coeff P
     rw [show (∑ j, (G.coeff (q j) / m j) • Divisor.toRDivisor (v j)).coeff P =
         ∑ j, G.coeff (q j) / m j * (v j).coeff P by
-      simp [DivisorWithCoeffs.coeff_apply, Finsupp.finset_sum_apply]; rfl]
+      simp [DivisorWithCoeffs.coeff_apply, Finsupp.finsetSum_apply]; rfl]
     simp_rw [hvP]
     by_cases hP : P ∈ S
     · rw [Fintype.sum_eq_single (e ⟨P, hP⟩) fun j hj => ?_]
@@ -2146,7 +2148,7 @@ private theorem exists_isNumericallyTrivialOver_isEffective_add {X Z : Scheme.{0
   have htriv := MMP.Fourfold.isNumericallyTrivialOver_of_qLinearlyEquivalent_smul_weilDivisor sX sZ
     hX hXQ hZ hZn f hf hfb hT hw hTX
   have hS₀ : ∀ P, S₀.coeff P = if P ∈ S then 1 else 0 := fun P => by
-    simp [S₀, DivisorWithCoeffs.coeff_apply, Finsupp.finset_sum_apply, Finsupp.single_apply]
+    simp [S₀, DivisorWithCoeffs.coeff_apply, Finsupp.finsetSum_apply, Finsupp.single_apply]
   have hTX0 : ∀ P, 0 ≤ (TX.coeff P : ℝ) := fun P => by
     have h1 := hHe P
     have h2 := hEe P
@@ -2209,7 +2211,7 @@ private theorem exists_basis_shift (hπ : π ≫ sZ = sX) (hX : MMP.Mori.IsProje
     have := hT'S P
     rw [DivisorWithCoeffs.coeff_add, DivisorWithCoeffs.coeff_neg] at this
     have h1 : (∑ Q ∈ S, Finsupp.single Q (1 : ℝ) : RDivisor X).coeff P = 1 := by
-      simp [DivisorWithCoeffs.coeff_apply, Finsupp.finset_sum_apply, Finsupp.single_apply, hP]
+      simp [DivisorWithCoeffs.coeff_apply, Finsupp.finsetSum_apply, Finsupp.single_apply, hP]
     linarith
   -- klt for a small multiple of `T'` at both ends of the segment
   have hBC : ∀ P, 0 ≤ (B + C).coeff P := fun P => by
@@ -2342,7 +2344,7 @@ private theorem exists_finset_isKltPair_convexHull {X : Scheme.{0}} [IsIntegral 
   have hrep : ∀ u, Θ + ∑ i, u i • D i = ∑ j, Finsupp.single (p j) (y u j) :=
     add_sum_smul_eq_sum_single Θ D hD0
   have hcont : Continuous y := by
-    refine continuous_pi fun j => continuous_const.add (continuous_finset_sum _ fun i _ => ?_)
+    refine continuous_pi fun j => continuous_const.add (continuous_finsetSum _ fun i _ => ?_)
     exact (continuous_apply i).mul continuous_const
   have hx0 : ∀ j, 0 < y 0 j := fun j => by
     have : Θ.coeff j.1 ≠ 0 := Finsupp.mem_support_iff.mp j.2
@@ -3715,7 +3717,7 @@ private theorem exists_isRealKltPair_add_sum_smul {X : Scheme.{0}} [IsIntegral X
   have hrep : ∀ u, Θ + ∑ i, u i • D i = ∑ j, Finsupp.single (p j) (y u j) :=
     add_sum_smul_eq_sum_single Θ D hD0
   have hcont : Continuous y := by
-    refine continuous_pi fun j => continuous_const.add (continuous_finset_sum _ fun i _ => ?_)
+    refine continuous_pi fun j => continuous_const.add (continuous_finsetSum _ fun i _ => ?_)
     exact (continuous_apply i).mul continuous_const
   have hpos : ∀ᶠ u in 𝓝 (0 : ι → ℝ), ∀ j, 0 < y u j := by
     refine eventually_all.2 fun j => ?_
@@ -4479,7 +4481,7 @@ private theorem exists_stepOut {Z : Scheme.{0}} {sZ : Z ⟶ Spec (.of ℂ)}
       refine Finsupp.ext fun P => ?_
       change (logCanonicalDivisor M.K M.B).coeff P = (∑ j, r j • Divisor.toRDivisor (L j)).coeff P
       rw [show logCanonicalDivisor M.K M.B = Divisor.toRDivisor M.K + M.B from rfl, hD P]
-      simp [DivisorWithCoeffs.coeff_apply, Finsupp.finset_sum_apply]
+      simp [DivisorWithCoeffs.coeff_apply, Finsupp.finsetSum_apply]
       rfl
     exact ⟨m, r, L, hL, heq, fun u hu hu0 => hneg m r L hL heq u hu hu0⟩
   have hdim : topologicalKrullDim M.X = 4 := by rw [hK4.1]; rfl

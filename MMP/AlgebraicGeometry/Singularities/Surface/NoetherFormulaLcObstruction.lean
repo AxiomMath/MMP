@@ -158,7 +158,7 @@ private theorem ord_algebraMap_eq_length {X : Scheme.{u}} [IsLocallyNoetherian X
     rwa [ne_eq, map_eq_zero_iff _ (IsFractionRing.injective _ _)]
   rw [Scheme.ord_eq_iff hz hne]
   change Ring.ordFrac _ _ = _
-  rw [Ring.ordFrac_eq_ord _ hc0, Ring.ordMonoidWithZeroHom_eq_coe _ hc hn.symm]
+  rw [Ring.ordFrac_eq_ord _, Ring.ordMonoidWithZeroHom_eq_coe _ hc hn.symm]
   have hlen : (Module.length (X.presheaf.stalk z)
       ((X.presheaf.stalk z) ⧸ Ideal.span {c})).toNat = n := by
     change (Ring.ord (X.presheaf.stalk z) c).toNat = n
@@ -977,7 +977,7 @@ public theorem localIntersectionNumber_eq_multiplicityAt_mul_add_finsum
     rw [hpull, hw, hgerm q hqV]
     simp only [map_mul, map_pow]
     rw [Scheme.ord_mul hA0 (mul_ne_zero hA1 (pow_ne_zero _ hA2)),
-      Scheme.ord_mul hA1 (pow_ne_zero _ hA2), Scheme.ord_pow hA2, hord0, hord1, hord2]
+      Scheme.ord_mul hA1 (pow_ne_zero _ hA2), Scheme.ord_pow, hord0, hord1, hord2]
     push_cast; ring
   -- the fibre of `ν` over `y` is `F ∩ D'`
   have himage : D'.idealSheaf.subschemeι '' (ν.base ⁻¹' {y0}) = F.support ∩ D'.support := by

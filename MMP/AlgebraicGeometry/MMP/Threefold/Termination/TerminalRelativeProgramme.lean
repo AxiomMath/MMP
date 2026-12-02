@@ -1680,8 +1680,8 @@ private theorem finite_setOf_isExceptionalPrimeDivisor (X : Model sS)
   have : AlgebraicGeometry.IsNoetherian X.W := ⟨⟩
   obtain ⟨e, he⟩ := X.isBirationalMorphism
   have hcomm : e.source.ι ≫ X.μ = e.iso.hom ≫ e.target.ι :=
-    ((Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)).mp
-      (Scheme.PartialMap.toRationalMap_eq_iff.mp he)).symm
+    ((Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (X.W ↘ ⊤_ Scheme) (S ↘ ⊤_ Scheme)
+      (Limits.terminal.hom_ext _ _)).mp (Scheme.PartialMap.toRationalMap_eq_iff.mp he)).symm
   obtain ⟨y₀⟩ : Nonempty e.source := (e.dense_source.nonempty).to_subtype
   have hη : genericPoint X.W ∈ e.source :=
     ((genericPoint_spec X.W).mem_open_set_iff e.source.isOpen).mpr ⟨y₀.1, trivial, y₀.2⟩

@@ -271,7 +271,7 @@ private theorem exists_of_mapPrimeDivisors_apply_ne_zero {X Y : Scheme.{0}} {R :
   push Not at hne
   refine h ?_
   conv_lhs => rw [← Finsupp.sum_single D]
-  rw [map_finsuppSum, Finsupp.sum, Finsupp.finset_sum_apply]
+  rw [map_finsuppSum, Finsupp.sum, Finsupp.finsetSum_apply]
   refine Finset.sum_eq_zero fun Q hQ => ?_
   cases hφ : φ Q with
   | none => rw [DivisorWithCoeffs.mapPrimeDivisors_single_of_eq_none hφ]; rfl
@@ -467,7 +467,7 @@ private theorem isLabel_of_isTransportedValuationFrom (i : ℕ) (c : C.I i → �
     have : Q = (C.junction 0).E ⟨ξ, hξI⟩ := hinj (hQξ.trans hE.symm)
     exact this ▸ C.isLabel_E ⟨ξ, hξI⟩
   · have h0 : (∑ s : C.I i, Finsupp.single ((C.junction i).E s) (c s)) R = 0 := by
-      rw [Finsupp.finset_sum_apply]
+      rw [Finsupp.finsetSum_apply]
       refine Finset.sum_eq_zero fun s _ => ?_
       rw [Finsupp.single_apply, if_neg]
       rintro rfl

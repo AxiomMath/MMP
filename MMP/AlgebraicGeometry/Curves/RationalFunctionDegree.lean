@@ -202,7 +202,7 @@ theorem locallyQuasiFinite_chartHom [IsIntegral C] [IsNoetherian C] [LocallyOfFi
         ext w
         simp only [Set.mem_singleton_iff, Set.mem_preimage]
         exact ⟨fun h => h ▸ rfl, fun h => U.ι.isOpenEmbedding.injective h⟩
-      have := (chartHom sC U s).closePoints_subset_preimage_closedPoints hcl'
+      have := (chartHom sC U s).closedPoints_subset_preimage_closedPoints hcl'
       rw [Set.mem_preimage, hz, mem_closedPoints_iff] at this
       have := (PrimeSpectrum.isClosed_singleton_iff_isMaximal (R := k[X]) y).1 this
       rw [hbot] at this
@@ -509,7 +509,7 @@ theorem ord_div_eq_sub [IsIntegral C] [IsLocallyNoetherian C] {p : C}
   unfold Scheme.ordHom
   have ha' := mem_nonZeroDivisors_of_ne_zero ha
   have hb' := mem_nonZeroDivisors_of_ne_zero hb
-  rw [map_div₀, Ring.ordFrac_eq_ord _ ha, Ring.ordFrac_eq_ord _ hb,
+  rw [map_div₀, Ring.ordFrac_eq_ord _ (x := a), Ring.ordFrac_eq_ord _ (x := b),
     Ring.ordMonoidWithZeroHom_eq_coe _ ha' (ENat.natCast_toNat (Ring.ord_ne_top ha')).symm,
     Ring.ordMonoidWithZeroHom_eq_coe _ hb' (ENat.natCast_toNat (Ring.ord_ne_top hb')).symm,
     ← WithZero.coe_div, ← ofAdd_sub]

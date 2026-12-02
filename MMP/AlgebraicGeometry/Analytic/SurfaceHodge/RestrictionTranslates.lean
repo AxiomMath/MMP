@@ -73,7 +73,6 @@ open MMP.JacobianLogarithm
 namespace MMP.Analytic.SurfaceHodge
 
 attribute [local instance] hasExt_of_enoughInjectives
-attribute [local implicit_reducible] TopCat.Sheaf
 
 /-- **Integral cohomology of a projective scheme is countable.** For a projective scheme `X`
 over `ℂ`, `H^n(X^an, ℤ)` is countable, being finitely generated. -/

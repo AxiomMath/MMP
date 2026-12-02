@@ -249,7 +249,7 @@ private theorem boundary_of_extraction
   have hfilter : Finsupp.filter (fun P => RationalMap.IsExceptional (X := V) q.toRationalMap P) CV =
       ∑ s : I, Finsupp.single (E s) (1 - (1 + c s)) := by
     refine Finsupp.ext fun P => ?_
-    rw [Finsupp.filter_apply, Finsupp.finset_sum_apply]
+    rw [Finsupp.filter_apply, Finsupp.finsetSum_apply]
     by_cases hPE : P ∈ Set.range E
     · obtain ⟨t, rfl⟩ := hPE
       rw [if_pos ((hexc _).mpr ⟨t, rfl⟩), Finset.sum_eq_single t
@@ -266,7 +266,7 @@ private theorem boundary_of_extraction
     rw [hCVf]
     change 0 ≤ (inverseTransformDivisor q C).coeff P +
       (∑ s : I, Finsupp.single (E s) (1 - (1 + c s)) : QDivisor V) P
-    rw [Finsupp.finset_sum_apply]
+    rw [Finsupp.finsetSum_apply]
     refine add_nonneg (inverseTransformDivisor_nonneg q hC P) (Finset.sum_nonneg fun s _ => ?_)
     rw [Finsupp.single_apply]
     split_ifs
@@ -547,7 +547,7 @@ private theorem hom_comp_eq_of_isOver {W Y Z : Scheme.{0}} [IsReduced W]
     (hg : g.toRationalMap = φ) : g.hom ≫ q = g.domain.ι ≫ π := by
   have heq : W.homOfLE (inf_le_left : g.domain ⊓ ⊤ ≤ g.domain) ≫ g.hom ≫ q =
       W.homOfLE inf_le_right ≫ W.topIso.hom ≫ π := by
-    have := (Scheme.PartialMap.equiv_iff_of_isSeparated (S := ⊤_ Scheme)).mp
+    have := (Scheme.PartialMap.equiv_iff_of_isSeparated (W ↘ ⊤_ Scheme) (Z ↘ ⊤_ Scheme)).mp
       (Scheme.PartialMap.toRationalMap_eq_iff.mp
         ((Scheme.RationalMap.compHom_toRationalMap g q).trans ((congrArg _ hg).trans hover)))
     simp only [Scheme.PartialMap.restrict_hom, Scheme.PartialMap.compHom_hom,
@@ -1086,7 +1086,8 @@ private theorem isOver_symm {W M Z : Scheme.{0}} [IsReduced M] [IsReduced W]
   unfold MMP.Flips.RationalMap.IsOver
   change (e.symm.toPartialMap.toRationalMap).compHom p = πM.toRationalMap
   rw [← Scheme.RationalMap.compHom_toRationalMap, Scheme.PartialMap.toRationalMap_eq_iff,
-    Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)]
+    Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (M ↘ ⊤_ Scheme) (Z ↘ ⊤_ Scheme)
+      (Limits.terminal.hom_ext _ _)]
   change e.iso.inv ≫ e.source.ι ≫ p = e.target.ι ≫ πM
   rw [← hc, Category.assoc, Iso.inv_hom_id_assoc]
 
@@ -1719,7 +1720,7 @@ private theorem exists_resolution {Sb : Scheme.{0}} [IsIntegral Sb] [IsLocallyNo
   have hR : ∀ P, R.coeff P = if P ∈ F then 1 else 0 := by
     intro P
     change (∑ P' ∈ F, Finsupp.single P' (1 : ℝ)) P = _
-    rw [Finsupp.finset_sum_apply]
+    rw [Finsupp.finsetSum_apply]
     simp only [Finsupp.single_apply]
     rw [Finset.sum_ite_eq']
   -- a projective log resolution of `(W₀, R)`
@@ -1750,7 +1751,7 @@ private theorem exists_resolution {Sb : Scheme.{0}} [IsIntegral Sb] [IsLocallyNo
   have hG : ∀ P, G.coeff P ≠ 0 ↔ P ∈ t₀ := by
     intro P
     change (∑ P' ∈ t₀, Finsupp.single P' (1 : ℚ)) P ≠ 0 ↔ _
-    rw [Finsupp.finset_sum_apply]
+    rw [Finsupp.finsetSum_apply]
     simp only [Finsupp.single_apply]
     rw [Finset.sum_ite_eq']
     split_ifs with hP <;> simp [hP]
@@ -1760,7 +1761,7 @@ private theorem exists_resolution {Sb : Scheme.{0}} [IsIntegral Sb] [IsLocallyNo
     rw [Finsupp.mem_support_iff] at hP ⊢
     change (∑ P' ∈ t₀, Finsupp.single P' (1 : ℤ)) P ≠ 0
     have hP' := (hG P).mp hP
-    rw [Finsupp.finset_sum_apply]
+    rw [Finsupp.finsetSum_apply]
     simp only [Finsupp.single_apply]
     rw [Finset.sum_ite_eq', if_pos hP']
     exact one_ne_zero
@@ -2735,7 +2736,7 @@ private theorem exists_eq_sum_single {X : Scheme.{0}} (B : RDivisor X) :
       B = ∑ j, B.coeff (P j) • Divisor.toRDivisor (Finsupp.single (P j) 1) := by
   classical
   refine ⟨B.support.card, fun j => B.support.equivFin.symm j, Finsupp.ext fun Q => ?_⟩
-  rw [Finsupp.finset_sum_apply]
+  rw [Finsupp.finsetSum_apply]
   have h1 : ∀ P : MMP.Mori.PrimeDivisor X,
       (B.coeff P • Divisor.toRDivisor (Finsupp.single P (1 : ℤ))) Q = if P = Q then B Q else 0 := by
     intro P
@@ -2768,7 +2769,7 @@ private theorem isRCartier_of_forall_isCartier {X : Scheme.{0}} [IsLocallyNoethe
   refine ⟨m, fun j => B.coeff (P j), fun j => Finsupp.single (P j) 1, fun j => hcart _,
     fun Q => ?_⟩
   conv_lhs => rw [hB]
-  rw [DivisorWithCoeffs.coeff_apply, Finsupp.finset_sum_apply]
+  rw [DivisorWithCoeffs.coeff_apply, Finsupp.finsetSum_apply]
   rfl
 
 /-- A klt pair, in the sense of discrepancies, on a variety all of whose Weil divisors are Cartier,
@@ -2956,7 +2957,7 @@ private theorem exists_scaling_divisor
         rw [← hs] at h1
         obtain ⟨E, hE, hPE⟩ := Set.mem_iUnion₂.mp h1
         obtain rfl := eq_of_genericPoint_mem_support hPE
-        rw [Finsupp.mem_support_iff, Finsupp.finset_sum_apply]
+        rw [Finsupp.mem_support_iff, Finsupp.finsetSum_apply]
         simp [Finsupp.single_apply, hE]
     have hcoef : ∀ P, (Γ + C₀).coeff P < 1 := fun P => by
       rw [DivisorWithCoeffs.coeff_add, hC₀P]
@@ -2982,7 +2983,7 @@ private theorem exists_scaling_divisor
         DivisorWithCoeffs.coeff_sub, zsmul_eq_mul, smul_eq_mul, hH] at e1 e2
       change (MMP.Flips.logCanonicalDivisor KW
         (QDivisor.toRDivisor Γ + QDivisor.toRDivisor C₀)).coeff P = _
-      rw [DivisorWithCoeffs.coeff_apply, Finsupp.finset_sum_apply, Fin.sum_univ_two]
+      rw [DivisorWithCoeffs.coeff_apply, Finsupp.finsetSum_apply, Fin.sum_univ_two]
       simp only [MMP.Flips.logCanonicalDivisor, Matrix.cons_val_zero, Matrix.cons_val_one,
         Matrix.head_cons, Finsupp.smul_apply, smul_eq_mul, Finsupp.add_apply]
       rw [← DivisorWithCoeffs.coeff_apply, ← DivisorWithCoeffs.coeff_apply,

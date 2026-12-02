@@ -78,8 +78,7 @@ private theorem eval_mem_pow_succ_of_map_eq_zero {A : Type*} [CommRing A] [IsLoc
     rw [Finsupp.weight_apply, Finsupp.sum_fintype _ _ (by simp), Fin.sum_univ_two] at this
     simpa using this
   have hc : G.coeff d ∈ maximalIdeal A := by
-    have : (map (residue A) G).coeff d = (0 : MvPolynomial (Fin 2) (ResidueField A)).coeff d := by
-      rw [h0]
+    have := congrArg (fun q ↦ q.coeff d) h0
     rw [coeff_map, AddMonoidAlgebra.coeff_zero, Finsupp.zero_apply] at this
     exact (residue_eq_zero_iff _).mp this
   have hp : (∏ i, (![x, y] : Fin 2 → A) i ^ d i) ∈ maximalIdeal A ^ m := by

@@ -33,6 +33,7 @@ vector space, `moduleTopology ℝ`. The decomposition `C = C' + R₁ + ⋯ + R_k
 namespace MMP.Positivity
 
 open MMP.Mori
+open scoped Pointwise
 
 section Ray
 

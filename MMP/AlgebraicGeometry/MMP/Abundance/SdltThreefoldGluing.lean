@@ -634,7 +634,7 @@ private theorem scheme_ord_algebraMap {X : Scheme.{0}} [IsIntegral X] [IsLocally
     rwa [Ne, IsFractionRing.to_map_eq_zero_iff]
   rw [Scheme.ord_eq_iff hz hne]
   unfold Scheme.ordHom
-  rw [Ring.ordFrac_eq_ord _ ha]
+  rw [Ring.ordFrac_eq_ord _]
   have hnzd : a ∈ nonZeroDivisors _ := mem_nonZeroDivisors_of_ne_zero ha
   exact Ring.ordMonoidWithZeroHom_eq_coe (R := X.presheaf.stalk z) hnzd
     (ENat.natCast_toNat (Ring.ord_ne_top hnzd)).symm
@@ -2380,10 +2380,11 @@ private theorem solution
   -- the floor components of all the `Yᵢ`
   let J := Σ i, {P : Mori.PrimeDivisor (Y i) // ⌊(C i).coeff P⌋ ≠ 0}
   haveI : ∀ i, Finite {P : Mori.PrimeDivisor (Y i) // ⌊(C i).coeff P⌋ ≠ 0} := fun i =>
-    Set.Finite.to_subtype ((C i).support.finite_toSet.subset fun P hP => by
-      rw [Finset.mem_coe, Finsupp.mem_support_iff]
-      intro h0
-      exact hP (by rw [DivisorWithCoeffs.coeff_apply, h0, Int.floor_zero]))
+    Set.Finite.to_subtype (s := {P | ⌊(C i).coeff P⌋ ≠ 0})
+      ((C i).support.finite_toSet.subset fun P hP => by
+        rw [Finset.mem_coe, Finsupp.mem_support_iff]
+        intro h0
+        exact hP (by rw [DivisorWithCoeffs.coeff_apply, h0, Int.floor_zero]))
   haveI : Finite J := inferInstance
   have hfl := fun j : J => exists_floorModel (hYproj j.1) (hYdim j.1) (hYQ j.1) (hYpair j.1)
     (hYdlt j.1) (hKY j.1) (hYsemi j.1) j.2.1 j.2.2

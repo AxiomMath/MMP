@@ -464,9 +464,9 @@ private theorem exists_isLocalEquation_ord_eq
     rwa [neg_one_zsmul, ← sub_eq_add_neg] at this
   refine ⟨V₁ ⊓ V₂, _, hφ, ⟨hP₁, hP₂⟩, fun E' hE' => ?_⟩
   have hE'₁ : (E'.support ∩ g ⁻¹ᵁ V₁).Nonempty :=
-    hE'.mono (Set.inter_subset_inter_right _ fun x hx => hx.1)
+    hE'.mono (Set.inter_subset_inter_right _ fun x (hx : x ∈ (g ⁻¹ᵁ (V₁ ⊓ V₂) : Set X)) => hx.1)
   have hE'₂ : (E'.support ∩ g ⁻¹ᵁ V₂).Nonempty :=
-    hE'.mono (Set.inter_subset_inter_right _ fun x hx => hx.2)
+    hE'.mono (Set.inter_subset_inter_right _ fun x (hx : x ∈ (g ⁻¹ᵁ (V₁ ⊓ V₂) : Set X)) => hx.2)
   have hZ := E'.map_componentGenericPoint_mem g hE'
   rw [pullbackComponent_mul (hgen _) (hgen (m • B)) (hgen ((-1 : ℤ) • E)) hφ hφ₁m hφ₂n hZ hZ hZ,
     pullbackComponent_zpow (hgen _) (hgen B) _ hφ₁m hφ₁ hZ

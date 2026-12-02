@@ -50,11 +50,8 @@ theorem differentIdeal_le_prod_pow_sub_one {p : Ideal A} [p.IsMaximal] (hp : p �
     (hPe : ∀ i ∈ s, P i ^ e i ∣ p.map (algebraMap A B)) :
     differentIdeal A B ≤ ∏ i ∈ s, P i ^ (e i - 1) := by
   rw [← IsDedekindDomain.inf_pow_eq_prod_of_prime s P (fun i => e i - 1) hPp hPinj]
-  refine Finset.le_inf fun i hi => Ideal.le_of_dvd ?_
-  by_cases he : e i = 0
-  · rw [he, Nat.zero_sub, pow_zero]
-    exact one_dvd _
-  exact pow_sub_one_dvd_differentIdeal_aux A K L (P i) he hp (hPe i hi)
+  exact Finset.le_inf fun i hi =>
+    Ideal.le_of_dvd (pow_sub_one_dvd_differentIdeal_aux A K L (P i) hp (hPe i hi))
 
 /-- **Elements with tame poles have integral traces.** For distinct primes `𝔓ᵢ` of `B` with
 `𝔓ᵢ^{eᵢ} ∣ 𝔭 B`, `𝔭 ≠ 0` maximal, every `x ∈ L` with `x ∏ 𝔓ᵢ^{eᵢ - 1} ⊆ B` has

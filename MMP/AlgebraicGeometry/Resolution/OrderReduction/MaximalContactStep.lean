@@ -1157,7 +1157,7 @@ private theorem range_canonicalLift_subset_closure {X S : Scheme.{u}} (f : S ⟶
   rwa [SetLike.mem_coe, mem_support_comap_iff, mem_support_comap_iff, ← hsq]
 
 /-- The iterated set-theoretic strict transform `T_{i+1} = (π_i⁻¹(T_i ∖ Z_i))‾` of `T ⊆ X`. -/
-private def strictSet : {X : Scheme.{u}} → (B : ClosedBlowupSequence X) → Set X →
+private noncomputable def strictSet : {X : Scheme.{u}} → (B : ClosedBlowupSequence X) → Set X →
     Set B.target
   | _, .nil _, T => T
   | _, .cons Z B, T => strictSet B (closure (blowUpToBase Z ⁻¹' (T \ (Z.support : Set _))))

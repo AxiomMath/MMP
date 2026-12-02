@@ -185,7 +185,7 @@ theorem Convex.exists_continuousOn_closure_of_specAt {E : Type*} [SeminormedAddC
   have hG : ContinuousOn (fun w : E × ℝ ↦ (TarskiSeidenberg.specAt (Φ w.1) F).eval w.2)
       (closure C ×ˢ univ) :=
     (continuous_uncurry_eval_specAt F).comp_continuousOn
-      ((hΦ.comp continuousOn_fst fun _ hw ↦ hw.1).prodMk continuousOn_snd)
+      ((hΦ.comp continuousOn_fst mapsTo_fst_prod).prodMk continuousOn_snd)
   refine exists_continuousOn_closure_of_eval_eq_zero
     (G := fun a t ↦ (TarskiSeidenberg.specAt (Φ a) F).eval t) hG
     (fun b _ ↦ finite_setOf_eval_specAt_eq_zero hc hF (Φ b)) hξ hξF (fun b hb ↦ ?_)

@@ -1497,7 +1497,6 @@ theorem mem_relativeLogForms_suppIdeal_iff (hD : D.IsRelativeSNC n f)
           (logH (c.toLogData f D).W (c.toLogData f D).t (c.toLogData f D).hr hle • a) := by
     intro a ω₀ h
     rw [incl_smul_eq, h, LogData.combo_smul, hH]
-    rfl
   constructor
   · intro hω
     obtain ⟨a, ha⟩ := (hB.2.2.2 ω).1 hω
@@ -2304,8 +2303,9 @@ theorem toTensorSheafSection_map (𝓘 M : V.Modules) {U U' : V.Opens} (h : U' �
       toTensorSheafSection V.toRingedSpace M 𝓘 (op U')
         (M.presheaf.map (homOfLE h).op m ⊗ₜ 𝓘.presheaf.map (homOfLE h).op b) :=
   (PresheafOfModules.naturality_apply
-    (sheafifyUnit V.toRingedSpace
-      ((PresheafOfModules.tensorObj (O := V.toRingedSpace.presheaf) M.val 𝓘.val))) (homOfLE h).op
+    ((Stacks.SheafOfModules.Tensor.sheafificationAdjunction
+      ⟨V.toRingedSpace.presheaf, V.toRingedSpace.IsSheaf⟩).unit.app
+        (PresheafOfModules.tensorObj (O := V.toRingedSpace.presheaf) M.val 𝓘.val)) (homOfLE h).op
     (m ⊗ₜ[V.presheaf.obj (op U)] b)).symm
 
 /-- The canonical map into the sheaf tensor product is additive. -/
@@ -2313,13 +2313,16 @@ theorem toTensorSheafSection_sum (𝓘 M : V.Modules) (U : V.Opens) {ι : Type*}
     (s : Finset ι) (g : ι → TensorProduct (V.presheaf.obj (op U)) Γ(M, U) Γ(𝓘, U)) :
     toTensorSheafSection V.toRingedSpace M 𝓘 (op U) (∑ i ∈ s, g i) =
       ∑ i ∈ s, toTensorSheafSection V.toRingedSpace M 𝓘 (op U) (g i) :=
-  map_sum ((sheafifyUnit V.toRingedSpace
-    ((PresheafOfModules.tensorObj (O := V.toRingedSpace.presheaf) M.val 𝓘.val))).app (op U)).hom g s
+  map_sum (((Stacks.SheafOfModules.Tensor.sheafificationAdjunction
+    ⟨V.toRingedSpace.presheaf, V.toRingedSpace.IsSheaf⟩).unit.app
+      (PresheafOfModules.tensorObj (O := V.toRingedSpace.presheaf) M.val 𝓘.val)).app (op U)).hom g s
 
 theorem toTensorSheafSection_zero_tmul (𝓘 M : V.Modules) (U : V.Opens) (b : Γ(𝓘, U)) :
     toTensorSheafSection V.toRingedSpace M 𝓘 (op U) ((0 : Γ(M, U)) ⊗ₜ b) = 0 :=
-  (congrArg _ (TensorProduct.zero_tmul _ b)).trans <| map_zero ((sheafifyUnit V.toRingedSpace
-    ((PresheafOfModules.tensorObj (O := V.toRingedSpace.presheaf) M.val 𝓘.val))).app (op U)).hom
+  (congrArg _ (TensorProduct.zero_tmul _ b)).trans <| map_zero
+    (((Stacks.SheafOfModules.Tensor.sheafificationAdjunction
+      ⟨V.toRingedSpace.presheaf, V.toRingedSpace.IsSheaf⟩).unit.app
+        (PresheafOfModules.tensorObj (O := V.toRingedSpace.presheaf) M.val 𝓘.val)).app (op U)).hom
 
 /-- Twisting a morphism acts on the first factor of a pure tensor. -/
 theorem twistBy_map_toTensorSheafSection (𝓘 : V.Modules) {M N : V.Modules} (g : M ⟶ N)
@@ -3390,10 +3393,13 @@ theorem exists_frobeniusTwist_decomposition (n : ℕ) {R : Type} [CommRing R]
   letI : HasDerivedCategory.{0}
       (pullback g ((Spec (CommRingCat.of R)).fromSpecResidueField s)).Modules :=
     Stacks.Injectives.hasDerivedCategory_of_isGrothendieckAbelian _
-  obtain ⟨hV, d, hd, hdR, ⟨Φ⟩⟩ := exists_frobenius_logDeRham_decomposition n g hg 𝒟 h𝒟 s p hnp
+  -- `obtain _ := e` for a term `e` would `kabstract` it in this large goal: name it first
+  have hdec := exists_frobenius_logDeRham_decomposition n g hg 𝒟 h𝒟 s p hnp
     ρ hρ φ hφ Ds hDs hsupp twist
+  obtain ⟨hV, d, hd, hdR, ⟨Φ⟩⟩ := hdec
   letI : Fintype ((Spec (CommRingCat.of R)).residueField s) := Fintype.ofFinite _
-  obtain ⟨m, -, hcard⟩ := FiniteField.card ((Spec (CommRingCat.of R)).residueField s) p
+  have hfin := FiniteField.card ((Spec (CommRingCat.of R)).residueField s) p
+  obtain ⟨m, -, hcard⟩ := hfin
   have hκ : ∀ x : (Spec (CommRingCat.of R)).residueField s, x ^ p ^ (m : ℕ) = x := fun x => by
     rw [← hcard, FiniteField.pow_card]
   exact exists_hyp_eq_and_iso_of_frobenius_decomposition n (pullback.snd _ _) Ds hDs twist p

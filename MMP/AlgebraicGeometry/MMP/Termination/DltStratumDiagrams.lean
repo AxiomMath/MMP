@@ -675,8 +675,8 @@ private theorem hom_comp_eq_of_isOver [IsReduced X] [IsSeparated (Z ↘ ⊤_ Sch
   have h1 : (ψ.compHom g).toRationalMap = f.toRationalMap := by
     rw [Scheme.RationalMap.compHom_toRationalMap, hψ]
     exact hφ
-  exact (Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)).mp
-    (Scheme.PartialMap.toRationalMap_eq_iff.mp h1)
+  exact (Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (X ↘ ⊤_ Scheme) (Z ↘ ⊤_ Scheme)
+    (Limits.terminal.hom_ext _ _)).mp (Scheme.PartialMap.toRationalMap_eq_iff.mp h1)
 
 private theorem hom_apply_eq_of_comp_eq {ψ : X.PartialMap Y} {f : X ⟶ Z} {g : Y ⟶ Z}
     (h : ψ.hom ≫ g = ψ.domain.ι ≫ f) (x : ψ.domain) : g (ψ.hom x) = f x.1 :=
@@ -2400,7 +2400,8 @@ private theorem isCartierCombination_toRDivisor_of_isQCartier {X : Scheme.{0}}
   refine ⟨m, fun j => (r j : ℝ), L, hL, ?_⟩
   ext P
   rw [hD]
-  simp [QDivisor.coeff_toRDivisor, DivisorWithCoeffs.coeff_apply, Finsupp.finset_sum_apply]
+  simp only [map_sum, DivisorWithCoeffs.coeff_apply, Finsupp.finsetSum_apply, Finsupp.coe_smul,
+    Pi.smul_apply, smul_eq_mul]
   refine Finset.sum_congr rfl fun j _ => ?_
   simp [QDivisor.toRDivisor, DivisorWithCoeffs.mapCoeffsAddMonoidHom, DivisorWithCoeffs.mapCoeffs,
     Finsupp.mapRange_apply]
@@ -2519,7 +2520,8 @@ private theorem exists_partialIso_isOver_of_isBirationalMorphism {U S Z : Scheme
     [IsReduced U] [IsSeparated (S ↘ ⊤_ Scheme)] (p : U ⟶ S) (hp : IsBirationalMorphism p)
     (g : S ⟶ Z) : ∃ e : U.PartialIso S, e.IsOver (p ≫ g) g := by
   obtain ⟨e, he⟩ := hp
-  have h1 := (Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)).mp
+  have h1 := (Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (U ↘ ⊤_ Scheme)
+    (S ↘ ⊤_ Scheme) (Limits.terminal.hom_ext _ _)).mp
     (Scheme.PartialMap.toRationalMap_eq_iff.mp he)
   refine ⟨e, ?_⟩
   change e.iso.hom ≫ e.target.ι ≫ g = e.source.ι ≫ p ≫ g
@@ -2589,7 +2591,8 @@ private theorem comp_eq_of_isCommonModel {X Y Z W : Scheme.{0}} {sX : X ⟶ Spec
   haveI : IsSeparated sZ := hW.isVariety_Z.toIsSeparated
   haveI : IsSeparated (Z ↘ ⊤_ Scheme) := isSeparated_toTerminal (s := sZ)
   haveI : IsIntegral X := hW.isVariety_X.toIsIntegral
-  have h1 := (Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)).mp
+  have h1 := (Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (W ↘ ⊤_ Scheme)
+    (Y ↘ ⊤_ Scheme) (Limits.terminal.hom_ext _ _)).mp
     (Scheme.PartialMap.toRationalMap_eq_iff.mp hq)
   have h2 := hom_comp_eq_of_isOver hW.isModificationOf.2 φ₀ hφ₀
   haveI : IsDominant (p ⁻¹ᵁ φ₀.domain).ι := AlgebraicGeometry.Opens.isDominant_ι hd
@@ -2670,7 +2673,7 @@ private theorem isLogCanonicalModelOf_of_le {W S Z : Scheme.{0}}
     haveI : IsDominant q := hWc.isBirationalMorphism_q.isDominant
     have hpq := comp_eq_of_isCommonModel hWc
     ext F
-    simp only [DivisorWithCoeffs.coeff_apply, Finsupp.add_apply, Finsupp.finset_sum_apply,
+    simp only [DivisorWithCoeffs.coeff_apply, Finsupp.add_apply, Finsupp.finsetSum_apply,
       Finsupp.single_apply]
     by_cases hF : MMP.Flips.RationalMap.IsInverseExceptional e.toRationalMap F
     · have h0 : (MMP.Mori.RationalMap.transformDivisor e.toRationalMap
@@ -4237,7 +4240,8 @@ private theorem IsStabilizedChain.exists_isCrepantOver_succ {d : ℕ}
     IsLogCanonicalModelOf.exists_toRationalMap_eq_of_isRelativeWeakLogCanonicalModel hWv.1 hS'v.1
       hZv hcomp hgc hfW hlc
   -- `h ≫ g = π`
-  have h1 := (Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)).mp
+  have h1 := (Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (M.W ↘ ⊤_ Scheme)
+    (S (i + 1) ↘ ⊤_ Scheme) (Limits.terminal.hom_ext _ _)).mp
     (Scheme.PartialMap.toRationalMap_eq_iff.mp hh.symm)
   haveI : IsDominant ρ.source.ι := AlgebraicGeometry.Opens.isDominant_ι ρ.dense_source
   have hhπ : h ≫ ι (i + 1) ≫ fp i = π := by

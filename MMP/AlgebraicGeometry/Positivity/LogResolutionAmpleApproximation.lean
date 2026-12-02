@@ -667,7 +667,7 @@ private theorem isSNC_of_subset {Y : Scheme.{0}} {sY : Y ⟶ Spec (.of k)}
         (MMP.Fourfold.SNCWeight.PrimeDivisorUnion.isIrreducible_support P)
         (by rw [hs]; exact hE P (Finsupp.mem_support_iff.mp hP))
     rw [MMP.Fourfold.SNCWeight.PrimeDivisorUnion.eq_of_support_subset hPF,
-      Finsupp.mem_support_iff, Finsupp.finset_sum_apply]
+      Finsupp.mem_support_iff, Finsupp.finsetSum_apply]
     simp [Finsupp.single_apply, hFs]
 
 /-- There is an `ℝ`-divisor whose support contains both the snc divisor `S` and the support of
@@ -680,10 +680,10 @@ private theorem exists_rDivisor_le_supp {Y : Scheme.{0}} {sY : Y ⟶ Spec (.of k
   · exact ⟨Divisor.toRDivisor e, bot_le, by rw [Divisor.supp_toRDivisor]⟩
   set R : Divisor Y := ∑ E ∈ s, Finsupp.single E (1 : ℤ) with hR
   have hR1 : ∀ E ∈ s, R E = 1 := fun E hE => by
-    rw [hR, Finsupp.finset_sum_apply]
+    rw [hR, Finsupp.finsetSum_apply]
     simp [Finsupp.single_apply, hE]
   have hR0 : 0 ≤ R := fun E => by
-    rw [hR, Finsupp.finset_sum_apply]
+    rw [hR, Finsupp.finsetSum_apply]
     exact Finset.sum_nonneg fun F _ => by
       rw [Finsupp.single_apply]; split_ifs <;> simp
   refine ⟨Divisor.toRDivisor (e + R), ?_, ?_⟩

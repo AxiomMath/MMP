@@ -297,9 +297,10 @@ private theorem isRelativelyNef_of_hasRelativelyAmpleMultiple {X Y W : Scheme.{0
   refine QDivisor.isRelativelyNef_of_intersectionNumber_nonneg sX hDq fun C hC => ?_
   rw [QDivisor.intersectionNumber_eq_of_smul ℂ sX C.ι C.dim_le D hDq hm L hLc hL]
   have := hLc.isInvertibleModule_divisorialSheaf
-  have := MMP.Threefold.Resolution.degreeOn_pos_of_isRelativelyAmple_of_isContractedBy
-    g _ hamp C (hvg C hC)
-  exact (div_pos (Int.cast_pos.mpr this) (Nat.cast_pos.mpr hm)).le
+  have : 0 < L.degreeOn ℂ sX C.ι C.dim_le hLc :=
+    MMP.Threefold.Resolution.degreeOn_pos_of_isRelativelyAmple_of_isContractedBy
+      g _ hamp C (hvg C hC)
+  positivity
 
 end MMP.Fourfold.ChainComparison.GraphDivisor
 

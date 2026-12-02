@@ -226,7 +226,7 @@ theorem sum_fibreLen_eq {S 𝒞 : Scheme.{u}} (sS : S ⟶ Spec (.of k))
             C'.1.degree k ((Scheme.Modules.pullback (fibrePsi g π q t)).obj
               (ProjectiveSpectrum.Proj.twistingSheaf (polyGrading k N) 1)) else 0 := by
     unfold cyc curveDeg
-    rw [finsum_eq_sum_of_fintype, Finsupp.finset_sum_apply, Finset.sum_mul]
+    rw [finsum_eq_sum_of_fintype, Finsupp.finsetSum_apply, Finset.sum_mul]
     refine Finset.sum_congr rfl fun C' _ => ?_
     have h1 := cyclePushforwardOfPoint_apply_mul_degree (K := k) (projToSpecCoeff k N)
       (fibrePsi g π q t) C'.1.point C (ProjectiveSpectrum.Proj.twistingSheaf (polyGrading k N) 1)
@@ -880,7 +880,7 @@ theorem restrictU_incForm0 (C : Mori.ProperCurve (projToSpecCoeff k N))
     have hP0 : Prime (ptForm (ψ y₀)) := (hptI _ (hZcl y₀ hy₀Z).1).1.prime
     have hP0R : ¬ ptForm (ψ y₀) ∣ ∏ y ∈ Z.erase y₀, ptForm (ψ y) ^ fibreLen g₀ π q t a₀ y := by
       intro hdvd
-      obtain ⟨y, hy, hdy⟩ := (Prime.dvd_finset_prod_iff hP0 _).1 hdvd
+      obtain ⟨y, hy, hdy⟩ := (Prime.dvd_finsetProd_iff hP0 _).1 hdvd
       have hyZ := Finset.mem_of_mem_erase hy
       have hne := Finset.ne_of_mem_erase hy
       have hdy' := hP0.dvd_of_dvd_pow hdy
@@ -935,7 +935,7 @@ theorem restrictU_incForm0 (C : Mori.ProperCurve (projToSpecCoeff k N))
     rcases hHp.dvd_or_dvd hdvd with h | h
     · exact absurd (isUnit_of_dvd_unit h ((isUnit_iff_ne_zero.2 (div_ne_zero hc₁ hc₀)).map
         MvPolynomial.C)) hH.not_isUnit
-    · obtain ⟨y, hy, hdy⟩ := (Prime.dvd_finset_prod_iff hHp _).1 h
+    · obtain ⟨y, hy, hdy⟩ := (Prime.dvd_finsetProd_iff hHp _).1 h
       have hdy' := hHp.dvd_of_dvd_pow hdy
       refine ⟨ψ y, (hZcl y hy).1, by rw [← hrange]; exact ⟨y, rfl⟩, (hZcl y hy).2,
         hH.associated_of_dvd (hptI _ (hZcl y hy).1).1 hdy'⟩

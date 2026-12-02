@@ -181,8 +181,8 @@ private theorem exists_injOn_coheight_eq {X Y : Scheme.{u}} [IsIntegral Y]
       ∀ y ∈ W, Order.coheight (f y) = Order.coheight y := by
   obtain ⟨e, he⟩ := hf
   have hcomp : e.source.ι ≫ f = e.iso.hom ≫ e.target.ι :=
-    ((Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)).mp
-      (Scheme.PartialMap.toRationalMap_eq_iff.mp he)).symm
+    ((Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (Y ↘ ⊤_ Scheme) (X ↘ ⊤_ Scheme)
+      (Limits.terminal.hom_ext _ _)).mp (Scheme.PartialMap.toRationalMap_eq_iff.mp he)).symm
   have hfe (u : e.source.toScheme) : f u.1 = (e.iso.hom ≫ e.target.ι) u := by
     rw [← hcomp, Scheme.Hom.comp_apply]
     rfl
@@ -979,7 +979,7 @@ private theorem coeff_aeval_cons {r n : ℕ} (Q : MvPolynomial (Fin (r + 1)) ℚ
         Fin (r + 1) → Polynomial ℚ) Q).coeff n =
       eval (Fin.cons 0 v) (homogeneousComponent n Q) := by
   classical
-  rw [aeval_cons_eq_sum, Polynomial.finset_sum_coeff, homogeneousComponent_apply, map_sum,
+  rw [aeval_cons_eq_sum, Polynomial.finsetSum_coeff, homogeneousComponent_apply, map_sum,
     Finset.sum_filter]
   refine Finset.sum_congr rfl fun s hs => ?_
   have hd := (le_totalDegree hs).trans hQ
@@ -999,7 +999,7 @@ private theorem coeff_aeval_smul_X {ι : Type*} [Fintype ι] (n : ℕ) (P : MvPo
       eval u (homogeneousComponent n P) := by
   classical
   conv_lhs => rw [P.as_sum]
-  rw [map_sum, Polynomial.finset_sum_coeff, homogeneousComponent_apply, map_sum,
+  rw [map_sum, Polynomial.finsetSum_coeff, homogeneousComponent_apply, map_sum,
     Finset.sum_filter]
   refine Finset.sum_congr rfl fun s _ => ?_
   rw [aeval_monomial, eval_monomial, Finsupp.prod_fintype _ _ (by simp),
@@ -1061,7 +1061,7 @@ private theorem eval_homogeneousComponent_eq_of_forall_int {ι : Type*} [Fintype
     (h : ∀ t : ℤ, eval (fun i => u i * t) P = eval (Fin.cons 1 fun j => v j * t) Q) :
     eval u (homogeneousComponent n P) = eval (Fin.cons 0 v) (homogeneousComponent n Q) := by
   rw [← coeff_aeval_smul_X, ← coeff_aeval_cons Q hQ 1 v]
-  refine congrArg (fun p : Polynomial ℚ => p.coeff n) ?_
+  congr 2
   refine Polynomial.eq_of_infinite_eval_eq _ _
     ((Set.infinite_range_of_injective (Int.cast_injective (α := ℚ))).mono ?_)
   rintro _ ⟨t, rfl⟩

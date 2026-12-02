@@ -506,7 +506,7 @@ theorem mul_mem_sq_imp_mem {K : Type u} [Field K] {u v : Fin 2}
     {J : Ideal (MvPolynomial (Fin 2) K)}
     (hJ : J = Ideal.span {X v} ∨ J = Ideal.span {X u * X v}) (p : MvPolynomial (Fin 2) K)
     (h : p * X v ∈ J ^ 2) : p ∈ J := by
-  have hv : (X v : MvPolynomial (Fin 2) K) ≠ 0 := X_prime.ne_zero
+  have hv : (X v : MvPolynomial (Fin 2) K) ≠ 0 := prime_X.ne_zero
   rcases hJ with rfl | rfl
   · rw [Ideal.span_singleton_pow, Ideal.mem_span_singleton] at h
     obtain ⟨q, hq⟩ := h
@@ -723,7 +723,7 @@ theorem mem_span_X0_of_eval {K : Type u} [Field K] (f : MvPolynomial (Fin 2) K)
   have hsum :
       (MvPolynomial.eval₂Hom (Polynomial.C : K →+* K[X]) ![0, Polynomial.X] f).coeff (m 1) =
         f.coeff m := by
-    rw [MvPolynomial.coe_eval₂Hom, MvPolynomial.eval₂_eq', Polynomial.finset_sum_coeff,
+    rw [MvPolynomial.coe_eval₂Hom, MvPolynomial.eval₂_eq', Polynomial.finsetSum_coeff,
       Finset.sum_eq_single m]
     · simp [Fin.prod_univ_two, hmi, Polynomial.coeff_C_mul]
     · intro m' _ hne
@@ -757,7 +757,7 @@ theorem mem_span_X1_of_eval {K : Type u} [Field K] (f : MvPolynomial (Fin 2) K)
   have hsum :
       (MvPolynomial.eval₂Hom (Polynomial.C : K →+* K[X]) ![Polynomial.X, 0] f).coeff (m 0) =
         f.coeff m := by
-    rw [MvPolynomial.coe_eval₂Hom, MvPolynomial.eval₂_eq', Polynomial.finset_sum_coeff,
+    rw [MvPolynomial.coe_eval₂Hom, MvPolynomial.eval₂_eq', Polynomial.finsetSum_coeff,
       Finset.sum_eq_single m]
     · simp [Fin.prod_univ_two, hmi, Polynomial.coeff_C_mul]
     · intro m' _ hne

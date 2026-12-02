@@ -233,7 +233,7 @@ theorem exists_isAlgebraicChart [IsIntegral X] [LocallyOfFiniteType (X ↘ Spec 
   letI : Algebra 𝕜 Γ(U, ⊤) := (structureRingHom 𝕜 U).toAlgebra
   haveI : Algebra.FiniteType 𝕜 Γ(U, ⊤) := finiteType_structureRingHom
   obtain ⟨q, hq⟩ : p ∈ Set.range (mapFun (K := 𝕜) U.ι) := by
-    rwa [range_mapFun_of_isOpenImmersion, Set.mem_setOf_eq, Scheme.Opens.opensRange_ι,
+    rwa [range_mapFun_of_isOpenImmersion, Set.mem_ofPred_eq, Scheme.Opens.opensRange_ι,
       top_le_preimage_iff]
   have hx : p.toHom (IsLocalRing.closedPoint 𝕜) = U.ι (q.toHom (IsLocalRing.closedPoint 𝕜)) := by
     rw [← hq, toHom_mapFun]
@@ -319,7 +319,7 @@ theorem isManifold_regularOpens {n : ℕ} (hn : (n : WithBot ℕ∞) = dimension
     Function.id_comp, Set.range_id, Set.inter_univ, Set.preimage_id_eq, id_eq]
   have heq := OpenPartialHomeomorph.subtypeRestr_symm_trans_subtypeRestr h' e e'
   rw [heq.source_eq]
-  refine ((he.contDiffOn_symm_trans he').mono fun k hk ↦ hk.1).congr fun k hk ↦ ?_
+  refine ((he.contDiffOn_symm_trans he').mono Set.inter_subset_left).congr fun k hk ↦ ?_
   exact heq.eqOn (heq.source_eq ▸ hk)
 
 end Manifold

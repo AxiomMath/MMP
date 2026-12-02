@@ -381,10 +381,7 @@ private lemma exists_depth_le_of_iso [IsNoetherian X] {π : X ⟶ Spec (.of k)}
   have h2 := Module.depth_eq_depth_of_linearEquiv (IsLocalRing.maximalIdeal (X.presheaf.stalk x))
     (stalkEquivOfIso x e)
   rw [h2]
-  have hh' := AlgebraicGeometry.TildeTensor.stalkModule_eq_presheafModule (X := X)
-    ((DerivedCategory.homologyFunctor X.Modules (-(d : ℤ))).obj
-      (normalizedDualizingComplexOverField π).complex.obj.obj).val x
-  rwa [hh'] at hdepth
+  exact hdepth
 
 /-- At a point where the local ring is a field, `ω_x` is one-dimensional: `ω_x ≃ 𝒪_{X,x}`. -/
 private lemma nonempty_stalk_linearEquiv_of_isField [IsNoetherian X] {π : X ⟶ Spec (.of k)}
@@ -413,10 +410,6 @@ private lemma nonempty_stalk_linearEquiv_of_isField [IsNoetherian X] {π : X ⟶
         (ModuleCat.of (X.presheaf.stalk x) (X.presheaf.stalk x))) :=
     Dualizing.isNormalizedDualizingComplex_single_self_of_isField hx
   obtain ⟨E2⟩ := Dualizing.IsNormalizedDualizingComplex.nonempty_iso hD hsingle
-  have hh := AlgebraicGeometry.TildeTensor.stalkModule_eq_presheafModule (X := X)
-    ((DerivedCategory.homologyFunctor X.Modules (-(d : ℤ))).obj
-      (normalizedDualizingComplexOverField π).complex.obj.obj).val x
-  rw [hh] at E1
   let := PresheafOfModules.instModuleCarrierStalkCommRingCatCarrierAbPresheafOpensCarrier ω.val x
   let := PresheafOfModules.instModuleCarrierStalkCommRingCatCarrierAbPresheafOpensCarrier
     ((DerivedCategory.homologyFunctor X.Modules (-(d : ℤ))).obj

@@ -64,7 +64,7 @@ private theorem exists_mem_rat_of_isOpen {V : Type*} [AddCommGroup V] [Module �
       ext i'
       simp [Finset.sum_apply, Pi.single_apply]
     rw [hsum, map_sum] at h0
-    simpa [r, map_sum, Finsupp.coe_finset_sum, Finset.sum_apply, mul_comm] using
+    simpa [r, map_sum, Finsupp.coe_finsetSum, Finset.sum_apply, mul_comm] using
       congrArg (fun x => γ.repr x k) h0
   let φ : Module.Free.ChooseBasisIndex ℚ ((ι → ℚ) ⧸ S) → Dual ℝ V :=
     fun k => β.constr ℝ (fun i => (r i k : ℝ))
@@ -195,7 +195,7 @@ private theorem curveForm_nonneg_of_isNef [CompactSpace X] [IsLocallyNoetherian 
   have hcont : Continuous (MMP.Fourfold.QDivisor.curveForm sX D h) := by
     unfold MMP.Fourfold.QDivisor.curveForm Finsupp.sum
     rw [LinearMap.coe_sum, Finset.sum_fn]
-    refine continuous_finset_sum _ fun E _ => ?_
+    refine continuous_finsetSum _ fun E _ => ?_
     haveI := (Divisor.mem_cartierSubgroup.mp E.2).isInvertibleModule_divisorialSheaf
     exact (NumericalCurveClasses.continuous_degree sX _).const_smul _
   intro z hz
@@ -312,7 +312,7 @@ private theorem exists_isSupportingDivisor_of_not_isNef [IsAlgClosed k] [CharZer
   have hξ : ∀ j, (ξ j : NumericalCurveClasses sX) = ∑ i, (nn j i : ℝ) • β i := by
     intro j
     conv_lhs => rw [← b.sum_repr (ξ j)]
-    rw [AddSubgroup.val_finset_sum]
+    rw [AddSubgroup.val_finsetSum]
     refine Finset.sum_congr rfl fun i _ => ?_
     rw [hβ, Int.cast_smul_eq_zsmul]
     rfl

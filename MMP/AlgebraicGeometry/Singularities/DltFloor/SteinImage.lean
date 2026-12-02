@@ -1045,7 +1045,7 @@ private theorem isSNC_of_genericPoint_mem {Y : Scheme.{0}} [IsLocallyNoetherian 
       exact hD P (Finsupp.mem_support_iff.mp hP)
     obtain ⟨E', hE', hηE'⟩ := Set.mem_iUnion₂.mp h2
     obtain rfl := (MMP.Threefold.Resolution.eq_of_genericPoint_mem_support hηE').symm
-    rw [Finsupp.mem_support_iff, Finsupp.finset_sum_apply, Finset.sum_eq_single P]
+    rw [Finsupp.mem_support_iff, Finsupp.finsetSum_apply, Finset.sum_eq_single P]
     · simp
     · intro b _ hb
       rw [Finsupp.single_apply, if_neg hb]

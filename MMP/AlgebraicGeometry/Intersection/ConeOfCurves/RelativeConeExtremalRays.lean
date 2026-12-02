@@ -74,6 +74,7 @@ end Topology
 
 attribute [local instance] isTopologicalAddGroup_relative continuousSMul_relative t2Space_relative
 
+open scoped Pointwise in
 /-- The relative closed cone of curves contains no line: `NE(X/S)‾ ∩ (-NE(X/S)‾) = {0}`, because
 `N₁(X/S) → N₁(X)` is injective and carries `NE(X/S)‾` into `NE(X)‾`, which contains no line. -/
 private lemma relativeClosedConeOfCurves_inter_neg_eq_singleton_zero

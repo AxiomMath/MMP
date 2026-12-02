@@ -128,6 +128,12 @@ noncomputable def hypFunctor (j : ℤ) :
 theorem hypFunctor_obj (j : ℤ) (X : DerivedCategory.Plus (SheafOfModules.{0} (invRing h))) :
     (hypFunctor h j).obj X = hyp h X j := rfl
 
+/-- Sheaves of `π⁻¹𝒪_T`-modules form an abelian category; recorded once so that the instance
+searches for the triangulated structure of `D⁺(π⁻¹𝒪_T)` find it directly. -/
+@[instance_reducible] noncomputable local instance abelianSheafOfModulesInvRing :
+    Abelian (SheafOfModules.{0} (invRing h)) :=
+  inferInstance
+
 /-- **The inequality for a distinguished triangle.** For a distinguished triangle
 `X₁ ⟶ X₂ ⟶ X₃ ⟶ X₁[1]` of the bounded below derived category, if `ℍ^j(X₁)` and `ℍ^j(X₃)` are
 finite dimensional over the field `Γ(T, ⊤)`, then so is `ℍ^j(X₂)`, and
@@ -157,6 +163,8 @@ theorem finite_and_finrank_hyp_le_of_distinguished (hT : IsField Γ(T, ⊤))
     (M₂ := hyp h Tr.obj₂ j) (M₃ := hyp h Tr.obj₃ j) f g hfg
 
 end Hyp
+
+attribute [local instance] abelianSheafOfModulesInvRing
 
 /-! ### The triangles of the stupid filtration -/
 
@@ -338,8 +346,7 @@ theorem finite_and_finrank_hyp_le_sum (hT : IsField Γ(T, ⊤))
   -- `σ^{≥0}X = X`
   have : X.IsStrictlySupported (embeddingUpIntGE 0) :=
     CochainComplex.instIsStrictlyGEExtendNatIntEmbeddingUpNatOfNat K
-  have hI : IsIso (HomologicalComplex.ιStupidTrunc X (embeddingUpIntGE 0)) :=
-    StacksDraft.StupidTruncation.isIso_ιStupidTrunc _ _
+  have hI : IsIso (HomologicalComplex.ιStupidTrunc X (embeddingUpIntGE 0)) := inferInstance
   let ι₀ : truncGE h X 0 ≅
       ⟨X, 0, CochainComplex.instIsStrictlyGEExtendNatIntEmbeddingUpNatOfNat _⟩ :=
     (ObjectProperty.fullyFaithfulι _).preimageIso

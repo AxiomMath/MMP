@@ -458,7 +458,8 @@ private theorem exists_isCanonicalDivisor {K : Type u} [Field K] [PerfectField K
   have hKS : KS.restrictOpen T = KT := by
     ext W
     rw [MMP.Mori.DivisorWithCoeffs.coeff_restrictOpen]
-    exact Finsupp.mapDomain_apply_of_injective (OpenWeilRestriction.primeDivisorMap_injective T.ι) KT W
+    exact Finsupp.mapDomain_apply_of_injective
+      (OpenWeilRestriction.primeDivisorMap_injective T.ι) KT W
   let e₀ := (@asIso _ _ _ _ _ (isIso_divisorialSheafRestrictHom T KS)).symm
   set T' := MMP.Mori.smoothLocus (T.ι ≫ sS)
   obtain ⟨e₁⟩ := nonempty_restrict_relativeDifferentialForms_iso T'.ι
@@ -1996,8 +1997,8 @@ private theorem span_singleton_wedgeLeft_topFormsMap_eq_top {n : ℕ} {e : Fin n
     (hspan : Submodule.span O' (Set.range (KaehlerDifferential.map k k O O') ∪
       {KaehlerDifferential.D k O' z}) = ⊤)
     {σ : ⋀[O]^n Ω[O⁄k]} (hσ : Submodule.span O {σ} = ⊤) :
-    Submodule.span O' {(wedgeLeft O' n (KaehlerDifferential.D k O' z)
-      (topFormsMap k O O' n σ))} = ⊤ := by
+    Submodule.span O'
+      {wedgeLeft O' n (KaehlerDifferential.D k O' z) (topFormsMap k O O' n σ)} = ⊤ := by
   set v : Fin (n + 1) → Ω[O'⁄k] :=
     Fin.cons (KaehlerDifferential.D k O' z) (fun i => KaehlerDifferential.map k k O O' (e i))
   have hv : Submodule.span O' (Set.range v) = ⊤ := by
@@ -3870,7 +3871,7 @@ private theorem logDiscrepancy_bounds_of_smoothModel [CharZero k] (hP : MMP.Mori
     intro Γ
     rw [hΔW, DivisorWithCoeffs.coeff_sub]
     congr 1
-    rw [DivisorWithCoeffs.coeff_apply, Finsupp.finset_sum_apply]
+    rw [DivisorWithCoeffs.coeff_apply, Finsupp.finsetSum_apply]
     exact Finset.sum_congr rfl fun i _ => rfl
   have hKW := isCanonicalDivisor_divisorOfForm_of_isSmoothScheme hW hsm hnW hωW0
   have hWd : MMP.Intersection.IsLogDiscrepancy (μ ≫ sX) n ΔW DW a'' := by

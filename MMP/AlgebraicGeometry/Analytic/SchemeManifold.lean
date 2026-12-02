@@ -2061,7 +2061,7 @@ public theorem exists_etale_coordinates_adapted_of_isSNC [Smooth sX] (Vd : X.Ope
   have hgp : g p ∈ cB.U := hb
   have hsupp : ∀ E, E ∈ (∑ E ∈ s, Finsupp.single E (1 : ℤ)).support ↔ E ∈ s := by
     intro E
-    rw [Finsupp.mem_support_iff, Finsupp.finset_sum_apply]
+    rw [Finsupp.mem_support_iff, Finsupp.finsetSum_apply]
     by_cases hE : E ∈ s
     · rw [Finset.sum_eq_single E (fun b _ hb ↦ by rw [Finsupp.single_apply, if_neg hb])
         (fun h ↦ (h hE).elim), Finsupp.single_eq_same]
@@ -2125,7 +2125,7 @@ public theorem exists_etale_coordinates_adapted_of_isSNC [Smooth sX] (Vd : X.Ope
       (1 : ResidueField (X.presheaf.stalk p)) ⊗ₜ[X.presheaf.stalk p]
         D ((Spec (.of ℂ)).presheaf.stalk (sX p)) (X.presheaf.stalk p)
           (X.presheaf.germ V₀ p hpV₀ (a i)) := by
-    rw [hgerm, linearIndependent_fin_cons]
+    rw [hgerm, linearIndependent_finCons]
     refine ⟨?_, ?_⟩
     · exact (isBasis_D_stalk_base_of_isRegularSystemOfParameters sX p
         (isClosed_singleton_toScheme x) t ht).1.comp _ (hjE.comp e.injective)

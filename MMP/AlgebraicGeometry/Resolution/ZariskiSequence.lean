@@ -1372,7 +1372,8 @@ private theorem isUnit_of_forall_exists_isUnit_resK (t : X.totalQuotientSheaf.ob
     (h : ∀ x : X, ∃ V : X.Opens, x ∈ V ∧
       IsUnit (resK le_top t : X.totalQuotientSheaf.obj.obj (op V))) :
     IsUnit t := by
-  let Y : RingedSpace := ⟨⟨X.toTopCat, X.totalQuotientSheaf.presheaf⟩, X.totalQuotientSheaf.property⟩
+  let Y : RingedSpace :=
+    ⟨⟨X.toTopCat, X.totalQuotientSheaf.presheaf⟩, X.totalQuotientSheaf.property⟩
   refine RingedSpace.isUnit_of_isUnit_germ Y (U := ⊤) (show Y.presheaf.obj (op ⊤) from t)
     fun x hx => ?_
   obtain ⟨V, hxV, hV⟩ := h x

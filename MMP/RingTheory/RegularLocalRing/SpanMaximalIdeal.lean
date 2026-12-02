@@ -1,7 +1,7 @@
 module
 
 public import Mathlib.RingTheory.RegularLocalRing.Defs
-import Mathlib.RingTheory.Ideal.KrullsHeightTheorem
+public import Mathlib.RingTheory.Ideal.KrullsHeightTheorem
 
 /-!
 # Regular local rings by generators of the maximal ideal

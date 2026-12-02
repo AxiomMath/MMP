@@ -1472,6 +1472,51 @@ private lemma isIso_PF_constUnit :
 
 end CollapseExact
 
+/-! ### Instances at the compactifications
+
+`TopCat.Sheaf` is reducible, so the keys of an instance stated at a variable space mention the
+carrier of that space, while the carrier of `XV V = TopCat.of (OnePoint V)` reduces to
+`OnePoint V`. Instance search therefore misses, at the spaces `XV V`, the instances stated at a
+variable space; they are restated there. -/
+
+section XVInstances
+
+variable {S : TopCat.{0}}
+
+private lemma additive_pushF_XV {V : Opens S} (f : S ⟶ XV V) :
+    (TopCat.Sheaf.pushforward (ModuleCat.{0} ℚ) f).Additive :=
+  additive_pushF f
+
+private lemma additive_pushF_XV_XV {V V' : Opens S} (f : XV V ⟶ XV V') :
+    (TopCat.Sheaf.pushforward (ModuleCat.{0} ℚ) f).Additive :=
+  additive_pushF f
+
+private lemma additive_PF_XV {V : Opens S} (U : Opens (XV V)) : (PF U).Additive :=
+  additive_PF U
+
+private lemma additive_Γc_XV (V : Opens S) : (Γc (XV V)).Additive :=
+  compactSupportSectionsFunctor_additive ℚ
+
+private lemma preservesFiniteLimits_st {Y : TopCat.{0}} (y : Y) : PreservesFiniteLimits (st y) :=
+  inferInstance
+
+private lemma preservesFiniteLimits_st_XV {V : Opens S} (y : XV V) :
+    PreservesFiniteLimits (st y) :=
+  preservesFiniteLimits_st y
+
+private lemma preservesFiniteColimits_st {Y : TopCat.{0}} (y : Y) :
+    PreservesFiniteColimits (st y) :=
+  inferInstance
+
+private lemma preservesFiniteColimits_st_XV {V : Opens S} (y : XV V) :
+    PreservesFiniteColimits (st y) :=
+  preservesFiniteColimits_st y
+
+end XVInstances
+
+attribute [local instance] additive_pushF_XV additive_pushF_XV_XV additive_PF_XV additive_Γc_XV
+  preservesFiniteLimits_st_XV preservesFiniteColimits_st_XV
+
 /-! ### Degree zero, and sections of constant sheaves on connected spaces -/
 
 section DegreeZero

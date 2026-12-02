@@ -91,7 +91,7 @@ theorem exists_forall_mem_nonvanishingLocusOn_of_epi_counit {Z Y : Scheme.{u}} (
   exact ⟨hz, hzi⟩
 
 /-- Constants coming from `Γ(Y, V)`. -/
-private abbrev baseConsts {Z Y : Scheme.{u}} (g : Z ⟶ Y) (V : Y.Opens) :
+private noncomputable abbrev baseConsts {Z Y : Scheme.{u}} (g : Z ⟶ Y) (V : Y.Opens) :
     Set (Polynomial ((rationalFunctionsPresheaf Z).obj (op (g ⁻¹ᵁ V)))) :=
   Set.range (fun a : Γ(Y, V) =>
     Polynomial.C (algebraMap Γ(Z, g ⁻¹ᵁ V)
@@ -130,7 +130,7 @@ private theorem SuppMod.pow {K : Type*} [Semiring K] {r i : ℕ} {p : K[X]} (hp 
 private theorem suppMod_monomial {K : Type*} [Semiring K] (r n : ℕ) (c : K) :
     SuppMod r n (monomial n c) := by
   intro m hm
-  rw [coeff_monomial, if_neg]
+  rw [coeff_monomial_apply, ite_eq_right]
   rintro rfl
   exact hm rfl
 
@@ -316,7 +316,7 @@ private theorem monomial_mem_roundDownSubring {Z : Scheme.{u}} [IsLocallyNoether
     {c : (rationalFunctionsPresheaf Z).obj (op W)}
     (hc : c ∈ (DivisorWithCoeffs.roundDown ((n : ℚ) • M)).divisorialSubmodule W) :
     monomial n c ∈ roundDownSubring M W := fun m => by
-  rw [coeff_monomial]
+  rw [coeff_monomial_apply]
   split_ifs with h
   · exact h ▸ hc
   · exact Submodule.zero_mem _
@@ -424,7 +424,7 @@ private theorem sectionPolyHom_mem {Z : Scheme.{u}} [IsLocallyNoetherian Z] [IsN
   | of k s =>
     rw [sectionPolyHom_of]
     refine ⟨monomial_mem_roundDownSubring (sectionValue_mem W hL M hLM k s), fun n hn => ?_⟩
-    rw [coeff_monomial, if_neg]
+    rw [coeff_monomial_apply, ite_eq_right]
     rintro rfl
     exact hn (dvd_mul_right m k)
   | add x y hx hy =>

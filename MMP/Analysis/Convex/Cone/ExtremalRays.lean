@@ -26,6 +26,7 @@ Let `V` be a finite-dimensional real vector space.
 namespace MMP.Positivity
 
 open MMP.Mori
+open scoped Pointwise
 
 section Helpers
 
@@ -163,7 +164,7 @@ theorem isClosed_of_isExtremalFace {C F : Set V} (hCcl : IsClosed C) (hF : IsExt
   refine closure_subset_iff_isClosed.1 fun x hx => ?_
   have hxC : x ∈ C := closure_minimal hF.1 hCcl hx
   have hxS : x ∈ Submodule.span ℝ F :=
-    closure_minimal Submodule.subset_span (Submodule.closed_of_finiteDimensional _) hx
+    closure_minimal Submodule.subset_span (Submodule.isClosed_of_finiteDimensional _) hx
   obtain ⟨a, ha, b, hb, rfl⟩ := exists_sub_of_mem_span hF.2.1 hFc hxS
   exact (hF.2.2.2 (a - b) hxC b (hF.1 hb) (by simpa using ha)).1
 

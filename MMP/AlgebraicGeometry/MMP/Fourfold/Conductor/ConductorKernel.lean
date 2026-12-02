@@ -167,7 +167,7 @@ private theorem eq_of_le_of_comap_eq_of_isIntegral {R S : Type*} [CommRing R]
   letI := φ.toAlgebra
   haveI : Algebra.IsIntegral R S := ⟨hφ⟩
   by_contra hne
-  exact (Ideal.IsIntegral.comap_lt_comap (R := R) (lt_of_le_of_ne hPQ hne)).ne h
+  exact (Ideal.IsIntegral.under_lt_under (R := R) (lt_of_le_of_ne hPQ hne)).ne h
 
 /-- Incomparability on spectra: for an integral ring map `φ`, two points of `Spec S` related by
 specialization and with the same image under `Spec φ` are equal. -/
@@ -670,8 +670,7 @@ private theorem span_rationalPointCycle (k : ℕ) :
         relativeDimension (fieldChowSituation ℂ).dimensionFunction (X ↘ Spec (.of ℂ)) x = k} =>
       Chow.rationalPointCycle (fieldChowSituation ℂ) (X ↘ Spec (.of ℂ)) k x.1 x.2) := by
   rintro α -
-  induction α using TensorProduct.induction_on with
-  | zero => exact zero_mem _
+  induction α using TensorProduct.inductionOn with
   | tmul q c =>
     rw [Chow.eq_sum_pointCycleOrZero c, TensorProduct.tmul_sum]
     refine Submodule.sum_mem _ fun x hx => ?_
@@ -741,12 +740,11 @@ private theorem restrict_rationalCycleClass_eq_smul {k : ℕ} (hX : dimension X 
     rw [range_mapFun_of_isClosedImmersion, Set.disjoint_left]
     intro p hp hp'
     have hp'' : p.toHom (IsLocalRing.closedPoint ℂ) ∈ closure ({x'} : Set X) := by
-      simp only [Set.mem_setOf_eq] at hp'
+      simp only [Set.mem_ofPred_eq] at hp'
       rwa [Scheme.IdealSheafData.range_subschemeι, coe_support_integralComponentAt] at hp'
     refine hp (Or.inr (Set.mem_iUnion₂.mpr ⟨pointComponent hX ⟨x', hx'⟩, fun h => hne ?_, hp''⟩))
     exact (inseparable_iff_closure_eq.mpr (congrArg Subtype.val h)).eq
-  induction α using TensorProduct.induction_on with
-  | zero => simp
+  induction α using TensorProduct.inductionOn with
   | tmul q c =>
     rw [Chow.rationalCycleClass_tmul, map_smul, Chow.restrict_cycleClass_eq_smul ℚ x.1 x.2 _ hW c,
       Chow.rationalCoeff_tmul, mul_smul, Int.cast_smul_eq_zsmul]
@@ -943,7 +941,7 @@ private theorem exists_height_eq_two_of_one_lt_boundaryBranchCount {Y : Scheme.{
       (primeDivisorNormalizationScheme (S : AlgebraicGeometry.PrimeDivisor Y)) |
         primeDivisorNormalization (P.1 : AlgebraicGeometry.PrimeDivisor Y) '' P.2.support = V} := by
     intro P hP P' hP'
-    rw [Set.mem_setOf_eq, image_support_primeDivisorNormalization] at hP hP'
+    rw [Set.mem_ofPred_eq, image_support_primeDivisorNormalization] at hP hP'
     have he : I.subschemeι (conductorNormalization I.subscheme (Ω ⟨P.1, P.2.genericPoint⟩)) =
         I.subschemeι (conductorNormalization I.subscheme (Ω ⟨P'.1, P'.2.genericPoint⟩)) := by
       rw [hΩ, hΩ, (inseparable_iff_closure_eq.mpr (hP.trans hP'.symm)).eq]
@@ -1007,7 +1005,8 @@ private theorem boundaryBranchCount_closure_eq_card {k : Type} [Field k] {Y : Sc
   congr 1
   symm
   ext P
-  rw [Set.mem_setOf_eq, image_support_primeDivisorNormalization]
+  simp only [Set.mem_ofPred_eq]
+  rw [image_support_primeDivisorNormalization]
   constructor
   · rintro ⟨E, rfl⟩
     rw [AlgebraicGeometry.PrimeDivisor.genericPoint_ofCoheightOne, ← hΩ, Equiv.apply_symm_apply,

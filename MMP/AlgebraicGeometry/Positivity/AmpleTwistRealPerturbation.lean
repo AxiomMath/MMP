@@ -272,15 +272,22 @@ private theorem tensorHom_val_app_toSheafify_tmul {C : Type*} [Category C]
     {A A' D D' :
       SheafOfModules.{u} (Stacks.SheafOfModules.TensorSheafification.structureSheaf O hO)}
     (a : A ⟶ A') (b : D ⟶ D') (V : Cᵒᵖ) (x : A.val.obj V) (y : D.val.obj V) :
-    (a ⊗ₘ b).val.app V ((Stacks.SheafOfModules.TensorSheafification.toSheafify O hO
-        (PresheafOfModulesOfCommRing.Monoidal.tensorObj (R := O) A.val D.val)).app V (x ⊗ₜ y)) =
-      (Stacks.SheafOfModules.TensorSheafification.toSheafify O hO
-        (PresheafOfModulesOfCommRing.Monoidal.tensorObj (R := O) A'.val D'.val)).app V
-          (a.val.app V x ⊗ₜ b.val.app V y) :=
-  (congrArg (fun h => h.val.app V ((Stacks.SheafOfModules.TensorSheafification.toSheafify O hO
-      (PresheafOfModulesOfCommRing.Monoidal.tensorObj (R := O) A.val D.val)).app V (x ⊗ₜ y)))
+    (a ⊗ₘ b).val.app V (((Stacks.SheafOfModules.Tensor.sheafificationAdjunction
+        ⟨O, Presheaf.isSheaf_of_isSheaf_comp _ O (forget₂ CommRingCat RingCat) hO⟩).unit.app
+          (PresheafOfModules.tensorObj (O := O) A.val D.val)).app V (x ⊗ₜ y)) =
+      ((Stacks.SheafOfModules.Tensor.sheafificationAdjunction
+        ⟨O, Presheaf.isSheaf_of_isSheaf_comp _ O (forget₂ CommRingCat RingCat) hO⟩).unit.app
+          (PresheafOfModules.tensorObj (O := O) A'.val D'.val)).app V
+        (a.val.app V x ⊗ₜ b.val.app V y) :=
+  (congrArg (fun h => h.val.app V (((Stacks.SheafOfModules.Tensor.sheafificationAdjunction
+      ⟨O, Presheaf.isSheaf_of_isSheaf_comp _ O (forget₂ CommRingCat RingCat) hO⟩).unit.app
+        (PresheafOfModules.tensorObj (O := O) A.val D.val)).app V (x ⊗ₜ y)))
     (Stacks.SheafOfModules.tensorHom_eq_sheafify_map O hO a b)).trans
-    (Stacks.SheafOfModules.sheafify_map_toSheafify_app O hO (a.val ⊗ₘ b.val) V (x ⊗ₜ y))
+    (Stacks.SheafOfModules.Tensor.unit_naturality_apply
+      (R := ⟨O, Presheaf.isSheaf_of_isSheaf_comp _ O (forget₂ CommRingCat RingCat) hO⟩)
+      (M := PresheafOfModulesOfCommRing.Monoidal.tensorObj (R := O) A.val D.val)
+      (N := PresheafOfModulesOfCommRing.Monoidal.tensorObj (R := O) A'.val D'.val)
+      _ V (x ⊗ₜ y))
 
 /-- The map out of a sheafification induced by `α`, on the image of a section under the
 sheafification unit, is `α` of that section. -/
@@ -309,12 +316,16 @@ private theorem sheafify_tensor_hom_ext {C : Type*} [Category C]
     {A D T : SheafOfModules.{u} (Stacks.SheafOfModules.TensorSheafification.structureSheaf O hO)}
     {f₁ f₂ : A ⊗ D ⟶ T}
     (h : ∀ (V : Cᵒᵖ) (a : A.val.obj V) (d : D.val.obj V),
-      f₁.val.app V ((Stacks.SheafOfModules.TensorSheafification.toSheafify O hO
-          (PresheafOfModulesOfCommRing.Monoidal.tensorObj (R := O) A.val D.val)).app V (a ⊗ₜ d)) =
-        f₂.val.app V ((Stacks.SheafOfModules.TensorSheafification.toSheafify O hO
-          (PresheafOfModulesOfCommRing.Monoidal.tensorObj (R := O) A.val D.val)).app V (a ⊗ₜ d))) :
+      f₁.val.app V (((Stacks.SheafOfModules.Tensor.sheafificationAdjunction
+          ⟨O, Presheaf.isSheaf_of_isSheaf_comp _ O (forget₂ CommRingCat RingCat) hO⟩).unit.app
+            (PresheafOfModules.tensorObj (O := O) A.val D.val)).app V (a ⊗ₜ d)) =
+        f₂.val.app V (((Stacks.SheafOfModules.Tensor.sheafificationAdjunction
+          ⟨O, Presheaf.isSheaf_of_isSheaf_comp _ O (forget₂ CommRingCat RingCat) hO⟩).unit.app
+            (PresheafOfModules.tensorObj (O := O) A.val D.val)).app V (a ⊗ₜ d))) :
     f₁ = f₂ :=
-  ((Stacks.SheafOfModules.TensorSheafification.sheafifyAdjunction O hO).homEquiv _ _).injective <|
+  Stacks.SheafOfModules.Tensor.sheafification_hom_ext
+    (R := ⟨O, Presheaf.isSheaf_of_isSheaf_comp _ O (forget₂ CommRingCat RingCat) hO⟩)
+    (M := PresheafOfModules.tensorObj (O := O) A.val D.val) <|
     PresheafOfModules.hom_ext fun V => ModuleCat.MonoidalCategory.tensor_ext fun a d => h V a d
 
 end TensorSections
@@ -325,16 +336,14 @@ private lemma leftUnitor_hom_val_app_toSheafify_tmul {X : Scheme.{u}} (F : X.Mod
     (V : (TopologicalSpace.Opens X)ᵒᵖ) (a : Γ(X, V.unop)) (m : Γ(F, V.unop)) :
     letI : MonoidalCategory X.Modules := Stacks.SheafOfModules.Strict.monoidalCategory
       X.presheaf (Stacks.SheafInternalHom.isSheaf_structureRingPresheaf X)
-    (λ_ F).hom.val.app V ((Stacks.SheafOfModules.TensorSheafification.toSheafify
-      X.presheaf (Stacks.SheafInternalHom.isSheaf_structureRingPresheaf X)
-      (PresheafOfModulesOfCommRing.Monoidal.tensorObj (𝟙_ X.Modules).val F.val)).app V (a ⊗ₜ m)) =
+    (λ_ F).hom.val.app V (((Stacks.SheafOfModules.Tensor.sheafificationAdjunction
+      ⟨X.presheaf, Presheaf.isSheaf_of_isSheaf_comp _ X.presheaf (forget₂ CommRingCat RingCat)
+        (Stacks.SheafInternalHom.isSheaf_structureRingPresheaf X)⟩).unit.app
+      (PresheafOfModules.tensorObj (O := X.presheaf) (𝟙_ X.Modules).val F.val)).app V (a ⊗ₜ m)) =
       a • m := by
   letI : MonoidalCategory X.Modules := Stacks.SheafOfModules.Strict.monoidalCategory
     X.presheaf (Stacks.SheafInternalHom.isSheaf_structureRingPresheaf X)
-  rw [show (λ_ F) = Stacks.SheafOfModules.tensorSheafLeftUnitor X.presheaf
-    (Stacks.SheafInternalHom.isSheaf_structureRingPresheaf X) F from
-    Stacks.SheafOfModules.Strict_leftUnitor_eq _ _ F]
-  exact (sheafify_map_comp_sheafifyValIso_hom_val_app_toSheafify _ _ _ V _).trans rfl
+  exact Stacks.SheafOfModules.leftUnitor_hom_val_app_tmul _ _ F V a m
 
 /-- In a braided category, `ρ⁻¹ ≫ (F ◁ g) ≫ β` is `λ⁻¹ ≫ (g ▷ F)`. -/
 private lemma rightUnitor_inv_whiskerLeft_braiding_comp {C : Type*} [Category C]

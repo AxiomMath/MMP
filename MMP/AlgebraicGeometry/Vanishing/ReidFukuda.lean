@@ -625,7 +625,7 @@ private lemma sum_intersectionLength_le_one {X Y : Scheme.{u}} [IsLocallyNoether
   set y := ι η with hy
   set D : Divisor Y := Finsupp.single F (1 : ℤ) + ∑ E ∈ S, Finsupp.single E (1 : ℤ) with hD
   have hDapp : ∀ E, D E = (if E = F then 1 else 0) + (if E ∈ S then 1 else 0) := by
-    intro E; simp [hD, Finsupp.finset_sum_apply, Finsupp.single_apply, eq_comm]
+    intro E; simp [hD, Finsupp.single_apply, eq_comm]
   have hFD : F ∈ D.support := by simp [hDapp, hF]
   have hSD : ∀ E ∈ S, E ∈ D.support := fun E hE => by
     simp [hDapp, hE, ne_of_mem_of_not_mem hE hF]
@@ -755,7 +755,7 @@ private lemma stalk_idealSheaf_eq_stalk_comap {X Y : Scheme.{u}} [IsLocallyNoeth
   set ι := F.idealSheaf.subschemeι with hι
   have hDapp : ∀ E, (Finsupp.single F (1 : ℤ) + ∑ E ∈ S, Finsupp.single E (1 : ℤ)) E =
       (if E = F then 1 else 0) + (if E ∈ S then 1 else 0) := by
-    intro E; simp [Finsupp.finset_sum_apply, Finsupp.single_apply, eq_comm]
+    intro E; simp [Finsupp.single_apply, eq_comm]
   have hFD : F ∈ (Finsupp.single F (1 : ℤ) + ∑ E ∈ S, Finsupp.single E (1 : ℤ)).support := by
     rw [Finsupp.mem_support_iff, hDapp, if_pos rfl, if_neg hF]; exact one_ne_zero
   have hSD : ∀ E ∈ S,
@@ -809,7 +809,7 @@ private theorem isSNC_single_add_sum_single {X V : Scheme.{u}} {sV : V ⟶ X} (B
     DivisorWithCoeffs.IsSNC sV (Finsupp.single F (1 : ℤ) + ∑ E ∈ S, Finsupp.single E (1 : ℤ)) := by
   classical
   refine hB.of_support_subset fun E hE => ?_
-  rw [Finsupp.mem_support_iff, Finsupp.add_apply, Finsupp.finset_sum_apply] at hE
+  rw [Finsupp.mem_support_iff, Finsupp.add_apply, Finsupp.finsetSum_apply] at hE
   by_cases hEF : E = F
   · exact hEF ▸ hF
   · rw [Finsupp.single_apply, if_neg (Ne.symm hEF), zero_add] at hE
@@ -891,7 +891,7 @@ private theorem support_restrictPrimeDivisor_subset (D : QDivisor V) (F : MMP.Mo
   classical
   haveI : IsNoetherian V := ⟨⟩
   have hT0 : DivisorWithCoeffs.coeff (∑ E ∈ D.support, Finsupp.single E (1 : ℤ)) F = 0 := by
-    rw [DivisorWithCoeffs.coeff_apply, Finsupp.finset_sum_apply]
+    rw [DivisorWithCoeffs.coeff_apply, Finsupp.finsetSum_apply]
     refine Finset.sum_eq_zero fun E hE => ?_
     rw [Finsupp.single_apply, if_neg]
     rintro rfl
@@ -904,7 +904,7 @@ private theorem support_restrictPrimeDivisor_subset (D : QDivisor V) (F : MMP.Mo
     intro h; rw [h, Nat.cast_zero, zero_mul] at hne; exact hne rfl
   change (DivisorWithCoeffs.restrictPrimeDivisor _ F).coeff Q ≠ 0
   rw [DivisorWithCoeffs.coeff_restrictPrimeDivisor _ F hT0 Q]
-  rw [← Finsupp.sum_finset_sum_index (fun _ => smul_zero _) (fun _ _ _ => smul_add _ _ _)]
+  rw [← Finsupp.sum_finsetSum_index (fun _ => smul_zero _) (fun _ _ _ => smul_add _ _ _)]
   have hs : ∀ i ∈ D.support, ((Finsupp.single i (1 : ℤ)).sum fun x d =>
       (x.intersectionLength F.idealSheaf.subschemeι Q) • d) =
         (i.intersectionLength F.idealSheaf.subschemeι Q : ℤ) := fun i _ => by

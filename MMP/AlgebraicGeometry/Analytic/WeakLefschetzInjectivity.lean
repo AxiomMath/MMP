@@ -646,6 +646,7 @@ private theorem eq_of_coboundary_zero_eq_zero {Y : Type*} [TopologicalSpace Y]
   haveI : Subsingleton (stdSimplex ℝ (Fin (0 + 1))) :=
     inferInstanceAs (Subsingleton (stdSimplex ℝ (Fin 1)))
   let v : stdSimplex ℝ (Fin 1) := stdSimplex.vertex 0
+  have : Subsingleton (Fin (0 + 1)) := inferInstanceAs (Subsingleton (Fin 1))
   have hconst : ∀ ρ : SingularChain.Simplex Y 0, ρ = ContinuousMap.const _ (ρ v) := fun ρ => by
     ext p
     rw [Subsingleton.elim p v]
@@ -756,9 +757,8 @@ private theorem tensorMap_app_toTensorSheafSection (g : A' ⟶ A) (U : (Opens X.
         (toTensorSheafSection X A' B U (a ⊗ₜ b)) =
       toTensorSheafSection X A B U (g.val.app U a ⊗ₜ b) := by
   have h := congrArg (fun φ => φ.app U (a ⊗ₜ b))
-    ((PresheafOfModules.sheafificationAdjunction
-      (R := Stacks.SheafOfModules.Tensor.ringSheaf ⟨X.presheaf, X.IsSheaf⟩)
-      (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf ⟨X.presheaf, X.IsSheaf⟩).obj)).unit.naturality
+    ((Stacks.SheafOfModules.Tensor.sheafificationAdjunction
+      ⟨X.presheaf, X.IsSheaf⟩).unit.naturality
         (PresheafOfModules.tensorHom (O := X.presheaf) g.val (𝟙 B.val)))
   exact h.symm
 

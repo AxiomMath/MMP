@@ -218,7 +218,7 @@ private theorem univForm_coeff (k : Fin (N + 1)) (a : Fin (e + 1)) :
   rw [univForm, Polynomial.finsetSum_coeff, Finset.sum_eq_single a]
   · simp
   · intro b _ hb
-    rw [Polynomial.coeff_monomial, ite_eq_right]
+    rw [Polynomial.coeff_monomial_apply, ite_eq_right]
     exact fun h => hb (Fin.ext h)
   · simp
 
@@ -237,8 +237,8 @@ private theorem map_aeval_univForm {A : Type} [CommRing A] (χ : CoeffRing R N e
   rw [MvPolynomial.aeval_def, MvPolynomial.aeval_def, MvPolynomial.eval₂_map,
     ← Polynomial.coe_mapRingHom, MvPolynomial.eval₂_comp_left]
   congr 1
-  ext r
-  simp [← hχ]
+  ext r : 1
+  simp [← hχ, Polynomial.single_eq_monomial]
 
 /-- **A point of the universal algebra is a solution.** -/
 private theorem hasBinarySolution_of_ringHom {K : Type} [Field K] (φ : R →+* K) {k k' : Fin (N + 1)}
@@ -398,9 +398,7 @@ universe u
 variable {S : Type u} [CommRing S] {σ : Type u} [SetLike σ S] [AddSubgroupClass σ S]
   (𝒮 : ℕ → σ) [GradedRing 𝒮]
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-  Stacks.SheafOfModules.TensorSheafification.structureSheaf
-attribute [local instance_reducible] ProjectiveSpectrum.top
+attribute [local implicit_reducible] Stacks.SheafOfModules.TensorSheafification.structureSheaf
 
 /-- `𝒪(d)` on `Proj S`, as a module on the scheme. -/
 private noncomputable abbrev twistO (d : ℤ) : (AlgebraicGeometry.Proj 𝒮).Modules :=
@@ -1063,7 +1061,7 @@ private theorem exists_projPoint {K : Type*} [Field K] {v : Fin 2 → K} (hv : v
     have hr' : lineEval v r = 0 := hr
     rw [← DirectSum.sum_support_decompose 𝒜 r, map_sum] at hr'
     simp only [hcomp] at hr'
-    have hcoeff := congrArg (fun p => Polynomial.coeff p i) hr'
+    have hcoeff := congrArg (fun p : Polynomial K => p.coeff i) hr'
     simp only [Polynomial.finsetSum_coeff, Polynomial.coeff_zero, mul_comm (Polynomial.X ^ _),
       Polynomial.coeff_C_mul_X_pow] at hcoeff
     rw [Finset.sum_ite_eq] at hcoeff

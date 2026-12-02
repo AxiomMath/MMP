@@ -49,6 +49,7 @@ of a relative 1-cycle with a divisor is that of the underlying 1-cycle.
 -/
 
 open CategoryTheory AlgebraicGeometry MMP.Mori
+open scoped Pointwise
 
 namespace MMP.FourfoldProofs.Km3bRelativeNegativeFaceIsAbsoluteProof
 

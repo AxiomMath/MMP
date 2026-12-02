@@ -638,7 +638,7 @@ private theorem exists_pointBlowupTower_resolving (k : Type u) [Field k]
   haveI : CompactSpace X := QuasiCompact.compactSpace_of_compactSpace sX
   haveI : IsNoetherian X := ⟨⟩
   haveI : IsProper (Y ↘ Spec (.of k)) := isProper_of_isProjectiveMorphism sY hY
-  haveI : f.IsOver (Spec (.of k)) := Scheme.PartialMap.isOver_iff.mpr hf
+  have : f.IsOver (X ↘ Spec (.of k)) (Y ↘ Spec (.of k)) := Scheme.PartialMap.isOver_iff.mpr hf
   obtain ⟨Z, q, h, hchain, hS, hagree⟩ :=
     Stacks.ResolutionOfSurfaces.exists_pointBlowupChain_resolving_partialMap_of_dim_two
       (S := Spec (.of k)) hreg.2 hXd f

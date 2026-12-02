@@ -279,7 +279,7 @@ private theorem coeff_sum_single_nonneg (p : Fin r → MMP.Mori.PrimeDivisor Y) 
     (hv : ∀ i, 0 ≤ v i) (P : MMP.Mori.PrimeDivisor Y) :
     0 ≤ (∑ i, Finsupp.single (p i) (v i) : QDivisor Y).coeff P := by
   classical
-  rw [DivisorWithCoeffs.coeff_apply, Finsupp.finset_sum_apply]
+  rw [DivisorWithCoeffs.coeff_apply, Finsupp.finsetSum_apply]
   exact Finset.sum_nonneg fun i _ => by
     rw [Finsupp.single_apply]; split_ifs <;> simp [hv i]
 

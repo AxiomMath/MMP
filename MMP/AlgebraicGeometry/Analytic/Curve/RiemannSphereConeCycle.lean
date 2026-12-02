@@ -1505,22 +1505,22 @@ theorem posChain_apply_simpleCone (hG : G.IsGood) : posChain E G (simpleCone E G
   have hm := hG.encloses.m_pos
   have hinf : infChain E G (simpleCone E G) = 0 := Finsupp.notMem_support_iff.1 fun h ↦
     infTerm_ne_simpleCone E hG.encloses (infChain_mem_supported E G h) rfl
-  rw [posChain, Finsupp.add_apply, hinf, add_zero, Finsupp.finset_sum_apply,
+  rw [posChain, Finsupp.add_apply, hinf, add_zero, Finsupp.finsetSum_apply,
     Finset.sum_eq_single 0 (fun a ha ha0 ↦ ?_) (fun h ↦ absurd (Finset.mem_range.2 hm) h),
-    Finsupp.finset_sum_apply,
+    Finsupp.finsetSum_apply,
     Finset.sum_eq_single 0 (fun b hb hb0 ↦ ?_) (fun h ↦ absurd (Finset.mem_range.2 hm) h),
-    cellFan, Finsupp.finset_sum_apply, Finset.sum_eq_single (0 : Fin 4) (fun j _ hj ↦ ?_)
+    cellFan, Finsupp.finsetSum_apply, Finset.sum_eq_single (0 : Fin 4) (fun j _ hj ↦ ?_)
       (fun h ↦ absurd (Finset.mem_univ _) h)]
   · exact Finsupp.single_eq_same
   · rw [Finsupp.single_apply, if_neg]
     exact gridTerm_ne_simpleCone E hG hm hm j (by simp [hj])
-  · rw [cellFan, Finsupp.finset_sum_apply]
+  · rw [cellFan, Finsupp.finsetSum_apply]
     refine Finset.sum_eq_zero fun j _ ↦ ?_
     rw [Finsupp.single_apply, if_neg]
     exact gridTerm_ne_simpleCone E hG hm (Finset.mem_range.1 hb) j (by simp [hb0])
-  · rw [Finsupp.finset_sum_apply]
+  · rw [Finsupp.finsetSum_apply]
     refine Finset.sum_eq_zero fun b hb ↦ ?_
-    rw [cellFan, Finsupp.finset_sum_apply]
+    rw [cellFan, Finsupp.finsetSum_apply]
     refine Finset.sum_eq_zero fun j _ ↦ ?_
     rw [Finsupp.single_apply, if_neg]
     exact gridTerm_ne_simpleCone E hG (Finset.mem_range.1 ha) (Finset.mem_range.1 hb) j

@@ -1251,9 +1251,9 @@ lemma fromBlocks_relation {N : Type*} [AddCommGroup N] [Module S N] (u : p → N
   rcases x with j | k
   · simp only [Sum.elim_inl, Sum.elim_inr, Pi.zero_apply, fromBlocks_apply₁₁, fromBlocks_apply₁₂,
       smul_zero,
-      Finset.sum_const_zero, add_zero, Matrix.sub_apply, one_apply, mul_apply, sub_smul, ite_smul,
-      one_smul, zero_smul, Finset.sum_sub_distrib, Finset.sum_ite_eq, Finset.mem_univ, if_true,
-      Finset.sum_smul, mul_smul]
+      Finset.sum_const_zero, add_zero, Matrix.sub_apply, Matrix.one_apply, Matrix.mul_apply,
+      sub_smul, ite_smul, one_smul, zero_smul, Finset.sum_sub_distrib, Finset.sum_ite_eq,
+      Finset.mem_univ, ite_true, Finset.sum_smul, mul_smul]
     rw [Finset.sum_comm]
     simp only [← Finset.smul_sum, ← hv, ← hu, sub_self]
   · simp only [Sum.elim_inr, Sum.elim_inl, Pi.zero_apply, fromBlocks_apply₂₁, fromBlocks_apply₂₂,
@@ -1928,7 +1928,7 @@ variable {n : ℕ}
 variable {U : Opens (EuclideanSpace ℂ (Fin n))}
 
 /-- The image in `ℂⁿ` of an open subset `Y` of `U`. -/
-def imO (Y : Opens (TopCat.of U)) : Opens (EuclideanSpace ℂ (Fin n)) :=
+noncomputable def imO (Y : Opens (TopCat.of U)) : Opens (EuclideanSpace ℂ (Fin n)) :=
   ⟨Subtype.val '' (Y : Set U), U.isOpenEmbedding'.isOpenMap _ Y.isOpen⟩
 
 /-- The image in `ℂⁿ` of a point of `Y` lies in `imO Y`. -/

@@ -104,9 +104,9 @@ theorem IsNonvanishingTieBreaker.exists_ne_zero_divisorialSubmodule_of_nontrivia
   have hsnc : A.IsSNC (f ≫ sX) := by
     classical
     refine h.isSNC.of_support_subset fun E hE => ?_
-    obtain ⟨j, -, hj⟩ := Finset.mem_biUnion.1 (Finsupp.support_finset_sum hE)
+    obtain ⟨j, -, hj⟩ := Finset.mem_biUnion.1 (Finsupp.support_finsetSum hE)
     obtain rfl := Finset.mem_singleton.1 (Finsupp.support_single_subset hj)
-    rw [Finsupp.mem_support_iff, Finsupp.finset_sum_apply]
+    rw [Finsupp.mem_support_iff, Finsupp.finsetSum_apply]
     simp [Finsupp.single_apply, h.injective.eq_iff]
   rw [hNeq] at hnef hbig
   have hvan := subsingleton_derivedCohomologyOverField_divisorialSheaf_canonical_add_roundUp

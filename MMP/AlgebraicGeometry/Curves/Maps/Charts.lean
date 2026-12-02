@@ -1232,7 +1232,7 @@ theorem exists_glue_curveCharts (B : Type u) [CommRing B] [Algebra k B]
   congr 1
   rw [map_sum]
   simp only [map_smul, Module.Basis.repr_self, Finsupp.smul_single, smul_eq_mul, mul_one,
-    Finsupp.coe_finset_sum, Finset.sum_apply, Finsupp.single_apply]
+    Finsupp.coe_finsetSum, Finset.sum_apply, Finsupp.single_apply]
   rw [Finset.sum_ite_eq']
   split_ifs with hβ
   · rfl

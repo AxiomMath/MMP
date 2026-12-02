@@ -366,8 +366,9 @@ theorem cupNatUniv_eq_smul_of_rat {Y' : TopCat.{0}} (g : Y' ⟶ Y) (c : singular
     rwa [cupNatUniv_ofCocycle Y 2 2 hη hκC', cupNatUniv_ofCocycle Y 2 2 hκC' hκC',
       ← ofCocycle_smul, ← sub_eq_zero, ← ofCocycle_sub]
   have h1 := finrank_span_singleton (K := ℂ) hw
-  have htop : Submodule.span ℂ {(cohomologyWithSupports.ofCocycle ℂ Y (2 + 2)
-      (cup 2 2 (2 + 2) rfl κC κC) (cup_mem_relCocycles_compl_univ rfl hκC' hκC'))} = ⊤ :=
+  have htop : Submodule.span ℂ
+      {cohomologyWithSupports.ofCocycle ℂ Y (2 + 2)
+        (cup 2 2 (2 + 2) rfl κC κC) (cup_mem_relCocycles_compl_univ rfl hκC' hκC')} = ⊤ :=
     Submodule.eq_top_of_finrank_eq (le_antisymm (Submodule.finrank_le _) (by rw [h1]; exact h4))
   obtain ⟨t, ht⟩ := Submodule.mem_span_singleton.1
     (htop ▸ Submodule.mem_top (x := cohomologyWithSupports.ofCocycle ℂ Y (2 + 2) ζ hζc))

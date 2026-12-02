@@ -2,7 +2,7 @@
 
 # The Minimal Model Program in Lean
 
-A Lean 4 (v4.35.0) formalization of the minimal model program for log canonical pairs in dimension at most four, built on [Mathlib](https://github.com/leanprover-community/mathlib4) and on [the Stacks Project in Lean](https://github.com/AxiomMath/Stacks). The four-dimensional theorem follows OpenAI, *Termination for projective log canonical fourfolds with rational boundary* (2026); the classical background follows J. Kollár and S. Mori, *Birational Geometry of Algebraic Varieties* (Cambridge University Press, 1998), and *Flips and Abundance for Algebraic Threefolds* (J. Kollár et al., Astérisque 211, 1992). Lean's kernel checks every proof. There is no `sorry`, no `native_decide` and no added axiom.
+A Lean 4 (v4.36.0) formalization of the minimal model program for log canonical pairs in dimension at most four, built on [Mathlib](https://github.com/leanprover-community/mathlib4) and on [the Stacks Project in Lean](https://github.com/AxiomMath/Stacks). The four-dimensional theorem follows OpenAI, *Termination for projective log canonical fourfolds with rational boundary* (2026); the classical background follows J. Kollár and S. Mori, *Birational Geometry of Algebraic Varieties* (Cambridge University Press, 1998), and *Flips and Abundance for Algebraic Threefolds* (J. Kollár et al., Astérisque 211, 1992). Lean's kernel checks every proof. There is no `sorry`, no `native_decide` and no added axiom.
 
 ## The minimal model program for fourfolds
 

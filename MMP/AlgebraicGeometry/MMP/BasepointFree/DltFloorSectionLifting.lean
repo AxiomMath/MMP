@@ -1015,7 +1015,7 @@ private theorem isSNC_of_forall_two_le_coheight_or_coeff_ne_zero {B : QDivisor X
     have hP' := hmem P (Finsupp.mem_support_iff.1 hP)
     rw [← hs] at hP'
     obtain ⟨F, hFs, hF⟩ := Set.mem_iUnion₂.1 hP'
-    rw [eq_of_genericPoint_mem_support hF, Finsupp.mem_support_iff, Finsupp.finset_sum_apply]
+    rw [eq_of_genericPoint_mem_support hF, Finsupp.mem_support_iff, Finsupp.finsetSum_apply]
     simp [Finsupp.single_apply, hFs]
 
 end Model
@@ -1716,7 +1716,7 @@ private theorem coeff_sum_single_one {W : Scheme.{0}} (s : Finset (MMP.Mori.Prim
     (F : MMP.Mori.PrimeDivisor W) :
     (∑ E ∈ s, Finsupp.single E (1 : ℤ) : MMP.Mori.Divisor W).coeff F = if F ∈ s then 1 else 0 := by
   change (∑ E ∈ s, Finsupp.single E (1 : ℤ)) F = _
-  rw [Finsupp.finset_sum_apply]
+  rw [Finsupp.finsetSum_apply]
   simp [Finsupp.single_apply]
 
 /-- The generic point of a prime divisor `Q` lies on `Supp D` exactly when `Q` is a component of

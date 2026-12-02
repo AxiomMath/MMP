@@ -257,7 +257,7 @@ private theorem coeff_sum_single {ι : Type*} [Fintype ι] {R : Type*} [AddCommM
     (∑ i, Finsupp.single (p i) (y i) : DivisorWithCoeffs R X).coeff P =
       ∑ i, if p i = P then y i else 0 := by
   classical
-  simp [DivisorWithCoeffs.coeff_apply, Finsupp.finset_sum_apply, Finsupp.single_apply]
+  simp [DivisorWithCoeffs.coeff_apply, Finsupp.finsetSum_apply, Finsupp.single_apply]
 
 /-- **Adding Cartier divisors to the boundary.** For Cartier divisors `Cᵢ` and a divisor `D` over
 `X`, there are numbers `μᵢ` (the orders along `D` of the pull-backs of the `Cᵢ`) such that a log

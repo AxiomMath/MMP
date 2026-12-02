@@ -41,8 +41,6 @@ open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite MMP.Analyti
 namespace MMP.Analytic.ProjectiveTwists
 
 attribute [local instance] MvPolynomial.gradedAlgebra
-attribute [local instance_reducible] ProjectiveSpectrum.top
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
 /-- Projective space `ℙᴺ_ℂ = Proj ℂ[x₀, …, x_N]`. -/
 local notation3 (prettyPrint := false) "ℙ[" N "]" =>
@@ -329,7 +327,7 @@ noncomputable def coordsN (y : chart (sX := sP N) (stdChart N j).U) : Fin N → 
   (stdChart N j).coords y
 
 /-- The affine coordinates of the points of an open of `U_j^an`. -/
-def imgSet (V : TopologicalSpace.Opens (space (sP N))) : Set (Fin N → ℂ) :=
+noncomputable def imgSet (V : TopologicalSpace.Opens (space (sP N))) : Set (Fin N → ℂ) :=
   coordsN j '' {y | y.1 ∈ V}
 
 /-- The set `imgSet j V` of affine coordinates of the points of `V` in the chart `U_j` is open. -/
@@ -545,7 +543,7 @@ attribute [local instance] locallyOfFiniteType_sP
 variable {N : ℕ} (k : ℤ) (S : Finset (Fin (N + 1))) (j : Fin (N + 1))
 
 /-- The product domain `∏ (ℂ or ℂ^*)` of affine coordinates of `W(S)` in the chart `U_j`. -/
-def prodDomain : TopologicalSpace.Opens (TopCat.of (EuclideanSpace ℂ (Fin N))) :=
+noncomputable def prodDomain : TopologicalSpace.Opens (TopCat.of (EuclideanSpace ℂ (Fin N))) :=
   ⟨(EuclideanSpace.equiv (Fin N) ℂ) ⁻¹' lDom (sdisc S j),
     (isOpen_lDom _).preimage (EuclideanSpace.equiv (Fin N) ℂ).continuous⟩
 
@@ -816,7 +814,7 @@ noncomputable def laurentFunEquiv (p : ℕ) :
         rw [Finsupp.notMem_support_iff.1 hβ, zero_mul, norm_zero],
       fun S hS => by
         funext β; change (c.1 S) β = 0; rw [(mem_laurentCechCochains.1 c.2).2 S hS]; rfl⟩,
-      fun S => by simpa [Finsupp.fun_support_eq] using (c.1 S).support.finite_toSet⟩⟩
+      fun S => (c.val S).hasFiniteSupport⟩⟩
   invFun c := ⟨fun S => Finsupp.ofSupportFinite (c.1 S) (c.2.2 S), by
     refine mem_laurentCechCochains.2 ⟨fun S β hβ => c.2.1.1 S β ?_, fun S hS => ?_⟩
     · exact Finsupp.mem_support_iff.1 hβ
@@ -831,7 +829,7 @@ lemma laurentFunEquiv_d (p : ℕ) (c : laurentCechCochains ℂ N k p) :
       polyD N k p (laurentFunEquiv N k p c) := by
   apply Subtype.ext; funext S β
   change (laurentCechDiff ℂ N c.1 S) β = coeffDiff N (fun S β => (c.1 S) β) S β
-  rw [laurentCechDiff_apply, coeffDiff_apply, Finsupp.finset_sum_apply, Finset.sum_apply]
+  rw [laurentCechDiff_apply, coeffDiff_apply, Finsupp.finsetSum_apply, Finset.sum_apply]
   rfl
 
 /-- The algebraic ordered Čech cochains of `𝒪(k)` are the Laurent polynomial cochains. -/
@@ -1059,7 +1057,7 @@ lemma modelEquiv_symm_d (E : SectionsModel N k)
         (CechCochains.inter_le_omit _ J.1 j)
         ((modelEquiv N k E p).symm c ⟨J.1 ∘ j.succAbove, CechCochains.strictMono_omit J.2 j⟩) :=
     rfl
-  rw [h2, map_sum, AddSubgroup.val_finset_sum]
+  rw [h2, map_sum, AddSubgroup.val_finsetSum]
   refine Finset.sum_congr rfl fun j _ => ?_
   rw [map_zsmul, AddSubgroup.coe_zsmul]
   refine congrArg _ ?_

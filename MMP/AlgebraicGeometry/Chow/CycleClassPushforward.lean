@@ -208,7 +208,7 @@ theorem properPushforward_pointCycle_eq {k : ℕ} (x : X)
       (Y ↘ Spec (.of ℂ)) (f.base x) = k
   · rw [dif_pos hd]
     simp only [Set.indicator, Set.mem_preimage, Set.mem_singleton_iff, pointCycle_apply,
-      if_true, one_mul, hx, hd]
+      ite_true, one_mul, hx, hd]
     by_cases hy : f.base x = y
     · subst hy; simp [pointCycle_apply]
     · simp [pointCycle_apply, hy, Ne.symm hy]
@@ -245,7 +245,7 @@ theorem eq_sum_pointCycleOrZero {k : ℕ} (α : CycleGroup (fieldChowSituation �
     fun x hx ↦ (mem_cyclesOfDimension_iff_forall_point (fieldChowSituation ℂ) _ k α.1).mp α.2 x
       (hS.mem_toFinset.mp hx)
   refine Subtype.ext (Function.locallyFinsuppWithin.ext fun y ↦ ?_)
-  simp only [AddSubmonoidClass.coe_finset_sum, AddSubgroupClass.coe_zsmul,
+  simp only [AddSubmonoidClass.coe_finsetSum, AddSubgroupClass.coe_zsmul,
     Function.locallyFinsuppWithin.coe_sum, Finset.sum_apply,
     Function.locallyFinsuppWithin.coe_zsmul, Pi.smul_apply, smul_eq_mul]
   by_cases hy : y ∈ hS.toFinset

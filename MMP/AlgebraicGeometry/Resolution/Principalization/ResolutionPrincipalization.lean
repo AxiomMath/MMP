@@ -371,7 +371,7 @@ private theorem coheight_le_spanRank_ideal {X : Scheme.{u}} [IsLocallyNoetherian
     rw [← hx] at hηy
     have hxy : x ⤳ y := hW.fromSpec.isOpenEmbedding.isInducing.specializes_iff.mp hηy
     exact (PrimeSpectrum.le_iff_specializes x y).mpr hxy
-  have hle := Ideal.height_le_spanRank_toENat_of_mem_minimal_primes _ _ hmin
+  have hle := Ideal.height_le_spanRank_toENat_of_mem_minimalPrimes _ _ hmin
   rwa [idealHeight_eq_coheight _ x,
     show Order.coheight (α := Spec Γ(X, W.1)) x = Order.coheight η from
       (coheight_eq_of_isOpenImmersion (x := x) hW.fromSpec).symm.trans (congrArg _ hx)] at hle
@@ -569,7 +569,7 @@ theorem isSNCSubset_of_isSNCClosedSubset {k : Type u} [Field k] {X : Scheme.{u}}
         rw [hPs]
         exact hxW
     · refine IsSNCFamily.isSNC hfam _ fun Q hQ => ?_
-      obtain ⟨E, hE, hQE⟩ := Finset.mem_biUnion.1 (Finsupp.support_finset_sum hQ)
+      obtain ⟨E, hE, hQE⟩ := Finset.mem_biUnion.1 (Finsupp.support_finsetSum hQ)
       have hQ' : Q = E := Finset.mem_singleton.1 (Finsupp.support_single_subset hQE)
       obtain ⟨W, -, rfl⟩ := Finset.mem_image.1 hE
       exact ⟨W, by rw [hQ', hP]⟩

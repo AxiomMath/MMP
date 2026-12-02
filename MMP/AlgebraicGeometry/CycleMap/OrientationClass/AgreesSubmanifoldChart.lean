@@ -46,11 +46,11 @@ theorem hasFDerivAt_apply_of_continuousAt_of_eq_zero {Mf : E → G →L[𝕜] H}
   have h1 : HasFDerivAt (fun k ↦ Mf z (w k)) ((Mf z).comp Dw) z := (Mf z).hasFDerivAt.comp z hw
   have h2 : HasFDerivAt (fun k ↦ (Mf k - Mf z) (w k)) (0 : E →L[𝕜] H) z := by
     refine HasFDerivAt.of_isLittleO ?_
-    simp only [sub_self, ContinuousLinearMap.zero_apply, sub_zero, hw0, map_zero]
+    simp only [sub_self, zero_apply, sub_zero, hw0, map_zero]
     obtain ⟨C, hC, hCw⟩ := hw.isBigO_sub.exists_pos
-    rw [IsLittleO]
+    rw [isLittleO_iff_forall_isBigOWith]
     intro c hc
-    rw [IsBigOWith] at hCw
+    rw [isBigOWith_iff] at hCw
     have hMz : ∀ᶠ k in 𝓝 z, ‖Mf k - Mf z‖ ≤ c / C := by
       have ht : Tendsto (fun k ↦ Mf k - Mf z) (𝓝 z) (𝓝 0) :=
         tendsto_sub_nhds_zero_iff.2 hM.tendsto

@@ -51,9 +51,9 @@ private theorem isSNC_tieBreakerBoundary {k : Type} [Field k] {Y : Scheme.{0}}
     (r a p : ι → ℚ) (j' : ι) (c : ℚ) : (tieBreakerBoundary F r a p j' c).IsSNC f := by
   classical
   refine hsnc.of_support_subset fun E hE => ?_
-  obtain ⟨j, -, hj⟩ := Finset.mem_biUnion.1 (Finsupp.support_finset_sum hE)
+  obtain ⟨j, -, hj⟩ := Finset.mem_biUnion.1 (Finsupp.support_finsetSum hE)
   obtain rfl := Finset.mem_singleton.1 (Finsupp.support_single_subset hj)
-  rw [Finsupp.mem_support_iff, Finsupp.finset_sum_apply]
+  rw [Finsupp.mem_support_iff, Finsupp.finsetSum_apply]
   simp [Finsupp.single_apply, hF.eq_iff]
 
 /-- If the coefficient `-c r_{j'} + a_{j'} - p_{j'}` is `-1`, the test divisor

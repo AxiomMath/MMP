@@ -205,7 +205,7 @@ theorem reach_nsmul (Bn : Divisor V)
   have hD0 : ∀ E, 0 ≤ D E := fun E => by rw [hD01 E]; split_ifs <;> omega
   have hDsum : D = ∑ E ∈ D.support, Finsupp.single E (1 : ℤ) := by
     refine Finsupp.ext fun E => ?_
-    rw [Finsupp.finset_sum_apply]
+    rw [Finsupp.finsetSum_apply]
     simp only [Finsupp.single_apply]
     rw [Finset.sum_ite_eq']
     split_ifs with h
@@ -229,7 +229,7 @@ theorem reach_nsmul (Bn : Divisor V)
         refine reach_add_single Bn hSB hN hBn ψ hψ hu hNu (fun E' => ?_)
           (fun E' h0 => ?_) (ihT ((Finset.subset_insert E T).trans hT)) E
           (hT (Finset.mem_insert_self E T))
-        · rw [Finsupp.add_apply, Finsupp.finset_sum_apply, Finsupp.smul_apply, nsmul_eq_mul]
+        · rw [Finsupp.add_apply, Finsupp.finsetSum_apply, Finsupp.smul_apply, nsmul_eq_mul]
           have := hD0 E'
           have : 0 ≤ ∑ i ∈ T, (Finsupp.single i (1 : ℤ)) E' :=
             Finset.sum_nonneg fun i _ => by
@@ -238,7 +238,7 @@ theorem reach_nsmul (Bn : Divisor V)
         · have hDE : D E' = 0 := by rw [hD01 E', if_pos h0]
           have hnot : E' ∉ T := fun h => (Finsupp.mem_support_iff.1
             (hT (Finset.mem_insert_of_mem h))) hDE
-          rw [Finsupp.add_apply, Finsupp.finset_sum_apply, Finsupp.smul_apply, hDE, smul_zero,
+          rw [Finsupp.add_apply, Finsupp.finsetSum_apply, Finsupp.smul_apply, hDE, smul_zero,
             zero_add]
           exact Finset.sum_eq_zero fun i hi => Finsupp.single_eq_of_ne
             (fun h => hnot (h ▸ hi))

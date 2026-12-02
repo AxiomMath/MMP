@@ -121,8 +121,8 @@ private theorem ordUnit_eq_ord {X : Scheme.{u}} [IsLocallyNoetherian X] [IsNorma
       WithZero.exp ((Ring.ord D.localRing c).toNat : ℤ) := by
     change Ring.ordFrac D.localRing (IsLocalization.algEquiv (nonZeroDivisors D.localRing) _
       (FractionRing D.localRing) (algebraMap D.localRing _ c)) = _
-    rw [AlgEquiv.commutes, Ring.ordFrac_eq_ord _ hc,
-      Ring.ordMonoidWithZeroHom_eq_coe _ hnz (ENat.coe_toNat hfin).symm]
+    rw [AlgEquiv.commutes, Ring.ordFrac_eq_ord _,
+      Ring.ordMonoidWithZeroHom_eq_coe _ hnz (ENat.natCast_toNat hfin).symm]
     rfl
   rw [hu, h] at h2
   exact WithZero.exp_injective h2
@@ -302,7 +302,7 @@ private theorem mem_supp_iff_mem_supp_of_isPullback {X Y : Scheme.{u}} [IsLocall
           exact Ring.ord_ne_top (mem_nonZeroDivisors_of_ne_zero hne)
         have h0' : (Ring.ord (Y.presheaf.stalk y'')
             (Y.presheaf.stalkSpecializes h (f.stalkMap y a))).toNat = 0 := by exact_mod_cast hc.symm
-        rw [← ENat.coe_toNat hfin, h0']
+        rw [← ENat.natCast_toNat hfin, h0']
         rfl
     exact hass.isUnit_iff.mpr isUnit_one
   · intro hy
@@ -353,7 +353,7 @@ private theorem associated_stalkMap_of_isPullback {k : Type u} [Field k] {X Y : 
     have hfin : Ring.ord (Y.presheaf.stalk y'')
         (Y.presheaf.stalkSpecializes h (f.stalkMap y a)) ≠ ⊤ :=
       Ring.ord_ne_top (mem_nonZeroDivisors_of_ne_zero hne)
-    rw [← ENat.coe_toNat hfin]
+    rw [← ENat.natCast_toNat hfin]
     by_cases hyη : y'' = AlgebraicGeometry.PrimeDivisor.genericPoint E
     · have hEq : AlgebraicGeometry.PrimeDivisor.ofCoheightOne y'' h1 = E :=
         ((MMP.Mori.PrimeDivisor.eq_ofCoheightOne_iff E h1).mpr hyη).symm

@@ -2035,10 +2035,11 @@ private theorem deepSum_add_bracketSum_eq [Fintype Q.chain.Label] (W : Set (Q.ch
     have e3 : (∑ᶠ V ∈ {V : IrreducibleCloseds (Q.chain.model x.1) |
           topologicalKrullDim (V : Set (Q.chain.model x.1)) = 2} ∩
             {V | (V : Set (Q.chain.model x.1)) ⊆ W}, β V) = ∑ V ∈ G, β V := by
-      rw [finsum_mem_eq_finite_toFinset_sum _ (hGfin.subset fun V hV => ⟨hV.2, hV.1⟩)]
-      exact Finset.sum_congr (Finset.ext fun V => by
-        simp only [Set.Finite.mem_toFinset, Set.mem_inter_iff, Set.mem_setOf_eq, hG]
-        exact and_comm) fun _ _ => rfl
+      rw [finsum_mem_eq_finite_toFinset_sum _ (hGfin.subset ?_)]
+      · exact Finset.sum_congr (Finset.ext fun V => by
+          simp only [Set.Finite.mem_toFinset, Set.mem_inter_iff, Set.mem_ofPred_eq, hG]
+          exact and_comm) fun _ _ => rfl
+      · exact fun V hV => ⟨hV.2, hV.1⟩
     rw [e1, e2, ← hsplit, e3, add_comm, Finset.sum_congr rfl hbrW]
   -- every valuation of `𝔉` has exactly one centre among the deep ones and the surfaces of `W`
   have hdec : ∀ v ∈ 𝔉, (ω v : ℤ) = (if IsDeepCentred Q x v then (ω v : ℤ) else 0) +

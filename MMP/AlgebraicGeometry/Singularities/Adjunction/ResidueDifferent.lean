@@ -166,7 +166,7 @@ universe u
 variable {X : Scheme.{u}}
 
 /-- The `ℤ`-submodule `c · 𝒪_{X,x}` of `K(X)_x`, for `c ∈ K(X)_x`. -/
-def principalStalk (x : X) (c : (rationalFunctionsPresheaf X).stalk x) :
+noncomputable def principalStalk (x : X) (c : (rationalFunctionsPresheaf X).stalk x) :
     Submodule ℤ ((rationalFunctionsPresheaf X).stalk x) where
   carrier := Set.range fun a : X.presheaf.stalk x =>
     c * (structureStalkToRationalFunctionsStalk X x).hom a
@@ -1033,7 +1033,7 @@ theorem Divisor.ord_eq_neg_coeff_of_stalkSet_eq {X : Scheme.{u}} [IsIntegral X]
       rw [h, Ideal.mem_bot, ← hys] at this
       exact ht.ne_zero (hsu.mul_left_eq_zero.mp this)
     have hmax := IsLocalRing.eq_maximalIdeal (hpr.isMaximal_of_ne_bot hne)
-    rw [← IsLocalization.comap_map_of_isPrime_disjoint p.primeCompl
+    rw [← IsLocalization.under_map_of_isPrime_disjoint p.primeCompl
       (X.presheaf.stalk E.genericPoint) hq hdisj, hmax]
     rfl
   obtain ⟨g₁, hg₁A, hg₁p⟩ := exists_notMem_range_mul_mem_range (K := X.functionField) hy0 hyp hmin

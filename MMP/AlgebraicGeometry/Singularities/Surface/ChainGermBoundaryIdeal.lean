@@ -618,10 +618,10 @@ private theorem coeff_eval₂_X_one (P : K[X]) (j : ℕ) :
   | add p q hp hq => rw [Polynomial.eval₂_add, map_add, hp, hq, Polynomial.coeff_add]
   | monomial d c =>
     rw [Polynomial.eval₂_monomial, MvPowerSeries.coeff_C_mul, MvPowerSeries.coeff_X_pow,
-      Polynomial.coeff_monomial]
+      Polynomial.coeff_monomial_apply]
     by_cases hd : d = j
     · subst hd; simp
-    · rw [if_neg (fun h => hd (Finsupp.single_injective 1 h).symm), if_neg hd,
+    · rw [ite_eq_right (fun h => hd (Finsupp.single_injective 1 h).symm), ite_eq_right hd,
         mul_zero]
 
 /-- **The kernel of `K[X] → R/(h, w ^ (n + 1))`**, read off a coordinate system
@@ -755,7 +755,7 @@ private theorem stalk_ker_pointι [QuasiCompact (Spec.map φ ≫ X.fromSpecStalk
   rw [IdealSheafData.stalk_eq_map_germ _ p ⟨U, hU⟩ hpU, ker_pointι_ideal p φ ⟨U, hU⟩ hpU]
   letI := X.presheaf.algebra_section_stalk ⟨p, hpU⟩
   haveI := hU.isLocalization_stalk ⟨p, hpU⟩
-  exact IsLocalization.map_comap (hU.primeIdealOf ⟨p, hpU⟩).asIdeal.primeCompl _ _
+  exact IsLocalization.map_under (hU.primeIdealOf ⟨p, hpU⟩).asIdeal.primeCompl _ _
 
 private theorem support_ker_pointι (hp : IsClosed ({p} : Set X))
     (hA : ∀ z : Spec A, z = IsLocalRing.closedPoint A)
@@ -1193,7 +1193,7 @@ private theorem mem_primeIdealOf_iff {X : Scheme.{v}} {U : X.Opens} (hU : IsAffi
     r ∈ (hU.primeIdealOf x).asIdeal ↔ (X.presheaf.germ U x x.2).hom r ∈ maximalIdeal _ := by
   letI := X.presheaf.algebra_section_stalk x
   haveI := hU.isLocalization_stalk x
-  rw [← IsLocalization.AtPrime.comap_maximalIdeal (X.presheaf.stalk x)
+  rw [← IsLocalization.AtPrime.under_maximalIdeal (X.presheaf.stalk x)
     (hU.primeIdealOf x).asIdeal]
   rfl
 
@@ -1244,7 +1244,7 @@ private theorem app_mem_primeIdealOf_pow {X Y : Scheme.{v}} (f : X ⟶ Y) (Z : X
   have hdisj : Disjoint (𝔫.primeCompl : Set Γ(Z.subscheme, (Z.subschemeι ≫ f) ⁻¹ᵁ U))
       ((𝔫 ^ (n + 1) : Ideal _) : Set Γ(Z.subscheme, (Z.subschemeι ≫ f) ⁻¹ᵁ U)) :=
     Set.disjoint_left.mpr fun x hx hx' => hx (Ideal.pow_le_self (Nat.succ_ne_zero n) hx')
-  rw [← IsLocalization.comap_map_of_isPrimary_disjoint 𝔫.primeCompl
+  rw [← IsLocalization.under_map_of_isPrimary_disjoint 𝔫.primeCompl
     (Z.subscheme.presheaf.stalk t) hprim hdisj, Ideal.map_pow,
     IsLocalization.AtPrime.map_eq_maximalIdeal]
   rw [Ideal.under, Ideal.mem_comap]
@@ -1555,7 +1555,7 @@ private theorem exists_mem_support_of_inverseTransformDivisor_ne_zero {X Y : Sch
   by_contra! h
   apply hD
   conv_lhs => rw [← Finsupp.sum_single B]
-  rw [Finsupp.sum, map_sum, Finsupp.finset_sum_apply]
+  rw [Finsupp.sum, map_sum, Finsupp.finsetSum_apply]
   refine Finset.sum_eq_zero fun C hC => ?_
   rw [inverseTransformDivisor_single]
   rcases hφ : inverseTransformPrimeDivisor f C with _ | D'
@@ -1932,7 +1932,7 @@ theorem inverseTransformDivisor_ne_zero_of_isReducedBoundary {X Y : Scheme.{v}} 
   have hsum : inverseTransformDivisor f B D = ∑ C' ∈ B.support,
       ((inverseTransformPrimeDivisor f C').elim 0 (Finsupp.single · (B C'))) D := by
     conv_lhs => rw [← Finsupp.sum_single B]
-    rw [Finsupp.sum, map_sum, Finsupp.finset_sum_apply]
+    rw [Finsupp.sum, map_sum, Finsupp.finsetSum_apply]
     refine Finset.sum_congr rfl fun C' _ => ?_
     rw [inverseTransformDivisor_single]
   rw [hsum]

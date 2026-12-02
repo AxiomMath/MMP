@@ -355,7 +355,7 @@ private theorem hasProperNeighbourhoodDeformations_of_complexChartedSpace {Y : T
     (@ChartedSpace.comp _ _ _ _ Y _ c₀ c) X hX hXc
 
 /-- The points of an open `V ⊆ W` of an open `W ⊆ M(ℂ)` lying over a subset `D` of `M`. -/
-public abbrev pointsOverIn {M : Scheme.{0}} [M.Over (Spec (.of ℂ))]
+public noncomputable abbrev pointsOverIn {M : Scheme.{0}} [M.Over (Spec (.of ℂ))]
     {W : Opens (TopCat.of (UnderlyingSpace ℂ M))} (V : Opens (TopCat.of W)) (D : Set M) :
     Set (TopCat.of V) :=
   (fun x : V ↦ ((x : W) : UnderlyingSpace ℂ M)) ⁻¹' pointsOver (K := ℂ) D
@@ -1846,7 +1846,7 @@ private theorem exists_isRelativelyAmple_neg_of_isIso {k : Type u} [Field k]
       B.coeff (imagePrimeDivisor π P (hOb h)) = W.coeff P := by
     intro P h
     change B (imagePrimeDivisor π P (hOb h)) = W P
-    rw [Finsupp.finset_sum_apply]
+    rw [Finsupp.finsetSum_apply]
     by_cases hPW : P ∈ W.support
     · rw [Finset.sum_eq_single P]
       · rw [dif_pos h, Finsupp.smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one]
@@ -2304,7 +2304,7 @@ otherwise. -/
 public theorem finset_sum_smul_single_one_apply {α : Type*} [DecidableEq α] (s : Finset α)
     (c : α → ℤ) (P : α) :
     (∑ E ∈ s, c E • Finsupp.single E (1 : ℤ)) P = if P ∈ s then c P else 0 := by
-  simp [Finsupp.finset_sum_apply, Finsupp.single_apply]
+  simp [Finsupp.finsetSum_apply, Finsupp.single_apply]
 
 /-- If `f` is an isomorphism over `V` and `g` is one over `f⁻¹(V)`, then `g ≫ f` is one over
 `V`. -/

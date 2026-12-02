@@ -192,12 +192,10 @@ private theorem ordForm_linePow {k : Type u} [Field k] [PerfectField k] {X : Sch
   obtain ⟨σ, hσ, h0⟩ := Γ.exists_topForms_generator hd
   rw [Γ.ordForm_eq _ hσ h0, Γ.ordForm_eq _ hσ h0]
   let τ' : PluriForms k X.functionField d (m : ℤ) := τ
-  have hc : formCoeff (k := k) Γ.localRing hσ h0 τ' ≠ 0 := by
-    rwa [Ne, formCoeff_eq_zero_iff]
   have e := formCoeff_linePow (k := k) hσ h0 b m a τ'
   unfold pluriPow
   erw [e]
-  exact Scheme.ord_pow hc a _
+  exact Scheme.ord_pow _ _ a
 
 private theorem univ_mem_irreducibleComponents (X : Scheme.{u}) [IsIntegral X] :
     (Set.univ : Set X) ∈ irreducibleComponents X := by
@@ -236,7 +234,7 @@ private theorem scheme_ord_algebraMap {X : Scheme.{u}} [IsIntegral X] [IsLocally
     rwa [Ne, IsFractionRing.to_map_eq_zero_iff]
   rw [Scheme.ord_eq_iff hz hne]
   unfold Scheme.ordHom
-  rw [Ring.ordFrac_eq_ord _ ha]
+  rw [Ring.ordFrac_eq_ord _]
   have hnzd : a ∈ nonZeroDivisors _ := mem_nonZeroDivisors_of_ne_zero ha
   exact Ring.ordMonoidWithZeroHom_eq_coe (R := X.presheaf.stalk z) hnzd
     (ENat.natCast_toNat (Ring.ord_ne_top hnzd)).symm
@@ -670,7 +668,7 @@ private theorem generatesOn_pow_smul_pluriPow {k : Type u} [Field k] [PerfectFie
   show ((Γ.ordForm (φ ^ (m * p) • pluriPow b m q s) : ℤ) : ℚ) +
     ((m * q : ℕ) : ℚ) * Θ.coeff Γ = 0
   rw [Γ.ordForm_smul hd (pow_ne_zero _ hφ0) hpow0, ordForm_linePow hd _ m q hs.1 Γ,
-    Scheme.ord_pow hφ0, hφ Γ hΓ]
+    Scheme.ord_pow, hφ Γ hΓ]
   rw [hΘ'] at e1
   have hq' : (q : ℚ) ≠ 0 := by exact_mod_cast hq.ne'
   have hc : (q : ℚ) * ((p : ℚ) / q) = p := mul_div_cancel₀ _ hq'

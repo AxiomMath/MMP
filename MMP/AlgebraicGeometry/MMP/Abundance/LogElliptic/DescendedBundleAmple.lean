@@ -286,7 +286,7 @@ private lemma subset_sUnion_not_subsingleton {α : Type*} [TopologicalSpace α] 
   have hpcl : IsClosed ({p} : Set α) := hsub W₀ hW₀ hpW₀ ▸ hcl W₀ hW₀
   set C := ⋃₀ {W ∈ 𝒲 | p ∉ W}
   have hCcl : IsClosed C :=
-    (h𝒲.subset fun W hW => hW.1).isClosed_sUnion fun W hW => hcl W hW.1
+    (h𝒲.sep _).isClosed_sUnion fun W hW => hcl W hW.1
   have hpC : p ∉ C := by
     rintro ⟨W, ⟨-, hpW⟩, hpW'⟩
     exact hpW hpW'
@@ -424,7 +424,7 @@ private lemma exists_isConnected_curveUnion_of_isFinite {T : Scheme.{u}} [IsInte
       exact absurd hw1 (by decide)
   -- the curves
   set P : Set X := (fun W => φ (gen W)) '' 𝒲₁
-  have hPfin : P.Finite := (h𝒲.subset fun W hW => hW.1).image _
+  have hPfin : P.Finite := (h𝒲.sep _).image _
   have hSfin : {C : ProperCurve sX | C.point ∈ P}.Finite :=
     hPfin.preimage fun C _ D _ h => ProperCurve.ext h
   refine ⟨hSfin.toFinset, ?_⟩

@@ -81,7 +81,7 @@ private theorem lattice_facts (M : AddSubgroup (Dual ℝ V)) [Module.Free ℤ M]
   have hrepr : ∀ (φ : M) j, (φ : Dual ℝ V) (c j) = b.repr φ j := by
     intro φ j
     conv_lhs => rw [← b.sum_repr φ]
-    rw [AddSubgroup.val_finset_sum, LinearMap.sum_apply, Finset.sum_eq_single j]
+    rw [AddSubgroup.val_finsetSum, LinearMap.sum_apply, Finset.sum_eq_single j]
     · simp [hc]
     · intro i _ hij
       simp [hc, hij]
@@ -99,7 +99,7 @@ private theorem lattice_facts (M : AddSubgroup (Dual ℝ V)) [Module.Free ℤ M]
     choose n hn using fun j => (hΛ z).1 z.2 _ (b j).2
     have hz : z = ∑ j, n j • cΛ j := by
       apply Subtype.ext
-      simp only [AddSubgroup.val_finset_sum, AddSubgroup.coe_zsmul, cΛ]
+      simp only [AddSubgroup.val_finsetSum, AddSubgroup.coe_zsmul, cΛ]
       conv_lhs => rw [← c.sum_repr z]
       refine Finset.sum_congr rfl fun j _ => ?_
       rw [hcrepr, hn j, Int.cast_smul_eq_zsmul]
@@ -138,6 +138,7 @@ private theorem liftBaseChange_apply_eq_apply {W : Type*} [AddCommGroup W] [Modu
   | tmul r z => simp [hg]
   | add x y hx hy => rw [map_add, map_add, map_add, hx, hy]
 
+open scoped Pointwise in
 /-- The preimage of a pointed cone with trivial lineality space under an injective linear map
 meets its negative only in `0`. -/
 private theorem comap_inter_neg_eq_singleton_zero {E F : Type*} [AddCommGroup E] [Module ℝ E]

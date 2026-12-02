@@ -240,7 +240,7 @@ private theorem isTrivial_of_nontrivial_sections_of_curveDegree_nonpos (k : Type
       exact hC.2 hxC
   have hUclosed : IsClosed U := by
     rw [hUeq, Set.sUnion_eq_biUnion]
-    exact (hfin.subset fun C hC => hC.1).isClosed_biUnion fun C hC =>
+    exact (hfin.subset (Set.sep_subset _ _)).isClosed_biUnion fun C hC =>
       isClosed_of_mem_irreducibleComponents C hC.1
   exact isTrivial_of_nonvanishingLocus_eq_univ L sf (IsClopen.eq_univ ⟨hUclosed, hUopen⟩ hUne)
 

@@ -110,8 +110,8 @@ private theorem spanFinrank_maximalIdeal_le_of_surjective {A B : Type*} [CommRin
       rwa [pow_two] at h
     simpa using Submodule.add_mem_sup hb h₂
   have heq : Ideal.span t = maximalIdeal A :=
-    le_antisymm htm (Submodule.le_of_le_smul_of_le_jacobson_bot
-      (maximalIdeal A).fg_of_isNoetherianRing (maximalIdeal_le_jacobson _) hle)
+    le_antisymm htm (Submodule.le_of_le_smul_of_le_jacobson
+      (maximalIdeal A).fg_of_isNoetherianRing (ringJacobson_eq_maximalIdeal A).ge hle)
   calc (maximalIdeal A).spanFinrank = (Ideal.span t).spanFinrank := by rw [heq]
     _ ≤ t.ncard := Submodule.spanFinrank_span_le_ncard_of_finite htfin
     _ ≤ s.ncard := Set.ncard_image_le hsfin
@@ -346,7 +346,7 @@ private lemma lowIdeal_pow_le (n : ℕ) :
 private lemma eq_zero_of_coe_mem_lowIdeal {p : MvPolynomial σ L} {n : ℕ}
     (hp : p.totalDegree < n) (hmem : (p : MvPowerSeries σ L) ∈ lowIdeal σ L n) : p = 0 := by
   ext m
-  rw [AddMonoidAlgebra.coeff_zero, Finsupp.coe_zero, Pi.zero_apply]
+  rw [AddMonoidAlgebra.coeff_zero, Finsupp.zero_apply]
   by_cases hm : m.degree < n
   · simpa [MvPolynomial.coeff_coe] using hmem m hm
   · exact coeff_eq_zero_of_totalDegree_lt (by rw [← Finsupp.degree_apply]; omega)

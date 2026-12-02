@@ -586,8 +586,8 @@ theorem isOpen_of_mem_irreducibleComponents_of_disjoint {α : Type*} [Topologica
     exact hx (irreducibleComponent x) ⟨irreducibleComponent_mem_irreducibleComponents x,
       fun h ↦ hxA (h ▸ mem_irreducibleComponent)⟩ mem_irreducibleComponent
   rw [heq]
-  refine (Set.Finite.isClosed_biUnion ?_ fun B hB ↦
-    isClosed_of_mem_irreducibleComponents B hB.1).isOpen_compl
+  refine isOpen_compl_iff.2 (Set.Finite.isClosed_biUnion ?_ fun B hB ↦
+    isClosed_of_mem_irreducibleComponents B hB.1)
   exact TopologicalSpace.NoetherianSpace.finite_irreducibleComponents.subset fun B hB ↦ hB.1
 
 section clopenPiece

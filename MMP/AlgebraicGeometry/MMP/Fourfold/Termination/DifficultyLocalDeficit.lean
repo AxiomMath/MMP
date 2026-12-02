@@ -197,7 +197,7 @@ private theorem codimension_eq_two {T : StabilizedSmallKltTail} {C : TerminalCha
     MMP.Intersection.Scheme.Subvariety.codim_eq_coheight_genericPoint,
     MMP.Intersection.Scheme.Subvariety.genericPoint_ofPoint] at h
   have hcl : closure ({η} : Set (C.model ⟨i, none⟩)) = V := congrArg SetLike.coe hVη
-  rw [← hVη, Stacks.Divisors.PrimeDivisor.codimension_closureSingleton]
+  rw [← hVη, ← AlgebraicGeometry.coheight_eq_codimension_closureSingleton]
   have h2 : topologicalKrullDim (closure ({η} : Set (C.model ⟨i, none⟩))) = 2 := by
     rwa [hcl]
   have h4 : topologicalKrullDim (C.model ⟨i, none⟩) = 4 := (C.junction i).dim_eq

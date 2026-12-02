@@ -219,7 +219,7 @@ lemma mapDomain_δ_crossSimplex (n : ℕ) {p q : ℕ} (σ : Simp X p) (τ : Simp
       Finsupp.mapDomain (pathSimplex n σ τ) (lmap (fun l ↦ l.eraseIdx i) (shuffleSum (n + 1) p q)) := by
   rw [crossSimplex, ← Finsupp.mapDomain_comp, lmap, Finsupp.lmapDomain_apply,
     ← Finsupp.mapDomain_comp]
-  exact Finsupp.mapDomain_congr fun l hl ↦ δ_pathSimplex n σ τ l
+  exact Finsupp.mapDomain_congr rfl fun l hl ↦ δ_pathSimplex n σ τ l
     (mem_support_shuffleSum hl).1 i
 
 /-- The Leibniz rule for the cross product of singular simplices, in terms of lattice paths. -/
@@ -232,7 +232,7 @@ lemma sum_δ_crossSimplex (n : ℕ) {p q : ℕ} (σ : Simp X p) (τ : Simp Y q) 
             (-1 : ℤ) ^ l • lmap (cofaceSnd l) (lowerSnd n p q)) := by
   rw [← bd_shuffleSum, bd]
   simp_rw [mapDomain_δ_crossSimplex]
-  rw [Finsupp.mapDomain_finset_sum]
+  rw [Finsupp.mapDomain_finsetSum]
   simp_rw [Finsupp.mapDomain_smul]
   exact Fin.sum_univ_eq_sum_range
     (fun i ↦ (-1 : ℤ) ^ i • Finsupp.mapDomain (pathSimplex n σ τ)
@@ -245,7 +245,7 @@ lemma mapDomain_pathSimplex_cofaceFst (n : ℕ) {p q : ℕ} (σ : Simp X (p + 1)
     Finsupp.mapDomain (pathSimplex n σ τ) (lmap (cofaceFst k) (shuffleSum n p q)) =
       crossSimplex n ((TopCat.toSSet.obj X).δ k σ) τ := by
   rw [crossSimplex, lmap, Finsupp.lmapDomain_apply, ← Finsupp.mapDomain_comp]
-  refine Finsupp.mapDomain_congr fun l hl ↦ ?_
+  refine Finsupp.mapDomain_congr rfl fun l hl ↦ ?_
   have h := mem_support_shuffleSum hl
   exact (pathSimplex_δ_fst n σ τ l h.1 (fun v hv ↦ (h.2 v hv).1) k).symm
 
@@ -256,7 +256,7 @@ lemma mapDomain_pathSimplex_cofaceSnd (n : ℕ) {p q : ℕ} (σ : Simp X p) (τ 
     Finsupp.mapDomain (pathSimplex n σ τ) (lmap (cofaceSnd k) (shuffleSum n p q)) =
       crossSimplex n σ ((TopCat.toSSet.obj Y).δ k τ) := by
   rw [crossSimplex, lmap, Finsupp.lmapDomain_apply, ← Finsupp.mapDomain_comp]
-  refine Finsupp.mapDomain_congr fun l hl ↦ ?_
+  refine Finsupp.mapDomain_congr rfl fun l hl ↦ ?_
   have h := mem_support_shuffleSum hl
   exact (pathSimplex_δ_snd n σ τ l h.1 (fun v hv ↦ (h.2 v hv).2) k).symm
 

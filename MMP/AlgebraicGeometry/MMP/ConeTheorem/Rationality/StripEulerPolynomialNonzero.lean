@@ -237,7 +237,7 @@ private theorem isSNC_of_forall_exists_eq {k : Type} [Field k]
   classical
   refine h.isSNC.of_support_subset fun E hE => ?_
   obtain ⟨j, rfl⟩ := hD E (Finsupp.mem_support_iff.mp hE)
-  rw [Finsupp.mem_support_iff, Finsupp.finset_sum_apply, Finset.sum_eq_single j
+  rw [Finsupp.mem_support_iff, Finsupp.finsetSum_apply, Finset.sum_eq_single j
     (fun b _ hb => Finsupp.single_eq_of_ne' (h.injective.ne hb)) (by simp)]
   simp
 
@@ -248,7 +248,7 @@ private theorem exists_ne_and_eq_of_coeff_tieBreakerBoundary_ne_zero {Y : Scheme
     {E : MMP.Mori.PrimeDivisor Y}
     (hE : (tieBreakerBoundary F r aj pj j₀ c).coeff E ≠ 0) : ∃ j, j ≠ j₀ ∧ F j = E := by
   classical
-  rw [tieBreakerBoundary, DivisorWithCoeffs.coeff, Finsupp.finset_sum_apply] at hE
+  rw [tieBreakerBoundary, DivisorWithCoeffs.coeff, Finsupp.finsetSum_apply] at hE
   obtain ⟨j, hj, hjE⟩ := Finset.exists_ne_zero_of_sum_ne_zero hE
   refine ⟨j, (Finset.mem_erase.mp hj).1, ?_⟩
   by_contra hne
@@ -286,12 +286,12 @@ private theorem coeff_restrictPrimeDivisor_sum_single {Y : Scheme.{0}} {ι : Typ
   classical
   haveI : IsNoetherian Y := ⟨⟩
   have h0 : DivisorWithCoeffs.coeff (∑ j ∈ s, Finsupp.single (F j) (γ j)) (F j') = 0 := by
-    rw [DivisorWithCoeffs.coeff, Finsupp.finset_sum_apply]
+    rw [DivisorWithCoeffs.coeff, Finsupp.finsetSum_apply]
     refine Finset.sum_eq_zero fun j hj => ?_
     rw [Finsupp.single_apply, if_neg]
     exact fun h => hj' (hF h ▸ hj)
   rw [DivisorWithCoeffs.coeff_restrictPrimeDivisor _ _ h0,
-    ← Finsupp.sum_finset_sum_index (fun _ => smul_zero _) (fun _ _ _ => smul_add _ _ _)]
+    ← Finsupp.sum_finsetSum_index (fun _ => smul_zero _) (fun _ _ _ => smul_add _ _ _)]
   exact Finset.sum_congr rfl fun j _ => Finsupp.sum_single_index (smul_zero _)
 
 /-- The coefficient of the test boundary `A' = ∑_{j ≠ j₀} (-c r_j + a_j - p_j) F_j` along
@@ -301,7 +301,7 @@ private theorem coeff_tieBreakerBoundary_of_ne {Y : Scheme.{0}} {s : ℕ}
     (j₀ : Fin s) (c : ℚ) {j : Fin s} (hj : j ≠ j₀) :
     (tieBreakerBoundary F r aj pj j₀ c).coeff (F j) = -c * r j + aj j - pj j := by
   classical
-  rw [tieBreakerBoundary, DivisorWithCoeffs.coeff, Finsupp.finset_sum_apply,
+  rw [tieBreakerBoundary, DivisorWithCoeffs.coeff, Finsupp.finsetSum_apply,
     Finset.sum_eq_single j (fun b _ hb => Finsupp.single_eq_of_ne' (hF.ne hb))
       (fun h' => absurd (Finset.mem_erase.mpr ⟨hj, Finset.mem_univ _⟩) h')]
   simp
@@ -348,7 +348,7 @@ private theorem isSNC_restrictPrimeDivisor_tieBreakerBoundary {k : Type} [Field 
     by_cases hE0 : F j₀ = E
     · exact ⟨j₀, hE0⟩
     · rw [DivisorWithCoeffs.coeff_add, DivisorWithCoeffs.coeff, DivisorWithCoeffs.coeff,
-        Finsupp.single_eq_of_ne' hE0, zero_add, Finsupp.finset_sum_apply] at hE
+        Finsupp.single_eq_of_ne' hE0, zero_add, Finsupp.finsetSum_apply] at hE
       obtain ⟨E', hE', hne⟩ := Finset.exists_ne_zero_of_sum_ne_zero hE
       obtain ⟨j, -, rfl⟩ := Finset.mem_image.mp hE'
       exact ⟨j, (Finsupp.single_apply_ne_zero.mp hne).1.symm⟩
@@ -537,7 +537,7 @@ public theorem IsStripTieBreaker.eulerPolynomial_restrict_ne_zero
   -- `F` is a smooth projective variety of dimension `n - 1`
   have hsmF : IsSmoothScheme (ι ≫ f ≫ sX) := h.isSNC.1 (F j₀) (by
     classical
-    rw [Finsupp.mem_support_iff, Finsupp.finset_sum_apply]
+    rw [Finsupp.mem_support_iff, Finsupp.finsetSum_apply]
     simp [Finsupp.single_apply, h.injective.eq_iff])
   haveI : IsIntegral (F j₀).idealSheaf.subscheme := (F j₀).integral
   haveI : Smooth (ι ≫ f ≫ sX) := (isSmoothScheme_iff _).mp hsmF

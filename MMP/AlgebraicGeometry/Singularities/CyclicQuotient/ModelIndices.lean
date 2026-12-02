@@ -923,8 +923,8 @@ private theorem ord_algebraMap_eq_one [IsNoetherianRing R] [IsNormal (Spec R)] (
   have : IsLocalization.AtPrime ((Spec R).presheaf.stalk x) (x : PrimeSpectrum R).asIdeal :=
     StructureSheaf.IsLocalization.to_stalk R x
   have := Stacks.AlgebraicGeometry.UnitsNormalProper.isDiscreteValuationRing_stalk hx
-  rw [← algebraMap_stalk_functionField]
-  have key := ord_algebraMap_eq_of_span_eq_maximalIdeal_pow x hx
+  rw [← algebraMap_stalk_functionField x]
+  have key := ord_algebraMap_eq_of_span_eq_maximalIdeal_pow x
     (algebraMap R ((Spec R).presheaf.stalk x) t) 1 ?_
   · exact_mod_cast key
   rw [pow_one, ← IsLocalization.AtPrime.map_eq_maximalIdeal (x : PrimeSpectrum R).asIdeal]

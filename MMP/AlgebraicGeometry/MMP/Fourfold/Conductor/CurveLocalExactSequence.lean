@@ -828,7 +828,6 @@ private theorem constantSheafAdj_unit_app (E : ModuleCat.{0} ℚ) :
       (toSheafify (Opens.grothendieckTopology X')
         ((Functor.const (Opens X')ᵒᵖ).obj E)).app (op ⊤) := by
   simp [constantSheafAdj, Adjunction.comp_unit_app]
-  rfl
 
 /-- On a connected space, the constant sheaf functor is fully faithful. -/
 private noncomputable def fullyFaithfulConstantSheaf [ConnectedSpace X'] :
@@ -3533,7 +3532,7 @@ private theorem isClosed_diff_of_maximal {X' : Type*} [TopologicalSpace X'] [Noe
     · rintro ⟨B, ⟨hB, hBA⟩, hxB⟩
       exact ⟨hB.1.2 hxB, fun hxA ↦ Set.disjoint_left.1 (hdisj B A hB hA hBA) hxB hxA⟩
   rw [h]
-  exact ((finite_setOf_maximal Q).subset fun B hB ↦ hB.1).isClosed_biUnion
+  exact Set.Finite.isClosed_biUnion ((finite_setOf_maximal Q).subset fun B hB ↦ hB.1)
     fun B hB ↦ isClosed_of_maximal hQ hB.1
 
 /-- **Closed pieces of the exceptional components.** Over adapted opens inside a suitable open
@@ -5406,7 +5405,7 @@ private theorem linearIndependent_classGerm_of_slice
         have hBEapp : ∀ Q, BE Q = ∑ S ∈ Finset.univ.filter (fun S ↦ E S = E'),
             if P S = Q then a S else 0 := by
           intro Q
-          rw [hBEdef, Finsupp.finset_sum_apply]
+          rw [hBEdef, Finsupp.finsetSum_apply]
           refine Finset.sum_congr rfl fun S _ ↦ ?_
           rw [Finsupp.smul_apply, Finsupp.single_apply, smul_eq_mul]
           split_ifs <;> simp

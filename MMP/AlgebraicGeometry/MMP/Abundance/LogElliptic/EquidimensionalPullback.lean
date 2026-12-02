@@ -225,9 +225,7 @@ private lemma ordFrac_algebraMap_eq {R : Type*} [CommRing R] [IsDomain R] [IsNoe
     [Ring.KrullDimLE 1 R] {K K' : Type*} [Field K] [Field K'] [Algebra R K] [Algebra R K']
     [IsFractionRing R K] [IsFractionRing R K'] (x : R) :
     Ring.ordFrac R (algebraMap R K x) = Ring.ordFrac R (algebraMap R K' x) := by
-  by_cases hx : x = 0
-  · simp [hx]
-  · rw [Ring.ordFrac_eq_ord (K := K) R hx, Ring.ordFrac_eq_ord (K := K') R hx]
+  rw [Ring.ordFrac_eq_ord (K := K) R, Ring.ordFrac_eq_ord (K := K') R]
 
 /-- The order of vanishing is invariant under an `R`-algebra map of fraction fields of `R`. -/
 private lemma ordFrac_algHom {R : Type*} [CommRing R] [IsDomain R] [IsNoetherianRing R]
@@ -535,9 +533,9 @@ private theorem exists_mem_irreducibleComponents_not_subset {T : Type*} [Topolog
   have hfin := TopologicalSpace.NoetherianSpace.finite_irreducibleComponents (α := T)
   set A := ⋃ Z ∈ {Z ∈ irreducibleComponents T | Z ⊆ S}, Z
   set B := ⋃ Z ∈ {Z ∈ irreducibleComponents T | ¬ Z ⊆ S}, Z
-  have hA : IsClosed A := (hfin.subset fun Z hZ => hZ.1).isClosed_biUnion
+  have hA : IsClosed A := (hfin.subset (Set.sep_subset _ _)).isClosed_biUnion
     fun Z hZ => isClosed_of_mem_irreducibleComponents Z hZ.1
-  have hB : IsClosed B := (hfin.subset fun Z hZ => hZ.1).isClosed_biUnion
+  have hB : IsClosed B := (hfin.subset (Set.sep_subset _ _)).isClosed_biUnion
     fun Z hZ => isClosed_of_mem_irreducibleComponents Z hZ.1
   have hcov : ∀ p : T, p ∈ A ∨ p ∈ B := by
     intro p
@@ -1093,12 +1091,10 @@ private theorem exists_away_of_quasiFiniteAt {S R L : Type*} [CommRing S] [CommR
       rw [hιinj (this.trans (map_zero ι).symm)]
       exact Ideal.zero_mem _)
   refine ⟨ι r, hr, Q, hQ, fun hrQ => hrp ?_, ?_, θ, ?_, hFθ⟩
-  · have : r ∈ Q.comap (algebraMap (integralClosure S R) (integralClosure S L)) := hrQ
-    rwa [show Q.comap (algebraMap (integralClosure S R) (integralClosure S L)) = _ from hQc] at this
+  · have : r ∈ Q.under (integralClosure S R) := hrQ
+    rwa [hQc] at this
   · rw [IsScalarTower.algebraMap_eq S (integralClosure S R) (integralClosure S L),
-      ← Ideal.comap_comap,
-      show Q.comap (algebraMap (integralClosure S R) (integralClosure S L)) = _ from hQc,
-      Ideal.comap_comap]
+      ← Ideal.comap_comap, ← Ideal.under_def (integralClosure S R) Q, hQc, Ideal.comap_comap]
     rfl
   · refine RingHom.ext fun s => hFinj ?_
     rw [RingHom.comp_apply, hFθ, IsScalarTower.algebraMap_apply S (integralClosure S L)
@@ -1557,7 +1553,7 @@ private lemma ofAdd_one_le_ordFrac {R : Type*} [CommRing R] [IsDomain R] [IsNoet
   have : Nontrivial (R ⧸ Ideal.span {x}) :=
     Ideal.Quotient.nontrivial_iff.mpr (by rwa [ne_eq, Ideal.span_singleton_eq_top])
   have hpos : 0 < Ring.ord R x := Module.length_pos
-  rw [Ring.ordFrac_eq_ord R hx0, Ring.ordMonoidWithZeroHom_eq_coe R hnz hn.symm]
+  rw [Ring.ordFrac_eq_ord R, Ring.ordMonoidWithZeroHom_eq_coe R hnz hn.symm]
   have : 1 ≤ n := by
     rw [← hn] at hpos; exact_mod_cast hpos
   exact_mod_cast (Multiplicative.ofAdd_le.mpr (by exact_mod_cast this))
@@ -1734,7 +1730,7 @@ private lemma exists_isLocalEquation_finset {X : Scheme.{u}} [IsIntegral X]
     have hηV0 : E.genericPoint ∈ V0 := hspecmem E V0 y hyE (hSV0 y hy)
     have hη1 : Order.coheight E.genericPoint = 1 := E.coheight_genericPoint
     rw [mul_div_assoc, Scheme.ord_mul (pow_ne_zero _ (hSx0 x hx)) (div_ne_zero (hF0 x) (hF0 y)),
-      Scheme.ord_pow (hSx0 x hx) _ _]
+      Scheme.ord_pow]
     have hnn : 0 ≤ X.ord (Sx x) E.genericPoint :=
       ord_germToFunctionField_nonneg _ (hne0 _ x (hxs x hx)) hηV0
     by_cases hQη : E.genericPoint ∈ Qf
@@ -1879,7 +1875,7 @@ private lemma exists_isLocalEquation_norm (B : QDivisor Z) (B' : QDivisor T)
     (map_ne_zero_iff _ (algebraMap Z.functionField T.functionField).injective).mpr ht0
   have key := Stacks.Chow.finsum_ord_mul_residueDegree_of_isFinite π halg (eT g) hg0 y hy1 hfib
   have key2 := Stacks.Chow.finsum_ord_mul_residueDegree_of_isFinite π halg _ hπt0 y hy1 hfib
-  rw [Algebra.norm_algebraMap, Scheme.ord_pow ht0 _ y, ht, mul_one] at key2
+  rw [Algebra.norm_algebraMap, Scheme.ord_pow y t, ht, mul_one] at key2
   have hfin : (π.base ⁻¹' {y}).Finite := π.finite_preimage_singleton y
   rw [finsum_mem_eq_finite_toFinset_sum _ hfin] at key key2
   have hφ : E.ord ((Units.mk0 _ hN0).map (eZ.symm : Z.functionField →* RationalFunctions Z)) =
@@ -2108,7 +2104,7 @@ private theorem exists_localEquation_pullback {d : ℕ} {K : Divisor V} {Δ : QD
     fun F hF => by
       rw [show V.ord G⁻¹ F.genericPoint = - V.ord G F.genericPoint by
         have := Scheme.ord_mul (x := F.genericPoint) (inv_ne_zero hG0) hG0
-        rw [inv_mul_cancel₀ hG0, Scheme.ord_one] at this
+        rw [inv_mul_cancel₀ hG0, Scheme.ord_one, Pi.zero_apply] at this
         omega, hordG F hF, neg_zero]
   have huu : u * u' = 1 := IsFractionRing.injective (V.presheaf.stalk y) V.functionField (by
     rw [map_mul, hu, hu', mul_inv_cancel₀ hG0, map_one])

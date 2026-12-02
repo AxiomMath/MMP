@@ -83,7 +83,7 @@ theorem height_ker_stalkMap_subschemeι_eq_codimension {X : Scheme.{u}} (I : X.I
     rw [specializes_iff_mem_closure, hcl, ← I.range_subschemeι]; exact ⟨z, rfl⟩
   have heq : (⟨I.support, hirr, I.support.isClosed⟩ : IrreducibleCloseds X) =
       IrreducibleCloseds.closureSingleton ζ := by ext1; exact hcl.symm
-  rw [heq, Stacks.Divisors.PrimeDivisor.codimension_closureSingleton]
+  rw [heq, ← AlgebraicGeometry.coheight_eq_codimension_closureSingleton]
   let := (X.presheaf.stalkSpecializes hsp).hom.toAlgebra
   have hloc := MMP.Intersection.isLocalization_stalkSpecializes hsp
   set Q := (maximalIdeal (X.presheaf.stalk ζ)).comap (X.presheaf.stalkSpecializes hsp).hom

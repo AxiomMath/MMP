@@ -294,7 +294,8 @@ theorem _root_.MMP.Fourfold.PartialIso.isOver_comp_of_toRationalMap_eq
     change e.toRationalMap.compHom h = _
     rw [he]
     rfl
-  have h2 := (Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)).mp
+  have h2 := (Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (X ↘ ⊤_ Scheme)
+    (S ↘ ⊤_ Scheme) (Limits.terminal.hom_ext _ _)).mp
     (Scheme.PartialMap.toRationalMap_eq_iff.mp h1)
   exact (Category.assoc _ _ _).symm.trans h2
 

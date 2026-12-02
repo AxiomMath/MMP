@@ -36,7 +36,7 @@ noncomputable def whitneyScale (k : ℤ) : ℝ := (2 : ℝ) ^ (-k) / 8
 
 /-- The Whitney box of index `(k, m)`: the box of half-side `h_k` about `h_k m`, intersected with
 the layer `2^{-k}/2 < d(·, X) < 2 · 2^{-k}`. -/
-def whitneyBox (X : Set (Fin N → ℝ)) (p : ℤ × (Fin N → ℤ)) : Set (Fin N → ℝ) :=
+noncomputable def whitneyBox (X : Set (Fin N → ℝ)) (p : ℤ × (Fin N → ℤ)) : Set (Fin N → ℝ) :=
   ball (fun j ↦ (p.2 j : ℝ) * whitneyScale p.1) (whitneyScale p.1) ∩
     {y | (2 : ℝ) ^ (-p.1) / 2 < infDist y X ∧ infDist y X < 2 * (2 : ℝ) ^ (-p.1)}
 
@@ -109,7 +109,7 @@ theorem whitney_small {X : Set (Fin N → ℝ)} (hX : IsClosed X) (e₀ : Fin N 
   refine ⟨?_, by linarith⟩
   have h : ∃ y ∈ whitneyBox X p, ∃ x ∈ X, infDist y X = dist y x :=
     ⟨z, hzB, hX.exists_infDist_eq_dist ⟨x, hx⟩ z⟩
-  rw [whitneyPoint, dite_cond_eq_true (eq_true h)]
+  rw [whitneyPoint, dite_eq_left_of_eq_true (eq_true h)]
   have hyB : h.choose ∈ whitneyBox X p := h.choose_spec.1
   have hya := h.choose_spec.2.choose_spec.2
   set y := h.choose
@@ -158,7 +158,7 @@ theorem whitney_order {X : Set (Fin N → ℝ)} (hX : IsClosed X) (hne : X.Nonem
     refine Finset.card_image_le.trans ?_
     rw [Fintype.card_piFinset]
     calc ∏ j, ({⌊y j / whitneyScale k⌋, ⌊y j / whitneyScale k⌋ + 1} : Finset ℤ).card
-        ≤ ∏ _j : Fin N, 2 := Finset.prod_le_prod' fun j _ ↦ Finset.card_le_two
+        ≤ ∏ _j : Fin N, 2 := Finset.prod_le_prod fun j _ ↦ Finset.card_le_two
       _ = 2 ^ N := by simp
   have hcard : T.card ≤ 2 * 2 ^ N := by
     calc T.card ≤ _ := Finset.card_biUnion_le

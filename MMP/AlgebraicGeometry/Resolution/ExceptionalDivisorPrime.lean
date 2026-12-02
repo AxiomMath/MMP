@@ -113,7 +113,7 @@ theorem stalk_ne_bot_of_one_le_codimension (I : X.IdealSheafData) [IsIntegral I.
       IrreducibleCloseds.closureSingleton ζ := by
     ext1
     exact hcl.symm
-  rw [heq, Stacks.Divisors.PrimeDivisor.codimension_closureSingleton] at hcodim
+  rw [heq, ← AlgebraicGeometry.coheight_eq_codimension_closureSingleton] at hcodim
   have hdim : (1 : WithBot ℕ∞) ≤ ringKrullDim (X.presheaf.stalk ζ) := by
     rw [ringKrullDim_stalk_eq_coheight]
     exact_mod_cast hcodim
@@ -231,7 +231,7 @@ def exceptionalPrimeDivisor (sX : X ⟶ Spec (.of k))
     have := (Bridges.smooth_blowUp_and_exceptionalDivisor_of_isSmoothBlowup sX I h).1
     have : IsLocallyNoetherian (blowUp I) := isLocallyNoetherian_of_smooth (blowUpToBase I ≫ sX)
     have := isIntegral_exceptionalDivisor sX I h hirr hcodim
-    rw [Stacks.Divisors.PrimeDivisor.codimension_closureSingleton]
+    rw [← AlgebraicGeometry.coheight_eq_codimension_closureSingleton]
     have := ringKrullDim_stalk_eq_one_of_isEffectiveCartierDivisor (exceptionalIdeal I)
       (Stacks.Blowup.isEffectiveCartierDivisor_exceptionalIdeal I)
       (genericPoint (exceptionalDivisor I))

@@ -221,8 +221,9 @@ private theorem eq_of_fromSpecStalk_genericPoint_comp_eq {W Z : Scheme.{0}} [IsI
   have hr : a.toRationalMap = b.toRationalMap := by
     apply Scheme.RationalMap.eq_of_fromFunctionField_eq
     rw [MMP.Flips.RationalMap.fromFunctionField_hom, MMP.Flips.RationalMap.fromFunctionField_hom, h]
-  have e := (Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)
-    (f := a.toPartialMap) (g := b)).mp (Scheme.PartialMap.toRationalMap_eq_iff.mp hr)
+  have e := (Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (W ↘ ⊤_ Scheme)
+    (Z ↘ ⊤_ Scheme) (f := a.toPartialMap) (g := b) (Limits.terminal.hom_ext _ _)).mp
+    (Scheme.PartialMap.toRationalMap_eq_iff.mp hr)
   have e' : W.topIso.hom ≫ a = W.topIso.hom ≫ b := by
     refine e.trans ?_
     rw [Scheme.topIso_hom]

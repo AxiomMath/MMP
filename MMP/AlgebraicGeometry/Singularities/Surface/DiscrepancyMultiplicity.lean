@@ -604,7 +604,7 @@ private lemma multiplicityAt_le_of_isIso_stalkMap (f : Y ⟶ X) [QuasiCompact f]
       ← Scheme.IdealSheafData.le_support_iff_le_vanishingIdeal,
       Scheme.IdealSheafData.support_comap]
     intro y hy
-    exact closure_minimal (fun x hx => hx.1)
+    exact closure_minimal (Set.preimage_mono Set.inter_subset_left)
       (P.idealSheaf.support.isClosed.preimage f.continuous) hy
   have hmap := map_stalkIdeal_le f hPE q
   have hbij : Function.Bijective (f.stalkMap q).hom :=

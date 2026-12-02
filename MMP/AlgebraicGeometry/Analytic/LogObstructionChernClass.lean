@@ -58,7 +58,6 @@ open AlgebraicGeometry CategoryTheory CategoryTheory.Limits CategoryTheory.Abeli
 
 attribute [local instance] hasExt_of_enoughInjectives
   Stacks.Cohomology.Generators.picardGroupAddCommGroup
-attribute [local implicit_reducible] TopCat.Sheaf
 
 universe u
 
@@ -317,8 +316,8 @@ lemma exists_frameCoord_log (e : Trivialization ℂ (π ℂ E)) [MemTrivializati
   have hcont : ContinuousOn (frameCoord e U f) S := by
     rw [continuousOn_iff_continuous_restrict]
     have h1 : Continuous fun y : S => (⟨y.1, f ⟨y.1, y.2.1⟩⟩ : TotalSpace ℂ E) :=
-      hf.comp (continuous_inclusion (fun _ hy => hy.1) : Continuous (Set.inclusion
-        (fun _ hy => hy.1 : S ⊆ (U : Set B))))
+      hf.comp (continuous_inclusion (fun _ hy => hy.1 : S ⊆ (U : Set B)) : Continuous
+        (Set.inclusion (fun _ hy => hy.1 : S ⊆ (U : Set B))))
     have h2 : Continuous fun y : S => e ⟨y.1, f ⟨y.1, y.2.1⟩⟩ :=
       e.continuousOn.comp_continuous h1 (fun y => e.mem_source.2 y.2.2)
     refine (continuous_snd.comp h2).congr fun y => ?_
@@ -348,7 +347,7 @@ lemma exists_frameCoord_log (e : Trivialization ℂ (π ℂ E)) [MemTrivializati
       rwa [add_sub_cancel] at this
     refine ⟨fun y => log c₀ + log (frameCoord e U f y / c₀), ?_, fun y hy => ?_⟩
     · refine continuousOn_const.add (ContinuousOn.clog ?_ hmem)
-      exact (hcont.mono fun y hy => hy.1).div continuousOn_const fun _ _ => hx0
+      exact (hcont.mono fun y (hy : y ∈ S ∩ W) => hy.1).div continuousOn_const fun _ _ => hx0
     · change exp (log c₀ + log (frameCoord e U f y / c₀)) = _
       rw [exp_add, exp_log hx0, exp_log (slitPlane_ne_zero (hmem y hy)), mul_div_cancel₀ _ hx0]
 

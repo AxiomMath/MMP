@@ -223,7 +223,7 @@ lemma hypotheses_rowAug (a : ℤ) [K.IsStrictlyGE a] : Hypotheses K (godDC T K) 
         kernel.lift (((godDC T K).X p).d 0 1) ((colAug T K p).f 0) hβ := by
       apply (cancel_mono (kernel.ι (((godDC T K).X p).d 0 1))).mp
       simp only [Category.assoc, kernel.lift_ι]
-      exact (rowAug_f T K p).trans (kernel.lift_ι _ _ _).symm
+      exact rowAug_f T K p
     have hcomp : IsIso (u.hom ≫ kernel.lift
         (((godDC T K).X p).d 0 1) ((rowAug T K).f p) hβ') := by
       rw [heq]
@@ -316,7 +316,7 @@ noncomputable abbrev godDCFunctor : CochainComplex (TopCat.Sheaf AddCommGrpCat.{
 /-- The row augmentation `K ⟶ rowZero (godDC K)` is natural in the complex `K`. -/
 lemma rowAug_naturality {K K' : CochainComplex (TopCat.Sheaf AddCommGrpCat.{u} T) ℤ} (φ : K ⟶ K') :
     rowAug T K ≫ rowZeroMap ((godDCFunctor T).map φ) = φ ≫ rowAug T K' := by
-  ext p
+  ext1 p
   have h := congrArg (fun ψ => ψ.f 0) (colAugS_naturality T (φ.f p))
   simp only [comp_f, single_map_f_self] at h
   change (singleObjXSelf (ComplexShape.up ℤ) 0 (K.X p)).inv ≫ (colAugS T (K.X p)).f 0 ≫
@@ -1456,7 +1456,6 @@ open Limits
 
 open scoped Stacks.SmallDerivedModel
 
-attribute [local implicit_reducible] TopCat.Sheaf
 
 variable {p : ℕ} [Fact p.Prime] {F : Type u} [Field F] [Finite F] [CharP F p]
   {V : Scheme.{u}} (f : V ⟶ Spec (.of F)) (hV : Stacks.Frobenius.IsInCharacteristic V p)
@@ -2174,25 +2173,28 @@ noncomputable def hyp0 (F : SheafOfModules.{u} (ringSheaf O)) :
     F.val.obj (op ⊤) ≃+ hypercohomology O (singlePlus O F 0) 0 :=
   ((hyp0NatIso O).app F).addCommGroupIsoToAddEquiv
 
+/-- The naturality square of `hyp0NatIso`, with the map of its target functor read as
+`hypercohomologyMap` of the morphism placed in degree zero. -/
+lemma hyp0NatIso_hom_naturality {F G : SheafOfModules.{u} (ringSheaf O)} (f : F ⟶ G) :
+    (SheafOfModules.toSheaf (ringSheaf O) ⋙ Stacks.Cohomology.Leray.sectionsFunctor X ⊤).map f ≫
+        (hyp0NatIso O).hom.app G =
+      (hyp0NatIso O).hom.app F ≫
+        (forget₂ (ModuleCat.{u} ((ringSheaf O).obj.obj (op ⊤))) AddCommGrpCat.{u}).map
+          (hypercohomologyMap O (singlePlusMap O f) 0) :=
+  (hyp0NatIso O).hom.naturality f
+
+/-- `hyp0 O F` is the component at `F` of `hyp0NatIso O`, read on sections. -/
+lemma hyp0_apply (F : SheafOfModules.{u} (ringSheaf O)) (s : F.val.obj (op ⊤)) :
+    hyp0 O F s = (hyp0NatIso O).hom.app F s :=
+  rfl
+
 /-- The identification `hyp0` of global sections with degree-zero hypercohomology is natural. -/
 lemma hyp0_naturality {F G : SheafOfModules.{u} (ringSheaf O)} (f : F ⟶ G)
     (s : F.val.obj (op ⊤)) :
     hyp0 O G (f.val.app (op ⊤) s) =
       hypercohomologyMap O (singlePlusMap O f) 0 (hyp0 O F s) := by
-  have h1 : (forget₂ (ModuleCat.{u} ((ringSheaf O).obj.obj (op ⊤))) AddCommGrpCat.{u}).map
-      (hypercohomologyMap O (singlePlusMap O f) 0) =
-      (Stacks.DerivedIndexing.singlePlusFunctor (SheafOfModules.{u} (ringSheaf O)) 0 ⋙
-        DerivedCategory.Plus.Q ⋙
-        (SheafOfModules.evaluation (ringSheaf O) (op ⊤)).rightDerivedFunctorPlus ⋙
-        DerivedCategory.Plus.homologyFunctor _ ((0 : ℕ) : ℤ) ⋙
-        forget₂ (ModuleCat.{u} ((ringSheaf O).obj.obj (op ⊤))) AddCommGrpCat.{u}).map f := rfl
-  have h2 := (hyp0NatIso O).hom.naturality f
-  rw [← h1] at h2
-  have h3 := ConcreteCategory.congr_hom h2 s
-  have h4 : ∀ x, ((SheafOfModules.toSheaf (ringSheaf O) ⋙
-      Stacks.Cohomology.Leray.sectionsFunctor X ⊤).map f) x = f.val.app (op ⊤) x := fun x => rfl
-  erw [CategoryTheory.comp_apply, CategoryTheory.comp_apply, h4] at h3
-  exact h3
+  rw [hyp0_apply, hyp0_apply]
+  exact (elementwise_of% hyp0NatIso_hom_naturality O f) s
 
 end Hyp0
 
@@ -2464,7 +2466,6 @@ section Comparison
 attribute [local instance] HasDerivedCategory.standard
 attribute [local instance 2000] HomotopyCategory.Plus.instHasPointwiseRightDerivedFunctorQuasiIso
 attribute [local instance high] Stacks.Cech.Refinement.sectionCommRing
-attribute [local implicit_reducible] TopCat.Sheaf
 
 variable {k : Type u} [Field k] {X : Scheme.{u}} (f : X ⟶ Spec (.of k))
 
@@ -2572,7 +2573,6 @@ section Closed
 attribute [local instance] HasDerivedCategory.standard
 attribute [local instance 2000] HomotopyCategory.Plus.instHasPointwiseRightDerivedFunctorQuasiIso
 attribute [local instance high] Stacks.Cech.Refinement.sectionCommRing
-attribute [local implicit_reducible] TopCat.Sheaf
 
 /-- `hyp0` as a linear equivalence over a field of scalars. -/
 noncomputable def hyp0ₗ {X : TopCat.{u}} (O : Sheaf (Opens.grothendieckTopology X) CommRingCat.{u})
@@ -3026,7 +3026,7 @@ public theorem exists_primitive_ball [FiniteDimensional ℂ E] {k : ℕ}
       extDeriv (fun z ↦ ω (z + c)) y = extDeriv ω (y + c) := by
     intro m ω y hω
     have h := extDeriv_pullback (x := y) (f := fun z : E ↦ z + c) hω (htr y)
-      (by simp [minSmoothness])
+      (by simp)
     simp only [hfd, compCLM_id] at h
     exact h
   have hd' : ∀ y ∈ ball (0 : E) r, extDeriv β' y = 0 := by
@@ -3042,7 +3042,7 @@ public theorem exists_primitive_ball [FiniteDimensional ℂ E] {k : ℕ}
   · have hy' : y - c ∈ ball (0 : E) r := by rw [hmap]; simpa using hy
     have hda : DifferentiableAt ℂ η (y - c) := hη.differentiableAt (isOpen_ball.mem_nhds hy')
     have h2 := extDeriv_pullback (x := y) (f := fun z : E ↦ z - c) (ω := η) (r := 2) hda
-      ((contDiff_id.sub contDiff_const).contDiffAt) (by simp [minSmoothness])
+      ((contDiff_id.sub contDiff_const).contDiffAt) (by simp)
     have hfd' : ∀ z, fderiv ℂ (fun z : E ↦ z - c) z = ContinuousLinearMap.id ℂ E := fun z ↦ by
       rw [fderiv_sub_const, fderiv_id']
     simp only [hfd', compCLM_id] at h2
@@ -3214,7 +3214,7 @@ open scoped Manifold ContDiff
 variable {X : Scheme.{0}} (sX : X ⟶ Spec (.of ℂ))
 
 /-- The patch `φ⁻¹(O)` of a chart. -/
-@[expose] public def patch {n : ℕ}
+@[expose] public noncomputable def patch {n : ℕ}
     (φ : OpenPartialHomeomorph (ComplexPoints sX) (EuclideanSpace ℂ (Fin n)))
     (O : Opens (EuclideanSpace ℂ (Fin n))) : Opens (space sX) :=
   ⟨φ.source ∩ φ ⁻¹' O, φ.isOpen_inter_preimage O.2⟩
@@ -3511,7 +3511,6 @@ end Gen2
 
 section Generation
 
-attribute [local implicit_reducible] TopCat.Sheaf
 
 variable {n : ℕ} [cs : ChartedSpace (EuclideanSpace ℂ (Fin n)) (ComplexPoints sX)]
   [hmfd : IsManifold 𝓘(ℂ, EuclideanSpace ℂ (Fin n)) ∞ (ComplexPoints sX)]
@@ -3590,7 +3589,6 @@ end Generation
 
 section Transform
 
-attribute [local implicit_reducible] TopCat.Sheaf
 
 variable {n : ℕ} [cs : ChartedSpace (EuclideanSpace ℂ (Fin n)) (ComplexPoints sX)]
   [hmfd : IsManifold 𝓘(ℂ, EuclideanSpace ℂ (Fin n)) ∞ (ComplexPoints sX)]
@@ -3664,7 +3662,6 @@ open scoped Manifold ContDiff
 
 variable {X : Scheme.{0}} (sX : X ⟶ Spec (.of ℂ))
 
-attribute [local implicit_reducible] TopCat.Sheaf
 
 variable {n : ℕ} [cs : ChartedSpace (EuclideanSpace ℂ (Fin n)) (ComplexPoints sX)]
   [hmfd : IsManifold 𝓘(ℂ, EuclideanSpace ℂ (Fin n)) ∞ (ComplexPoints sX)]
@@ -3805,7 +3802,8 @@ noncomputable def δPHom {y : ComplexPoints sX} (C : ChartData sX n Θ y) (p : �
 public abbrev PatchIdx (n : ℕ) := Σ _ : ComplexPoints sX, Opens (EuclideanSpace ℂ (Fin n))
 
 /-- The basis of chart patches. -/
-@[expose] public def patchB (C : ∀ y, ChartData sX n Θ y) (i : PatchIdx sX n) : Opens (space sX) :=
+@[expose] public noncomputable def patchB (C : ∀ y, ChartData sX n Θ y) (i : PatchIdx sX n) :
+    Opens (space sX) :=
   patch sX (C i.1).φ i.2
 
 /-- The chart patches form a basis of the topology of `X^an`. -/
@@ -3931,7 +3929,6 @@ open scoped Manifold ContDiff
 
 variable {X : Scheme.{0}} (sX : X ⟶ Spec (.of ℂ))
 
-attribute [local implicit_reducible] TopCat.Sheaf
 
 variable {n : ℕ} [cs : ChartedSpace (EuclideanSpace ℂ (Fin n)) (ComplexPoints sX)]
   [hmfd : IsManifold 𝓘(ℂ, EuclideanSpace ℂ (Fin n)) ∞ (ComplexPoints sX)]
@@ -4358,7 +4355,6 @@ section GodComp
 
 open TopCat TopCat.Presheaf
 
-attribute [local implicit_reducible] TopCat.Sheaf
 
 variable {T T' T'' : TopCat.{u}} (f : T' ⟶ T) (f' : T'' ⟶ T')
 
@@ -4684,7 +4680,6 @@ lemma rowAug_colχ (L : CochainComplex (TopCat.Sheaf AddCommGrpCat.{u} T') ℤ) 
   rw [rowAug_f_eq, rowAug_f_eq, colχ_f_zero]
   erw [Category.assoc, Iso.inv_hom_id_assoc, ← Category.assoc,
     (godementPullbackLift f).app_comp_lift (𝟙 _), Category.id_comp, Functor.map_comp]
-  rfl
 
 /-- On the summand of bidegree `(p, q)`, the comparison of total complexes
 `Tot G(f_* L) ⟶ f_* Tot G(L)` is the comparison `G(f_* L^p) ⟶ f_* G(L^p)` in degree `q`. -/
@@ -4742,7 +4737,7 @@ section SecChi
 attribute [local instance] globalSections_additive
 
 attribute [local implicit_reducible] MMP.Analytic.godementResolution
-  MMP.Analytic.CokernelCoresolution.complexFunctor TopCat.Sheaf
+  MMP.Analytic.CokernelCoresolution.complexFunctor
 
 variable {T T' : TopCat.{u}} (f : T' ⟶ T)
 
@@ -5378,7 +5373,6 @@ private lemma relIso_naturality {Z W : TopCat.{0}} (f : Z ⟶ W) (n : ℕ) :
   erw [HomologicalComplex.extendHomologyIso_hom_naturality_assoc]
   rw [Category.assoc, ← HomologicalComplex.homologyMap_comp, ← HomologicalComplex.homologyMap_comp,
     relativeSingularCochainComplex.map_ι]
-  rfl
 
 variable (R A) in
 /-- The cohomology of `R`-linear singular cochains, as an abelian group, is that of additive
@@ -5648,7 +5642,6 @@ end AlgZ
 
 section AnZ
 
-attribute [local implicit_reducible] TopCat.Sheaf
 
 variable {X : Scheme.{0}} (sX : X ⟶ Spec (.of ℂ)) (d : ℕ)
 variable {n : ℕ} [cs : ChartedSpace (EuclideanSpace ℂ (Fin n)) (ComplexPoints sX)]
@@ -5847,7 +5840,6 @@ end AnZ
 
 section Linear
 
-attribute [local implicit_reducible] TopCat.Sheaf
 attribute [local instance high] Stacks.Cech.Refinement.sectionCommRing
 
 variable {X : Scheme.{0}} (sX : X ⟶ Spec (.of ℂ))
@@ -5879,7 +5871,6 @@ end Linear
 
 section GAGAApp
 
-attribute [local implicit_reducible] TopCat.Sheaf
 attribute [local instance high] Stacks.Cech.Refinement.sectionCommRing
 
 variable {X : Scheme.{0}} (sX : X ⟶ Spec (.of ℂ)) (d : ℕ)
@@ -5960,8 +5951,7 @@ section AbLinear
 attribute [local instance] HasDerivedCategory.standard
 attribute [local instance 2000] HomotopyCategory.Plus.instHasPointwiseRightDerivedFunctorQuasiIso
 attribute [local instance high] Stacks.Cech.Refinement.sectionCommRing
-attribute [local implicit_reducible] TopCat.Sheaf CategoryTheory.sheafCompose
-  Stacks.SheafOfModules.Tensor.ringSheaf
+attribute [local implicit_reducible] Stacks.SheafOfModules.Tensor.ringSheaf
 
 open Stacks.SheafOfModules.Tensor (ringSheaf)
 
@@ -6053,7 +6043,6 @@ end AbLinear
 
 section MC
 
-attribute [local implicit_reducible] TopCat.Sheaf
 attribute [local instance high] Stacks.Cech.Refinement.sectionCommRing
 
 variable {X : Scheme.{0}} (sX : X ⟶ Spec (.of ℂ)) (d : ℕ) [SmoothOfRelativeDimension d sX]
@@ -6100,7 +6089,6 @@ end MC
 
 section AnLinear
 
-attribute [local implicit_reducible] TopCat.Sheaf
 
 variable {X : Scheme.{0}} (sX : X ⟶ Spec (.of ℂ))
 variable {n : ℕ} [cs : ChartedSpace (EuclideanSpace ℂ (Fin n)) (ComplexPoints sX)]
@@ -6269,7 +6257,6 @@ end AnLinear
 
 section ChainLinear
 
-attribute [local implicit_reducible] TopCat.Sheaf
 attribute [local instance high] Stacks.Cech.Refinement.sectionCommRing
 
 variable {X : Scheme.{0}} (sX : X ⟶ Spec (.of ℂ)) (d : ℕ)
@@ -6360,7 +6347,6 @@ attribute [local implicit_reducible] AlgebraicGeometry.Scheme.Hom.relativeDiffer
 attribute [local instance] HasDerivedCategory.standard
 attribute [local instance 2000] HomotopyCategory.Plus.instHasPointwiseRightDerivedFunctorQuasiIso
 attribute [local instance] globalSections_additive
-attribute [local implicit_reducible] TopCat.Sheaf
 attribute [local instance high] Stacks.Cech.Refinement.sectionCommRing
 
 variable {X : Scheme.{0}} (sX : X ⟶ Spec (.of ℂ)) (d : ℕ)
@@ -6525,6 +6511,27 @@ section Naturality
 open CategoryTheory.Limits TopologicalSpace
 open GodPull
 
+/-- Direct image of abelian sheaves along `analyticMap g hg` is additive. Instance search does not
+find `Stacks.Cohomology.BaseChange.abelianPushforward_additive` here: `analyticSpace sX` unfolds
+to `TopCat.of _`, and since `TopCat.Sheaf` is reducible upstream, the keys of the instance stated
+for an arbitrary space no longer match its carrier. -/
+private theorem additive_pushforward_analyticMap {X Y : Scheme.{0}} {sX : X ⟶ Spec (.of ℂ)}
+    {sY : Y ⟶ Spec (.of ℂ)} (g : X ⟶ Y) (hg : g ≫ sY = sX) :
+    (TopCat.Sheaf.pushforward AddCommGrpCat.{0}
+      (MMP.Analytic.ComplexPoints.analyticMap g hg)).Additive :=
+  Stacks.Cohomology.BaseChange.abelianPushforward_additive _
+
+/-- Direct image of abelian sheaves along `toSchemeHom sX` is additive, for the same reason. -/
+private theorem additive_pushforward_toSchemeHom {X : Scheme.{0}} (sX : X ⟶ Spec (.of ℂ)) :
+    (TopCat.Sheaf.pushforward AddCommGrpCat.{0}
+      (MMP.Analytic.Analytification.toSchemeHom sX)).Additive :=
+  Stacks.Cohomology.BaseChange.abelianPushforward_additive _
+
+attribute [local instance] additive_pushforward_analyticMap additive_pushforward_toSchemeHom
+  MMP.Analytic.additive_pullback_analyticMap MMP.Analytic.preservesFiniteLimits_pullback_analyticMap
+  MMP.Analytic.preservesFiniteColimits_pullback_analyticMap
+
+
 section ManifoldPart
 
 open AlgebraicGeometry MMP.Analytic.Analytification MMP.Analytic.ComplexPoints
@@ -6536,7 +6543,6 @@ section Val
 
 variable {X : Scheme.{0}} (sX : X ⟶ Spec (.of ℂ))
 
-attribute [local implicit_reducible] TopCat.Sheaf
 
 variable {n : ℕ} [cs : ChartedSpace (EuclideanSpace ℂ (Fin n)) (ComplexPoints sX)]
   [hmfd : IsManifold 𝓘(ℂ, EuclideanSpace ℂ (Fin n)) ∞ (ComplexPoints sX)]
@@ -6547,7 +6553,8 @@ variable {n : ℕ} [cs : ChartedSpace (EuclideanSpace ℂ (Fin n)) (ComplexPoint
   (C : ∀ y, ChartData sX n Θ y)
 
 /-- The chart open of `U` at `x`. -/
-def OU (U : Opens (space sX)) (x : ComplexPoints sX) : Opens (EuclideanSpace ℂ (Fin n)) :=
+noncomputable def OU (U : Opens (space sX)) (x : ComplexPoints sX) :
+    Opens (EuclideanSpace ℂ (Fin n)) :=
   ⟨(C x).φ.target ∩ (C x).φ.symm ⁻¹' U, (C x).φ.isOpen_inter_preimage_symm U.2⟩
 
 /-- The chart patch of `U` at `x` is contained in `U`. -/
@@ -6805,7 +6812,6 @@ section Kappa
 
 variable {X Y : Scheme.{0}} (sX : X ⟶ Spec (.of ℂ)) (sY : Y ⟶ Spec (.of ℂ))
 
-attribute [local implicit_reducible] TopCat.Sheaf
 
 variable {nX : ℕ} [csX : ChartedSpace (EuclideanSpace ℂ (Fin nX)) (ComplexPoints sX)]
   [hmX : IsManifold 𝓘(ℂ, EuclideanSpace ℂ (Fin nX)) ∞ (ComplexPoints sX)]
@@ -7193,7 +7199,6 @@ open DRCmp
 
 variable {X Y : Scheme.{0}} (sX : X ⟶ Spec (.of ℂ)) (sY : Y ⟶ Spec (.of ℂ)) (dX dY : ℕ)
 
-attribute [local implicit_reducible] TopCat.Sheaf
 
 variable {nX : ℕ} [csX : ChartedSpace (EuclideanSpace ℂ (Fin nX)) (ComplexPoints sX)]
   [hmX : IsManifold 𝓘(ℂ, EuclideanSpace ℂ (Fin nX)) ∞ (ComplexPoints sX)]
@@ -7302,7 +7307,6 @@ open DRCmp
 
 variable {X Y : Scheme.{0}} (sX : X ⟶ Spec (.of ℂ)) (sY : Y ⟶ Spec (.of ℂ))
 
-attribute [local implicit_reducible] TopCat.Sheaf
 
 variable {nX : ℕ} [csX : ChartedSpace (EuclideanSpace ℂ (Fin nX)) (ComplexPoints sX)]
   [hmX : IsManifold 𝓘(ℂ, EuclideanSpace ℂ (Fin nX)) ∞ (ComplexPoints sX)]
@@ -8162,7 +8166,6 @@ open AlgebraicGeometry MMP.Analytic.Analytification MMP.Analytic.ComplexPoints D
 open AnPull
 open scoped Manifold ContDiff
 
-attribute [local implicit_reducible] TopCat.Sheaf
 
 variable {X Y : Scheme.{0}} (sX : X ⟶ Spec (.of ℂ)) (sY : Y ⟶ Spec (.of ℂ))
 variable {nX : ℕ} [csX : ChartedSpace (EuclideanSpace ℂ (Fin nX)) (ComplexPoints sX)]

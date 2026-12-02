@@ -434,8 +434,9 @@ private theorem compHom_eq_of_isInverse {X U Z : Scheme.{u}} [IsReduced X] [IsRe
     rw [Scheme.RationalMap.compHom_toRationalMap]
     change e.toRationalMap.compHom h = _
     rw [he, hφ]
-  have h2 := (Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)).mp
-    (Scheme.PartialMap.toRationalMap_eq_iff.mp h1)
+  have h2 := (Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated
+      (X ↘ ⊤_ Scheme) (Z ↘ ⊤_ Scheme)
+    (Limits.terminal.hom_ext _ _)).mp (Scheme.PartialMap.toRationalMap_eq_iff.mp h1)
   have hover : e.IsOver f h := (Category.assoc _ _ _).symm.trans h2
   exact MMP.Fourfold.Oai4C1.CommonModel.compHom_toRationalMap_of_isOver e.symm hover.symm
 
@@ -473,8 +474,8 @@ private theorem valuation_comap_eq_of_isRealizedOver {k : Type u} [Field k] {X M
   have hgf : g.hom ≫ f = g.domain.ι ≫ h := by
     have h1 : (g.compHom f).toRationalMap = h.toPartialMap.toRationalMap := by
       rw [Scheme.RationalMap.compHom_toRationalMap, hg, hψ]
-    exact (Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)).mp
-      (Scheme.PartialMap.toRationalMap_eq_iff.mp h1)
+    exact (Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (M ↘ ⊤_ Scheme) (Z ↘ ⊤_ Scheme)
+      (Limits.terminal.hom_ext _ _)).mp (Scheme.PartialMap.toRationalMap_eq_iff.mp h1)
   have hne : ((E.f ⁻¹ᵁ g.domain : E.Y.Opens) : Set E.Y).Nonempty := by
     refine ⟨genericPoint E.Y, ?_⟩
     change E.f (genericPoint E.Y) ∈ g.domain
@@ -505,8 +506,8 @@ variable {X Y : Scheme.{u}}
 private theorem source_ι_comp_eq_of_toRationalMap_eq {X Y : Scheme.{u}} [IsReduced Y]
     [IsSeparated (X ↘ ⊤_ Scheme)] (f : Y ⟶ X) (e : Y.PartialIso X)
     (he : e.toRationalMap = f.toRationalMap) : e.source.ι ≫ f = e.iso.hom ≫ e.target.ι :=
-  ((Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)).mp
-    (Scheme.PartialMap.toRationalMap_eq_iff.mp he)).symm
+  ((Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (Y ↘ ⊤_ Scheme) (X ↘ ⊤_ Scheme)
+    (Limits.terminal.hom_ext _ _)).mp (Scheme.PartialMap.toRationalMap_eq_iff.mp he)).symm
 
 /-- If `e` is a partial isomorphism representing a morphism `f : Y ⟶ X` and `g'` a partial map
 representing `e⁻¹`, then `f ∘ g'` is the identity where `g'` is defined. -/
@@ -518,7 +519,8 @@ private theorem apply_hom_eq_of_isInverse {X Y : Scheme.{u}} [IsReduced Y] [IsRe
   have h1 : (g'.compHom f).toRationalMap = (Scheme.PartialMap.id X).toRationalMap := by
     rw [Scheme.RationalMap.compHom_toRationalMap, hg', ← Scheme.RationalMap.compHom_toRationalMap,
       Scheme.PartialMap.toRationalMap_eq_iff,
-      Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)]
+      Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (X ↘ ⊤_ Scheme) (X ↘ ⊤_ Scheme)
+        (Limits.terminal.hom_ext _ _)]
     change e.iso.inv ≫ e.source.ι ≫ f = e.target.ι ≫ 𝟙 X
     rw [source_ι_comp_eq_of_toRationalMap_eq f e he, Iso.inv_hom_id_assoc, Category.comp_id]
   have h2 := MMP.Positivity.PartialMap.hom_apply_eq_of_toRationalMap_eq

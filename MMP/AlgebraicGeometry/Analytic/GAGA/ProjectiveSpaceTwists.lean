@@ -44,8 +44,6 @@ namespace MMP.Analytic
 open MMP.Analytic.ProjectiveTwists
 
 attribute [local instance] MvPolynomial.gradedAlgebra
-attribute [local instance_reducible] ProjectiveSpectrum.top
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
 section Acyclicity
 

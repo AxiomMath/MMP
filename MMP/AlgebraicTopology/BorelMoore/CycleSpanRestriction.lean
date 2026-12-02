@@ -2005,7 +2005,7 @@ public theorem exists_divisorClass_inverseTransformDivisor_add_eq_zero {M N : Sc
   refine ⟨-Finsupp.linearCombination ℚ d l, ?_, ?_⟩
   · intro E hE
     rw [Finsupp.support_neg, Finsupp.linearCombination_apply, Finsupp.sum] at hE
-    obtain ⟨x, hxl, hEx⟩ := Finset.mem_biUnion.mp (Finsupp.support_finset_sum hE)
+    obtain ⟨x, hxl, hEx⟩ := Finset.mem_biUnion.mp (Finsupp.support_finsetSum hE)
     have hEx' := Finsupp.support_smul hEx
     have hxU : x ∉ h ⁻¹ᵁ biregularLocus h := (Finsupp.mem_supported ℚ l).1 hlS hxl
     by_cases hx : Order.coheight x = 1

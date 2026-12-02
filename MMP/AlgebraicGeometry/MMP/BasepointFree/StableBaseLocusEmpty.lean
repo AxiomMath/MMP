@@ -18,7 +18,7 @@ namespace MMP.FourfoldProofs.Km3aBpfStableBaseLocusEmptyProof
 private theorem coeff_sum_single {Y : Scheme.{0}} {s : ℕ} {F : Fin s → MMP.Mori.PrimeDivisor Y}
     (hF : Function.Injective F) (r : Fin s → ℤ) (i : Fin s) :
     DivisorWithCoeffs.coeff (∑ j, Finsupp.single (F j) (r j) : Divisor Y) (F i) = r i := by
-  rw [DivisorWithCoeffs.coeff_apply, Finsupp.finset_sum_apply,
+  rw [DivisorWithCoeffs.coeff_apply, Finsupp.finsetSum_apply,
     Finset.sum_eq_single i (fun j _ hj => Finsupp.single_eq_of_ne' (hF.ne hj)) (by simp)]
   simp
 

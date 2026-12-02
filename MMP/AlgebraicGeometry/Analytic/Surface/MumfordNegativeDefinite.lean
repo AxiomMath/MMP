@@ -396,7 +396,7 @@ private theorem eq_sum_smul_single {X : Scheme.{v}} {ι : Type*} [Fintype ι] (D
     by_cases h : F a = Q <;>
       simp [Divisor.toQDivisor, DivisorWithCoeffs.mapCoeffsAddMonoidHom, h]
   refine Finsupp.ext fun Q => ?_
-  rw [Finsupp.finset_sum_apply]
+  rw [Finsupp.finsetSum_apply]
   simp only [Finsupp.smul_apply, h1, smul_eq_mul, mul_ite, mul_one, mul_zero]
   by_cases hQ : ∃ a, F a = Q
   · obtain ⟨a, rfl⟩ := hQ

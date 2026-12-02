@@ -860,7 +860,7 @@ include hg in
 /-- The generator `t = g e₁` of `𝒜(U)` over `𝒪_X(U)`. -/
 private noncomputable def localRoot : (localSubalgebra m M hφ).carrier U :=
   ⟨reduce m φ U (monomial 1 (phiOn g U)), monomial 1 (phiOn g U), fun k => by
-    rw [coeff_monomial]
+    rw [coeff_monomial_apply]
     split_ifs with h
     · subst h
       rw [one_smul]
@@ -904,7 +904,7 @@ private theorem coe_sum_algebraMap_mul_localRoot_pow (c : ℕ → Γ(X, U)) :
       reduce m φ U (∑ i : Fin m,
         monomial (i : ℕ)
           (((toRationalFunctionsPresheaf X).app (op U)).hom (c i) * phiOn g U ^ (i : ℕ))) := by
-  rw [AddSubmonoidClass.coe_finset_sum, map_sum, Fin.sum_univ_eq_sum_range
+  rw [AddSubmonoidClass.coe_finsetSum, map_sum, Fin.sum_univ_eq_sum_range
     (fun n => reduce m φ U (monomial n (((toRationalFunctionsPresheaf X).app (op U)).hom (c n) *
       phiOn g U ^ n)))]
   exact Finset.sum_congr rfl fun n _ => coe_algebraMap_mul_localRoot_pow m hφ hg (c n) n
@@ -954,7 +954,7 @@ theorem exists_eq_mk_sum_range_monomial {R : Type*} [CommRing R] (m : ℕ) [NeZe
   · rw [Subsingleton.elim (p %ₘ _) 0, natDegree_zero]
     exact Nat.pos_of_ne_zero (NeZero.ne m)
   · refine (natDegree_modByMonic_lt p (monic_X_pow_sub_C v (NeZero.ne m))
-      fun h => NeZero.ne m ?_).trans_eq natDegree_X_pow_sub_C
+      fun h => NeZero.ne m ?_).trans_eq (natDegree_X_pow_sub_C v)
     have := congrArg natDegree h
     rwa [natDegree_X_pow_sub_C, natDegree_one] at this
 

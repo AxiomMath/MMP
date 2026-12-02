@@ -114,7 +114,7 @@ private lemma hasSNCWith_of_isSNC {k : Type u} [Field k] {Y : Scheme.{u}} [IsLoc
   set T : MMP.Mori.Divisor Y := ∑ E ∈ D, Finsupp.single E (1 : ℤ) with hT
   have hTapp : ∀ E, T E = if E ∈ D then 1 else 0 := by
     intro E
-    simp [hT, Finsupp.finset_sum_apply, Finsupp.single_apply]
+    simp [hT, Finsupp.finsetSum_apply, Finsupp.single_apply]
   have hDapp : ∀ E, (Finsupp.single F (1 : ℤ) + T) E =
       (if E = F then 1 else 0) + (if E ∈ D then 1 else 0) := by
     intro E
@@ -342,7 +342,7 @@ private lemma isSNC_single_add_sum_support_restrictOpen {k : Type} [Field k] {X 
   have hG𝓔 : G ∈ (MMP.Mori.DivisorWithCoeffs.restrictOpen U B).support := by
     by_contra hc
     apply hG
-    simp [Finsupp.finset_sum_apply, Finsupp.single_apply, Ne.symm hGS, hc]
+    simp [Finsupp.single_apply, Ne.symm hGS, hc]
   have hBG : 0 < B (OpenWeilRestriction.primeDivisorMap U.ι G) :=
     lt_of_le_of_ne (hB _) (Ne.symm (by have := Finsupp.mem_support_iff.mp hG𝓔; exact this))
   have h0 : (0 : ℚ) ≤ Finsupp.single S (1 : ℚ) (OpenWeilRestriction.primeDivisorMap U.ι G) := by

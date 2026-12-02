@@ -102,9 +102,9 @@ private theorem coeff_toPoly (U : Z.Opens) (n : ℕ) (x : A.situation.sectionRin
         (A.sectionEquiv n (Int.natCast_nonneg n) U).toAddMonoidHom).comp
         (DirectSum.component ℤ ℕ (A.situation.sectionPieces U) n).toAddMonoidHom := by
     refine DirectSum.addHom_ext fun i a => ?_
-    simp only [AddMonoidHom.comp_apply, RingHom.toAddMonoidHom_eq_coe, AddMonoidHom.coe_coe,
+    simp only [AddMonoidHom.comp_apply, RingHom.toAddMonoidHom_eq_coe, AddMonoidHom.coe_ofClass,
       LinearMap.toAddMonoidHom_coe, Polynomial.lcoeff_apply, toPoly,
-      DirectSum.toSemiring_of, pieceHom_apply, Polynomial.coeff_monomial]
+      DirectSum.toSemiring_of, pieceHom_apply, Polynomial.coeff_monomial_apply]
     by_cases h : i = n
     · subst h
       simp only [ite_true]
@@ -255,7 +255,7 @@ private theorem generatingLocus_nonempty [IsIntegral M] [CompactSpace M] {i : �
   refine ⟨inf_le_left, fun Y => ((u⁻¹ : (RationalFunctions M)ˣ) : RationalFunctions M) Y.1, ?_, ?_⟩
   · intro E hE
     right
-    have hE0 : E0.coeff E = 0 := coeff_eq_zero_of_nonempty_inter (fun _ h => h.2) hE
+    have hE0 : E0.coeff E = 0 := coeff_eq_zero_of_nonempty_inter (s := W') (fun _ h => h.2) hE
     have hcoeff : E.ord u + i * D.coeff E = 0 := by
       simpa [E0, DivisorWithCoeffs.coeff_add, DivisorWithCoeffs.coeff_smul] using hE0
     change WithZero.exp _ ≤ E.valuation (((u⁻¹ : (RationalFunctions M)ˣ) :
@@ -479,9 +479,9 @@ private theorem linearIndependent_adjoin_of_algebraicIndependent {F L : Type*} [
   have hQ0 : Q = 0 := hb.eq_zero_of_aeval_eq_zero Q hQ
   have hcoeff : ∀ α i, (P i).coeff α = 0 := by
     intro α
-    have h := congrArg (fun p => p.coeff α) hQ0
+    have h := congrArg (fun q => q.coeff α) hQ0
     simp only [Q, MvPolynomial.coeff_sum, MvPolynomial.coeff_C_mul, MvPolynomial.coeff_map,
-      MvPolynomial.coeff_zero, Finsupp.coe_zero, Pi.zero_apply] at h
+      AddMonoidAlgebra.coeff_zero, Finsupp.zero_apply] at h
     refine (Fintype.linearIndependent_iff.mp hv) (fun i => (P i).coeff α) ?_
     rw [← h]
     refine Finset.sum_congr rfl fun i _ => ?_
@@ -489,7 +489,8 @@ private theorem linearIndependent_adjoin_of_algebraicIndependent {F L : Type*} [
   intro i
   apply Subtype.ext
   rw [← hP i]
-  have : P i = 0 := MvPolynomial.ext _ _ fun α => by rw [hcoeff α i, MvPolynomial.coeff_zero, Finsupp.coe_zero, Pi.zero_apply]
+  have : P i = 0 := MvPolynomial.ext _ _ fun α => by
+    rw [hcoeff α i, AddMonoidAlgebra.coeff_zero, Finsupp.zero_apply]
   rw [this, map_zero]
   rfl
 
@@ -513,60 +514,75 @@ private theorem finiteDimensional_algebraicClosure {F L : Type*} [Field F] [Fiel
     (LinearIndependent.iff_fractionRing (Algebra.adjoin F (Set.range ((↑) : s → L))) L0).mp h1
   simpa using h2.fintype_card_le_finrank
 
-private theorem finiteType_of_isIntegral_adjoin {R S L : Type*} [CommRing R] [CommRing S]
-    [Algebra R S] [Field L] [Algebra R L] (hR : IsNagataRing R) [Algebra.EssFiniteType R L]
-    (Ψ : S →ₐ[R] L) (hΨ : Function.Injective Ψ) (g : Finset S)
-    (hint : ∀ s : S, _root_.IsIntegral (Algebra.adjoin R (g : Set S)) s) :
+/-- An `R`-algebra `S` embedded in a field essentially of finite type over `R`, and integral over
+a Nagata `R`-algebra `A` of finite type contained in it, is of finite type over `R`.
+
+`A` is an arbitrary ring rather than the subalgebra of `S` it is applied to: for a subalgebra
+coerced to a type, instance search on its fraction field also tries the scalar actions of the
+subalgebra, which is slow. -/
+private theorem finiteType_of_isIntegral_of_finiteType {R A S L : Type*} [CommRing R] [CommRing A]
+    [CommRing S] [Algebra R A] [Algebra R S] [Algebra A S] [IsScalarTower R A S] [Field L]
+    [Algebra R L] [Algebra.FiniteType R A] [Algebra.EssFiniteType R L] (hA : IsNagataRing A)
+    (Ψ : S →ₐ[R] L) (hΨ : Function.Injective Ψ) (hAS : Function.Injective (algebraMap A S))
+    (hint : ∀ s : S, _root_.IsIntegral A s) :
     Algebra.FiniteType R S := by
   classical
-  set C := Algebra.adjoin R (g : Set S)
-  have hCft : Algebra.FiniteType R C := Algebra.FiniteType.adjoin_of_finite g.finite_toSet
-  have hCN : IsNagataRing C := IsNagataRing.of_finiteType hR
   have : IsDomain S := hΨ.isDomain Ψ.toRingHom
-  let : Algebra C L := (Ψ.toRingHom.comp (algebraMap C S)).toAlgebra
-  have hinj : Function.Injective (algebraMap C L) := hΨ.comp Subtype.val_injective
-  have : FaithfulSMul C L := (faithfulSMul_iff_algebraMap_injective C L).mpr hinj
-  let : Algebra (FractionRing C) L := FractionRing.liftAlgebra C L
-  have : IsScalarTower C (FractionRing C) L := FractionRing.isScalarTower_liftAlgebra C L
-  have : IsScalarTower R (FractionRing C) L := by
+  have : IsDomain A := hAS.isDomain (algebraMap A S)
+  let : Algebra A L := (Ψ.toRingHom.comp (algebraMap A S)).toAlgebra
+  have hinj : Function.Injective (algebraMap A L) := hΨ.comp hAS
+  have : FaithfulSMul A L := (faithfulSMul_iff_algebraMap_injective A L).mpr hinj
+  let : Algebra (FractionRing A) L := FractionRing.liftAlgebra A L
+  have : IsScalarTower A (FractionRing A) L := FractionRing.isScalarTower_liftAlgebra A L
+  have : IsScalarTower R (FractionRing A) L := by
     refine IsScalarTower.of_algebraMap_eq fun r => ?_
-    rw [IsScalarTower.algebraMap_apply R C (FractionRing C),
-      ← IsScalarTower.algebraMap_apply C (FractionRing C) L]
-    change _ = Ψ (algebraMap C S (algebraMap R C r))
-    rw [← IsScalarTower.algebraMap_apply R C S, Ψ.commutes]
-  have : Algebra.EssFiniteType (FractionRing C) L := Algebra.EssFiniteType.of_comp R _ L
-  have : FiniteDimensional (FractionRing C) (algebraicClosure (FractionRing C) L) :=
+    rw [IsScalarTower.algebraMap_apply R A (FractionRing A),
+      ← IsScalarTower.algebraMap_apply A (FractionRing A) L]
+    change _ = Ψ (algebraMap A S (algebraMap R A r))
+    rw [← IsScalarTower.algebraMap_apply R A S, Ψ.commutes]
+  have : Algebra.EssFiniteType (FractionRing A) L := Algebra.EssFiniteType.of_comp R _ L
+  have : FiniteDimensional (FractionRing A) (algebraicClosure (FractionRing A) L) :=
     finiteDimensional_algebraicClosure
-  have hfin := module_finite_integralClosure_of_isNagataRing (A := C) (FractionRing C)
-    (algebraicClosure (FractionRing C) L) hCN
-  set E := algebraicClosure (FractionRing C) L
+  have hfin := module_finite_integralClosure_of_isNagataRing (A := A) (FractionRing A)
+    (algebraicClosure (FractionRing A) L) hA
+  set E := algebraicClosure (FractionRing A) L
   have hmemE : ∀ s : S, Ψ s ∈ E := fun s => by
     rw [mem_algebraicClosure_iff]
-    have h1 : _root_.IsIntegral C (Ψ s) := by
-      let ΨC : S →ₐ[C] L := { Ψ.toRingHom with commutes' := fun _ => rfl }
-      exact (hint s).map ΨC
-    exact (h1.tower_top (A := FractionRing C)).isAlgebraic
-  have hintE : ∀ s : S, IsIntegral C (⟨Ψ s, hmemE s⟩ : E) := fun s => by
-    let ΨC : S →ₐ[C] E :=
+    have h1 : _root_.IsIntegral A (Ψ s) := by
+      let ΨA : S →ₐ[A] L := { Ψ.toRingHom with commutes' := fun _ => rfl }
+      exact (hint s).map ΨA
+    exact (h1.tower_top (A := FractionRing A)).isAlgebraic
+  have hintE : ∀ s : S, IsIntegral A (⟨Ψ s, hmemE s⟩ : E) := fun s => by
+    let ΨA : S →ₐ[A] E :=
       { toFun := fun s => ⟨Ψ s, hmemE s⟩
         map_one' := Subtype.ext (map_one Ψ)
         map_mul' := fun a b => Subtype.ext (map_mul Ψ a b)
         map_zero' := Subtype.ext (map_zero Ψ)
         map_add' := fun a b => Subtype.ext (map_add Ψ a b)
         commutes' := fun _ => rfl }
-    exact (hint s).map ΨC
-  let f : S →ₗ[C] integralClosure C E :=
+    exact (hint s).map ΨA
+  let f : S →ₗ[A] integralClosure A E :=
     { toFun := fun s => ⟨⟨Ψ s, hmemE s⟩, hintE s⟩
       map_add' := fun a b => by ext; simp
       map_smul' := fun c a => by
         ext
-        change Ψ (c • a) = (algebraMap C L c) * Ψ a
+        change Ψ (c • a) = (algebraMap A L c) * Ψ a
         rw [Algebra.smul_def, map_mul]
         rfl }
   have hf : Function.Injective f := fun a b h => hΨ (by
-    simpa [f] using congrArg (fun z : integralClosure C E => ((z : E) : L)) h)
-  have : Module.Finite C S := Module.Finite.of_injective f hf
-  exact Algebra.FiniteType.trans hCft (Module.Finite.finiteType (R := C) S)
+    simpa [f] using congrArg (fun z : integralClosure A E => ((z : E) : L)) h)
+  have : Module.Finite A S := Module.Finite.of_injective f hf
+  exact Algebra.FiniteType.trans (S := A) inferInstance (Module.Finite.finiteType (R := A) S)
+
+private theorem finiteType_of_isIntegral_adjoin {R S L : Type*} [CommRing R] [CommRing S]
+    [Algebra R S] [Field L] [Algebra R L] (hR : IsNagataRing R) [Algebra.EssFiniteType R L]
+    (Ψ : S →ₐ[R] L) (hΨ : Function.Injective Ψ) (g : Finset S)
+    (hint : ∀ s : S, _root_.IsIntegral (Algebra.adjoin R (g : Set S)) s) :
+    Algebra.FiniteType R S :=
+  have : Algebra.FiniteType R (Algebra.adjoin R (g : Set S)) :=
+    Algebra.FiniteType.adjoin_of_finite g.finite_toSet
+  finiteType_of_isIntegral_of_finiteType (IsNagataRing.of_finiteType hR) Ψ hΨ
+    Subtype.val_injective hint
 
 private theorem fromSpecResidueField_comp_eq {M Z : Scheme} (π : M ⟶ Z) {U : Z.Opens}
     (hU : IsAffineOpen U) (y : M) (hy : y ∈ π ⁻¹ᵁ U) :
@@ -713,7 +729,8 @@ private theorem mem_generatingLocus_of_restrict_eq_smul [IsIntegral M] [CompactS
   let b := (rationalFunctionsPresheaf M).map (homOfLE hWV).op β
   have hb : b ∈ (-((1 : ℤ) • D)).divisorialSubmodule W := by
     intro E hE
-    have hcoeff := (hE0 E).symm.trans (coeff_eq_zero_of_nonempty_inter (fun _ h => h.2) hE)
+    have hcoeff := (hE0 E).symm.trans
+      (coeff_eq_zero_of_nonempty_inter (s := W) (fun _ h => h.2) hE)
     have h1 := Divisor.isDivisorialSection_algebraMap (D := 0) le_rfl w E
       (hE.mono (Set.inter_subset_inter_right _ hWV))
     have h2 : E.OrdGE (D.coeff E) (((ψ⁻¹ : (RationalFunctions M)ˣ) : RationalFunctions M)

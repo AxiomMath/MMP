@@ -211,7 +211,7 @@ private theorem image_bary_stdSimplex {N : ℕ} (v : Fin N → QDivisor X) :
 private theorem coeff_bary {N : ℕ} (v : Fin N → QDivisor X) (μ : Fin N → ℝ)
     (P : MMP.Mori.PrimeDivisor X) :
     (bary v μ).coeff P = ∑ i, μ i * ((v i).coeff P : ℝ) := by
-  rw [bary_apply, DivisorWithCoeffs.coeff_apply, Finsupp.finset_sum_apply]
+  rw [bary_apply, DivisorWithCoeffs.coeff_apply, Finsupp.finsetSum_apply]
   rfl
 
 private theorem bary_nonneg {N : ℕ} (v : Fin N → QDivisor X) (hv : ∀ i P, 0 ≤ (v i).coeff P)
@@ -475,7 +475,8 @@ private theorem hom_comp_eq_of_isInverse [IsReduced W] {p : W ⟶ X} {h : X.Rati
   have h1 : (g.compHom p).toRationalMap = (Scheme.Hom.toPartialMap (𝟙 X)).toRationalMap := by
     rw [Scheme.RationalMap.compHom_toRationalMap, hg]
     exact hinv.compHom_eq_id
-  have h2 := (Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)).mp
+  have h2 := (Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (X ↘ ⊤_ Scheme)
+    (X ↘ ⊤_ Scheme) (Limits.terminal.hom_ext _ _)).mp
     (Scheme.PartialMap.toRationalMap_eq_iff.mp h1)
   exact h2.trans (Category.comp_id _)
 
@@ -625,7 +626,7 @@ private theorem exists_presentation_of_isPsef {X Z : Scheme.{0}} [IsIntegral X] 
   · refine Finsupp.ext fun P => ?_
     have h1 := hD P
     rw [DivisorWithCoeffs.coeff_apply] at h1
-    rw [h1, hsum (fun E => D E • Divisor.toRDivisor (w E)), Finsupp.finset_sum_apply, Finsupp.sum]
+    rw [h1, hsum (fun E => D E • Divisor.toRDivisor (w E)), Finsupp.finsetSum_apply, Finsupp.sum]
     refine Finset.sum_congr rfl fun E _ => ?_
     rw [Finsupp.smul_apply, smul_eq_mul, ← DivisorWithCoeffs.coeff_apply,
       Divisor.coeff_toRDivisor, ← (hw E P).primeDivisorOrder_eq]
@@ -810,7 +811,7 @@ private theorem ord_algebraMap_stalk {η : X} (hη : Order.coheight η = 1)
   haveI : Ring.KrullDimLE 1 (X.presheaf.stalk η) := krullDimLE_of_coheight_le hη.le
   rw [Scheme.ord_eq_ordHom_of_coheight_eq_one hη]
   simp only [Scheme.ordHom]
-  rw [Ring.ordFrac_eq_ord _ hr]
+  rw [Ring.ordFrac_eq_ord _]
   have hnz : r ∈ nonZeroDivisors (X.presheaf.stalk η) := mem_nonZeroDivisors_of_ne_zero hr
   simp only [Ring.ordMonoidWithZeroHom, MonoidWithZeroHom.coe_mk, ZeroHom.coe_mk, if_pos hnz]
   rw [← ENat.coe_toNat (Ring.ord_ne_top hnz)]
@@ -982,7 +983,7 @@ private theorem isClosed_setOf_isPsef {N : ℕ} (v : Fin N → QDivisor X) :
     ring
   by_cases hA : ∃ (μs : Fin N → ℝ) (Ds : KCartierDivisor ℝ X), weil Ds = a μs
   swap
-  · convert isClosed_empty
+  · convert isClosed_empty using 1
     ext μ
     simp only [Set.mem_setOf_eq, Set.mem_empty_iff_false, iff_false]
     intro hps
@@ -1397,7 +1398,7 @@ private theorem bary_sum_smul {N M : ℕ} (v : Fin N → QDivisor X) (c : Fin M 
     bary (fun j => ∑ i, c j i • v i) β = bary v (fun i => ∑ j, β j * c j i) := by
   refine Finsupp.ext fun P => ?_
   rw [← DivisorWithCoeffs.coeff_apply, ← DivisorWithCoeffs.coeff_apply, coeff_bary, coeff_bary]
-  simp only [DivisorWithCoeffs.coeff_apply, Finsupp.finset_sum_apply, Finsupp.smul_apply,
+  simp only [DivisorWithCoeffs.coeff_apply, Finsupp.finsetSum_apply, Finsupp.smul_apply,
     smul_eq_mul, Rat.cast_sum, Rat.cast_mul, Finset.mul_sum, Finset.sum_mul]
   rw [Finset.sum_comm]
   exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
@@ -2283,7 +2284,7 @@ private theorem continuous_relForm {m : ℕ} (r : Fin m → ℝ) (L : Fin m → 
     (hL : ∀ j, (L j).IsCartier) : Continuous (relForm sY f r L hL) := by
   rw [show ⇑(relForm sY f r L hL) = fun z => ∑ j, r j * relDeg sY f (L j) (hL j) z from
     funext fun z => by simp [relForm, LinearMap.sum_apply]]
-  refine continuous_finset_sum _ fun j _ => continuous_const.mul ?_
+  refine continuous_finsetSum _ fun j _ => continuous_const.mul ?_
   haveI := (hL j).isInvertibleModule_divisorialSheaf
   exact RelativeNumericalCurveClasses.continuous_degree sY f _
 
@@ -2442,7 +2443,7 @@ private theorem exists_pos_forall_dist_lt_isRealKltPair
     MMP.Fourfold.eq_sum_single_coeff hp (hsupp μ)
   have hxcont : Continuous x := continuous_pi fun k => by
     simp only [x, coeff_bary]
-    exact continuous_finset_sum _ fun i _ => (continuous_apply i).mul continuous_const
+    exact continuous_finsetSum _ fun i _ => (continuous_apply i).mul continuous_const
   have hev := (MMP.Fourfold.eventually_isRealKltPair_and_isRealTerminalPair sX
     hX.isQuasiProjectiveVariety hXq p (x μ₀)).1 (hx μ₀ ▸ hklt)
   have hmaps : Set.MapsTo x (stdSimplex ℝ (Fin N)) (Set.Ici 0) := fun μ hμ k =>
@@ -2532,7 +2533,7 @@ private theorem exists_weil_eq_relativeNumericalDivisorClass_eq_zero
     refine Finsupp.ext fun P => ?_
     have := hcoeff P
     rw [DivisorWithCoeffs.coeff_apply] at this
-    rw [this, Finsupp.finset_sum_apply]
+    rw [this, Finsupp.finsetSum_apply]
     rfl
   refine ⟨∑ i, Finsupp.single (A i) (r i), ?_, ?_⟩
   · funext P
@@ -2699,7 +2700,7 @@ private theorem isRelativelyNef_smul_of_pull
   refine ⟨m, r, L, hL, Finsupp.ext fun P => ?_, fun C hC x hx => ?_⟩
   · have := hcoeff P
     rw [DivisorWithCoeffs.coeff_apply] at this
-    rw [this, Finsupp.finset_sum_apply]
+    rw [this, Finsupp.finsetSum_apply]
     rfl
   · rw [isRIntersectionNumber_eq_zero_of_pull hXq hg hpull c C hC hx]
 
@@ -2711,7 +2712,7 @@ private theorem isCartierCombination_of_isQFactorial {X : Scheme.{0}} [IsIntegra
   refine ⟨m, r, L, hL, Finsupp.ext fun P => ?_⟩
   have := hcoeff P
   rw [DivisorWithCoeffs.coeff_apply] at this
-  rw [this, Finsupp.finset_sum_apply]
+  rw [this, Finsupp.finsetSum_apply]
   rfl
 
 /-- The coefficient of an `ℝ`-Cartier pull-back at a prime divisor over which the morphism is a
@@ -2724,7 +2725,7 @@ private theorem coeff_eq_of_isRCartierPullback {X Y : Scheme.{0}} [IsIntegral X]
     G E = D P := by
   obtain ⟨m, r, L, L', hL, hD, hpb, hG⟩ := h
   subst hD hG
-  simp only [Finsupp.finset_sum_apply, Finsupp.smul_apply, smul_eq_mul]
+  simp only [Finsupp.finsetSum_apply, Finsupp.smul_apply, smul_eq_mul]
   refine Finset.sum_congr rfl fun j _ => ?_
   obtain ⟨hB, hp⟩ := hpb j
   have := MMP.Positivity.coeff_eq_of_isPullback E P heq (hL j) hp
@@ -4344,7 +4345,7 @@ private theorem coeff_weilR {w : X.CartierDivisor → Divisor X}
     (hw : ∀ A, IsWeilDivisorOfCartier A (w A)) (D : KCartierDivisor ℝ X)
     (P : MMP.Mori.PrimeDivisor X) : (weilR w D).coeff P = weil D P := by
   rw [weil_apply, Finsupp.linearCombination_apply, DivisorWithCoeffs.coeff_apply, Finsupp.sum,
-    Finsupp.finset_sum_apply, Finsupp.sum]
+    Finsupp.finsetSum_apply, Finsupp.sum]
   refine Finset.sum_congr rfl fun A _ => ?_
   rw [Finsupp.smul_apply, smul_eq_mul, ← DivisorWithCoeffs.coeff_apply, Divisor.coeff_toRDivisor,
     ← (hw A P).primeDivisorOrder_eq]
@@ -4704,7 +4705,7 @@ private theorem isPsef_transformDivisor
     simp only [Finsupp.linearCombination_single, hwA]
     have := hcoeff P
     rw [DivisorWithCoeffs.coeff_apply] at this
-    rw [this, Finsupp.finset_sum_apply]
+    rw [this, Finsupp.finsetSum_apply]
     rfl
   -- a linear lift of the transform of Weil divisors
   let T₀ : KCartierDivisor ℝ X →ₗ[ℝ] RDivisor Y := RationalMap.transformDivisorₗ ℝ φ ∘ₗ weilR wX
@@ -4972,7 +4973,7 @@ private theorem logCanonicalDivisor_bary {V : Scheme.{0}} {N : ℕ} (K : Divisor
     logCanonicalDivisor K (bary w μ) =
       ∑ i, μ i • logCanonicalDivisor K (QDivisor.toRDivisor (w i)) := by
   refine Finsupp.ext fun P => ?_
-  simp only [logCanonicalDivisor, bary_apply, Finsupp.add_apply, Finsupp.finset_sum_apply,
+  simp only [logCanonicalDivisor, bary_apply, Finsupp.add_apply, Finsupp.finsetSum_apply,
     Finsupp.smul_apply, smul_eq_mul, mul_add, Finset.sum_add_distrib]
   rw [← Finset.sum_mul, hμ.2, one_mul]
 
@@ -5034,14 +5035,14 @@ private theorem exists_mem_nhds_hasFiniteModels_of_transfer {N : ℕ}
   let c : MMP.Mori.PrimeDivisor W₁ → (Fin N → ℝ) → ℝ :=
     fun E μ => ∑ i, μ i * ((GXi i - GYi i).coeff E)
   have hc : ∀ μ E, ((∑ i, μ i • GXi i) - ∑ i, μ i • GYi i).coeff E = c E μ := fun μ E => by
-    simp only [c, DivisorWithCoeffs.coeff_apply, Finsupp.sub_apply, Finsupp.finset_sum_apply,
+    simp only [c, DivisorWithCoeffs.coeff_apply, Finsupp.sub_apply, Finsupp.finsetSum_apply,
       Finsupp.smul_apply, smul_eq_mul, mul_sub, Finset.sum_sub_distrib]
   have hX0 : GX₀ = ∑ i, μ₀ i • GXi i :=
     MMP.Flips.IsRCartierPullback.eq p₁ hR₁.isRCartierPullback_left (hGXμ μ₀ hμ₀)
   have hY0 : GY₀ = ∑ i, μ₀ i • GYi i :=
     MMP.Flips.IsRCartierPullback.eq q₁ hR₁.isRCartierPullback_right (hGYμ μ₀ hμ₀)
   have hcont : ∀ E, Continuous (c E) := fun E =>
-    continuous_finset_sum _ fun i _ => (continuous_apply i).mul continuous_const
+    continuous_finsetSum _ fun i _ => (continuous_apply i).mul continuous_const
   set s := (GX₀ - GY₀).support with hs
   have hopen : IsOpen {μ : Fin N → ℝ | ∀ E ∈ s, 0 < c E μ} := by
     have : {μ : Fin N → ℝ | ∀ E ∈ s, 0 < c E μ} = ⋂ E ∈ s, {μ | 0 < c E μ} := by

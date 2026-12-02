@@ -356,7 +356,7 @@ private lemma isSNC_sum_single {R : Type*} [Zero R] {k : Type} [Field k] {X : Sc
   refine hD.of_support_subset fun G hG => hS ?_
   by_contra hGS
   apply Finsupp.mem_support_iff.mp hG
-  rw [Finsupp.finset_sum_apply]
+  rw [Finsupp.finsetSum_apply]
   exact Finset.sum_eq_zero fun E hE => by
     rw [Finsupp.single_apply, if_neg (fun h : E = G => hGS (h ▸ hE))]
 
@@ -826,7 +826,7 @@ private theorem exists_isDiscrepancy_of_coheight_eq_card {k : Type} [Field k]
     have heq : (⟨Z.support, hirr, Z.support.isClosed⟩ : TopologicalSpace.IrreducibleCloseds Y) =
         TopologicalSpace.IrreducibleCloseds.closureSingleton w := by
       ext1; exact hZsupp
-    rw [heq, Stacks.Divisors.PrimeDivisor.codimension_closureSingleton, hcw]
+    rw [heq, ← AlgebraicGeometry.coheight_eq_codimension_closureSingleton, hcw]
   have hc1' : 1 ≤ codimension (⟨Z.support, hirr, Z.support.isClosed⟩ :
       TopologicalSpace.IrreducibleCloseds Y) := by
     rw [hcodim]; exact_mod_cast (by omega : 1 ≤ J.card)
@@ -1551,7 +1551,7 @@ private theorem isSNCSubboundaryPair_of_isPullback_sub_single {k : Type} [Field 
     have hRcoeff : ∀ E, R.coeff E = if E ∈ D' then 1 else 0 := by
       intro E
       change (∑ E' ∈ D', Finsupp.single E' (1 : ℤ)) E = _
-      rw [Finsupp.finset_sum_apply]
+      rw [Finsupp.finsetSum_apply]
       simp only [Finsupp.single_apply]
       rw [Finset.sum_ite_eq']
     have hsnc0 : MMP.Mori.DivisorWithCoeffs.IsSNC sS (Finsupp.single P (1 : ℤ) + R) := by
@@ -2604,7 +2604,7 @@ private lemma coeff_sub_sum_single {X : Scheme.{0}} (B : QDivisor X)
   rw [DivisorWithCoeffs.coeff_sub]
   congr 1
   change (∑ G' ∈ J, Finsupp.single G' (1 : ℚ)) G = _
-  rw [Finsupp.finset_sum_apply]
+  rw [Finsupp.finsetSum_apply]
   simp only [Finsupp.single_apply]
   rw [Finset.sum_ite_eq']
 
@@ -3983,7 +3983,7 @@ private lemma toQDivisor_filter_coeffOnePart_eq_sum {k : Type} [Field k] {Y : Sc
   rw [Divisor.coeff_toQDivisor]
   change (((coeffOnePart C).filter fun G => Set.range ι.base ⊆ G.support) G : ℚ) =
     (∑ G ∈ J, Finsupp.single G (1 : ℚ)) G
-  rw [Finsupp.filter_apply, Finsupp.finset_sum_apply]
+  rw [Finsupp.filter_apply, Finsupp.finsetSum_apply]
   simp only [Finsupp.single_apply]
   rw [Finset.sum_ite_eq']
   have hiff : (Set.range ι.base ⊆ G.support ∧ C.coeff G = 1) ↔ G ∈ J := by
@@ -4146,10 +4146,10 @@ private theorem isCrepantBoundary_of_isSNCStratum {k : Type} [Field k] [IsAlgClo
       simp only [DivisorWithCoeffs.coeff_add, DivisorWithCoeffs.coeff_sub,
         Divisor.coeff_toQDivisor]
       change _ = ((divisorOfForm σ + ∑ G ∈ JX, Finsupp.single G (1 : ℤ)) G : ℚ) + _
-      rw [Finsupp.add_apply, Finsupp.finset_sum_apply]
+      rw [Finsupp.add_apply, Finsupp.finsetSum_apply]
       change _ = (((divisorOfForm σ).coeff G + ∑ i ∈ JX, (Finsupp.single i (1 : ℤ)) G : ℤ) : ℚ) +
         (B.coeff G - (∑ G ∈ JX, Finsupp.single G (1 : ℚ)) G)
-      rw [Finsupp.finset_sum_apply]
+      rw [Finsupp.finsetSum_apply]
       push_cast
       simp only [Finsupp.single_apply]
       push_cast
@@ -6076,7 +6076,7 @@ private theorem TowerGood.blowUp {k : Type} [Field k] [IsAlgClosed k] [CharZero 
     have heq : (⟨Z.support, hirr, Z.support.isClosed⟩ : TopologicalSpace.IrreducibleCloseds Y) =
         TopologicalSpace.IrreducibleCloseds.closureSingleton v := by
       ext1; exact hZsupp
-    rw [heq, Stacks.Divisors.PrimeDivisor.codimension_closureSingleton, hcv]
+    rw [heq, ← AlgebraicGeometry.coheight_eq_codimension_closureSingleton, hcv]
   have hc1' : 1 ≤ codimension (⟨Z.support, hirr, Z.support.isClosed⟩ :
       TopologicalSpace.IrreducibleCloseds Y) := by
     rw [hcodim]; exact_mod_cast (by omega : 1 ≤ JV.card)
@@ -6521,7 +6521,7 @@ private theorem isSNCSubset_of_le {k : Type} [Field k] {X : Scheme.{0}}
       · rw [← coe_primeIrr, ← hWE']; exact hxW'
   · refine hsnc.of_support_subset ?_
     intro E hE
-    rw [Finsupp.mem_support_iff, Finsupp.finset_sum_apply] at hE ⊢
+    rw [Finsupp.mem_support_iff, Finsupp.finsetSum_apply] at hE ⊢
     simp only [Finsupp.single_apply] at hE ⊢
     rw [Finset.sum_ite_eq'] at hE ⊢
     split_ifs at hE with h1

@@ -267,8 +267,8 @@ private theorem hom_comp_eq_of_compHom_eq [IsReduced X] [IsSeparated (T ↘ ⊤_
     g.hom ≫ π = g.domain.ι ≫ f := by
   have h1 : (g.compHom π).toRationalMap = f.toPartialMap.toRationalMap := by
     rw [Scheme.RationalMap.compHom_toRationalMap, hg, hφ]
-  exact (Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)).mp
-    (Scheme.PartialMap.toRationalMap_eq_iff.mp h1)
+  exact (Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (X ↘ ⊤_ Scheme) (T ↘ ⊤_ Scheme)
+    (Limits.terminal.hom_ext _ _)).mp (Scheme.PartialMap.toRationalMap_eq_iff.mp h1)
 
 /-- A point of `Y` over the generic point of `T`, along a dominant `π : Y ⟶ T` inducing
 `k(T) ≅ k(Y)`, is the generic point of `Y`. -/

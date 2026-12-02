@@ -4385,7 +4385,7 @@ private theorem algebraicIndependent_of_adjoin_eq_top {k K : Type} [Field k] [Fi
       rw [Algebra.adjoin_range_eq_range_aeval]; exact ⟨s, rfl⟩
     refine ⟨Polynomial.C ⟨_, hs'⟩ * Polynomial.X - Polynomial.C ⟨_, hr⟩, ?_, ?_⟩
     · intro h0
-      have := congrArg (Polynomial.coeff · 1) h0
+      have := Finsupp.ext_iff.mp (AddMonoidAlgebra.ext_iff.mp h0) 1
       simp only [Polynomial.coeff_sub, Polynomial.coeff_C_mul_X, Polynomial.coeff_C,
         if_neg one_ne_zero, sub_zero, Polynomial.coeff_zero, if_pos] at this
       exact hs (congrArg Subtype.val this)
@@ -4558,8 +4558,9 @@ private theorem exists_properDivisorOver_ordPullback_dlog_eq_neg_one {k : Type} 
   -- the plane: dimension two, and the prime divisor `u = 0`
   have hdimY : topologicalKrullDim (Spec (CommRingCat.of (MvPolynomial (Fin 2) k))) = (2 : ℕ) := by
     change topologicalKrullDim (PrimeSpectrum (MvPolynomial (Fin 2) k)) = _
-    rw [PrimeSpectrum.topologicalKrullDim_eq_ringKrullDim, MvPolynomial.ringKrullDim_of_isNoetherianRing,
-      ringKrullDim_eq_zero_of_field, ENat.card_eq_coe_fintype_card, Fintype.card_fin]
+    rw [PrimeSpectrum.topologicalKrullDim_eq_ringKrullDim,
+      MvPolynomial.ringKrullDim_of_isNoetherianRing_of_finite, ringKrullDim_eq_zero_of_field,
+      Nat.card_eq_fintype_card, Fintype.card_fin]
     norm_num
   have hX0 : (MvPolynomial.X 0 : MvPolynomial (Fin 2) k) ≠ 0 := MvPolynomial.X_ne_zero 0
   have hprime : (Ideal.span {(MvPolynomial.X 0 : MvPolynomial (Fin 2) k)}).IsPrime :=
@@ -6759,7 +6760,7 @@ section PointHelpers
 private theorem formPow_ιMulti_zero_ne_zero {k K : Type*} [Field k] [Field K] [Algebra k K]
     (m : ℕ) : (formPow (exteriorPower.ιMulti K 0 ![]) m : PluriForms k K 0 m) ≠ 0 := by
   intro h0
-  let Φ : MultilinearMap K (fun _ : Fin m => ⋀[K]^0 Ω[K⁄k]) K :=
+  let Φ : (Fin m → ⋀[K]^0 Ω[K⁄k]) →ₘₗ[K] K :=
     (MultilinearMap.mkPiAlgebra K (Fin m) K).compLinearMap
       fun _ => (exteriorPower.zeroEquiv K Ω[K⁄k]).toLinearMap
   have h1 := congrArg (PiTensorProduct.lift Φ) h0
@@ -8056,7 +8057,6 @@ private theorem exists_logFrame {k : Type} [Field k] [CharZero k] {Y T : Scheme.
     rw [hpow, smul_smul, hfτ, div_mul_cancel₀ _ (pow_ne_zero _ hc0)]
     exact eq_repr_smul_formPow b τ
   have hrepr0 : (ZTensorPower.basis b m).repr τ () ≠ 0 := repr_ne_zero_of_ne_zero b hτ0
-  have hf0 : fτ ≠ 0 := div_ne_zero hrepr0 (pow_ne_zero _ hc0)
   have hford : 0 ≤ Y.ord fτ (j (genericPoint T)) := by
     have h1 := hτ hτ0
     rw [hN m τ hτ0] at h1
@@ -8064,7 +8064,7 @@ private theorem exists_logFrame {k : Type} [Field k] [CharZero k] {Y T : Scheme.
       ← zpow_natCast, ← zpow_neg, ord_zpow _ hc0]
     push_cast
     nlinarith
-  obtain ⟨h, hh⟩ := (Scheme.mem_range_algebraMap_stalk_iff_zero_le_ord hcoh hf0).mpr hford
+  obtain ⟨h, hh⟩ := (Scheme.mem_range_algebraMap_stalk_iff_zero_le_ord hcoh).mpr hford
   exact ⟨h, by rw [hτf, ← hh]⟩
 
 /-- A nonzero multiple of a power of a nonzero top form is nonzero. -/
@@ -8364,7 +8364,8 @@ private theorem exists_isPoincareResidue_mem_logPluricanonicalSections {k : Type
   have hα'0 : α' ≠ 0 := smul_formPow_ne_zero hdY hω₀ hhK 1
   have hordα : ∀ Γ : Mori.PrimeDivisor Y, Γ.ordForm α =
       Γ.ordForm (show RationalPluriForms sY (d + 1) 1 from formPow ω₀ 1) := fun Γ => by
-    rw [hαdef, ordForm_smul_formPow hdY Γ hω₀ one_ne_zero 1, Scheme.ord_one]; push_cast; ring
+    rw [hαdef, ordForm_smul_formPow hdY Γ hω₀ one_ne_zero 1, Scheme.ord_one, Pi.zero_apply]
+    push_cast; ring
   have hordα' : ∀ Γ : Mori.PrimeDivisor Y, Γ.ordForm α' = Y.ord (algebraMap _ Y.functionField h)
       Γ.genericPoint + Γ.ordForm (show RationalPluriForms sY (d + 1) 1 from formPow ω₀ 1) :=
     fun Γ => by rw [hα'def, ordForm_smul_formPow hdY Γ hω₀ hhK 1]; push_cast; ring
@@ -8441,7 +8442,7 @@ private theorem exists_isPoincareResidue_mem_logPluricanonicalSections {k : Type
   have e2 : (divisorOfForm r₀).coeff Γ = Γ.ordForm w₁ := by
     rw [coeff_divisorOfForm]
     have := ordForm_smul_formPow hdT Γ hω₁ one_ne_zero 1
-    simp only [Nat.cast_one, one_mul, Scheme.ord_one, zero_add] at this
+    simp only [Nat.cast_one, one_mul, Scheme.ord_one, Pi.zero_apply, zero_add] at this
     exact this
   have hcast : ((N - 1 : ℕ) : ℚ) = (N : ℚ) - 1 := by
     rw [Nat.cast_sub hN]; push_cast; ring
@@ -8482,7 +8483,7 @@ private theorem eq_of_isEquiv_of_exp_neg_one' {K : Type*} [Field K] {w₁ w₂ :
   have hb : w₁ ϖ' = WithZero.exp b := (WithZero.exp_log hw₁ϖ').symm
   have hab : w₂ ϖ' = WithZero.exp (a * -b) := by
     rw [← hpow w₂ a ha]
-    exact (Valuation.IsEquiv.eq_iff h).mp (by rw [hb, hpow w₁ (-1) hϖ]; congr 1; ring)
+    exact (h.eq_iff).mp (by rw [hb, hpow w₁ (-1) hϖ]; congr 1; ring)
   rw [hϖ', WithZero.exp_inj] at hab
   have ha0 : a < 0 := by
     have : w₂ ϖ < 1 := (Valuation.isEquiv_iff_val_lt_one.mp h).mp
@@ -8498,7 +8499,7 @@ private theorem eq_of_isEquiv_of_exp_neg_one' {K : Type*} [Field K] {w₁ w₂ :
   set m := WithZero.log (w₁ g)
   have hm : w₁ g = WithZero.exp m := (WithZero.exp_log hg1).symm
   have : w₂ g = w₂ (ϖ ^ (-m)) :=
-    (Valuation.IsEquiv.eq_iff h).mp (by rw [hm, hpow w₁ (-1) hϖ]; congr 1; ring)
+    (h.eq_iff).mp (by rw [hm, hpow w₁ (-1) hϖ]; congr 1; ring)
   rw [this, hpow w₂ a ha, hm, ha1]; congr 1; ring
 
 /-- If `dw` spans the nonzero `K`-vector space `Ω_{K/k}`, then `dlog w ≠ 0` in `⋀¹ Ω_{K/k}`. -/
@@ -10652,9 +10653,9 @@ private theorem toFun_step_refl_eq_of_isExceptional_of_point
   -- the snc log generator `τ'` at the centre, and an open on which it generates
   obtain ⟨U, hxU, hU⟩ := exists_open_coeff_divisorOfForm_add_eq_zero hnj z hz hsm hres L hL hLx
     hLz hBL hL1
-  set τ' : RationalPluriForms (sX j) 3 ((1 : ℕ) : ℤ) := formPow (exteriorPower.ιMulti
+  let τ' : RationalPluriForms (sX j) 3 ((1 : ℕ) : ℤ) := formPow (exteriorPower.ιMulti
     (X j).functionField 3 fun a => (algebraMap _ (X j).functionField (z a))⁻¹ •
-      KaehlerDifferential.D k _ (algebraMap _ (X j).functionField (z a))) 1 with hτ'
+      KaehlerDifferential.D k _ (algebraMap _ (X j).functionField (z a))) 1
   have hτ'0 : τ' ≠ 0 := by
     intro h0
     have := ordForm_formPow_dlog_eq hnj 1 z hz0 hw L hL hLx hLz (L 0) (hLx 0)
@@ -10856,10 +10857,9 @@ private theorem toFun_step_refl_eq_of_isExceptional_of_point
     exact_mod_cast this
   subst he2
   have hres_m := isPoincareResidue_formPow_dlog (sX i) ι m t e' he' ht
-  set θm : RationalPluriForms (ι ≫ sX i) 2 m := formPow (exteriorPower.ιMulti T.functionField 2
+  let θm : RationalPluriForms (ι ≫ sX i) 2 m := formPow (exteriorPower.ιMulti T.functionField 2
     fun b => ((ι.stalkMap (genericPoint T)).hom (e' b))⁻¹ •
       KaehlerDifferential.D k T.functionField ((ι.stalkMap (genericPoint T)).hom (e' b))) m
-    with hθm
   have hRu1 : IsPoincareResidue (sX i) ι 2 m (u : RationalPluriForms (sX i) 3 m) (cj • θm) := by
     have h1 := IsPoincareResidue.smul_stalk hres_m gPj
     rw [hgPjc] at h1
@@ -12289,8 +12289,8 @@ private theorem stalkMap_eq_of_isExceptional_of_curve
     (hlamσ g' gP' hgP').symm
   have hlamv : lam (resZ v) = (ι.stalkMap (genericPoint T)).hom (e' 1) := hlamσ v (e' 1) he'1
   -- the frame `dv̄` on `Z`
-  have hwZ' : Submodule.span TZ.functionField {(KaehlerDifferential.D k TZ.functionField
-      (resZ v))} = ⊤ := by
+  have hwZ' : Submodule.span TZ.functionField
+      {KaehlerDifferential.D k TZ.functionField (resZ v)} = ⊤ := by
     have hzm : ∀ a, z a ∈ IsLocalRing.maximalIdeal ((X j).presheaf.stalk (D.f D.E.genericPoint)) :=
       fun a => hz.1 ▸ Ideal.subset_span ⟨a, rfl⟩
     letI := stalkAlgebra (sX j) (D.f D.E.genericPoint)

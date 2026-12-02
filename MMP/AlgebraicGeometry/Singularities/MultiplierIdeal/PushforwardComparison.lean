@@ -113,7 +113,7 @@ private theorem ord_algebraMap_stalk_eq_ord {X : Scheme.{u}} [IsIntegral X]
   haveI : Ring.KrullDimLE 1 (X.presheaf.stalk η) := krullDimLE_of_coheight_le hη.le
   rw [Scheme.ord_eq_ordHom_of_coheight_eq_one hη]
   simp only [Scheme.ordHom]
-  rw [Ring.ordFrac_eq_ord _ hr]
+  rw [Ring.ordFrac_eq_ord _]
   have hnz : r ∈ nonZeroDivisors (X.presheaf.stalk η) := mem_nonZeroDivisors_of_ne_zero hr
   simp only [Ring.ordMonoidWithZeroHom, MonoidWithZeroHom.coe_mk, ZeroHom.coe_mk, if_pos hnz]
   rw [← ENat.coe_toNat (Ring.ord_ne_top hnz)]

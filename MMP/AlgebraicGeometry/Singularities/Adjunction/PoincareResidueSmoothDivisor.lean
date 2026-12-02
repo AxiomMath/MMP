@@ -1080,10 +1080,10 @@ private theorem ord_algebraMap_eq_toNat_ord [IsIntegral X] [IsLocallyNoetherian 
     rwa [map_ne_zero_iff _ (IsFractionRing.injective _ _)]
   rw [Scheme.ord_eq_iff hx hne]
   change Ring.ordFrac _ _ = _
-  rw [Ring.ordFrac_eq_ord _ hc]
+  rw [Ring.ordFrac_eq_ord]
   have hnz : c ∈ nonZeroDivisors _ := mem_nonZeroDivisors_of_ne_zero hc
   rw [Ring.ordMonoidWithZeroHom_eq_coe _ hnz (n := (Ring.ord _ c).toNat)
-    (ENat.coe_toNat (Ring.ord_ne_top hnz)).symm]
+    (ENat.natCast_toNat (Ring.ord_ne_top hnz)).symm]
 
 private theorem genericPoint_specializes_of_mem_support (E : MMP.Mori.PrimeDivisor X) {x : X}
     (hx : x ∈ E.support) : E.genericPoint ⤳ x := by
@@ -1290,10 +1290,7 @@ private theorem cons_D_eq {k' A : Type*} [CommRing k'] [CommRing A] [Algebra k' 
 private theorem ord_mul_inv {X : Scheme.{u}} [IsIntegral X] [IsLocallyNoetherian X]
     {f g : X.functionField}
     (hf : f ≠ 0) (hg : g ≠ 0) (z : X) : X.ord (f * g⁻¹) z = X.ord f z - X.ord g z := by
-  have h1 : X.ord (g * g⁻¹) z = X.ord g z + X.ord g⁻¹ z := Scheme.ord_mul hg (inv_ne_zero hg)
-  rw [mul_inv_cancel₀ hg, Scheme.ord_one] at h1
-  rw [Scheme.ord_mul hf (inv_ne_zero hg)]
-  omega
+  rw [← div_eq_mul_inv, Scheme.ord_div z hf hg]
 
 private theorem ord_inv {X : Scheme.{u}} [IsIntegral X] [IsLocallyNoetherian X]
     {f : X.functionField} (hf : f ≠ 0) (z : X) : X.ord f⁻¹ z = -X.ord f z := by
@@ -1885,7 +1882,7 @@ private theorem linearIndependent_tmul_D [Algebra.FormallySmooth k A] [Algebra.F
       hinj (by rwa [kerCotangentToTensor_toCotangent, map_zero])
     rw [Ideal.toCotangent_eq_zero] at this
     exact ht2 (hker ▸ this)
-  refine linearIndependent_fin_cons.mpr ⟨htail, fun hmem => ht0 ?_⟩
+  refine linearIndependent_finCons.mpr ⟨htail, fun hmem => ht0 ?_⟩
   obtain ⟨c, hc⟩ := (Submodule.mem_span_range_iff_exists_fun L).mp hmem
   have hc0 : ∀ i, c i = 0 := by
     have := congrArg (mapBaseChange k A L) hc
@@ -1925,8 +1922,9 @@ private theorem span_ιMulti_cons_D_eq_top [Algebra.FormallySmooth k A] [Algebra
     {n : ℕ} (hn : Module.finrank A Ω[A⁄k] = n + 1) {t : A} (htk : algebraMap A L t = 0)
     (ht2 : t ∉ maximalIdeal A ^ 2) (hker : RingHom.ker (algebraMap A L) = maximalIdeal A)
     (x : Fin n → A) (hx : LinearIndependent L fun i => D k L (algebraMap A L (x i))) :
-    Submodule.span A {(exteriorPower.ιMulti A (n + 1)
-      (Fin.cons (D k A t) fun i => D k A (x i) : Fin (n + 1) → Ω[A⁄k]))} = ⊤ := by
+    Submodule.span A
+        {exteriorPower.ιMulti A (n + 1)
+          (Fin.cons (D k A t) fun i => D k A (x i) : Fin (n + 1) → Ω[A⁄k])} = ⊤ := by
   obtain ⟨b, hb⟩ := exists_basis_cons_D hsurj hn htk ht2 hker x hx
   have hbij := MMP.Intersection.bijective_smul_ιMulti_basis b
   rw [hb] at hbij
@@ -2096,8 +2094,9 @@ private theorem formCoeff_presentation (sY : Y ⟶ Spec (.of k)) {y : Y} {n : �
     letI := MMP.Mori.stalkAlgebra sY y
     letI := MMP.Mori.functionFieldAlgebra sY
     haveI := MMP.Mori.isScalarTower_stalk_functionField sY y
-    ∀ (hω : Submodule.span (Y.presheaf.stalk y) {(exteriorPower.ιMulti _ (n + 1)
-        (Fin.cons (D k _ t) fun i => D k _ (x i) : Fin (n + 1) → Ω[Y.presheaf.stalk y⁄k]))} = ⊤)
+    ∀ (hω : Submodule.span (Y.presheaf.stalk y)
+        {exteriorPower.ιMulti _ (n + 1)
+          (Fin.cons (D k _ t) fun i => D k _ (x i) : Fin (n + 1) → Ω[Y.presheaf.stalk y⁄k])} = ⊤)
       (h0 : MMP.Mori.topFormsMap k (Y.presheaf.stalk y) Y.functionField (n + 1)
         (exteriorPower.ιMulti _ (n + 1)
           (Fin.cons (D k _ t) fun i => D k _ (x i) : Fin (n + 1) → Ω[Y.presheaf.stalk y⁄k])) ≠ 0),
@@ -2150,11 +2149,11 @@ private theorem generator_of_linearIndependent (sY : Y ⟶ Spec (.of k)) [Smooth
     haveI := MMP.Mori.isScalarTower_stalk_functionField sY (j (genericPoint T))
     LinearIndependent T.functionField
         (fun i => D k T.functionField ((j.stalkMap (genericPoint T)).hom (x i))) →
-      Submodule.span (Y.presheaf.stalk (j (genericPoint T))) {(exteriorPower.ιMulti
-          (Y.presheaf.stalk (j (genericPoint T))) (n + 1)
-        (Fin.cons (D k (Y.presheaf.stalk (j (genericPoint T))) t)
-          fun i => D k (Y.presheaf.stalk (j (genericPoint T))) (x i) :
-          Fin (n + 1) → Ω[Y.presheaf.stalk (j (genericPoint T))⁄k]))} = ⊤ ∧
+      Submodule.span (Y.presheaf.stalk (j (genericPoint T)))
+          {exteriorPower.ιMulti (Y.presheaf.stalk (j (genericPoint T))) (n + 1)
+            (Fin.cons (D k (Y.presheaf.stalk (j (genericPoint T))) t)
+              fun i => D k (Y.presheaf.stalk (j (genericPoint T))) (x i) :
+              Fin (n + 1) → Ω[Y.presheaf.stalk (j (genericPoint T))⁄k])} = ⊤ ∧
       MMP.Mori.topFormsMap k (Y.presheaf.stalk (j (genericPoint T))) Y.functionField (n + 1)
         (exteriorPower.ιMulti (Y.presheaf.stalk (j (genericPoint T))) (n + 1)
           (Fin.cons (D k (Y.presheaf.stalk (j (genericPoint T))) t)
@@ -2410,7 +2409,7 @@ private theorem exists_canonical_generator (sY : Y ⟶ Spec (.of k)) [Smooth sY]
     obtain ⟨gen, hgen, hgW⟩ := hloc Γ.genericPoint hΓ
     have h0 := MMP.Mori.topFormsMap_ne_zero_of_span_eq_top (K := Y.functionField) hgen
     rw [ordForm_eq_ord_formCoeff sY Γ rfl hgen h0 ω, hcoeff _ hΓ gen hgen h0 hgW]
-    exact Scheme.ord_one _
+    exact congrFun Scheme.ord_one _
 
 end Setup
 
@@ -3086,9 +3085,11 @@ private theorem exists_mem_res_eq {k : Type u} [Field k] {Y T : AlgebraicGeometr
       rw [h] at this
       exact this
     refine (MMP.Mori.mem_pluricanonicalSections_of_ne_bot hV).mpr fun Γ hΓ _ => ?_
-    have hΓW : (Γ.support ∩ W).Nonempty := hΓ.mono fun z hz => ⟨hz.1, hz.2.1.1⟩
+    have hΓW : (Γ.support ∩ W).Nonempty :=
+      hΓ.mono fun z (hz : z ∈ Γ.support ∩ (W ⊓ V' ⊓ U : Y.Opens)) => ⟨hz.1, hz.2.1.1⟩
     have hΓV' : Γ.genericPoint ∈ V' :=
-      mem_of_genericPoint_mem Γ (hΓ.mono fun z hz => ⟨hz.1, hz.2.1.2⟩)
+      mem_of_genericPoint_mem Γ
+        (hΓ.mono fun z (hz : z ∈ Γ.support ∩ (W ⊓ V' ⊓ U : Y.Opens)) => ⟨hz.1, hz.2.1.2⟩)
     rw [ordForm_smul_of_smooth sY Γ hK ha0 hσ₀0]
     have h1 := hσ₀ Γ hΓW
     have h2 : 0 ≤ Y.ord a Γ.genericPoint := by

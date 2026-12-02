@@ -260,8 +260,9 @@ private theorem cycle_eq_sum_curveCycle (α : CycleGroup (fieldChowSituation k) 
   classical
   have := QuasiCompact.compactSpace_of_compactSpace f
   have hfin : (Function.support α.1).Finite := by
-    simpa using α.1.locallyFiniteSupport.finite_inter_support_of_isCompact
+    have h := α.val.locallyFiniteSupport.finite_inter_support_of_isCompact
       (CompactSpace.isCompact_univ (X := X))
+    rwa [Set.univ_inter] at h
   have hS : ∀ x ∈ hfin.toFinset, IsProperCurve f x := fun x hx => by
     refine isProperCurve_of_relativeDimension_eq_one f x ?_
     exact (mem_cyclesOfDimension_iff_forall_point (fieldChowSituation k) f 1 α.1).1 α.2 x

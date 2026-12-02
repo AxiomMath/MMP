@@ -102,7 +102,7 @@ private theorem exists_prime_over_of_isRoot {A B : Type*} [CommRing A] [IsDomain
   have : Algebra.IsIntegral S B := Algebra.IsIntegral.tower_top A
   obtain ⟨Q, -, hQ, hQc⟩ := Ideal.exists_ideal_over_prime_of_isIntegral (RingHom.ker ψ)
     (⊥ : Ideal B) (Ideal.comap_bot_le_of_injective _ Subtype.val_injective)
-  replace hQc : Ideal.comap (algebraMap S B) Q = RingHom.ker ψ := hQc
+  rw [Ideal.under_def] at hQc
   refine ⟨Q, hQ, ?_, fun x => ?_⟩
   · rw [IsScalarTower.algebraMap_eq A S B, ← Ideal.comap_comap, hQc]
     ext x
@@ -304,7 +304,7 @@ private theorem component_eq_univ {Y : Scheme.{u}} [IsIntegral Y]
 /-- In an irreducible scheme the generic point lies in every nonempty open. -/
 private theorem genericPoint_mem {X : Scheme.{u}} [IrreducibleSpace X] {U : X.Opens}
     (hU : (U : Set X).Nonempty) : genericPoint X ∈ U :=
-  ((genericPoint_spec X).mem_open_set_iff U.isOpen).mpr (by simpa using hU)
+  ((genericPoint_spec X).mem_open_set_iff U.isOpen).mpr (by rwa [Set.univ_inter])
 
 /-- A specialization between equal points induces an isomorphism of stalks. -/
 private theorem isIso_stalkSpecializes_of_eq {X : Scheme.{u}} {x y : X} (hsp : x ⤳ y)

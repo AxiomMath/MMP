@@ -347,11 +347,13 @@ private theorem span_evalAt_eq_span_of_isLocalEquation' {Y : Scheme.{u}}
     (hloc : Divisor.IsLocalEquation (Finsupp.single P 1 : Divisor Y) V φ)
     (hφ : ∀ (Z : irreducibleComponents Y) (hZ : componentGenericPoint Y Z ∈ V),
       (φ : RationalFunctions Y) Z = (Y.presheaf.germ V _ hZ).hom f) :
-    Ideal.span ({(evalAt (Divisor.divisorialSheaf (Finsupp.single P 1 : Divisor Y))
-      (dualBasisCoord (Divisor.divisorialSheaf (Finsupp.single P 1 : Divisor Y)) b)
-      ((Divisor.divisorialSheaf (Finsupp.single P 1 : Divisor Y)).presheaf.map
-        (homOfLE le_top).op ((Divisor.divisorialSheafOneSection hD0).eval (Opposite.op ⊤))))} :
-        Set Γ(Y, V)) =
+    Ideal.span
+        ({evalAt (Divisor.divisorialSheaf (Finsupp.single P 1 : Divisor Y))
+            (dualBasisCoord (Divisor.divisorialSheaf (Finsupp.single P 1 : Divisor Y)) b)
+            ((Divisor.divisorialSheaf (Finsupp.single P 1 : Divisor Y)).presheaf.map
+              (homOfLE le_top).op
+              ((Divisor.divisorialSheafOneSection hD0).eval (Opposite.op ⊤)))} :
+          Set Γ(Y, V)) =
       Ideal.span {f} := by
   set c := evalAt _ (dualBasisCoord _ b)
       ((Divisor.divisorialSheaf (Finsupp.single P 1 : Divisor Y)).presheaf.map (homOfLE le_top).op

@@ -801,7 +801,7 @@ private theorem continuous_finset_sum_linearMap {M ι : Type*} [AddCommGroup M] 
     Continuous ⇑(∑ i ∈ s, φ i) := by
   have : ⇑(∑ i ∈ s, φ i) = fun u => ∑ i ∈ s, φ i u := funext fun u => LinearMap.sum_apply s φ u
   rw [this]
-  exact continuous_finset_sum s hφ
+  exact continuous_finsetSum s hφ
 
 /-- A relatively nef `ℚ`-Cartier `ℚ`-divisor is nonnegative on the closed relative cone of
 curves: it is nonnegative on the classes of contracted curves, which span the cone, and the

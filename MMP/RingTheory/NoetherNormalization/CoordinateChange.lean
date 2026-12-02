@@ -256,7 +256,7 @@ private lemma sum_filter_monomial_castSucc_ne_zero {f : MvPolynomial (Fin (n + 1
       | last => omega
       | cast i => exact h₁ i
     · exact fun h => absurd (Finset.mem_filter.2 ⟨hv₁, hd⟩) h
-  exact mem_support_iff.1 hv₁ (by rw [← hcoef, h0, AddMonoidAlgebra.coeff_zero, Finsupp.coe_zero, Pi.zero_apply])
+  exact mem_support_iff.1 hv₁ (by rw [← hcoef, h0, AddMonoidAlgebra.coeff_zero, Finsupp.zero_apply])
 
 private lemma mul_lt_of_succ_mul_lt {d : ℕ} {w : Fin (n + 1) → ℕ} (hd : 0 < d)
     (hdec : ∀ i : Fin n, d * w i.succ < w i.castSucc) (i j : Fin (n + 1)) (hij : i < j) :

@@ -447,7 +447,7 @@ private theorem exists_ratAffineForm_isLogDiscrepancy (hQ : MMP.Fourfold.IsQFact
     Fin.cons (1 / (m₀ : ℝ)) fun i => x i / m i, C, C', hC, fun Γ => ?_, fun j => ⟨_, hC' j⟩, ?_⟩
   · rw [Fin.sum_univ_succ]
     simp only [C, Fin.cons_zero, Fin.cons_succ, DivisorWithCoeffs.coeff_apply, Finsupp.smul_apply,
-      smul_eq_mul, Finsupp.finset_sum_apply, Finsupp.single_apply, hω Γ, Int.cast_mul,
+      smul_eq_mul, Finsupp.finsetSum_apply, Finsupp.single_apply, hω Γ, Int.cast_mul,
       Int.cast_natCast]
     rw [show (1 / (m₀ : ℝ)) * ((m₀ : ℝ) * (K Γ : ℝ)) = K Γ by field_simp]
     congr 1
@@ -508,7 +508,7 @@ private theorem coeff_sum_single {X : Scheme.{u}} {R : Type*} [AddCommMonoid R]
     (P : Fin r → MMP.Mori.PrimeDivisor X) (x : Fin r → R) (Γ : MMP.Mori.PrimeDivisor X) :
     DivisorWithCoeffs.coeff (∑ i, Finsupp.single (P i) (x i) : DivisorWithCoeffs R X) Γ =
       ∑ i, if P i = Γ then x i else 0 := by
-  simp [DivisorWithCoeffs.coeff_apply, Finsupp.finset_sum_apply, Finsupp.single_apply]
+  simp [DivisorWithCoeffs.coeff_apply, Finsupp.finsetSum_apply, Finsupp.single_apply]
 
 private theorem toRDivisor_sum_single {X : Scheme.{u}} (P : Fin r → MMP.Mori.PrimeDivisor X)
     (q : Fin r → ℚ) :
@@ -830,7 +830,7 @@ private theorem isRCartier_of_isRelativelyAntiAmple {Z : Scheme.{u}} [IsLocallyN
   refine ⟨⟨m, fun j => -r j, L, hL, hD'⟩, m, fun j => -r j, L, hL, fun Γ => ?_⟩
   have := congrArg (fun G : RDivisor X => G Γ) hD'
   simp only [MMP.Flips.logCanonicalDivisor, Finsupp.add_apply, toRDivisor_apply,
-    Finsupp.finset_sum_apply, Finsupp.smul_apply, smul_eq_mul] at this
+    Finsupp.finsetSum_apply, Finsupp.smul_apply, smul_eq_mul] at this
   simp only [DivisorWithCoeffs.coeff_apply, Finsupp.add_apply, Finsupp.mapRange_apply, this]
 
 end Transforms
@@ -1038,11 +1038,12 @@ private theorem apply_hom_eq_of_isInverse {X Y : Scheme.{u}} [IsReduced Y] [IsRe
   have h1 : (g'.compHom f).toRationalMap = (Scheme.PartialMap.id X).toRationalMap := by
     rw [Scheme.RationalMap.compHom_toRationalMap, hg', ← Scheme.RationalMap.compHom_toRationalMap,
       Scheme.PartialMap.toRationalMap_eq_iff,
-      Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)]
+      Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (X ↘ ⊤_ Scheme) (X ↘ ⊤_ Scheme)
+        (Limits.terminal.hom_ext _ _)]
     change e.iso.inv ≫ e.source.ι ≫ f = e.target.ι ≫ 𝟙 X
     have hfe : e.source.ι ≫ f = e.iso.hom ≫ e.target.ι :=
-      ((Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)).mp
-        (Scheme.PartialMap.toRationalMap_eq_iff.mp he)).symm
+      ((Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (Y ↘ ⊤_ Scheme) (X ↘ ⊤_ Scheme)
+        (Limits.terminal.hom_ext _ _)).mp (Scheme.PartialMap.toRationalMap_eq_iff.mp he)).symm
     rw [hfe, Iso.inv_hom_id_assoc, Category.comp_id]
   have h2 := MMP.Positivity.PartialMap.hom_apply_eq_of_toRationalMap_eq
     (g := g'.compHom f) (g' := Scheme.PartialMap.id X) h1 hx trivial
@@ -1321,7 +1322,7 @@ private theorem exists_isDiscrepancy_and_isLogDiscrepancy {k : Type u} [Field k]
     hX, E.isProper, ω, hω, ⟨divisorOfForm ω, hK, fun Γ => rfl⟩, m, r, L, L', hL, fun Γ => ?_,
     fun j => ⟨_, hL' j⟩, by ring⟩
   have := congrArg (fun G : RDivisor X => G Γ) hD
-  simp only [Finsupp.add_apply, toRDivisor_apply, Finsupp.finset_sum_apply, Finsupp.smul_apply,
+  simp only [Finsupp.add_apply, toRDivisor_apply, Finsupp.finsetSum_apply, Finsupp.smul_apply,
     smul_eq_mul] at this
   rw [show ((divisorOfForm ω) Γ : ℤ) = Γ.ordForm ω from rfl] at this
   simpa [DivisorWithCoeffs.coeff_apply] using this
@@ -1566,7 +1567,7 @@ theorem IsRealFlipStep.isRealCanonicalPair (h : IsRealFlipStep sX sZ sX' K B K' 
     refine ⟨m, K', hK', M, r, L, fun j => (hL j).1, fun Γ => ?_⟩
     have := congrArg (fun G : RDivisor X' => G Γ) hD
     simp only [MMP.Flips.logCanonicalDivisor, Finsupp.add_apply, toRDivisor_apply,
-      Finsupp.finset_sum_apply, Finsupp.smul_apply, smul_eq_mul] at this
+      Finsupp.finsetSum_apply, Finsupp.smul_apply, smul_eq_mul] at this
     simp only [DivisorWithCoeffs.coeff_apply, Finsupp.add_apply, Finsupp.mapRange_apply, this]
   · -- exceptional log discrepancies, by comparison with `X`
     obtain ⟨D, a', hD, hDa, hle⟩ := h.exists_isExceptional_isLogDiscrepancy_le hK hd hd' hE ha

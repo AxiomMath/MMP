@@ -1775,7 +1775,8 @@ private theorem preimage_componentsOfCodimAtLeastTwo {U X : Scheme.{u}} (j : U �
 
 /-- The support of the `j`-th entry of the iterated total transform along a blow-up sequence,
 computed from the support of the `j`-th entry of `E`: `T ↦ closure (π⁻¹ (T ∖ Z^{≥2}))`. -/
-private def entS : {X : Scheme.{u}} → (B : ClosedBlowupSequence X) → Set X → Set B.target
+private noncomputable def entS :
+    {X : Scheme.{u}} → (B : ClosedBlowupSequence X) → Set X → Set B.target
   | _, .nil _, T => T
   | _, .cons Z B, T =>
       entS B (closure (blowUpToBase Z ⁻¹' (T \ componentsOfCodimAtLeastTwo (Z.support : Set _))))

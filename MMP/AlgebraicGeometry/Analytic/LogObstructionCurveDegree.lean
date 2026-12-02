@@ -60,7 +60,6 @@ open AlgebraicGeometry CategoryTheory CategoryTheory.Limits CategoryTheory.Abeli
 
 attribute [local instance] hasExt_of_enoughInjectives
   Stacks.Cohomology.Generators.picardGroupAddCommGroup
-attribute [local implicit_reducible] TopCat.Sheaf
 
 universe u
 
@@ -107,6 +106,21 @@ private theorem sectionsCoyonedaIso_inv_iCycles_comp_d
   rw [h3]
   exact map_zero _
 
+/-- `sheafCohomologyOneExtEquiv` unfolded: the comparison of the first right-derived functors
+of global sections and of `Hom(ℤ_X, -)`, followed by `rightDerivedCoyonedaSuccIso`. Stated here
+because Stacks' definition is type-correct only after unfolding `sheafCohomologyOne`, so `rw` and
+`simp` cannot unfold it, and a direct `rfl` against the `extFunctorObjIsoRightDerived` side
+unfolds the derived functors far past the heartbeat limit. -/
+private theorem sheafCohomologyOneExtEquiv_eq
+    (F : Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{0}) :
+    Stacks.Thickenings.sheafCohomologyOneExtEquiv X F =
+      (ModuleSheafCohomology.rightDerivedIso (Stacks.Thickenings.sectionsCoyonedaIso X).symm
+          1).app F ≪≫
+        (ModuleSheafCohomology.rightDerivedCoyonedaSuccIso
+          ((constantSheaf (Opens.grothendieckTopology X) AddCommGrpCat.{0}).obj
+            (AddCommGrpCat.of (ULift.{0} ℤ))) 0).app F :=
+  rfl
+
 /-- `sheafCohomologyOneExtEquiv` is the inverse of the degree-one comparison
 `extFunctorObjIsoRightDerived`. -/
 private theorem sheafCohomologyOneExtEquiv_hom_eq_extFunctorObjIsoRightDerived_inv
@@ -117,10 +131,8 @@ private theorem sheafCohomologyOneExtEquiv_hom_eq_extFunctorObjIsoRightDerived_i
         ((constantSheaf (Opens.grothendieckTopology X) AddCommGrpCat.{0}).obj
           (AddCommGrpCat.of (ULift.{0} ℤ))) (Stacks.Thickenings.sectionsCoyonedaIso X).symm 1).inv.app
         F := by
-  unfold Stacks.Thickenings.sheafCohomologyOneExtEquiv
-    ModuleSheafCohomology.extFunctorObjIsoRightDerived
-  simp only [Iso.trans_hom, Iso.trans_inv, Iso.symm_inv, Iso.app_hom, NatTrans.comp_app]
-  congr 1
+  rw [sheafCohomologyOneExtEquiv_eq, ModuleSheafCohomology.extFunctorObjIsoRightDerived_succ]
+  rfl
 
 /-- The comparison `H¹(X, F) ≃ Ext¹(ℤ_X, F)` sends the class of a `1`-cocycle of the global
 sections of the chosen injective resolution of `F` to the `Ext` class of that cocycle. -/
@@ -155,31 +167,11 @@ private theorem sheafCohomologyOneExtEquiv_resolutionClass
       ← NatTrans.mapHomologicalComplex_comp, α.hom_inv_id, NatTrans.mapHomologicalComplex_id,
       NatTrans.id_app, HomologicalComplex.cyclesMap_id, ConcreteCategory.id_apply]
   have h' := ConcreteCategory.congr_hom h y
-  set w := (ModuleSheafCohomology.extLeftHomologyData (injectiveResolution F)
-    ((constantSheaf (Opens.grothendieckTopology X) AddCommGrpCat.{0}).obj
-      (AddCommGrpCat.of (ULift.{0} ℤ))) 0).cyclesIso.hom
-        (((((preadditiveCoyoneda.obj (op ((constantSheaf (Opens.grothendieckTopology X)
-          AddCommGrpCat.{0}).obj (AddCommGrpCat.of (ULift.{0} ℤ))))).mapHomologicalComplex
-            (ComplexShape.up ℕ)).obj (injectiveResolution F).cocomplex).cyclesIsoSc' 0 1 2
-              (by simp) (by simp)).hom y) with hw
-  have h2 : ((injectiveResolution F).isoRightDerivedObj ((sheafSections
-      (Opens.grothendieckTopology X) AddCommGrpCat.{0}).obj (op ⊤)) 1).inv
-        (((((sheafSections (Opens.grothendieckTopology X) AddCommGrpCat.{0}).obj
-          (op ⊤)).mapHomologicalComplex (ComplexShape.up ℕ)).obj
-            (injectiveResolution F).cocomplex).homologyπ 1 x) =
-      (ModuleSheafCohomology.extFunctorObjIsoRightDerived
-        ((sheafSections (Opens.grothendieckTopology X) AddCommGrpCat.{0}).obj (op ⊤))
-        ((constantSheaf (Opens.grothendieckTopology X) AddCommGrpCat.{0}).obj
-          (AddCommGrpCat.of (ULift.{0} ℤ))) α 1).hom.app F
-        (ModuleSheafCohomology.extCyclesMap (injectiveResolution F)
-          ((constantSheaf (Opens.grothendieckTopology X) AddCommGrpCat.{0}).obj
-            (AddCommGrpCat.of (ULift.{0} ℤ))) 0 w) := by
-    rw [← hy]
-    exact h'.symm
-  rw [h2]
-  rw [sheafCohomologyOneExtEquiv_hom_eq_extFunctorObjIsoRightDerived_inv]
+  simp only [ConcreteCategory.comp_apply, hy] at h'
+  rw [sheafCohomologyOneExtEquiv_hom_eq_extFunctorObjIsoRightDerived_inv, ← h']
+  refine (congrArg _ (ConcreteCategory.comp_apply _ _ _)).trans ?_
   refine (Iso.hom_inv_id_app_apply _ _ _).trans ?_
-  refine (ModuleSheafCohomology.extCyclesMap_apply _ _ _ w).trans ?_
+  refine (ModuleSheafCohomology.extCyclesMap_apply _ _ _ _).trans ?_
   congr 1
   have e1 := ConcreteCategory.congr_hom
     (ModuleSheafCohomology.extLeftHomologyData (injectiveResolution F) ((constantSheaf (Opens.grothendieckTopology X) AddCommGrpCat.{0}).obj (AddCommGrpCat.of (ULift.{0} ℤ))) 0).cyclesIso_hom_comp_i
@@ -247,13 +239,14 @@ private theorem sheafCohomologyOneExtEquiv_cechClass_eq_comp_extClass {S : Short
   have hR : (Ext.mk₀ s).comp hS.extClass (zero_add 1) =
       J.extMk (-(s ≫ γ)) 2 rfl (by
         rw [Preadditive.neg_comp, Category.assoc, neg_eq_zero, hγd, comp_zero]) := by
-    rw [hnat, ← Ext.comp_assoc_of_second_deg_zero, Ext.mk₀_comp_mk₀, hTJ,
+    simp only [hnat, hTJ,
       InjectiveResolution.mk₀_comp_extMk]
     congr 1
-    rw [Preadditive.comp_neg, Category.assoc, hτj]
+    simp only [Preadditive.comp_neg]
+    rw [hτj]
   rw [hR]
   -- the Čech side: an injective-resolution representative of `ω`
-  set t := Stacks.SupportedVanishing.homConstAddEquiv S.X₃ s with ht
+  let t := Stacks.SupportedVanishing.homConstAddEquiv S.X₃ s
   have hcyc : ConcreteCategory.hom ((abelianResolutionSections X ⊤ J).d 1 (1 + 1))
       (-(γ.hom.app (op ⊤) t)) = 0 := by
     rw [map_neg, neg_eq_zero, abelianResolutionSections_d_apply]
@@ -1491,9 +1484,11 @@ private noncomputable def ev :
         _).hom (borelMooreHomology.capProduct ℤ _ Set.univ ((2 * 1 : ℕ) : ℤ)
           ((2 * 1 : ℕ) : ℤ) c (fundCls hC1))))
   map_zero' := by
-    simp only [LinearMap.map_zero, LinearMap.zero_apply, LinearEquiv.map_zero, map_zero]
+    change pointDeg _ = 0
+    rw [map_zero, LinearMap.zero_apply, map_zero, map_zero, map_zero]
   map_add' a b := by
-    simp only [LinearMap.map_add, LinearMap.add_apply, LinearEquiv.map_add, map_add]
+    change pointDeg _ = pointDeg _ + pointDeg _
+    rw [map_add, LinearMap.add_apply, map_add, map_add, map_add]
 
 /-- The evaluation of `c₁ᵗᵒᵖ(N)` is the degree of the push-forward to the point of
 `c₁ᵗᵒᵖ(N) ∩ [C]`. -/

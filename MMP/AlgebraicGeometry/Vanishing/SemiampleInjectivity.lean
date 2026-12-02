@@ -792,7 +792,7 @@ private theorem univ_mem_irreducibleComponents (X : Scheme.{u}) [IsIntegral X] :
 private theorem scheme_ord_inv {X : Scheme.{u}} [IsIntegral X] [IsLocallyNoetherian X]
     {v : X.functionField} (hv : v ≠ 0) (z : X) : X.ord v⁻¹ z = -X.ord v z := by
   have := Scheme.ord_mul (x := z) hv (inv_ne_zero hv)
-  rw [mul_inv_cancel₀ hv, Scheme.ord_one] at this
+  rw [mul_inv_cancel₀ hv, Scheme.ord_one, Pi.zero_apply] at this
   omega
 
 section FreeSections
@@ -1221,7 +1221,7 @@ private theorem qpb_nonneg {A : QDivisor X} (hA : 0 ≤ A) : 0 ≤ qpb g hc A :=
   classical
   intro F
   change (0 : ℚ) ≤ (qpb g hc A) F
-  rw [qpb, Finsupp.linearCombination_apply, Finsupp.sum, Finsupp.finset_sum_apply]
+  rw [qpb, Finsupp.linearCombination_apply, Finsupp.sum, Finsupp.finsetSum_apply]
   refine Finset.sum_nonneg fun P _ => ?_
   rw [Finsupp.smul_apply, smul_eq_mul]
   refine mul_nonneg (hA P) ?_
@@ -1262,7 +1262,7 @@ private theorem coeff_qpb_eq_zero (A : QDivisor X) (F : MMP.Mori.PrimeDivisor Y)
     (hF : g F.genericPoint ∉ A.supp) : (qpb g hc A).coeff F = 0 := by
   classical
   change (qpb g hc A) F = 0
-  rw [qpb, Finsupp.linearCombination_apply, Finsupp.sum, Finsupp.finset_sum_apply]
+  rw [qpb, Finsupp.linearCombination_apply, Finsupp.sum, Finsupp.finsetSum_apply]
   refine Finset.sum_eq_zero fun P hP => ?_
   rw [Finsupp.smul_apply]
   have hP' : g F.genericPoint ∉ DivisorWithCoeffs.supp (Finsupp.single P (1 : ℤ)) := by

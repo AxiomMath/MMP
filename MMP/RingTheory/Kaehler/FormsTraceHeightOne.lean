@@ -109,7 +109,7 @@ theorem exists_mul_trace_eq_of_forall_isPrime
     (L := L) hinjAB ht' hm x fun Q hQ => by
       let Q₀ := Q.comap (algebraMap B₀ B)
       have hQA : Q.comap (algebraMap A B) = maximalIdeal A :=
-        IsLocalRing.eq_maximalIdeal (Ideal.isMaximal_under_of_isIntegral_of_isMaximal (R := A) Q)
+        IsLocalRing.eq_maximalIdeal (Ideal.isMaximal_under_of_isIntegral_of_isMaximal Q)
       have hQ₀ : Q₀.comap (algebraMap A₀ B₀) = 𝔭 := by
         rw [Ideal.comap_comap, ← IsScalarTower.algebraMap_eq,
           IsScalarTower.algebraMap_eq A₀ A B, ← Ideal.comap_comap, hQA]

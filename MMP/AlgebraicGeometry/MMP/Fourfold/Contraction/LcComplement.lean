@@ -92,7 +92,7 @@ private theorem support_sum_single (s : Finset (MMP.Mori.PrimeDivisor Y)) :
     (∑ E ∈ s, Finsupp.single E (1 : ℤ) : Divisor Y).support = s := by
   classical
   ext E
-  simp [Finsupp.finset_sum_apply, Finsupp.single_apply]
+  simp [Finsupp.finsetSum_apply, Finsupp.single_apply]
 
 /-- A component of a closed subset of pure codimension one is the closure of a point of
 codimension one. -/
@@ -704,7 +704,7 @@ private theorem coeff_sum_single {Y : Scheme.{u}} (S : Finset (MMP.Mori.PrimeDiv
     DivisorWithCoeffs.coeff (∑ E ∈ S, Finsupp.single E (1 : ℤ) : Divisor Y) F =
       if F ∈ S then 1 else 0 := by
   change (∑ E ∈ S, Finsupp.single E (1 : ℤ)) F = _
-  rw [Finsupp.finset_sum_apply]
+  rw [Finsupp.finsetSum_apply]
   simp [Finsupp.single_apply]
 
 open Classical in

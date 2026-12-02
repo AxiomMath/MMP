@@ -292,7 +292,7 @@ private theorem tendsto_eval_div_pow (P : MvPolynomial (Fin 2) ℚ) {n : ℕ}
       have hpow : (q : ℝ) ^ n = (q : ℝ) ^ d 0 * (q : ℝ) ^ (n - d 0) := by
         rw [← pow_add]; congr 1; omega
       push_cast; rw [hpow]; field_simp
-  have hsum := tendsto_finset_sum _ key
+  have hsum := tendsto_finsetSum _ key
   have hlim : (∑ d ∈ P.support, if d = Finsupp.single 0 n then ((P.coeff d : ℚ) : ℝ) else 0) =
       ((P.coeff (Finsupp.single (0 : Fin 2) n) : ℚ) : ℝ) := by
     rw [Finset.sum_ite_eq']

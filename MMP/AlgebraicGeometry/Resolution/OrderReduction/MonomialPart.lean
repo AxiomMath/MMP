@@ -127,10 +127,12 @@ private lemma hom_comp_eq_ι [IsReduced X] [X.IsSeparated] (g : S ⟶ X) (e : S.
   have h1 : (f.compHom g).toRationalMap = (Scheme.Hom.toPartialMap (𝟙 X)).toRationalMap := by
     rw [Scheme.RationalMap.compHom_toRationalMap, hf, ← Scheme.RationalMap.compHom_toRationalMap,
       Scheme.PartialMap.toRationalMap_eq_iff,
-      Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)]
+      Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (X ↘ ⊤_ Scheme) (X ↘ ⊤_ Scheme)
+        (Limits.terminal.hom_ext _ _)]
     change e.iso.inv ≫ e.source.ι ≫ g = e.target.ι ≫ 𝟙 X
     rw [key, Iso.inv_hom_id_assoc, Category.comp_id]
-  exact ((Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)).mp
+  exact ((Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (X ↘ ⊤_ Scheme)
+    (X ↘ ⊤_ Scheme) (Limits.terminal.hom_ext _ _)).mp
     (Scheme.PartialMap.toRationalMap_eq_iff.mp h1)).trans (Category.comp_id _)
 
 /-- If `g` agrees with the partial isomorphism `e` on `e.source` and `S` is integral and
@@ -143,7 +145,7 @@ private lemma morphismRestrict_comp_hom [IsIntegral S] [IsReduced X] [S.IsSepara
   have : Nonempty X := ⟨g (Classical.arbitrary S)⟩
   have hσe : X.homOfLE (inf_le_left : f.domain ⊓ e.target ≤ f.domain) ≫ f.hom =
       X.homOfLE (inf_le_right : f.domain ⊓ e.target ≤ e.target) ≫ e.iso.inv ≫ e.source.ι := by
-    have h := (Scheme.PartialMap.equiv_iff_of_isSeparated (S := ⊤_ Scheme)).mp
+    have h := (Scheme.PartialMap.equiv_iff_of_isSeparated (X ↘ ⊤_ Scheme) (S ↘ ⊤_ Scheme)).mp
       (Scheme.PartialMap.toRationalMap_eq_iff.mp hf)
     simp only [Scheme.PartialMap.restrict_hom, Scheme.PartialIso.toPartialMap_hom,
       Scheme.PartialIso.symm_iso, Iso.symm_hom, Scheme.PartialIso.symm_target] at h
@@ -233,7 +235,8 @@ public theorem exists_two_le_closedsCodimension_compl_isIso_morphismRestrict {k 
   subst hinv
   refine ⟨e.symm.toRationalMap.domain, hcodim, ?_⟩
   exact isIso_morphismRestrict_domain g e
-    ((Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)).mp
+    ((Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S ↘ ⊤_ Scheme) (X ↘ ⊤_ Scheme)
+      (Limits.terminal.hom_ext _ _)).mp
       (Scheme.PartialMap.toRationalMap_eq_iff.mp he)).symm e.symm.toRationalMap.toPartialMap
     (Scheme.RationalMap.toRationalMap_toPartialMap _)
 
@@ -1570,7 +1573,7 @@ private theorem exists_multAt_comap_eq_orderAlong {k : Type u} [Field k] {X : Sc
     change ξ' ∈ ((Z.comap j).comap π').support at this
     rwa [mem_support_comap_iff] at this
   have hη1 : Order.coheight η = 1 := by
-    rw [← Stacks.Divisors.PrimeDivisor.codimension_closureSingleton]
+    rw [AlgebraicGeometry.coheight_eq_codimension_closureSingleton]
     exact D.codimension_one
   have heq : ψ ξ' = η := by
     by_contra hne
@@ -1881,7 +1884,7 @@ private theorem notMem_support_nonmonomialPart_of_notMem
     rw [← hw] at hW
     -- a prime divisor supported on `closure {ξ}`
     have hcoh : Order.coheight ξ = 1 := by
-      rw [← Stacks.Divisors.PrimeDivisor.codimension_closureSingleton]
+      rw [AlgebraicGeometry.coheight_eq_codimension_closureSingleton]
       refine (hE.2.1 i₀).2.1 _ ⟨hW.1.2, fun V hV hWV => ?_⟩
       exact hW.2 ⟨V.isIrreducible, hV⟩ hWV
     set D₀ := AlgebraicGeometry.PrimeDivisor.ofCoheightOne ξ hcoh
@@ -2294,8 +2297,8 @@ private theorem connectedComponent_isClopen_and_generic [NoetherianSpace T] [Qua
       exact Set.disjoint_left.mp (hd C' hC' C hC hne) hyC' hyC
   have hCop : IsOpen C := by
     rw [← isClosed_compl_iff, hcompl]
-    exact ((NoetherianSpace.finite_irreducibleComponents).subset fun _ h ↦ h.1).isClosed_biUnion
-      fun C' h ↦ isClosed_of_mem_irreducibleComponents C' h.1
+    exact ((NoetherianSpace.finite_irreducibleComponents).subset
+      (Set.sep_subset _ _)).isClosed_biUnion fun C' h ↦ isClosed_of_mem_irreducibleComponents C' h.1
   have hcc : connectedComponent x = C :=
     (IsClopen.connectedComponent_subset (show IsClopen C from ⟨hCcl, hCop⟩) hxC).antisymm
       ((IsPreirreducible.isPreconnected hC.1.2).subset_connectedComponent hxC)

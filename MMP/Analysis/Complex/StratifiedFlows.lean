@@ -388,7 +388,9 @@ theorem exists_local_flow
     ⟨hx₀, mem_ball_self hr⟩, ε, hε, fun t x => e.symm (α (e x) t), ?_, ?_⟩
   · have h1 : ContinuousOn (fun p : ℝ × M => (e p.2, p.1))
         (Ioo (-ε) ε ×ˢ (e.source ∩ e ⁻¹' ball (e x₀) r)) :=
-      (e.continuousOn.comp continuousOn_snd fun p hp => hp.2.1).prodMk continuousOn_fst
+      (e.continuousOn.comp continuousOn_snd
+        fun p (hp : p ∈ Ioo (-ε) ε ×ˢ (e.source ∩ e ⁻¹' ball (e x₀) r)) => hp.2.1).prodMk
+          continuousOn_fst
     have h2 := hαc.comp h1 fun p hp => ⟨ball_subset_closedBall hp.2.2, hp.1⟩
     refine e.continuousOn_symm.comp h2 fun p hp => ?_
     exact ((hα _ (ball_subset_closedBall hp.2.2)).2 p.1 hp.1).2
@@ -983,12 +985,13 @@ theorem fderiv_chart_comp_ne_zero {ψ : OpenPartialHomeomorph B ℂ}
     ⟨fun x hx => (mdifferentiableAt_of_mem_maximalAtlas hψ1 hx).mdifferentiableWithinAt,
       fun y hy => (mdifferentiableAt_symm_of_mem_maximalAtlas hψ1 hy).mdifferentiableWithinAt⟩
   have key3 := hψmd.symm_comp_deriv hgx₀
-  rw [show fderiv ℂ (ψ ∘ g ∘ φ.symm) (φ x₀)
-      (mfderiv 𝓘(ℂ, EuclideanSpace ℂ (Fin n)) 𝓘(ℂ, EuclideanSpace ℂ (Fin n)) φ x₀ w) =
-      mfderiv 𝓘(ℂ, EuclideanSpace ℂ (Fin n)) 𝓘(ℂ) (ψ ∘ g ∘ φ.symm) (φ x₀)
-        (mfderiv 𝓘(ℂ, EuclideanSpace ℂ (Fin n)) 𝓘(ℂ, EuclideanSpace ℂ (Fin n)) φ x₀ w) by
-    rw [mfderiv_eq_fderiv]; rfl]
   intro h0
+  replace h0 : mfderiv 𝓘(ℂ, EuclideanSpace ℂ (Fin n)) 𝓘(ℂ) (ψ ∘ g ∘ φ.symm) (φ x₀)
+      (mfderiv 𝓘(ℂ, EuclideanSpace ℂ (Fin n)) 𝓘(ℂ, EuclideanSpace ℂ (Fin n)) φ x₀ w) = 0 := by
+    rw [mfderiv_eq_fderiv]
+    simp only [ContinuousLinearMap.comp_apply, ContinuousLinearEquiv.coe_coe,
+      EmbeddingLike.map_eq_zero_iff]
+    exact h0
   apply hw
   have e1 := DFunLike.congr_fun key1 w
   rw [key0, key2] at e1

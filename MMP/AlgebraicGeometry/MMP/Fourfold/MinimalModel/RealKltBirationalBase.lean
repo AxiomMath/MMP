@@ -117,8 +117,8 @@ private theorem fromFunctionField_comp_of_isInverse [IsReduced W] {p : W ⟶ X}
     h.fromFunctionField ≫ p = X.fromSpecStalk (genericPoint X) := by
   obtain ⟨ep, hep, rfl⟩ := hinv
   have hp1 : ep.source.ι ≫ p = ep.iso.hom ≫ ep.target.ι :=
-    ((Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)).mp
-      (Scheme.PartialMap.toRationalMap_eq_iff.mp hep)).symm
+    ((Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (W ↘ ⊤_ Scheme) (X ↘ ⊤_ Scheme)
+      (Limits.terminal.hom_ext _ _)).mp (Scheme.PartialMap.toRationalMap_eq_iff.mp hep)).symm
   have hηt : genericPoint X ∈ ep.target :=
     (genericPoint_specializes _).mem_open ep.target.2 ep.dense_target.nonempty.choose_spec
   change (ep.target.fromSpecStalkOfMem (genericPoint X) hηt ≫ ep.iso.inv ≫ ep.source.ι) ≫ p = _
@@ -141,8 +141,9 @@ private theorem hom_comp_eq_of_isInverse [IsReduced W] {p : W ⟶ X} {h : X.Rati
   have h1 : (g.compHom p).toRationalMap = (Scheme.Hom.toPartialMap (𝟙 X)).toRationalMap := by
     rw [Scheme.RationalMap.compHom_toRationalMap, hg]
     exact compHom_eq_of_isInverse hinv
-  have h2 := (Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)).mp
-    (Scheme.PartialMap.toRationalMap_eq_iff.mp h1)
+  have h2 := (Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated
+      (X ↘ ⊤_ Scheme) (X ↘ ⊤_ Scheme)
+    (Limits.terminal.hom_ext _ _)).mp (Scheme.PartialMap.toRationalMap_eq_iff.mp h1)
   exact h2.trans (Category.comp_id _)
 
 /-- **The strict transform under the inverse of a resolution.** If `p : W ⟶ X` is a proper
@@ -875,7 +876,7 @@ private theorem coeff_finsetSum_single {X : Scheme.{0}} {R : Type*} [AddCommMono
     (P : MMP.Mori.PrimeDivisor X) :
     (∑ E ∈ S, Finsupp.single E (c E) : DivisorWithCoeffs R X).coeff P =
       if P ∈ S then c P else 0 := by
-  rw [DivisorWithCoeffs.coeff_apply, Finsupp.finset_sum_apply]
+  rw [DivisorWithCoeffs.coeff_apply, Finsupp.finsetSum_apply]
   simp only [Finsupp.single_apply]
   rw [Finset.sum_ite_eq']
 
@@ -957,7 +958,7 @@ private theorem coeff_sum_single_one (S : Finset (MMP.Mori.PrimeDivisor X))
     (P : MMP.Mori.PrimeDivisor X) :
     (∑ E ∈ S, Finsupp.single E (1 : ℤ) : Divisor X).coeff P = if P ∈ S then 1 else 0 := by
   classical
-  rw [DivisorWithCoeffs.coeff_apply, Finsupp.finset_sum_apply]
+  rw [DivisorWithCoeffs.coeff_apply, Finsupp.finsetSum_apply]
   simp only [Finsupp.single_apply]
   rw [Finset.sum_ite_eq']
 

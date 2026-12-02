@@ -555,8 +555,9 @@ private theorem hom_eq_of_toRationalMap_eq {X Y : Scheme.{u}} [IsReduced X]
     (h : (⟨U, hU, f⟩ : X.PartialMap Y).toRationalMap =
       (⟨U, hU, g⟩ : X.PartialMap Y).toRationalMap) :
     f = g := by
-  have := (Scheme.PartialMap.equiv_iff_of_domain_eq_of_isSeparated (S := ⊤_ Scheme)
-    (f := ⟨U, hU, f⟩) (g := ⟨U, hU, g⟩) rfl).mp (Scheme.PartialMap.toRationalMap_eq_iff.mp h)
+  have := (Scheme.PartialMap.equiv_iff_of_domain_eq_of_isSeparated (X ↘ ⊤_ Scheme)
+    (Y ↘ ⊤_ Scheme) (f := ⟨U, hU, f⟩) (g := ⟨U, hU, g⟩) rfl).mp
+    (Scheme.PartialMap.toRationalMap_eq_iff.mp h)
   injection this
 
 /-- The partial map given by the inclusion of a dense open `U`, composed with `q`, represents
@@ -578,11 +579,12 @@ private theorem compHom_eq_of_isInverse {X Y : Scheme.{u}} [IsReduced X] [IsRedu
     h.compHom p = Scheme.Hom.toRationalMap (𝟙 X) := by
   obtain ⟨e, he1, he2⟩ := id hinv
   rw [← he2, ← Scheme.RationalMap.compHom_toRationalMap, Scheme.PartialMap.toRationalMap_eq_iff,
-    Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)]
+    Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (X ↘ ⊤_ Scheme) (X ↘ ⊤_ Scheme)
+      (Limits.terminal.hom_ext _ _)]
   change e.iso.inv ≫ e.source.ι ≫ p = e.target.ι ≫ 𝟙 X
   have hp : e.source.ι ≫ p = e.iso.hom ≫ e.target.ι :=
-    ((Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)).mp
-      (Scheme.PartialMap.toRationalMap_eq_iff.mp he1)).symm
+    ((Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (Y ↘ ⊤_ Scheme) (X ↘ ⊤_ Scheme)
+      (Limits.terminal.hom_ext _ _)).mp (Scheme.PartialMap.toRationalMap_eq_iff.mp he1)).symm
   rw [hp, Iso.inv_hom_id_assoc, Category.comp_id]
 
 /-- If a representative of `φ` defined at `η_P` sends it to `η_E`, then `φ_* P = E`. -/
@@ -904,7 +906,7 @@ public theorem not_isNefModelEquivalent_of_lt_of_isRIntersectionNumber_pos
     · rw [map_sum]
       simp only [CartierDivisorWithCoeffs.toDivisorWithCoeffs_single]
       exact hA'.symm
-    · rw [← Finsupp.sum_finset_sum_index]
+    · rw [← Finsupp.sum_finsetSum_index]
       · exact (Finset.sum_congr rfl fun j _ => Finsupp.sum_single_index (zero_mul _)).trans hsum
       · exact fun _ => zero_mul _
       · exact fun _ _ _ => add_mul _ _ _
@@ -931,7 +933,7 @@ public theorem not_isNefModelEquivalent_of_lt_of_isRIntersectionNumber_pos
     have hA'P : (Divisor.toRDivisor K' + (B' + t' • H')).coeff P' =
         (∑ i, c i • Divisor.toRDivisor (E i)).coeff P' := by
       rw [← hA']; rfl
-    simp only [DivisorWithCoeffs.coeff_apply, Finsupp.finset_sum_apply, Finsupp.smul_apply,
+    simp only [DivisorWithCoeffs.coeff_apply, Finsupp.finsetSum_apply, Finsupp.smul_apply,
       Finsupp.add_apply, smul_eq_mul] at hA'P ⊢
     rw [show (Divisor.toRDivisor K') P' = (K'.coeff P' : ℝ) from rfl, hK', hB', hH',
       show ((RationalMap.transformDivisor ψ K).coeff P' : ℤ) = K.coeff P from htrψ K,

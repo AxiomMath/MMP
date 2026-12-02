@@ -254,7 +254,7 @@ private theorem isRCartier_of_eq_sum [IsIntegral X] {D : RDivisor X} {m : ℕ} {
     (hD : D = ∑ j, r j • Divisor.toRDivisor (L j)) : RDivisor.IsRCartier D :=
   ⟨m, r, L, hL, fun Γ => by
     subst hD
-    simp [DivisorWithCoeffs.coeff, Finsupp.finset_sum_apply]
+    simp [DivisorWithCoeffs.coeff, Finsupp.finsetSum_apply]
     rfl⟩
 
 end Divisors
@@ -308,7 +308,7 @@ private theorem isRealLcPair_add_smul_of_le {X : Scheme.{0}} [IsIntegral X]
   · have h1 := hcoeff Γ
     have h2 : C.coeff Γ = ∑ j, ρ j * ((G j).coeff Γ : ℝ) := by
       rw [hCG]
-      simp [DivisorWithCoeffs.coeff, Finsupp.finset_sum_apply]
+      simp [DivisorWithCoeffs.coeff, Finsupp.finsetSum_apply]
       rfl
     rw [Fin.sum_univ_add]
     simp only [Fin.append_left, Fin.append_right, mul_assoc, ← Finset.mul_sum]

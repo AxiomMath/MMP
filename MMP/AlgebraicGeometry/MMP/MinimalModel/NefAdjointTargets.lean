@@ -1113,7 +1113,8 @@ private theorem comp_eq_comp_of_isOver {X Y Z W : Scheme.{u}} [IsIntegral X] [Is
             MMP.Flips.RationalMap.fromFunctionField_hom]
       _ = W.fromSpecStalk (genericPoint W) ≫ q ≫ πY := by
           rw [← Category.assoc, h1, Category.assoc]
-  have H := (Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)).mp
+  have H := (Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (W ↘ ⊤_ Scheme)
+    (Z ↘ ⊤_ Scheme) (Limits.terminal.hom_ext _ _)).mp
     (Scheme.PartialMap.toRationalMap_eq_iff.mp h2)
   rw [Scheme.Hom.toPartialMap_hom] at H
   exact (cancel_epi _).mp H
@@ -1123,8 +1124,8 @@ private theorem comp_eq_comp_of_isOver {X Y Z W : Scheme.{u}} [IsIntegral X] [Is
 private theorem source_ι_comp_eq_of_toRationalMap_eq {X Y : Scheme.{u}} [IsReduced Y]
     [IsSeparated (X ↘ ⊤_ Scheme)] (f : Y ⟶ X) (e : Y.PartialIso X)
     (he : e.toRationalMap = f.toRationalMap) : e.source.ι ≫ f = e.iso.hom ≫ e.target.ι :=
-  ((Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)).mp
-    (Scheme.PartialMap.toRationalMap_eq_iff.mp he)).symm
+  ((Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (Y ↘ ⊤_ Scheme) (X ↘ ⊤_ Scheme)
+    (Limits.terminal.hom_ext _ _)).mp (Scheme.PartialMap.toRationalMap_eq_iff.mp he)).symm
 
 private theorem apply_hom_eq_of_isInverse {X Y : Scheme.{u}} [IsReduced Y] [IsReduced X]
     [IsSeparated (X ↘ ⊤_ Scheme)] (f : Y ⟶ X) (e : Y.PartialIso X)
@@ -1134,7 +1135,8 @@ private theorem apply_hom_eq_of_isInverse {X Y : Scheme.{u}} [IsReduced Y] [IsRe
   have h1 : (g'.compHom f).toRationalMap = (Scheme.PartialMap.id X).toRationalMap := by
     rw [Scheme.RationalMap.compHom_toRationalMap, hg', ← Scheme.RationalMap.compHom_toRationalMap,
       Scheme.PartialMap.toRationalMap_eq_iff,
-      Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)]
+      Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (X ↘ ⊤_ Scheme) (X ↘ ⊤_ Scheme)
+        (Limits.terminal.hom_ext _ _)]
     change e.iso.inv ≫ e.source.ι ≫ f = e.target.ι ≫ 𝟙 X
     rw [source_ι_comp_eq_of_toRationalMap_eq f e he, Iso.inv_hom_id_assoc, Category.comp_id]
   have h2 := MMP.Positivity.PartialMap.hom_apply_eq_of_toRationalMap_eq
@@ -1168,7 +1170,8 @@ private theorem exists_strictTransform {k : Type u} [Field k] {X W : Scheme.{u}}
   obtain ⟨e, he1, he2⟩ := id hinv
   have hhp : h.compHom p = Scheme.Hom.toRationalMap (𝟙 X) := by
     rw [← he2, ← Scheme.RationalMap.compHom_toRationalMap, Scheme.PartialMap.toRationalMap_eq_iff,
-      Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)]
+      Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (X ↘ ⊤_ Scheme) (X ↘ ⊤_ Scheme)
+        (Limits.terminal.hom_ext _ _)]
     change e.iso.inv ≫ e.source.ι ≫ p = e.target.ι ≫ 𝟙 X
     rw [source_ι_comp_eq_of_toRationalMap_eq p e he1, Iso.inv_hom_id_assoc, Category.comp_id]
   obtain ⟨h', hh'P, hh'⟩ := Scheme.RationalMap.mem_domain.mp
@@ -1407,7 +1410,8 @@ private theorem exists_common_resolution {k : Type u} [Field k] {X Y : Scheme.{u
     have h1 : (e.toPartialMap.compHom sY).toRationalMap = sX.toPartialMap.toRationalMap := by
       rw [Scheme.RationalMap.compHom_toRationalMap]
       exact (congrArg (·.compHom sY) he).trans hφs
-    have h2 := (Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)).mp
+    have h2 := (Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (X ↘ ⊤_ Scheme)
+      (Spec (.of k) ↘ ⊤_ Scheme) (Limits.terminal.hom_ext _ _)).mp
       (Scheme.PartialMap.toRationalMap_eq_iff.mp h1)
     exact h2.symm.trans (Category.assoc _ _ _)
   obtain ⟨Γ, _, pX, pY, hΓv, hΓp, hΓXY, hiso, hG'⟩ := exists_graph sX sY hXp hYp e hes

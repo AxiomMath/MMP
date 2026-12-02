@@ -79,7 +79,7 @@ private theorem one_le_ord_iff_mem_maximalIdeal {X : Scheme.{u}} [IsIntegral X]
     exact hc (IsFractionRing.injective (X.presheaf.stalk y) X.functionField
       (h.trans (map_zero _).symm))
   have hnn : 0 ≤ X.ord (algebraMap (X.presheaf.stalk y) X.functionField c) y :=
-    (Scheme.mem_range_algebraMap_stalk_iff_zero_le_ord hy hz).mp ⟨c, rfl⟩
+    (Scheme.mem_range_algebraMap_stalk_iff_zero_le_ord hy).mp ⟨c, rfl⟩
   have h0 : X.ord (algebraMap (X.presheaf.stalk y) X.functionField c) y = 0 ↔ IsUnit c := by
     rw [Scheme.ord_eq_iff hy hz]
     have hfrac : Scheme.ordHom y hy (algebraMap (X.presheaf.stalk y) X.functionField c) =
@@ -93,10 +93,7 @@ private theorem one_le_ord_iff_mem_maximalIdeal {X : Scheme.{u}} [IsIntegral X]
 private theorem ord_mul_inv {X : Scheme.{u}} [IsIntegral X] [IsLocallyNoetherian X]
     {f g : X.functionField}
     (hf : f ≠ 0) (hg : g ≠ 0) (z : X) : X.ord (f * g⁻¹) z = X.ord f z - X.ord g z := by
-  have h1 : X.ord (g * g⁻¹) z = X.ord g z + X.ord g⁻¹ z := Scheme.ord_mul hg (inv_ne_zero hg)
-  rw [mul_inv_cancel₀ hg, Scheme.ord_one] at h1
-  rw [Scheme.ord_mul hf (inv_ne_zero hg)]
-  omega
+  rw [← div_eq_mul_inv, Scheme.ord_div z hf hg]
 
 private theorem ord_inv {X : Scheme.{u}} [IsIntegral X] [IsLocallyNoetherian X]
     {f : X.functionField} (hf : f ≠ 0) (z : X) : X.ord f⁻¹ z = -X.ord f z := by
@@ -142,7 +139,7 @@ private theorem exists_span_ker_stalkMap
       X.presheaf.stalkSpecializes hpx a ∈ IsLocalRing.maximalIdeal (X.presheaf.stalk p) :=
     stalkMap_eq_zero_iff ι q
   have hg_mem : g ∈ (algebraMap (X.presheaf.stalk (ι q)) X.functionField).range := by
-    refine Scheme.mem_range_algebraMap_stalk_of_forall_zero_le_ord (ι q) hg fun y hy hyx => ?_
+    refine Scheme.mem_range_algebraMap_stalk_of_forall_zero_le_ord (ι q) fun y hy hyx => ?_
     by_cases hyp : y = p
     · subst hyp
       rw [hgp]
@@ -170,8 +167,7 @@ private theorem exists_span_ker_stalkMap
     rw [halg] at hord
     have hw : algebraMap (X.presheaf.stalk (ι q)) X.functionField a * g⁻¹ ∈
         (algebraMap (X.presheaf.stalk (ι q)) X.functionField).range := by
-      refine Scheme.mem_range_algebraMap_stalk_of_forall_zero_le_ord (ι q)
-        (mul_ne_zero hz (inv_ne_zero hg)) fun y hy hyx => ?_
+      refine Scheme.mem_range_algebraMap_stalk_of_forall_zero_le_ord (ι q) fun y hy hyx => ?_
       rw [Scheme.ord_mul hz (inv_ne_zero hg), ord_inv hg _]
       by_cases hyp : y = p
       · subst hyp
@@ -180,7 +176,7 @@ private theorem exists_span_ker_stalkMap
         have hr : algebraMap (X.presheaf.stalk (ι q)) X.functionField a ∈
             (algebraMap (X.presheaf.stalk y) X.functionField).range :=
           Scheme.range_algebraMap_stalk_le_of_specializes hyx ⟨a, rfl⟩
-        have := (Scheme.mem_range_algebraMap_stalk_iff_zero_le_ord hy hz).mp hr
+        have := (Scheme.mem_range_algebraMap_stalk_iff_zero_le_ord hy).mp hr
         omega
     obtain ⟨b, hb⟩ := hw
     refine ⟨b, hinj ?_⟩
@@ -360,7 +356,7 @@ private theorem coeff_sum_single_eq {X : Scheme.{u}} {J : Type*} [Fintype J]
     (hΓ : x ∈ Γ.support) :
     (∑ b, Finsupp.single (P b) (1 : ℤ)) Γ = if Γ = P a then 1 else 0 := by
   classical
-  rw [Finsupp.finset_sum_apply, Finset.sum_eq_single a]
+  rw [Finsupp.finsetSum_apply, Finset.sum_eq_single a]
   · rw [Finsupp.single_apply]
     simp only [eq_comm]
   · intro b _ hba
@@ -413,10 +409,10 @@ private theorem ord_algebraMap_eq_toNat_ord [IsIntegral X] [IsLocallyNoetherian 
     rwa [map_ne_zero_iff _ (IsFractionRing.injective _ _)]
   rw [Scheme.ord_eq_iff hx hne]
   change Ring.ordFrac _ _ = _
-  rw [Ring.ordFrac_eq_ord _ hc]
+  rw [Ring.ordFrac_eq_ord _]
   have hnz : c ∈ nonZeroDivisors _ := mem_nonZeroDivisors_of_ne_zero hc
   rw [Ring.ordMonoidWithZeroHom_eq_coe _ hnz (n := (Ring.ord _ c).toNat)
-    (ENat.coe_toNat (Ring.ord_ne_top hnz)).symm]
+    (ENat.natCast_toNat (Ring.ord_ne_top hnz)).symm]
 
 private theorem genericPoint_specializes_of_mem_support (E : MMP.Mori.PrimeDivisor X) {x : X}
     (hx : x ∈ E.support) : E.genericPoint ⤳ x := by
@@ -693,9 +689,9 @@ private theorem exists_restrictFF {X T : Scheme.{u}} [IsIntegral X] [IsLocallyNo
   set p := ι (genericPoint T) with hp
   have hp1 : Order.coheight p = 1 := by rw [hηP]; exact P.coheight_genericPoint
   have hgp0 : X.ord g p = 0 := by rw [hηP]; exact hgP
-  obtain ⟨ag, hag⟩ := (Scheme.mem_range_algebraMap_stalk_iff_zero_le_ord hp1 hg).mpr hgp0.ge
-  obtain ⟨bg, hbg⟩ := (Scheme.mem_range_algebraMap_stalk_iff_zero_le_ord hp1
-    (inv_ne_zero hg)).mpr (by rw [ord_inv hg _, hgp0]; simp)
+  obtain ⟨ag, hag⟩ := (Scheme.mem_range_algebraMap_stalk_iff_zero_le_ord hp1).mpr hgp0.ge
+  obtain ⟨bg, hbg⟩ := (Scheme.mem_range_algebraMap_stalk_iff_zero_le_ord hp1 (z := g⁻¹)).mpr
+    (by rw [ord_inv hg _, hgp0]; simp)
   have hunit : ag * bg = 1 := IsFractionRing.injective (X.presheaf.stalk p) X.functionField
     (by rw [map_mul, hag, hbg, mul_inv_cancel₀ hg, map_one])
   let fη := (ι.stalkMap (genericPoint T)).hom
@@ -838,7 +834,7 @@ private theorem stalk_facts_of_isRegularLocalRing {k : Type u} [Field k] [Perfec
   have := MMP.Mori.isScalarTower_section_stalk sX U x'
   have := hU'.isLocalization_stalk x'
   set q := (hU'.primeIdealOf x').asIdeal
-  have := Algebra.isSeparableExtension_of_perfectField k q.ResidueField
+  have := Algebra.isTranscendentalSeparable_of_perfectField k q.ResidueField
   have hs : Algebra.IsSmoothAt k q :=
     (Algebra.isSmoothAt_iff_isRegularLocalRing q (X.presheaf.stalk x)).mpr hx
   have : Algebra.EssFiniteType Γ(X, U) (X.presheaf.stalk x) := .of_isLocalization _ q.primeCompl
@@ -2336,7 +2332,8 @@ public theorem exists_isCanonicalDivisor {K : Type u} [Field K] [PerfectField K]
   have hKS : KS.restrictOpen T = KT := by
     ext W
     rw [MMP.Mori.DivisorWithCoeffs.coeff_restrictOpen]
-    exact Finsupp.mapDomain_apply_of_injective (OpenWeilRestriction.primeDivisorMap_injective T.ι) KT W
+    exact Finsupp.mapDomain_apply_of_injective (OpenWeilRestriction.primeDivisorMap_injective T.ι)
+      KT W
   obtain ⟨e₀⟩ := nonempty_divisorialSheaf_restrictOpen_iso KS T
   set T' := MMP.Mori.smoothLocus (T.ι ≫ sS)
   obtain ⟨e₁⟩ := nonempty_restrict_relativeDifferentialForms_iso T'.ι
@@ -3086,7 +3083,7 @@ private theorem isSmoothScheme_aux
   have hEP : E = P' := MMP.Threefold.Mori.primeDivisor_eq_of_genericPoint_mem_support E P' hPE
   subst hEP
   have hsupp : E ∈ (∑ E ∈ s, Finsupp.single E (1 : ℤ)).support := by
-    rw [Finsupp.mem_support_iff, Finsupp.finset_sum_apply,
+    rw [Finsupp.mem_support_iff, Finsupp.finsetSum_apply,
       Finset.sum_eq_single_of_mem E hE (fun b _ hb => Finsupp.single_eq_of_ne' hb)]
     simp
   have hsm := hsnc.1 E hsupp
@@ -3953,7 +3950,7 @@ private theorem restrict_eq_add_neg_sum {Y T' : Scheme.{u}} [IsIntegral T']
   rw [coeff_restrict_eq_sum ι' P' hgenT' DY hDYP', DivisorWithCoeffs.coeff_add,
     Divisor.coeff_toQDivisor, coeff_restrict_eq_sum ι' P' hgenT' _ hKP'0,
     sum_smul_eq_sum_of_support_subset _ _ h1, cast_sum_smul_eq_sum_of_support_subset _ _ h2,
-    DivisorWithCoeffs.coeff_neg, DivisorWithCoeffs.coeff_apply, Finsupp.finset_sum_apply]
+    DivisorWithCoeffs.coeff_neg, DivisorWithCoeffs.coeff_apply, Finsupp.finsetSum_apply]
   have h4 : ∑ E ∈ Ex, (e E • DivisorWithCoeffs.restrict ι' (Finsupp.single E (1 : ℚ))) F =
       ∑ G ∈ S, (G.intersectionLength ι' F : ℚ) * if G ∈ Ex then e G else 0 := by
     simp only [mul_ite, mul_zero]

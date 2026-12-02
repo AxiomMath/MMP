@@ -150,8 +150,8 @@ theorem isRelativelyFreeDivisor_of_forall_exists (f : X ⟶ Z) {D : Divisor X}
   let ρfun : ToType ((rationalFunctionsPresheaf X).obj (op Ω)) := fun Z =>
     t'.1 ⟨Z.1, hΩO Z.2⟩ * ((ψ⁻¹ : (RationalFunctions X)ˣ) : RationalFunctions X) Z.1
   have hρ : (0 : Divisor X).IsDivisorialSection Ω ρfun :=
-    isDivisorialSection_zero_mul_inv hΩO t' ψ fun E ⟨_, hzE, hzΩ⟩ =>
-      coeff_add_ord_eq_zero_of_notMem_supp_filter hψx E hzE hzΩ.2
+    isDivisorialSection_zero_mul_inv hΩO t' ψ fun E ⟨_, hz⟩ =>
+      coeff_add_ord_eq_zero_of_notMem_supp_filter hψx E hz.1 hz.2.2
   obtain ⟨ρ, hρeq⟩ := hρ.exists_eq
   let σ : Γ(D.divisorialSheaf, f ⁻¹ᵁ U) := divisorialSectionOfUnit ψ hψ
   let adj := Scheme.Modules.pullbackPushforwardAdjunction f
@@ -197,7 +197,7 @@ theorem exists_forall_sum_pow_mul_ne_zero {k : Type*} [Field k] [Infinite k] {ι
   let p : ∀ i, Polynomial (K i) := fun i => ∑ j, Polynomial.C (v i j) * Polynomial.X ^ n j
   have hp : ∀ i, p i ≠ 0 := by
     intro i h0
-    have := congrArg (fun r => Polynomial.coeff r (n i)) h0
+    have := congrArg (fun r : Polynomial (K i) => r.coeff (n i)) h0
     simp only [p, Polynomial.finsetSum_coeff, Polynomial.coeff_C_mul_X_pow,
       Polynomial.coeff_zero] at this
     rw [Finset.sum_eq_single i (fun j _ hj => ite_eq_right fun h => hj (hn h).symm)

@@ -425,10 +425,8 @@ theorem branchValue_eq_of_isForkedBranch {v u : V} {C A B : Finset V}
         (fun h => huB (h ▸ hk))
   have hCA : C \ (univ.image x ∪ A) = B := by
     rw [← union_sdiff_cancel_left hAB, ← hCAB, sdiff_sdiff_left]
-    rfl
   have hCB : C \ (univ.image x ∪ B) = A := by
     rw [← union_sdiff_cancel_right hAB, ← hCAB, sdiff_sdiff_left]
-    rfl
   -- the numbers `c_k` on the spine
   have hsx := Γ.sum_mul_c_spine hs hp hβ hr x hxu hxC hxdeg hdegu
     fun k => (Γ.delta (C \ Γ.treePath (x ⟨0, hr⟩) k) : ℚ)

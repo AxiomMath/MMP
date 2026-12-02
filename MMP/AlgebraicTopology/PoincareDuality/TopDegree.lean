@@ -133,7 +133,7 @@ theorem eventually_isOrientedSimplexAroundZero {n : ℕ} (b : Module.Basis (Fin 
     intro k
     refine Fin.cases ?_ (fun k ↦ ?_) k
     · simp only [s, Fin.cons_zero]
-      exact continuous_const.sub (continuous_finset_sum _ fun k _ ↦ hcoord k)
+      exact continuous_const.sub (continuous_finsetSum _ fun k _ ↦ hcoord k)
     · simp only [s, Fin.cons_succ]
       exact hcoord k
   have hev : ∀ᶠ p in 𝓝 p₀, ∀ k, 0 < s p k := Filter.eventually_all.2 fun k ↦

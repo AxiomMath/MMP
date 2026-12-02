@@ -454,7 +454,7 @@ private theorem mem_minimalPrimes_of_comap_eq_span {C B : Type*} [CommRing C] [I
     exact Ideal.mul_mem_left _ _ hπ'P
   by_contra hne
   have hlt : P < E := lt_of_le_of_ne hPE fun h => hne (h ▸ le_rfl)
-  have := Ideal.IsIntegral.comap_lt_comap (R := C) hlt
+  have := Ideal.IsIntegral.under_lt_under (R := C) hlt
   rw [Ideal.under_def, Ideal.under_def, hPC, hE] at this
   exact lt_irrefl _ this
 
@@ -553,7 +553,7 @@ private theorem isDiscreteValuationRing_localization_of_comap_eq {C B A : Type*}
       by_contra hne
       have hlt : P.comap (algebraMap B A) < E.comap (algebraMap B A) :=
         lt_of_le_of_ne (Ideal.comap_mono hPE) hne
-      have := Ideal.IsIntegral.comap_lt_comap (R := C) hlt
+      have := Ideal.IsIntegral.under_lt_under (R := C) hlt
       rw [Ideal.under_def, Ideal.under_def, hPB, hE] at this
       exact lt_irrefl _ this
     rw [← IsLocalization.map_under 𝔐.primeCompl A P, ← IsLocalization.map_under 𝔐.primeCompl A E,

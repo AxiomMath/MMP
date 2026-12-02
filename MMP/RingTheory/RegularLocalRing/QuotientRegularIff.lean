@@ -613,7 +613,7 @@ theorem exists_isMaximal_mem_smoothLocus_witt_lift {R : Type*} [CommRing R]
   have hft : Algebra.FiniteType ℤ (R ⧸ 𝔪) := .trans (S := R) inferInstance inferInstance
   let : Field (R ⧸ 𝔪) := Ideal.Quotient.field 𝔪
   obtain ⟨hfin, hchar⟩ := @MMP.Fourfold.finite_and_charPos_of_finiteType_int (R ⧸ 𝔪) _
-    (by convert hft using 1 <;> first | rfl | exact Subsingleton.elim _ _)
+    (by convert hft using 1; exact Subsingleton.elim _ _)
   set p := ringChar (R ⧸ 𝔪)
   have : NeZero p := ⟨hchar.ne'⟩
   have hp : Fact p.Prime := CharP.char_is_prime_of_pos (R ⧸ 𝔪) p

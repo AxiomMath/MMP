@@ -1878,7 +1878,7 @@ private theorem le_of_isDecreasedBoundary {T : StabilizedTail} {i : ℕ}
   have hΔe : Δ.IsEffective := by
     intro P
     change 0 ≤ (∑ s : I, Finsupp.single (J.E s) (b' s - b s)) P
-    rw [Finsupp.finset_sum_apply]
+    rw [Finsupp.finsetSum_apply]
     refine Finset.sum_nonneg fun s _ => ?_
     rw [Finsupp.single_apply]
     split_ifs

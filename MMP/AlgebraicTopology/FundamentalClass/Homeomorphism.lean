@@ -91,7 +91,7 @@ lemma exists_isOrientedSimplexAroundZero_subset (b : Module.Basis (Fin n) ℝ V)
     refine (isCompact_stdSimplex ℝ (Fin (n + 1))).eventually_forall_of_forall_eventually
       fun t _ ↦ ?_
     have hcont : Continuous fun z : ℝ × (Fin (n + 1) → ℝ) ↦ p + z.1 • ∑ k, z.2 k • w k :=
-      continuous_const.add (continuous_fst.smul (continuous_finset_sum _ fun k _ ↦
+      continuous_const.add (continuous_fst.smul (continuous_finsetSum _ fun k _ ↦
         ((continuous_apply k).comp continuous_snd).smul continuous_const))
     exact hcont.continuousAt.preimage_mem_nhds (by simpa using hW)
   obtain ⟨c, hcW, hc⟩ :=

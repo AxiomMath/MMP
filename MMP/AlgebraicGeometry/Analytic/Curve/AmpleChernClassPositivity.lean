@@ -229,7 +229,10 @@ theorem bd_mapRange_ratCast {Y : Type*} [TopologicalSpace Y] (k : ℕ) (w : Chai
       Finsupp.mapRange_add (fun x y ↦ Rat.cast_add x y)]
   | single σ a =>
     ext τ
-    simp [bd, Finsupp.linearCombination_single, Finsupp.finset_sum_apply]
+    simp only [bd, Finsupp.smul_single, smul_eq_mul, mul_one, Finsupp.mapRange_single,
+      Finsupp.linearCombination_single, Finsupp.coe_smul, Finsupp.coe_finsetSum, Pi.smul_apply,
+      Finset.sum_apply, Finsupp.mapRange_apply, Rat.cast_mul, Rat.cast_sum, mul_eq_mul_left_iff,
+      Rat.cast_eq_zero]
     left
     refine Finset.sum_congr rfl fun i _ ↦ ?_
     by_cases h : σ.comp (face k i) = τ

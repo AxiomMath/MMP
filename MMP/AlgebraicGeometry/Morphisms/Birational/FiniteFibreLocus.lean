@@ -140,7 +140,7 @@ the points of `V`. -/
 theorem subsingleton_preimage_of_isIso_morphismRestrict {X Y : Scheme.{u}} (f : X ⟶ Y)
     (V : Y.Opens) [IsIso (f ∣_ V)] {y : Y} (hy : y ∈ V) : (f ⁻¹' {y}).Subsingleton := by
   rw [show y = ((⟨y, hy⟩ : V) : Y) from rfl, preimage_singleton_eq_image]
-  exact Set.Subsingleton.image (fun a ha b hb => (f ∣_ V).injective (ha.trans hb.symm)) _
+  exact (Set.subsingleton_singleton.preimage (f ∣_ V).injective).image _
 
 private lemma coe_biregularLocus_eq_finiteFibreLocus {X Y : Scheme.{u}} [IsIntegral X]
     [IsIntegral Y] [IsNormal Y] (f : X ⟶ Y) (hf : IsBirational f) [IsProper f] :

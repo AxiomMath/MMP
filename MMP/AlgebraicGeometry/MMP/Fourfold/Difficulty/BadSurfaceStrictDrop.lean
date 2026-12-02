@@ -251,7 +251,7 @@ private theorem exists_isSurfaceGenericBlowupValuation (T : StabilizedSmallKltTa
       ((Scheme.ΓSpecIso (.of ℂ)).inv ≫ (T.sX (i + 1)).appTop ≫
         (T.X (i + 1)).Γevaluation η).hom.toAlgebra
     have h := (AlgebraicGeometry.smoothAt_iff_isRegularLocalRing_stalk (T.sX (i + 1)) η
-      (Algebra.isSeparableExtension_of_perfectField ℂ _)).mpr hreg
+      (Algebra.isTranscendentalSeparable_of_perfectField ℂ _)).mpr hreg
     rw [MMP.Mori.smoothLocus_eq_smoothLocus]
     exact Scheme.Hom.mem_smoothLocus.mpr (h.formallySmooth_stalkMap _ _)
   obtain ⟨w, hw, hcent⟩ := MMP.Fourfold.exists_isCentre_of_codimension_eq_two (T.sX (i + 1)) hX.1

@@ -1077,10 +1077,9 @@ private lemma exists_eq_sum_tmul {A B : Md N} {V : Opens (space (PP N))}
       (a : Fin n → A.val.obj (op V')) (b : Fin n → B.val.obj (op V')),
       resM (A ⊗ B) hV' w = ∑ l, tmul N (a l) (b l) := by
   have hls : Presheaf.IsLocallySurjective (Opens.grothendieckTopology (space (PP N)))
-      ((PresheafOfModules.toPresheaf _).map (PresheafOfModules.tensorSheafUnit A B)) := by
-    change Presheaf.IsLocallySurjective _ (CategoryTheory.toSheafify _
-      ((PresheafOfModules.toPresheaf _).obj (A.val.tensorObj B.val)))
-    infer_instance
+      ((PresheafOfModules.toPresheaf _).map (PresheafOfModules.tensorSheafUnit A B)) :=
+    Stacks.SheafOfModules.Tensor.isLocallySurjective_sheafificationAdjunction_unit_app
+      (structureSheaf (PP N)) (A.val.tensorObj B.val)
   obtain ⟨V', f, ⟨u, hu⟩, hyV'⟩ := (Opens.mem_grothendieckTopology _).1
     (hls.imageSieve_mem w) y hy
   obtain ⟨n, a, b, hab⟩ := TensorProduct.exists_sum_tmul_eq u
@@ -1328,6 +1327,14 @@ section Cohomology
 
 open Limits
 
+/-- `godementSections (space (PP N))` preserves zero morphisms. Instance search does not find
+it: `space (PP N)` is `TopCat.of _`, and since `TopCat.Sheaf` is reducible upstream, the keys of
+the instances stated for an arbitrary space no longer match the carrier of `TopCat.of _`. -/
+private instance preservesZeroMorphisms_godementSections_space :
+    (godementSections (space (PP N))).PreservesZeroMorphisms := by
+  generalize space (PP N) = T
+  infer_instance
+
 /-- The short complex of total complexes of Godement sections of a short complex of sheaves. -/
 private noncomputable abbrev tot
     (S : ShortComplex (TopCat.Sheaf AddCommGrpCat.{0} (space (PP N)))) :
@@ -1517,7 +1524,6 @@ private lemma sheafCohomology_additive (T : TopCat.{0}) (q : ℕ) :
 private lemma Hmap_comp (q : ℕ) {A B C : Md N} (f : A ⟶ B) (g : B ⟶ C) :
     Hmap N q (f ≫ g) = Hmap N q f ≫ Hmap N q g := by
   simp only [Hmap, Functor.map_comp]
-  exact (sheafCohomology _ _).map_comp _ _
 
 private lemma Hmap_id (q : ℕ) (A : Md N) : Hmap N q (𝟙 A) = 𝟙 _ := by
   simp only [Hmap, Functor.map_id]
@@ -1527,12 +1533,10 @@ private lemma Hmap_add (q : ℕ) {A B : Md N} (f g : A ⟶ B) :
     Hmap N q (f + g) = Hmap N q f + Hmap N q g := by
   haveI := sheafCohomology_additive (space (PP N)) q
   simp only [Hmap, Functor.map_add]
-  exact (sheafCohomology _ _).map_add
 
 private lemma Hmap_zero (q : ℕ) (A B : Md N) : Hmap N q (0 : A ⟶ B) = 0 := by
   haveI := sheafCohomology_additive (space (PP N)) q
   simp only [Hmap, Functor.map_zero]
-  exact (sheafCohomology _ _).map_zero _ _
 
 /-- The action of `ℂ` on `H^q(P^an, M)`. -/
 private def ρH (M : Md N) (q : ℕ) : ℂ →+* AddMonoid.End (Hq N q M) where

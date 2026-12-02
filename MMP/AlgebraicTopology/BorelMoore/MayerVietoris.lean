@@ -195,6 +195,7 @@ theorem exists_isMVConn (hFI : (interior S)ᶜ ∩ (interior T)ᶜ ⊆ (I : Set 
     exact eq_neg_of_add_eq_zero_left this.symm
   have hdF : IsSupportedIn R M (Subtype.val ⁻¹' ((interior S)ᶜ ∩ (interior T)ᶜ) :
       Set (TopCat.of I)) (((borelMooreChainComplex R M (TopCat.of I)).d (q + 1) q).hom w₁) := by
+    rw [Set.preimage_inter]
     refine IsSupportedIn.inter h₁.d_of ?_
     rw [hd]
     exact h₂.d_of.neg

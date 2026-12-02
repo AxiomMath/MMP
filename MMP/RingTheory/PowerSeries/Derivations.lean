@@ -300,7 +300,8 @@ theorem derivativeIdealOfRing_span_range_mvPowerSeries (k : Type*) {K : Type*} [
   · refine Ideal.span_le.mpr ?_
     rintro _ (⟨i, rfl⟩ | ⟨⟨i, j⟩, rfl⟩)
     · let j : Fin n := ⟨0, Nat.pos_of_ne_zero hn⟩
-      have h1 : MvPowerSeries.pderiv (R := K) j (MvPowerSeries.X j * f i) ∈ derivativeIdealOfRing k J :=
+      have h1 : MvPowerSeries.pderiv (R := K) j (MvPowerSeries.X j * f i) ∈
+          derivativeIdealOfRing k J :=
         Ideal.subset_span ⟨(MvPowerSeries.pderiv (R := K) j).restrictScalars k, _,
           J.mul_mem_left _ (Ideal.subset_span ⟨i, rfl⟩), rfl⟩
       have h2 := Ideal.mul_mem_left (derivativeIdealOfRing k J) (MvPowerSeries.X j) (hD i j)

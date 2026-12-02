@@ -353,6 +353,15 @@ private noncomputable def baseAlgebra (U : s.base.Opens) :
 
 attribute [local instance] baseAlgebra
 
+/-- The `Γ(Y, U)`-module structure on `R(U)` underlying `baseAlgebra`. The direct sum `R(U)` also
+carries the summand-wise `Γ(Y, U)`-module structure, which instance search finds first and which
+is not definitionally the same; everything in this file is about the algebra's. -/
+@[instance_reducible]
+private noncomputable def baseModule (U : s.base.Opens) : Module Γ(s.base, U) (s.sectionRing U) :=
+  (baseAlgebra s U).toModule
+
+attribute [local instance high] baseModule
+
 /-- The degree-`n` summand of `R(U)` as a `Γ(Y, U)`-submodule. -/
 private noncomputable def grading (U : s.base.Opens) (n : ℕ) :
     Submodule Γ(s.base, U) (s.sectionRing U) where
@@ -1821,7 +1830,7 @@ private theorem eq_of_isEquiv_of_exp_neg_one {K : Type*} [Field K] {w₁ w₂ : 
   have hb : w₁ ϖ' = WithZero.exp b := (WithZero.exp_log hw₁ϖ').symm
   have hab : w₂ ϖ' = WithZero.exp (a * -b) := by
     rw [← hpow w₂ a ha]
-    exact (h.eq_iff).mp (by rw [hb, hpow w₁ (-1) hϖ]; congr 1; ring)
+    exact h.eq_iff.mp (by rw [hb, hpow w₁ (-1) hϖ]; congr 1; ring)
   rw [hϖ', WithZero.exp_inj] at hab
   have ha0 : a < 0 := by
     have : w₂ ϖ < 1 := (Valuation.isEquiv_iff_val_lt_one.mp h).mp
@@ -1837,7 +1846,7 @@ private theorem eq_of_isEquiv_of_exp_neg_one {K : Type*} [Field K] {w₁ w₂ : 
   set m := WithZero.log (w₁ g)
   have hm : w₁ g = WithZero.exp m := (WithZero.exp_log hg1).symm
   have : w₂ g = w₂ (ϖ ^ (-m)) :=
-    (h.eq_iff).mp (by rw [hm, hpow w₁ (-1) hϖ]; congr 1; ring)
+    h.eq_iff.mp (by rw [hm, hpow w₁ (-1) hϖ]; congr 1; ring)
   rw [this, hpow w₂ a ha, hm, ha1]
   congr 1
   ring

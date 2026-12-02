@@ -62,10 +62,8 @@ private theorem exists_log_dvd_of_isRankOneDiscrete {K : Type*} [Field K] (r : V
     have : (γ : ℤᵐ⁰) < 1 := by exact_mod_cast hγ1
     rwa [← exp_log hγ0, ← exp_zero, exp_lt_exp] at this
   refine ⟨(-(γ : ℤᵐ⁰).log).toNat, by omega, fun x hx => ?_, ?_⟩
-  · have hm : Units.mk0 (r x) hx ∈ Subgroup.zpowers γ := by
-      rw [hγ]
-      exact MonoidWithZeroHom.mem_valueGroup _ ⟨x, rfl⟩
-    rw [Subgroup.mem_zpowers_iff] at hm
+  · have hm : Units.mk0 (r x) hx ∈ r.valueGroup := MonoidWithZeroHom.mem_valueGroup _ ⟨x, rfl⟩
+    rw [← hγ, Subgroup.mem_zpowers_iff] at hm
     obtain ⟨n, hn⟩ := hm
     have : r x = (γ : ℤᵐ⁰) ^ n := by
       have := congrArg Units.val hn; simpa using this.symm
@@ -899,7 +897,7 @@ private theorem eq_of_isEquiv_of_exp_neg_one {K : Type*} [Field K] {w₁ w₂ : 
   have hb : w₁ ϖ' = WithZero.exp b := (WithZero.exp_log hw₁ϖ').symm
   have hab : w₂ ϖ' = WithZero.exp (a * -b) := by
     rw [← hpow w₂ a ha]
-    exact (h.eq_iff).mp (by rw [hb, hpow w₁ (-1) hϖ]; congr 1; ring)
+    exact h.eq_iff.mp (by rw [hb, hpow w₁ (-1) hϖ]; congr 1; ring)
   rw [hϖ', WithZero.exp_inj] at hab
   have ha0 : a < 0 := by
     have : w₂ ϖ < 1 := (Valuation.isEquiv_iff_val_lt_one.mp h).mp
@@ -915,7 +913,7 @@ private theorem eq_of_isEquiv_of_exp_neg_one {K : Type*} [Field K] {w₁ w₂ : 
   set m := WithZero.log (w₁ g)
   have hm : w₁ g = WithZero.exp m := (WithZero.exp_log hg1).symm
   have : w₂ g = w₂ (ϖ ^ (-m)) :=
-    (h.eq_iff).mp (by rw [hm, hpow w₁ (-1) hϖ]; congr 1; ring)
+    h.eq_iff.mp (by rw [hm, hpow w₁ (-1) hϖ]; congr 1; ring)
   rw [this, hpow w₂ a ha, hm, ha1]; congr 1; ring
 
 /-- If the local ring of `Z` at `z` is, inside `k(X)`, the valuation ring of a valuation taking

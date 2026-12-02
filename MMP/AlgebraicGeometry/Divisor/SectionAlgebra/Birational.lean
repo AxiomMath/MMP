@@ -144,7 +144,7 @@ theorem exists_isAffineOpen_coeff_eq_zero [IrreducibleSpace X] (D : Divisor X) :
       (specializes_iff_mem_closure.mpr hE).antisymm
         ((genericPoint_spec X).specializes (Set.mem_univ _)) |>.eq
     have hc := E.coheight_genericPoint
-    rw [hEq, ← Stacks.Divisors.PrimeDivisor.codimension_closureSingleton] at hc
+    rw [hEq, AlgebraicGeometry.coheight_eq_codimension_closureSingleton] at hc
     have htop : TopologicalSpace.IrreducibleCloseds.closureSingleton (genericPoint X) =
         ⟨Set.univ, IrreducibleSpace.isIrreducible_univ X, isClosed_univ⟩ :=
       TopologicalSpace.IrreducibleCloseds.ext (genericPoint_spec X).def

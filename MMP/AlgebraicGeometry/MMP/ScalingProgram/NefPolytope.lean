@@ -272,7 +272,7 @@ private theorem exists_finset_convexHull_eq_inter {X : Scheme} {ι : Type*} [Fin
   ext E
   change (Φ _).coeff E = (QDivisor.toRDivisor _).coeff E
   rw [coeff_linearCombination, QDivisor.coeff_toRDivisor, DivisorWithCoeffs.coeff_apply,
-    Finsupp.coe_finset_sum, Finset.sum_apply]
+    Finsupp.coe_finsetSum, Finset.sum_apply]
   simp [DivisorWithCoeffs.coeff_apply]
 
 end Polyhedra
@@ -481,7 +481,7 @@ private theorem continuous_curveForm_relativeToAbsolute (D : QDivisor X) (h : D.
       QDivisor.curveForm sX D h (relativeToAbsolute sX f z) := by
   simp only [QDivisor.curveForm, Finsupp.sum, LinearMap.sum_apply, LinearMap.smul_apply,
     smul_eq_mul]
-  apply continuous_finset_sum
+  apply continuous_finsetSum
   intro E _
   have := (Divisor.mem_cartierSubgroup.mp E.2).isInvertibleModule_divisorialSheaf
   simp only [degree_relativeToAbsolute]
@@ -579,7 +579,7 @@ private theorem toRDivisor_add_linearCombination (K0 : QDivisor X) (B : ι → Q
       ∑ j, t j • QDivisor.toRDivisor (K0 + B j) := by
   ext P
   simp only [DivisorWithCoeffs.coeff_apply, Fintype.linearCombination_apply, Finsupp.coe_add,
-    Finsupp.coe_finset_sum, Pi.add_apply, Finset.sum_apply, Finsupp.smul_apply, smul_eq_mul,
+    Finsupp.coe_finsetSum, Pi.add_apply, Finset.sum_apply, Finsupp.smul_apply, smul_eq_mul,
     map_add]
   simp only [mul_add, Finset.sum_add_distrib, ← Finset.sum_mul, ht, one_mul]
 
@@ -605,7 +605,7 @@ private theorem sum_mul_curveForm_add_eq (hq : ∀ Q : QDivisor X, Q.IsQCartier)
   have hρE : ∀ Q, ((ρ Q : ℚ) : ℝ) = v Q := fun Q => (hρ Q).symm
   have hsum1 : ((∑ E ∈ S, Finsupp.single E (ρ (Finsupp.single E 1))).sum fun E c =>
       (c : ℝ) * D.coeff E) = ∑ E ∈ S, (ρ (Finsupp.single E 1) : ℝ) * D.coeff E := by
-    rw [← Finsupp.sum_finset_sum_index (fun _ => by simp) (fun _ _ _ => by push_cast; ring)]
+    rw [← Finsupp.sum_finsetSum_index (fun _ => by simp) (fun _ _ _ => by push_cast; ring)]
     exact Finset.sum_congr rfl fun E _ => Finsupp.sum_single_index (by simp)
   change ∑ j, t j * v (K0 + B j) = _
   calc ∑ j, t j * v (K0 + B j)
@@ -643,7 +643,7 @@ private theorem isRelativelyNef_sum_smul_iff_forall_mem [IsAlgClosed k] [CharZer
   have hψc : Continuous ψ := by
     rw [show (ψ : RelativeNumericalCurveClasses sX f → ℝ) = fun u => ∑ j,
       t j * QDivisor.curveForm sX (M j) (hM j) (relativeToAbsolute sX f u) from funext hψ]
-    exact continuous_finset_sum _ fun j _ =>
+    exact continuous_finsetSum _ fun j _ =>
       continuous_const.mul (continuous_curveForm_relativeToAbsolute _ _)
   have hcurves := forall_relativeClass_nonneg_iff sZ hfs ψ hψc Sξ hS fun R hR hneg =>
     hray R hR fun u hu hu0 => by simpa only [hψ] using hneg u hu hu0

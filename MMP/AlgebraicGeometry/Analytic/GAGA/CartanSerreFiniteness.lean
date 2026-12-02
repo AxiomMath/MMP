@@ -320,7 +320,8 @@ private def flatChart (x₀ : D) : OpenPartialHomeomorph D (EuclideanSpace ℂ (
     continuous_subtype_val.continuousOn (fun _ hy => hy)
   continuousOn_invFun := by
     rw [Topology.IsInducing.subtypeVal.continuousOn_iff]
-    refine ((contDiffOn_graphBwd hg).continuousOn.mono fun v hv => hv.1).congr fun v hv => ?_
+    refine ((contDiffOn_graphBwd hg).continuousOn.mono
+      fun v (hv : v ∈ {v | prL v ∈ Ω ∧ graphBwd g v ∈ D}) => hv.1).congr fun v hv => ?_
     simp only [Function.comp_apply, dif_pos hv.2]
 
 private lemma flatChart_symm_coe (x₀ : D) (v : EuclideanSpace ℂ (Fin (n + r)))
@@ -337,7 +338,8 @@ private lemma flatChart_mem_maximalAtlas (x₀ : D) :
   · intro v hv
     rw [← ContMDiffWithinAt.subtypeVal_comp_iff]
     refine (((contMDiffOn_iff_contDiffOn.2 (contDiffOn_graphBwd hg)).mono
-      fun v hv => hv.1) v hv).congr (fun v' hv' => ?_) ?_
+      fun v (hv : v ∈ {v | prL v ∈ Ω ∧ graphBwd g v ∈ D}) => hv.1) v hv).congr
+        (fun v' hv' => ?_) ?_
     · exact flatChart_symm_coe hg D x₀ v' hv'.2
     · exact flatChart_symm_coe hg D x₀ v hv.2
 

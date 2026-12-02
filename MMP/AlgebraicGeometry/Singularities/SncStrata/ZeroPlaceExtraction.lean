@@ -437,8 +437,8 @@ private theorem mem_maximalIdeal_pow_of_ιMulti_eq_smul {k R K : Type*} [Field k
     refine ⟨KaehlerDifferential.D k R (uu (Fin.castLEEmb hcn j)),
       (ee (Fin.castLEEmb hcn j) : R) * uu (Fin.castLEEmb hcn j), ?_⟩
     simp only [w, ite_eq_left hj]
-  obtain ⟨⟨η, hη⟩, -⟩ := exists_eq_pow_smul_of_mem (M := Ω[R⁄k]) (N := ⋀[R]^n Ω[R⁄k])
-    (exteriorPower.ιMulti R n) ϖ (KaehlerDifferential.D k R ϖ) T w hwT
+  obtain ⟨⟨η, hη⟩, -⟩ := exists_eq_pow_smul_of_mem (exteriorPower.ιMulti R n (M := Ω[R⁄k])) ϖ
+    (KaehlerDifferential.D k R ϖ) T w hwT
   have hprod : exteriorPower.ιMulti R n v = ϖ ^ (∑ i, (ee i - 1)) • exteriorPower.ιMulti R n w := by
     rw [hvw, AlternatingMap.map_smul_univ, Finset.prod_pow_eq_pow_sum]
   obtain ⟨r, hr⟩ := Submodule.mem_span_singleton.mp (hσ ▸ Submodule.mem_top : η ∈ _)
@@ -1283,7 +1283,7 @@ private theorem support_sum_single {X : Scheme.{u}} (s : Finset (Mori.PrimeDivis
     (∑ E ∈ s, Finsupp.single E (1 : ℤ) : Divisor X).support = s := by
   classical
   ext E
-  simp [Finsupp.finset_sum_apply, Finsupp.single_apply]
+  simp [Finsupp.finsetSum_apply, Finsupp.single_apply]
 
 /-- A prime divisor whose generic point lies in a closed set is contained in it. -/
 private theorem support_subset_of_genericPoint_mem {X : Scheme.{u}} (P : Mori.PrimeDivisor X)
@@ -2139,7 +2139,7 @@ private theorem IsGoodModel.blowUpToBase_comp [IsAlgClosed k] [CharZero k] (hXs 
     have heq : (⟨Z.support, hirr, Z.support.isClosed⟩ : IrreducibleCloseds Y) =
         IrreducibleCloseds.closureSingleton y := by
       ext1; exact hZsupp
-    rw [heq, Stacks.Divisors.PrimeDivisor.codimension_closureSingleton, hc]
+    rw [heq, ← AlgebraicGeometry.coheight_eq_codimension_closureSingleton, hc]
   have hc2 : 2 ≤ T.card := by
     have := hy2
     rw [hc] at this

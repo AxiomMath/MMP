@@ -947,7 +947,7 @@ private theorem isConnected_preimage_σ_singleton (i : ℕ) (hi : (i : ℕ∞) <
       ext1
       change (I.support : Set (s.S i)) = closure {s.p i}
       rw [hsupp, (s.isClosed_p i hi).closure_eq]
-    rw [heq, Stacks.Divisors.PrimeDivisor.codimension_closureSingleton]
+    rw [heq, ← AlgebraicGeometry.coheight_eq_codimension_closureSingleton]
     obtain ⟨a, ha, hane⟩ :=
       exists_specializes_ne_of_isClosed sS s i hi.le (s.p i) (s.isClosed_p i hi)
     have hlt : s.p i < a := MMP.Intersection.lt_of_specializes_of_ne ha (Ne.symm hane)

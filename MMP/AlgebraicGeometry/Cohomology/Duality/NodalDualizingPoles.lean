@@ -809,7 +809,7 @@ private theorem exists_mem_not_mem_of_comap_eq {A B : Type*} [CommRing A] [CommR
   obtain ⟨w, hwq, hwq'⟩ : ∃ w ∈ q, w ∉ q' := by
     by_contra! h'
     exact hne (le_antisymm h' hle)
-  exact (Ideal.comap_lt_comap_of_integral_mem_sdiff (R := A) hle ⟨hwq, hwq'⟩
+  exact (Ideal.under_lt_under_of_integral_mem_sdiff (R := A) hle ⟨hwq, hwq'⟩
     (Algebra.IsIntegral.isIntegral w)).ne h.symm
 
 /-- **A generator of the conductor is a uniformizer (algebra).** Let `B` be a finite

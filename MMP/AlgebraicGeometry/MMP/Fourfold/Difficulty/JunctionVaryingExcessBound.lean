@@ -406,6 +406,8 @@ private theorem solution : ∀ {T : StabilizedTail} (Q : PreparedChain T) {i : �
   have hcurve := finsum_mem_intCast_sub_one_le
     (g := fun C : IrreducibleCloseds (Q.chain.model ⟨i, none⟩) =>
       boundaryBranchCount QF C)
+    (s := {γ : ProperCurve (Q.chain.modelStructure ⟨i, none⟩) |
+      closure {γ.point} ⊆ Q.chain.varyingUnion i})
     hCl_inj (fun γ hγ => ⟨topologicalKrullDim_closure_point γ, hunion ▸ hγ⟩)
     (t := {C : IrreducibleCloseds (Q.chain.model ⟨i, none⟩) |
       topologicalKrullDim (C : Set (Q.chain.model ⟨i, none⟩)) = 1 ∧

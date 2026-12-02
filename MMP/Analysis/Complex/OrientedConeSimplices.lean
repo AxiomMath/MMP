@@ -3,6 +3,7 @@ module
 public import MMP.AlgebraicTopology.SingularHomology.Excision.SmallChains
 public import Mathlib.Algebra.EuclideanDomain.Basic
 public import Mathlib.Algebra.EuclideanDomain.Field
+public import Mathlib.Analysis.Calculus.Deriv.Inv
 public import Mathlib.Analysis.CStarAlgebra.Classes
 public import Mathlib.Analysis.Calculus.Deriv.Inv
 public import Mathlib.Analysis.InnerProductSpace.Basic
@@ -161,7 +162,7 @@ theorem contDiffOn_coneMap {k : WithTop ℕ∞} {ρ : ℝ → ℝ} {P : E} {γ :
     (hρ : ContDiff ℝ k ρ) (hγ : ContDiffOn ℝ k γ V) :
     ContDiffOn ℝ k (coneMap ρ P γ) (univ ×ˢ V) := by
   refine contDiffOn_const.add (ContDiffOn.smul (hρ.comp_contDiffOn contDiffOn_fst) ?_)
-  exact (hγ.comp contDiffOn_snd fun p hp ↦ hp.2).sub contDiffOn_const
+  exact (hγ.comp contDiffOn_snd fun p (hp : p ∈ univ ×ˢ V) ↦ hp.2).sub contDiffOn_const
 
 /-- The derivative of the cone map at `(x, y)` sends `(a, b)` to
 `a ρ'(x) (γ(y) - P) + b ρ(x) γ'(y)`. -/

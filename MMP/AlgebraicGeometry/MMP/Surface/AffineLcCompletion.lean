@@ -1546,7 +1546,7 @@ private theorem exists_snc_outside {k : Type u} [Field k] [PerfectField k] {Y : 
       ¬ IsRegularLocalRing (S₀.toScheme.presheaf.stalk p ⧸ IdealSheafData.stalk C₀' p)}
   have hFfin : Fs.Finite := finite_singular_points (S₀.ι ≫ sY) C₀' hC₀'
   let N : Set Y := S₀.ι '' {p | p ∈ Fs ∧ S₀.ι p ∈ Set.range j}
-  have hNfin : N.Finite := (hFfin.subset fun p hp => hp.1).image _
+  have hNfin : N.Finite := (hFfin.subset (Set.sep_subset _ _)).image _
   have hNcl : IsClosed N := by
     rw [← Set.biUnion_of_singleton N]
     exact hNfin.isClosed_biUnion (by
@@ -2249,7 +2249,8 @@ private theorem exists_isCanonicalDivisor {K : Type u} [Field K] [PerfectField K
   have hKS : KS.restrictOpen T = KT := by
     ext W
     rw [MMP.Mori.DivisorWithCoeffs.coeff_restrictOpen]
-    exact Finsupp.mapDomain_apply_of_injective (OpenWeilRestriction.primeDivisorMap_injective T.ι) KT W
+    exact Finsupp.mapDomain_apply_of_injective (OpenWeilRestriction.primeDivisorMap_injective T.ι)
+      KT W
   obtain ⟨e₀⟩ := nonempty_divisorialSheaf_restrictOpen_iso KS T
   set T' := MMP.Mori.smoothLocus (T.ι ≫ sS)
   obtain ⟨e₁⟩ := nonempty_restrict_relativeDifferentialForms_iso T'.ι

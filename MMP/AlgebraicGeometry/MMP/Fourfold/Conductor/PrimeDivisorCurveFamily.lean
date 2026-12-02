@@ -973,7 +973,7 @@ theorem PrimeDivisorFamily.mapFun_r_jG (𝔉 : PrimeDivisorFamily r T E P U)
   rw [Category.assoc, Category.assoc, 𝔉.comm_G]
 
 /-- The open of `B(ℂ)` over an open `O` of `Y(ℂ)`. -/
-def PrimeDivisorFamily.baseOpens (𝔉 : PrimeDivisorFamily r T E P U)
+noncomputable def PrimeDivisorFamily.baseOpens (𝔉 : PrimeDivisorFamily r T E P U)
     {O : Set (UnderlyingSpace ℂ Y)} (hO : IsOpen O) :
     TopologicalSpace.Opens (TopCat.of (UnderlyingSpace ℂ 𝔉.B)) :=
   ⟨mapFun (K := ℂ) 𝔉.jB ⁻¹' O, hO.preimage (continuous_mapFun _)⟩
@@ -990,7 +990,7 @@ theorem PrimeDivisorFamily.mem_baseOpens_iff (𝔉 : PrimeDivisorFamily r T E P 
   exact h1.2
 
 /-- The points of `E` in the fibre `F_b`. -/
-abbrev fibrePointsIn (F : Divisor Z) (r : Z ⟶ Y) [r.IsOver (Spec (.of ℂ))] (E : Set Z)
+noncomputable abbrev fibrePointsIn (F : Divisor Z) (r : Z ⟶ Y) [r.IsOver (Spec (.of ℂ))] (E : Set Z)
     (b : UnderlyingSpace ℂ Y) : Set (UnderlyingSpace ℂ Z) :=
   pointsOver (K := ℂ) E ∩ (pointsOver (K := ℂ) (F.supp : Set Z) ∩ mapFun r ⁻¹' {b})
 

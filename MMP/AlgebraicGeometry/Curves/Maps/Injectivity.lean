@@ -486,8 +486,8 @@ theorem exists_iso_of_proportional {X : Scheme.{u}} {N : X.Modules} (V : Γ(N, �
   obtain ⟨ut, hut⟩ : IsUnit (b i₀ * ↑ua⁻¹) := hb.mul ua⁻¹.isUnit
   have hcomp : ∀ a b : Γ(X, ⊤), IntegralTransformQcoh.sectionScalar X a N ≫
       IntegralTransformQcoh.sectionScalar X b N = IntegralTransformQcoh.sectionScalar X (b * a) N :=
-    fun a b =>
-      congrArg End.asHom ((IntegralTransformQcoh.sectionScalarRingHom X N).map_mul b a).symm
+    fun a b => congrArg End.asHom
+      ((IntegralTransformQcoh.sectionScalarRingHom X N).map_mul b a).symm
   have h1 : IntegralTransformQcoh.sectionScalar X 1 N = 𝟙 N :=
     congrArg End.asHom (IntegralTransformQcoh.sectionScalarRingHom X N).map_one
   refine ⟨⟨IntegralTransformQcoh.sectionScalar X (b i₀ * ↑ua⁻¹) N,

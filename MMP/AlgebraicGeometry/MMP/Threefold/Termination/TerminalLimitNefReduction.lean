@@ -969,7 +969,8 @@ private theorem source_ι_comp_eq_of_toRationalMap_eq {X Y : Scheme.{0}} [IsRedu
     [IsSeparated (X ↘ CategoryTheory.Limits.terminal Scheme)] (f : Y ⟶ X) (e : Y.PartialIso X)
     (he : e.toRationalMap = f.toRationalMap) : e.source.ι ≫ f = e.iso.hom ≫ e.target.ι :=
   ((Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated
-    (S := CategoryTheory.Limits.terminal Scheme)).mp
+    (Y ↘ CategoryTheory.Limits.terminal Scheme) (X ↘ CategoryTheory.Limits.terminal Scheme)
+    (CategoryTheory.Limits.terminal.hom_ext _ _)).mp
     (Scheme.PartialMap.toRationalMap_eq_iff.mp he)).symm
 
 /-- A representative `g'` of the inverse of a birational morphism `f` is a section of `f` on its
@@ -983,7 +984,8 @@ private theorem apply_hom_eq_of_isInverse {X Y : Scheme.{0}} [IsReduced Y] [IsRe
     rw [Scheme.RationalMap.compHom_toRationalMap, hg', ← Scheme.RationalMap.compHom_toRationalMap,
       Scheme.PartialMap.toRationalMap_eq_iff,
       Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated
-        (S := CategoryTheory.Limits.terminal Scheme)]
+        (X ↘ CategoryTheory.Limits.terminal Scheme) (X ↘ CategoryTheory.Limits.terminal Scheme)
+        (CategoryTheory.Limits.terminal.hom_ext _ _)]
     change e.iso.inv ≫ e.source.ι ≫ f = e.target.ι ≫ 𝟙 X
     rw [source_ι_comp_eq_of_toRationalMap_eq f e he, Iso.inv_hom_id_assoc, Category.comp_id]
   have h2 := MMP.Positivity.PartialMap.hom_apply_eq_of_toRationalMap_eq
@@ -2079,7 +2081,8 @@ private theorem stepIso_id_toRationalMap {X Zs : Scheme.{0}} [IsIntegral X]
   show (stepIso f (𝟙 Zs) h1 h2).toPartialMap.toRationalMap = f.toPartialMap.toRationalMap
   exact Scheme.PartialMap.toRationalMap_eq_iff.mpr
     ((Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated
-      (S := CategoryTheory.Limits.terminal Scheme)).mpr hhom)
+      (X ↘ CategoryTheory.Limits.terminal Scheme) (Zs ↘ CategoryTheory.Limits.terminal Scheme)
+      (CategoryTheory.Limits.terminal.hom_ext _ _)).mpr hhom)
 
 /-- **Relative ampleness of an adjoint does not depend on the canonical divisor**: if `K'` is
 linearly equivalent to `K` and `K + B` is `f`-ample, so is `K' + B`. -/
@@ -2343,7 +2346,8 @@ private theorem weakModel_step' (hS : MMP.Mori.IsProjectiveVariety ℂ sS) (hZQ 
     rw [← Scheme.RationalMap.compHom_toRationalMap]
     exact Scheme.PartialMap.toRationalMap_eq_iff.mpr
       ((Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated
-        (S := CategoryTheory.Limits.terminal Scheme)).mpr hhom)
+        (X ↘ CategoryTheory.Limits.terminal Scheme) (Zs ↘ CategoryTheory.Limits.terminal Scheme)
+        (CategoryTheory.Limits.terminal.hom_ext _ _)).mpr hhom)
   -- the coheight condition on `f⁺`
   have hu1 : ∀ D : MMP.Mori.PrimeDivisor X', Order.coheight (fp D.genericPoint) ≤ 1 := by
     rcases hstep.2.2.2.2.2 with ⟨-, hiso, -, -⟩ | hfl
@@ -2422,7 +2426,9 @@ private theorem weakModel_step' (hS : MMP.Mori.IsProjectiveVariety ℂ sS) (hZQ 
           show e.toPartialMap.toRationalMap = (f ≫ inv fp).toPartialMap.toRationalMap
           refine Scheme.PartialMap.toRationalMap_eq_iff.mpr
             ((Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated
-              (S := CategoryTheory.Limits.terminal Scheme)).mpr ?_)
+              (X ↘ CategoryTheory.Limits.terminal Scheme)
+              (X' ↘ CategoryTheory.Limits.terminal Scheme)
+              (CategoryTheory.Limits.terminal.hom_ext _ _)).mpr ?_)
           refine (cancel_mono fp).mp ?_
           change e.toPartialMap.hom ≫ fp = (e.toPartialMap.domain.ι ≫ f ≫ inv fp) ≫ fp
           rw [hhom, Category.assoc, Category.assoc, IsIso.inv_hom_id, Category.comp_id]
@@ -2723,7 +2729,7 @@ private theorem eventually_isRelativelyAmple_add {X Y : Scheme.{0}} [IsIntegral 
       (fun P => ((D i).coeff P - D₀.coeff P) • Finsupp.single P (1 : ℝ))]
     refine DivisorWithCoeffs.ext' fun Q => ?_
     simp only [DivisorWithCoeffs.coeff_apply, Finsupp.coe_add, Pi.add_apply,
-      Finsupp.coe_finset_sum, Finset.sum_apply, Finsupp.coe_smul, Pi.smul_apply,
+      Finsupp.coe_finsetSum, Finset.sum_apply, Finsupp.coe_smul, Pi.smul_apply,
       Finsupp.single_apply, smul_eq_mul, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq']
     by_cases hQ : Q ∈ F
     · rw [if_pos hQ]; ring
@@ -2827,7 +2833,8 @@ private theorem stepIso_symm_compHom {X X' Zs : Scheme.{0}} [IsIntegral X']
   rw [← Scheme.RationalMap.compHom_toRationalMap]
   exact Scheme.PartialMap.toRationalMap_eq_iff.mpr
     ((Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated
-      (S := CategoryTheory.Limits.terminal Scheme)).mpr hhom)
+      (X' ↘ CategoryTheory.Limits.terminal Scheme) (Zs ↘ CategoryTheory.Limits.terminal Scheme)
+      (CategoryTheory.Limits.terminal.hom_ext _ _)).mpr hhom)
 
 open Classical in
 /-- The coefficient of the indicator divisor of a finite set of primes. -/
@@ -2835,7 +2842,7 @@ private theorem coeff_sum_single_one {X : Scheme.{0}} (F : Finset (MMP.Mori.Prim
     (P : MMP.Mori.PrimeDivisor X) :
     (∑ Q ∈ F, Finsupp.single Q (1 : ℝ) : RDivisor X).coeff P = if P ∈ F then 1 else 0 := by
   classical
-  simp only [DivisorWithCoeffs.coeff_apply, Finsupp.coe_finset_sum, Finset.sum_apply,
+  simp only [DivisorWithCoeffs.coeff_apply, Finsupp.coe_finsetSum, Finset.sum_apply,
     Finsupp.single_apply]
   exact Finset.sum_ite_eq' F P (fun _ => (1 : ℝ))
 

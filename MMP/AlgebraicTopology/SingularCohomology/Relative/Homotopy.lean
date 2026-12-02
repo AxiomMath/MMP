@@ -196,7 +196,7 @@ lemma evalFun_homotopy_hom (H : TopCat.Homotopy f g) {n : ℕ}
   rw [ModuleCat.hom_zsmul, LinearMap.smul_apply, zsmul_eq_mul]
   push_cast
   congr 1
-  rw [evalFun, prismSimplex, Equiv.symm_apply_apply]
+  simp only [evalFun, prismSimplex, Equiv.symm_apply_apply]
   rfl
 
 end evalFun

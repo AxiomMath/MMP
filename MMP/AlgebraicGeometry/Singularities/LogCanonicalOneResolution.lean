@@ -722,7 +722,7 @@ public theorem isLogCanonical_of_isLogResolution {k : Type u} [Field k] [Perfect
     · left
       have hPEx : P ∉ Ex := fun h => hex ((hEx P).mp h)
       have h := DFunLike.congr_fun hform P
-      simp only [Finsupp.add_apply, Finsupp.coe_finset_sum, Finset.sum_apply,
+      simp only [Finsupp.add_apply, Finsupp.coe_finsetSum, Finset.sum_apply,
         Finsupp.single_apply, Finset.sum_ite_eq', hPEx, if_false, add_zero, hGG] at h
       rw [DivisorWithCoeffs.coeff_apply] at hP ⊢
       rw [← hσ] at h

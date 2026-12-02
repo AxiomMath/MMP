@@ -320,7 +320,7 @@ private theorem mem_smoothLocus_of_isRegularLocalRing [PerfectField k] [LocallyO
     have := isScalarTower_section_stalk sX U y
     have := hU'.isLocalization_stalk y
     set q := (hU'.primeIdealOf y).asIdeal
-    have := Algebra.isSeparableExtension_of_perfectField k q.ResidueField
+    have := Algebra.isTranscendentalSeparable_of_perfectField k q.ResidueField
     have hs : Algebra.IsSmoothAt k q :=
       (Algebra.isSmoothAt_iff_isRegularLocalRing q (X.presheaf.stalk x)).mpr hreg
     exact Algebra.FormallySmooth.of_equiv

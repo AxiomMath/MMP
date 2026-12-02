@@ -189,7 +189,6 @@ theorem dualityAt_resCycOpen_of_convex
           fun r : R ↦ r • (restrict R (ModuleCat.of R R) U n).hom μ := by
       funext r
       simp only [Function.comp_apply, map_smul, homologyEquiv_restrict U μ z hzμ]
-      rfl
     rw [this]
     exact (homologyEquiv R (TopCat.of U) n).bijective.comp hb
   · have := hcoh p hp

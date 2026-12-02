@@ -92,7 +92,7 @@ theorem smooth_iff_forall_isRegularLocalRing_stalk {k : Type u} [Field k] [Perfe
   let : Algebra k (Y.residueField y) :=
     ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop ≫ Y.Γevaluation y).hom.toAlgebra
   exact smoothAt_iff_isRegularLocalRing_stalk f y
-    (Algebra.isSeparableExtension_of_perfectField _ _)
+    (Algebra.isTranscendentalSeparable_of_perfectField _ _)
 
 /-! ### Regular quotients and partial systems of parameters -/
 

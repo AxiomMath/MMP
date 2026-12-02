@@ -79,8 +79,9 @@ private lemma isClosedEmbedding_realize_pullback_self [LocallyOfFiniteType sX] [
   obtain ⟨hemb, hrange⟩ :=
     isEmbedding_realize_pullback (sS := 𝟙 _) sX sX (Category.comp_id _) (Category.comp_id _)
   refine ⟨hemb, ?_⟩
-  rw [hrange, Set.eq_univ_of_forall fun _ => Subsingleton.elim _ _]
-  exact isClosed_univ
+  rw [hrange]
+  convert isClosed_univ using 1
+  exact Set.eq_univ_of_forall fun _ => Subsingleton.elim _ _
 
 /-- The complex realization of a separated scheme of finite type over `ℂ` is Hausdorff. -/
 @[mmp "lem_mmp_realization_hausdorff"]
@@ -213,8 +214,8 @@ public theorem isRegularLocalRing_of_isLocalization_atPrime_span_X
       (IsLocalization.algEquiv p.primeCompl (Localization.AtPrime p) R).toRingEquiv, ?_, ?_⟩
   · rw [IsLocalization.AtPrime.ringKrullDim_eq_height p R, hp, height_span_range_X]
     rfl
-  · rw [← IsLocalization.map_comap p.primeCompl R (maximalIdeal R),
-      IsLocalization.AtPrime.comap_maximalIdeal R p, hp, Ideal.map_span, ← Set.range_comp]
+  · rw [← IsLocalization.map_under p.primeCompl R (maximalIdeal R),
+      IsLocalization.AtPrime.under_maximalIdeal R p, hp, Ideal.map_span, ← Set.range_comp]
     rfl
 
 end MMP.MvPolynomial

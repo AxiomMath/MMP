@@ -102,7 +102,7 @@ lemma bd_single_const (p : Z) (k : ℕ) (b : R) :
   have hc : ∀ i : Fin (k + 2), (ContinuousMap.const (stdSimplex ℝ (Fin (k + 1 + 1))) p).comp
       (face k i) = ContinuousMap.const _ p := fun _ ↦ rfl
   simp only [hc]
-  rw [← Finsupp.single_finset_sum, ← Finset.sum_mul,
+  rw [← Finsupp.single_finsetSum, ← Finset.sum_mul,
     Fin.sum_univ_eq_sum_range (fun i ↦ (-1 : R) ^ i) (k + 2), neg_one_geom_sum]
   by_cases hk : Even k
   · rw [if_pos (by simpa [Nat.even_add] using hk), if_pos hk, zero_mul, single_zero]
@@ -196,7 +196,7 @@ lemma pushChain_crossSimplex {A B : TopCat.{0}} (H : C(TopCat.of (A × B), Z)) (
           TopCat.of (Convexity.StdSimplex ℝ (Fin (q + 1)))))
         (H.comp ((toC σ).prodMap (toC τ))) n (crossSimplex n (idSimp p) (idSimp q)) := by
   simp only [crossSimplex, pushChain, lmapDomain_apply, ← mapDomain_comp]
-  refine mapDomain_congr fun l _ ↦ ?_
+  refine mapDomain_congr rfl fun l _ ↦ ?_
   ext1 t
   simp only [Function.comp_apply, ContinuousMap.comp_apply, toC_pathSimplex, toC_idSimp]
   rfl

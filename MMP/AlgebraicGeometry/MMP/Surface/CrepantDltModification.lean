@@ -335,7 +335,7 @@ private theorem isSNC_of_isLogResolution {k : Type u} [Field k] {S Y : Scheme.{u
     obtain ⟨E, hE, hPE⟩ := Set.mem_iUnion₂.mp hP'
     have hEP := MMP.Intersection.primeDivisor_eq_of_genericPoint_mem_support hPE
     subst hEP
-    rw [Finsupp.mem_support_iff, Finsupp.finset_sum_apply]
+    rw [Finsupp.mem_support_iff, Finsupp.finsetSum_apply]
     simp [Finsupp.single_apply, hE]
 
 end LogResolution
@@ -699,7 +699,7 @@ private theorem exists_isStage (hX : MMP.Mori.IsProjectiveVariety ℂ sX)
     intro F
     change (Δ + ∑ F ∈ E.support,
       (if st F then (0 : ℚ) else 1 - Δ.coeff F) • Finsupp.single F (1 : ℚ)) F = _
-    rw [Finsupp.add_apply, Finsupp.finset_sum_apply]
+    rw [Finsupp.add_apply, Finsupp.finsetSum_apply]
     simp only [Finsupp.smul_apply, Finsupp.single_apply, smul_eq_mul, mul_ite, mul_one, mul_zero]
     rw [Finset.sum_ite_eq']
     by_cases h : st F

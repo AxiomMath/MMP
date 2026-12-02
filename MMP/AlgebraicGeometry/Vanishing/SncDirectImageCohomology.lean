@@ -1126,7 +1126,7 @@ private theorem mem_support_sum_single {Y : Scheme.{0}} {S : Finset (MMP.Mori.Pr
     {E : MMP.Mori.PrimeDivisor Y} :
     E ∈ (∑ P ∈ S, Finsupp.single P (1 : ℤ)).support ↔ E ∈ S := by
   classical
-  rw [Finsupp.mem_support_iff, Finsupp.finset_sum_apply]
+  rw [Finsupp.mem_support_iff, Finsupp.finsetSum_apply]
   simp [Finsupp.single_apply]
 
 /-- **A general hyperplane section.** If the image of `f` has dimension at least two, for every
@@ -1349,7 +1349,7 @@ private theorem Datum.exists_hyperplane (hL : Stacks.Ample.IsAmple X L) (δ : Da
     hTsnc.1 F hFmem, fun h => Finset.disjoint_left.1 hTB hFT h, ?_,
     _, (nonvanishingOpen X ML (systemSection t c)).isOpen.isClosed_compl, ?_, hS⟩
   · refine hTsnc.of_support_subset fun E hE => mem_support_sum_single.2 ?_
-    rw [Finsupp.mem_support_iff, Finsupp.add_apply, Finsupp.finset_sum_apply] at hE
+    rw [Finsupp.mem_support_iff, Finsupp.add_apply, Finsupp.finsetSum_apply] at hE
     by_cases hEF : E = F
     · exact hEF ▸ Finset.mem_union_left _ hFT
     · refine Finset.mem_union_right _ ?_
@@ -1558,7 +1558,7 @@ private theorem Datum.exists_restrict (δ : Datum X sX L) (F : MMP.Mori.PrimeDiv
   haveI : Smooth δ.sV := hVsv.toSmooth
   set T : Divisor δ.V := ∑ E ∈ δ.B.support, Finsupp.single E (1 : ℤ) with hT
   have hTapp : ∀ E, T E = if E ∈ δ.B.support then 1 else 0 := fun E => by
-    simp [hT, Finsupp.finset_sum_apply, Finsupp.single_apply]
+    simp [hT, Finsupp.finsetSum_apply, Finsupp.single_apply]
   have hTsupp : T.support ⊆ δ.B.support := fun E hE => by
     rw [Finsupp.mem_support_iff, hTapp] at hE
     by_contra h

@@ -1207,9 +1207,7 @@ public theorem IsMinimalGermResolution.isCircle_of_logDiscrepancy_nonneg {k : Ty
       exact (c.adj_getVert_succ p.isLt).2
     refine key (l := c.length) (by omega) (fun p => c.getVert p) ?_ ?_
     · intro p q h
-      exact Fin.ext (hc.getVert_injOn' (show (p : ℕ) ∈ {i | i ≤ c.length - 1} by
-        simp only [Set.mem_setOf_eq]; omega) (show (q : ℕ) ∈ {i | i ≤ c.length - 1} by
-        simp only [Set.mem_setOf_eq]; omega) h)
+      exact Fin.ext (hc.getVert_injOn' (Set.mem_Iio.mpr p.isLt) (Set.mem_Iio.mpr q.isLt) h)
     · intro p q
       unfold circleEdgeWeight
       split_ifs with h h2

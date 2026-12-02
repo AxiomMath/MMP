@@ -55,7 +55,7 @@ private theorem coeff_sum_single_self {Y : Scheme.{0}} {ι : Type*} [Fintype ι]
     (i : ι) : DivisorWithCoeffs.coeff (∑ j, Finsupp.single (F j) (c j)) (F i) = c i := by
   classical
   change (∑ j, Finsupp.single (F j) (c j)) (F i) = _
-  rw [Finsupp.finset_sum_apply, Finset.sum_eq_single i]
+  rw [Finsupp.finsetSum_apply, Finset.sum_eq_single i]
   · exact Finsupp.single_eq_same
   · exact fun j _ hj => Finsupp.single_eq_of_ne (hF.ne hj).symm
   · simp
@@ -66,7 +66,7 @@ private theorem coeff_sum_single_of_forall_ne {Y : Scheme.{0}} {ι : Type*} [Fin
     {E : MMP.Mori.PrimeDivisor Y} (hE : ∀ j, F j ≠ E) :
     DivisorWithCoeffs.coeff (∑ j, Finsupp.single (F j) (c j)) E = 0 := by
   change (∑ j, Finsupp.single (F j) (c j)) E = 0
-  rw [Finsupp.finset_sum_apply]
+  rw [Finsupp.finsetSum_apply]
   exact Finset.sum_eq_zero fun j _ => Finsupp.single_eq_of_ne (hE j).symm
 
 /-- A prime divisor with nonzero coefficient in `∑ j, c j • F j` is one of the `F i`. -/

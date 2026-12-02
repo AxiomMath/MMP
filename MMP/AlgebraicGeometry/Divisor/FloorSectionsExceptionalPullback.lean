@@ -167,10 +167,10 @@ private theorem ord_algebraMap_nonneg {X : Scheme.{u}} [IsIntegral X] [IsLocally
     rintro rfl
     simp at ha
   change _ ≤ Ring.ordFrac (X.presheaf.stalk x) _
-  rw [Ring.ordFrac_eq_ord _ ha0]
+  rw [Ring.ordFrac_eq_ord]
   have hnz : a ∈ nonZeroDivisors (X.presheaf.stalk x) := mem_nonZeroDivisors_of_ne_zero ha0
   obtain ⟨n, hn⟩ := ENat.ne_top_iff_exists.mp (Ring.ord_ne_top hnz)
-  simp only [Ring.ordMonoidWithZeroHom, MonoidWithZeroHom.coe_mk, ZeroHom.coe_mk, hnz, if_true,
+  simp only [Ring.ordMonoidWithZeroHom, MonoidWithZeroHom.coe_mk, ZeroHom.coe_mk, hnz, ite_true,
     ← hn]
   simp only [ENat.recTopCoe_coe, WithZero.one_le_coe]
   exact WithZero.coe_le_coe.mpr (Multiplicative.ofAdd_le.mpr (by exact_mod_cast Nat.zero_le n))
@@ -382,11 +382,13 @@ private theorem mem_divisorialSubmodule_roundDown_of_eq_pullback_add
   have key := ord_functionFieldMap_nonneg φ F (U ⊓ gY ⁻¹ᵁ V) ⟨hyU, hyV⟩
     (g ^ (N : ℤ) * ψf ^ (m : ℤ)) fun P hP => by
       right
-      have hψP := hψ P (hP.mono fun _ h => ⟨h.1, h.2.1⟩)
+      have hψP := hψ P (hP.mono fun _ (h : _ ∈ P.support ∩ (U ⊓ gY ⁻¹ᵁ V : Y.Opens)) =>
+        ⟨h.1, h.2.1⟩)
       rw [ord_eq_ord_rationalFunctionsEquivFunctionField] at hψP
       have hcP := congrArg (fun G : QDivisor Y => G P) hD₀
       simp only [Finsupp.smul_apply, zsmul_eq_mul, Int.cast_natCast] at hcP
-      rcases h P (hP.mono fun _ h => ⟨h.1, h.2.2⟩) with h0 | hle
+      rcases h P (hP.mono fun _ (h : _ ∈ P.support ∩ (U ⊓ gY ⁻¹ᵁ V : Y.Opens)) =>
+        ⟨h.1, h.2.2⟩) with h0 | hle
       · exact absurd h0 hg0
       rw [Scheme.ord_mul hgN hψm, MMP.Mori.ord_zpow _ hg0, MMP.Mori.ord_zpow _ hψf]
       rw [DivisorWithCoeffs.coeff_roundDown] at hle

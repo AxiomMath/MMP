@@ -119,7 +119,7 @@ private theorem hom_eq_of_fromSpecStalkOfMem_eq {W Y : Scheme.{u}} [IsIntegral W
     (H : U.fromSpecStalkOfMem (genericPoint W) hU ≫ f =
       U.fromSpecStalkOfMem (genericPoint W) hU ≫ g) : f = g := by
   have hd : Dense (U : Set W) := U.isOpen.dense ⟨_, hU⟩
-  have := (Scheme.PartialMap.equiv_iff_of_isSeparated_of_le (S := ⊤_ Scheme)
+  have := (Scheme.PartialMap.equiv_iff_of_isSeparated_of_le (W ↘ ⊤_ Scheme) (Y ↘ ⊤_ Scheme)
     (f := ⟨U, hd, f⟩) (g := ⟨U, hd, g⟩) hd le_rfl le_rfl).mp
     (Scheme.PartialMap.equiv_of_fromSpecStalkOfMem_eq _ _ hU hU H)
   rwa [Scheme.PartialMap.restrict_id_hom, Scheme.PartialMap.restrict_id_hom] at this
@@ -643,7 +643,7 @@ private theorem main : ∀ {k : Type u}
       rw [hG]
       change (Mori.RationalMap.transformDivisor φ D_X + ∑ F ∈ Fs, Finsupp.single F (c F)) Q' =
         D_X Q
-      rw [Finsupp.add_apply, Finsupp.finset_sum_apply,
+      rw [Finsupp.add_apply, Finsupp.finsetSum_apply,
         Finset.sum_eq_zero fun F hF =>
           Finsupp.single_eq_of_ne' fun h : F = Q' => hQ'Fs (h ▸ hF),
         add_zero]
@@ -1729,7 +1729,7 @@ private theorem coeff_sum_single {Y : Scheme.{u}} (Fs : Finset (Mori.PrimeDiviso
     (c : Mori.PrimeDivisor Y → ℝ) (E : Mori.PrimeDivisor Y) :
     (∑ F ∈ Fs, Finsupp.single F (c F) : Mori.RDivisor Y).coeff E = if E ∈ Fs then c E else 0 := by
   change (∑ F ∈ Fs, Finsupp.single F (c F)) E = _
-  rw [Finsupp.finset_sum_apply]
+  rw [Finsupp.finsetSum_apply]
   simp [Finsupp.single_apply]
 
 end Transport

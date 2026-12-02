@@ -1135,7 +1135,7 @@ private theorem toRDivisor_add_sum_single_one_sub {W : Scheme.{u}} {T : Divisor 
   refine Finsupp.ext fun P => ?_
   have e1 : (QDivisor.toRDivisor B) P = (B P : ℝ) := rfl
   have e2 : (Divisor.toRDivisor T) P = (T P : ℝ) := rfl
-  rw [Finsupp.add_apply, e1, e2, Finsupp.finset_sum_apply]
+  rw [Finsupp.add_apply, e1, e2, Finsupp.finsetSum_apply]
   simp only [Finsupp.single_apply, Finset.sum_ite_eq']
   split_ifs with hPT
   · have hT1 : T P = 1 := (hT P).resolve_left (Finsupp.mem_support_iff.1 hPT)

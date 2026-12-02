@@ -15,8 +15,8 @@ neither distinguished section) of the fibre difference `[W j]₀ - [W j]_∞`.
 On a quasi-compact `X` only finitely many members of that family have a nonzero fibre
 difference: the carriers of the fibre differences form a locally finite family of subsets of
 `X` (`Stacks.Chow.locallyFinite_fibreCarrier`), and on a compact space only finitely many
-members of a locally finite family are nonempty (`LocallyFinite.finite_setOf_nonempty`). So the
-locally finite sum becomes a finite sum, and `α` is an honest finite sum in
+members of a locally finite family are nonempty (`LocallyFinite.finite_nonempty_of_compact`).
+So the locally finite sum becomes a finite sum, and `α` is an honest finite sum in
 `Stacks.Chow.CycleGroup C f k`.
 
 Each summand is written as Stacks writes it for one member: the proper pushforward along the
@@ -79,7 +79,7 @@ theorem exists_finite_familyFibreDifferences_coeff [CompactSpace X] (α : CycleG
       (∀ j, ¬ Set.range (W j).subschemeι ⊆ Set.range (infinitySection f)) ∧
       (∀ x : X, α.1 x = ∑ j, (fibreDifference C f k (W j)).1 x) := by
   obtain ⟨J, W, hInt, hDim, h₀, hInf, hLoc, hcoeff⟩ := exists_familyFibreDifferences C f k α hα
-  have hfin := (locallyFinite_fibreCarrier C f W hLoc).finite_setOf_nonempty
+  have hfin := (locallyFinite_fibreCarrier C f W hLoc).finite_nonempty_of_compact
   set s : Finset J := hfin.toFinset
   refine ⟨s, inferInstance, fun j ↦ W j, fun j ↦ hInt j, fun j ↦ hDim j, fun j ↦ h₀ j,
     fun j ↦ hInf j, fun x ↦ ?_⟩

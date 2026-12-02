@@ -216,8 +216,8 @@ noncomputable abbrev dOneOn {X S : Scheme.{u}} (f : X ⟶ S) (Uc : X.Opens) (V :
 /-- The logarithmic generators over an affine open `W'` of `X`, read in the forms on an open
 `Uc ⊆ X`: functions on `W'`, their differentials, and the forms `s · dt` for local equations
 `t` on `W'` of components of `D` and `s` an inverse of `t` on `Uc ∩ W'`. For `Uc = X ∖ D` this is
-`MMP.FourfoldProofs.FractionalLogComplexProof.G1.gens`. -/
-def gensOn {X S : Scheme.{u}} (f : X ⟶ S) (Uc : X.Opens) (D : MMP.Mori.Divisor X)
+`MMP.Mmp04Fold.FractionalLogComplexProof.G1.gens`. -/
+noncomputable def gensOn {X S : Scheme.{u}} (f : X ⟶ S) (Uc : X.Opens) (D : MMP.Mori.Divisor X)
     (W' : X.Opens) (hW' : IsAffineOpen W') :
     Set ((Scheme.Hom.relativeDifferentialFormsAlgebra (Uc.ι ≫ f)).toPresheafGradedAlgebra.Total
       (op (Uc.ι ⁻¹ᵁ W'))) :=

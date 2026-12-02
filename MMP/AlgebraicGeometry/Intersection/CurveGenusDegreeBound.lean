@@ -662,8 +662,6 @@ private theorem exists_two_generators {k K ι : Type*} [Field k] [IsAlgClosed k]
   have h := IntermediateField.adjoin_adjoin_left k {y1} {combo a d}
   have h' : IntermediateField.adjoin k ({y1} ∪ {combo a d}) = ⊤ := by
     rw [← h]
-    change (IntermediateField.adjoin (IntermediateField.adjoin k {y1}) {(combo a
-        d)}).restrictScalars k = ⊤
     rw [show (IntermediateField.adjoin (IntermediateField.adjoin k {y1}) {combo a d}) = ⊤ from hFγ]
     rfl
   rwa [Set.singleton_union] at h'

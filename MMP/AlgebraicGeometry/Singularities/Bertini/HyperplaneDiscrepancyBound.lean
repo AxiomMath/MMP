@@ -229,7 +229,7 @@ private theorem mem_support_sum_single {Y : Scheme.{u}} (s : Finset (MMP.Mori.Pr
     {G : MMP.Mori.PrimeDivisor Y} (hG : G ∈ s) :
     G ∈ (∑ E ∈ s, Finsupp.single E (1 : ℤ)).support := by
   classical
-  rw [Finsupp.mem_support_iff, Finsupp.finset_sum_apply]
+  rw [Finsupp.mem_support_iff, Finsupp.finsetSum_apply]
   simp [Finsupp.single_apply, hG]
 
 /-- A component of a transformed divisor is the transform of a component. -/
@@ -925,7 +925,7 @@ private theorem exists_step [CharZero k] [IsIntegral X] [IsLocallyNoetherian X] 
   have hS'sub : ∀ j, ((S' j).support : Set (blowUp I)) ⊆ p ⁻¹' (Sf j).support := by
     intro j w hw
     rw [support_inverseTransformPrimeDivisor (hS'tr j)] at hw
-    exact closure_minimal (fun w hw => hw.1)
+    exact closure_minimal (Set.preimage_mono Set.inter_subset_left)
       ((Sf j).idealSheaf.support.isClosed.preimage p.continuous) hw
   have hS'sup : ∀ j, p ⁻¹' (Sf j).support ⊆ ((S' j).support : Set (blowUp I)) ∪ E.support := by
     intro j w hw
@@ -1988,7 +1988,8 @@ private theorem exists_isCanonicalDivisor {K : Type u} [Field K] [PerfectField K
   have hKS : KS.restrictOpen T = KT := by
     ext W
     rw [MMP.Mori.DivisorWithCoeffs.coeff_restrictOpen]
-    exact Finsupp.mapDomain_apply_of_injective (OpenWeilRestriction.primeDivisorMap_injective T.ι) KT W
+    exact Finsupp.mapDomain_apply_of_injective
+      (OpenWeilRestriction.primeDivisorMap_injective T.ι) KT W
   obtain ⟨e₀⟩ := nonempty_divisorialSheaf_restrictOpen_iso KS T
   set T' := MMP.Mori.smoothLocus (T.ι ≫ sS)
   obtain ⟨e₁⟩ := nonempty_restrict_relativeDifferentialForms_iso T'.ι

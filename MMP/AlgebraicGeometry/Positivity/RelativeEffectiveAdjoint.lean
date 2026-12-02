@@ -245,7 +245,7 @@ private theorem isSNCSubset_of_isSNCClosedSubset {k : Type u} [Field k] {X : Sch
         rw [hPs]
         exact hxW
     · refine isSNC_of_isSNCFamily hfam _ fun Q hQ => ?_
-      obtain ⟨E, hE, hQE⟩ := Finset.mem_biUnion.1 (Finsupp.support_finset_sum hQ)
+      obtain ⟨E, hE, hQE⟩ := Finset.mem_biUnion.1 (Finsupp.support_finsetSum hQ)
       have hQ' : Q = E := Finset.mem_singleton.1 (Finsupp.support_single_subset hQE)
       obtain ⟨W, -, rfl⟩ := Finset.mem_image.1 hE
       exact ⟨W, by rw [hQ', hP]⟩
@@ -834,7 +834,7 @@ private theorem exists_isLogDiscrepancy_add_sum
     simp only [Fin.append_left, Fin.append_right]
     rw [DivisorWithCoeffs.coeff_add, ← add_assoc, hrel Γ]
     congr 1
-    rw [DivisorWithCoeffs.coeff_apply, Finsupp.finset_sum_apply, ← Finset.sum_coe_sort S]
+    rw [DivisorWithCoeffs.coeff_apply, Finsupp.finsetSum_apply, ← Finset.sum_coe_sort S]
     refine Fintype.sum_equiv e
       (fun P : S => (Finsupp.single P.1 (β P)) Γ)
       (fun x => β (e.symm x) / mP (e.symm x) *
@@ -953,7 +953,7 @@ private theorem isKltPair_of_isLogResolution {k : Type u} [Field k] [IsAlgClosed
   have hsuppΘ : Θ.support ⊆ (∑ E ∈ S, Finsupp.single E (1 : ℤ)).support := by
     intro G hG
     have hGS := hsuppS G (Finsupp.mem_support_iff.mp hG)
-    rw [Finsupp.mem_support_iff, Finsupp.finset_sum_apply]
+    rw [Finsupp.mem_support_iff, Finsupp.finsetSum_apply]
     simp [Finsupp.single_apply, hGS]
   have hYklt := isKltPair_of_isSNC (g ≫ sX) hY hg.isSmoothScheme hKY
     (hsncS.of_support_subset hsuppΘ) hθ
@@ -990,7 +990,7 @@ private theorem coeff_sum_single {R : Type*} [AddCommMonoid R] {X : Scheme.{u}}
     (P : MMP.Mori.PrimeDivisor X) :
     DivisorWithCoeffs.coeff (∑ Q ∈ S, Finsupp.single Q (β Q) : DivisorWithCoeffs R X) P =
       if P ∈ S then β P else 0 := by
-  rw [DivisorWithCoeffs.coeff_apply, Finsupp.finset_sum_apply]
+  rw [DivisorWithCoeffs.coeff_apply, Finsupp.finsetSum_apply]
   simp [Finsupp.single_apply]
 
 open Classical in
@@ -1517,7 +1517,7 @@ theorem coeff_le_one_of_isPullback_eq_sum_single {k : Type u} [Field k] {X W : S
   obtain ⟨E, heq, hiso, -⟩ :=
     MMP.Positivity.exists_isIso_stalkMap_forall_transformDivisor_apply.{u, 0} hXn hWn hπ P
   rw [← MMP.Positivity.coeff_eq_of_isPullback E P heq hZc hH, hT,
-    DivisorWithCoeffs.coeff_apply, Finsupp.finset_sum_apply]
+    DivisorWithCoeffs.coeff_apply, Finsupp.finsetSum_apply]
   simp only [Finsupp.single_apply, Finset.sum_ite_eq', apply_ite]
   split_ifs <;> simp
 
@@ -1810,7 +1810,7 @@ private theorem exists_isRealKltPair_add_inv_smul {X : Scheme.{0}} [IsIntegral X
     (fun D => exists_isLogResolution_of_charZero sX hXQ.1 D) (fun D' => ?_) hB hBk hD
   obtain ⟨m, r, L, hL, h⟩ := isCartierCombination_of_forall hXQ.2 D'
   refine ⟨m, r, L, hL, fun Γ => ?_⟩
-  rw [h, DivisorWithCoeffs.coeff_apply, Finsupp.finset_sum_apply]
+  rw [h, DivisorWithCoeffs.coeff_apply, Finsupp.finsetSum_apply]
   rfl
 
 /-- If `0 ∼_ℚ H + G - c • W` and `H' ∼_ℚ H`, then `ε • (H' + G) ∼_ℚ (ε c) • W`. -/

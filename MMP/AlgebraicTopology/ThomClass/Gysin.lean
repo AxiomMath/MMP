@@ -287,12 +287,13 @@ theorem pullback_retractionGysin (φ : W ⟶ Y) (hφ : IsOpenEmbedding φ) (hZ :
     (A₁ := (φ ⁻¹' Z)ᶜ) (A₂ := ((univ : Set B) ∩ univ)ᶜ) (A := (ρ ⁻¹' univ ∩ φ ⁻¹' Z)ᶜ) hs
     (compl_subset_compl.mpr (inter_subset_right (s := ρ ⁻¹' univ) (t := φ ⁻¹' Z)))
     (compl_subset_compl.mpr (inter_subset_left (s := univ) (t := univ)))
-    (compl_subset_preimage_compl (inter_subset_inter (subset_univ _) (subset_univ _))) _ c
+    (compl_subset_preimage_compl (inter_subset_inter (s₁ := s ⁻¹' (ρ ⁻¹' univ))
+      (s₂ := s ⁻¹' (φ ⁻¹' Z)) (subset_univ _) (subset_univ _))) _ c
   refine h2.trans ?_
   have h3 := map_cup s hX hT isClosed_univ isClosed_univ (subset_univ _) (subset_univ _) k n
     ((cohomologyWithSupports.pullback R (ModuleCat.of R R) ρ univ k).hom a) u
   have h4 := relativeSingularCohomology_map_map_apply_of_comp_eq_id R s ρ hsρ
-    (compl_subset_preimage_compl (subset_univ _)) (fun _ hx ↦ hx) k a
+    (compl_subset_preimage_compl (X := ρ ⁻¹' univ) (subset_univ _)) (fun _ hx ↦ hx) k a
   have h5 : (relativeSingularCohomology.map R (ModuleCat.of R R) s
       (compl_subset_preimage_compl (subset_univ (s ⁻¹' (φ ⁻¹' Z)))) _).hom u =
       (cohomologyWithSupports.pullback R (ModuleCat.of R R) s univ n).hom

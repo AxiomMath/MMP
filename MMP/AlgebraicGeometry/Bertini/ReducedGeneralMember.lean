@@ -433,7 +433,7 @@ theorem exists_ne_zero_eval_smul_ne_zero {σ K : Type*} [Field K] [Infinite K] [
   have hpeval : ∀ t : K, p.eval t = eval (t • c) Q := by
     intro t
     conv_rhs => rw [← sum_homogeneousComponent Q]
-    rw [hp, Polynomial.eval_finset_sum, map_sum]
+    rw [hp, Polynomial.eval_finsetSum, map_sum]
     refine Finset.sum_congr rfl fun i _ => ?_
     rw [Polynomial.eval_monomial, eval_smul_of_isHomogeneous
       (homogeneousComponent_isHomogeneous i Q), mul_comm]
@@ -442,9 +442,9 @@ theorem exists_ne_zero_eval_smul_ne_zero {σ K : Type*} [Field K] [Infinite K] [
     exact hd (by rw [homogeneousComponent_eq_zero d Q (by omega), map_zero])
   have hp0 : p ≠ 0 := by
     intro h0
-    have := congrArg (fun q => Polynomial.coeff q d) h0
-    simp only [hp, Polynomial.finset_sum_coeff, Polynomial.coeff_monomial, Polynomial.coeff_zero,
-      Finset.sum_ite_eq', Finset.mem_range, hdle, if_true] at this
+    have := congrArg (fun q : Polynomial K => q.coeff d) h0
+    simp only [hp, Polynomial.finsetSum_coeff, Polynomial.coeff_monomial_apply,
+      Polynomial.coeff_zero, Finset.sum_ite_eq', Finset.mem_range, hdle, ite_true] at this
     exact hd this
   by_contra! hcon
   apply hp0

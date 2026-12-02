@@ -17,7 +17,7 @@ public import MMP.AlgebraicGeometry.Resolution.Surface.NegativeDefinite.SurfaceM
 public import MMP.AlgebraicGeometry.Resolution.Blowup.SmoothFibreTwist
 public import MMP.AlgebraicGeometry.Resolution.Surface.PointBlowupCurvePullback
 public import StacksFrontier.AlgebraicGeometry.Picard.ClosedPointDegreeOne
-public import StacksFrontier.AlgebraicGeometry.Chow.FirstChernClass.PrimeDivisor
+public import StacksFrontier.AlgebraicGeometry.Divisors.WeilDivisorClass.GenericPoint
 import StacksFrontier.AlgebraicGeometry.DeRham.LineBundle.FibreCoordinate
 
 /-!
@@ -336,7 +336,7 @@ theorem codimension_vanishingIdeal_singleton_eq_two (hY : Mori.IsVariety k sY)
     change ((Scheme.IdealSheafData.vanishingIdeal (⟨{y}, hy⟩ : Closeds Y)).support : Set Y) =
       closure {y}
     rw [support_vanishingIdeal_singleton hy, hy.closure_eq]
-  rw [heq, Stacks.Divisors.PrimeDivisor.codimension_closureSingleton,
+  rw [heq, ← AlgebraicGeometry.coheight_eq_codimension_closureSingleton,
     coheight_eq_two_of_isClosed hY hYd hy]
 
 /-- **The exceptional curve of the blow-up of a point of a smooth surface has `F² = -1`.**

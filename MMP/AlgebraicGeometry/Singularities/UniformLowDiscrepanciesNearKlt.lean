@@ -513,7 +513,7 @@ private theorem isSNCSubset_of_isSNCClosedSubset {k : Type u} [Field k] {X : Sch
         refine Set.mem_biUnion (x := P ⟨W, hW⟩) (Finset.mem_image_of_mem _ (Finset.mem_univ _)) ?_
         rwa [hPs]
     · refine isSNC_of_isSNCFamily hfam _ fun Q hQ => ?_
-      obtain ⟨E, hE, hQE⟩ := Finset.mem_biUnion.1 (Finsupp.support_finset_sum hQ)
+      obtain ⟨E, hE, hQE⟩ := Finset.mem_biUnion.1 (Finsupp.support_finsetSum hQ)
       have hQ' : Q = E := Finset.mem_singleton.1 (Finsupp.support_single_subset hQE)
       obtain ⟨W, -, rfl⟩ := Finset.mem_image.1 hE
       exact ⟨W, by rw [hQ', hP]⟩
@@ -569,7 +569,7 @@ private theorem support_sum_single {Y : Scheme.{u}} (s : Finset (Mori.PrimeDivis
     (∑ E ∈ s, Finsupp.single E (1 : ℤ)).support = s := by
   classical
   ext P
-  simp [Finsupp.mem_support_iff, Finsupp.finset_sum_apply, Finsupp.single_apply]
+  simp [Finsupp.mem_support_iff, Finsupp.finsetSum_apply, Finsupp.single_apply]
 
 /-- The support of the reduced divisor of `s` is `s`. -/
 private theorem support_reducedDivisorOf {Y : Scheme.{u}} (s : Finset (Mori.PrimeDivisor Y)) :
@@ -694,8 +694,8 @@ private theorem isMorphismInCodimOne_of_isInverse {k : Type u} [Field k] {X Y : 
 private theorem source_ι_comp_eq_of_toRationalMap_eq {X Y : Scheme.{u}} [IsReduced Y]
     [IsSeparated (X ↘ ⊤_ Scheme)] (f : Y ⟶ X) (e : Y.PartialIso X)
     (he : e.toRationalMap = f.toRationalMap) : e.source.ι ≫ f = e.iso.hom ≫ e.target.ι :=
-  ((Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)).mp
-    (Scheme.PartialMap.toRationalMap_eq_iff.mp he)).symm
+  ((Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (Y ↘ ⊤_ Scheme) (X ↘ ⊤_ Scheme)
+    (Limits.terminal.hom_ext _ _)).mp (Scheme.PartialMap.toRationalMap_eq_iff.mp he)).symm
 
 /-- A partial map representing the inverse of the rational map of `f` is a right inverse of `f`
 on its domain. -/
@@ -707,7 +707,8 @@ private theorem apply_hom_eq_of_isInverse {X Y : Scheme.{u}} [IsReduced Y] [IsRe
   have h1 : (g'.compHom f).toRationalMap = (Scheme.PartialMap.id X).toRationalMap := by
     rw [Scheme.RationalMap.compHom_toRationalMap, hg', ← Scheme.RationalMap.compHom_toRationalMap,
       Scheme.PartialMap.toRationalMap_eq_iff,
-      Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)]
+      Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (X ↘ ⊤_ Scheme) (X ↘ ⊤_ Scheme)
+        (Limits.terminal.hom_ext _ _)]
     change e.iso.inv ≫ e.source.ι ≫ f = e.target.ι ≫ 𝟙 X
     rw [source_ι_comp_eq_of_toRationalMap_eq f e he, Iso.inv_hom_id_assoc, Category.comp_id]
   have h2 := MMP.Positivity.PartialMap.hom_apply_eq_of_toRationalMap_eq
@@ -1059,7 +1060,7 @@ private theorem coeff_reducedRDivisor (T : Finset (MMP.Mori.PrimeDivisor X))
     (reducedRDivisor T).coeff P = if P ∈ T then 1 else 0 := by
   classical
   change (∑ Q ∈ T, Finsupp.single Q (1 : ℝ)) P = _
-  rw [Finsupp.finset_sum_apply]
+  rw [Finsupp.finsetSum_apply]
   simp only [Finsupp.single_apply, Finset.sum_ite_eq', ite_eq_left_iff]
   split_ifs <;> simp_all
 
@@ -1503,7 +1504,7 @@ private theorem exists_tendsto_isLogDiscrepancy (hQ : IsQFactorial sX)
     intro i
     ext Q
     rw [DivisorWithCoeffs.coeff_apply, DivisorWithCoeffs.coeff_apply, Finsupp.sub_apply,
-      Finsupp.finset_sum_apply]
+      Finsupp.finsetSum_apply]
     simp only [Finsupp.smul_apply, Finsupp.single_apply, smul_eq_mul, mul_ite, mul_one,
       mul_zero]
     by_cases hQ : Q ∈ T
@@ -1525,12 +1526,12 @@ private theorem exists_tendsto_isLogDiscrepancy (hQ : IsQFactorial sX)
     simpa only [add_sub_cancel] using isLogDiscrepancy_add haB (hpb i), ?_⟩
   have hcoeff : ∀ i, (∑ P : T, c i P • G P).coeff E.E = ∑ P : T, c i P * (G P).coeff E.E :=
     fun i => by
-      rw [DivisorWithCoeffs.coeff_apply, Finsupp.finset_sum_apply]
+      rw [DivisorWithCoeffs.coeff_apply, Finsupp.finsetSum_apply]
       rfl
   simp_rw [hcoeff]
   have : Tendsto (fun i => ∑ P : T, c i P * (G P).coeff E.E) atTop (nhds 0) := by
     rw [show (0 : ℝ) = ∑ P : T, 0 * (G P).coeff E.E by simp]
-    refine tendsto_finset_sum _ fun P _ => Tendsto.mul_const _ ?_
+    refine tendsto_finsetSum _ fun P _ => Tendsto.mul_const _ ?_
     simpa [hc] using (hlim P).sub_const (B.coeff P)
   simpa using this.const_sub a
 

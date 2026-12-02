@@ -571,7 +571,7 @@ public theorem linearIndependent_divisorClass_of_isExceptional {S T : Scheme.{0}
     exists_divisorClass_inverseTransformDivisor_add_eq_zero hWproj hWsm hW3 hS r hrproj hrb DS hDS
   set DW : MMP.Mori.QDivisor W := Finsupp.mapDomain lift DS with hDWdef
   have hDW : inverseTransformDivisor r DS = DW := by
-    rw [hDWdef, hDSdef, map_sum, Finsupp.mapDomain_finset_sum]
+    rw [hDWdef, hDSdef, map_sum, Finsupp.mapDomain_finsetSum]
     refine Finset.sum_congr rfl fun x _ => ?_
     rw [Finsupp.smul_single, smul_eq_mul, mul_one, Finsupp.mapDomain_single,
       inverseTransformDivisor, DivisorWithCoeffs.mapPrimeDivisors_single, hlift1]
@@ -588,7 +588,7 @@ public theorem linearIndependent_divisorClass_of_isExceptional {S T : Scheme.{0}
         by_contra hcon
         push Not at hcon
         apply Finsupp.mem_support_iff.mp hP₀
-        rw [hDSdef, Finsupp.finset_sum_apply]
+        rw [hDSdef, Finsupp.finsetSum_apply]
         refine Finset.sum_eq_zero fun x hx => ?_
         rw [Finsupp.smul_apply, Finsupp.single_eq_of_ne (hcon x hx).symm, smul_zero]
       obtain ⟨x, -, rfl⟩ := this
@@ -620,8 +620,9 @@ public theorem linearIndependent_divisorClass_of_isExceptional {S T : Scheme.{0}
         (lift i.1) (hc _ (Finsupp.mem_support_iff.mpr h))
       rw [hlift2, i.1.coheight_genericPoint] at h2
       exact absurd h2 (by decide)
-    rw [hFdef, Finsupp.add_apply, hc0, add_zero, hDWdef, Finsupp.mapDomain_apply_of_injective hlinj, hDSdef,
-      Finsupp.finset_sum_apply, Finset.sum_eq_single i]
+    rw [hFdef, Finsupp.add_apply, hc0, add_zero, hDWdef,
+      Finsupp.mapDomain_apply_of_injective hlinj, hDSdef, Finsupp.finsetSum_apply,
+      Finset.sum_eq_single i]
     · simp
     · intro x _ hx
       rw [Finsupp.smul_apply, Finsupp.single_eq_of_ne (fun h => hx (Subtype.ext h.symm)),

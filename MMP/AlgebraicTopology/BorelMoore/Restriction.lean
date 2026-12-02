@@ -290,8 +290,8 @@ open Classical in
 lemma bd_apply (n : ℕ) (e : Chain R Y (n + 1)) (τ : Simplex Y n) :
     bd R n e τ = ∑ i : Fin (n + 2), (-1 : R) ^ (i : ℕ) *
       ∑ τ' ∈ e.support, if τ'.comp (face n i) = τ then e τ' else 0 := by
-  rw [bd, Finsupp.linearCombination_apply, Finsupp.sum, Finsupp.finset_sum_apply]
-  simp only [Finsupp.smul_apply, Finsupp.finset_sum_apply, Finsupp.single_apply, smul_eq_mul]
+  rw [bd, Finsupp.linearCombination_apply, Finsupp.sum, Finsupp.finsetSum_apply]
+  simp only [Finsupp.smul_apply, Finsupp.finsetSum_apply, Finsupp.single_apply, smul_eq_mul]
   simp_rw [Finset.mul_sum]
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun τ' _ ↦ ?_
@@ -366,7 +366,7 @@ images of singular simplices as carriers. -/
 lemma isAdmissibleKernel_restrictKernel (n : ℕ) :
     IsAdmissibleKernel (Subtype.val : U → Y) (singularSimplexImage Y (n := op ⦋n⦌))
       (singularSimplexImage (TopCat.of U) (n := op ⦋n⦌)) (restrictKernel U n) where
-  continuous := continuous_subtype_val
+  continuous := continuous_subtypeVal
   image_subset σ τ h := by
     rw [← range_inclSimplex]
     exact ((range_subset_of_restrCoeff_ne_zero h).trans inter_subset_left).trans

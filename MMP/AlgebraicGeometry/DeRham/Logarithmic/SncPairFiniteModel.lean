@@ -1514,13 +1514,13 @@ private theorem kaehler_span_eq_top_of_adjoin {R A : Type} [CommRing R] [CommRin
   let T : Subalgebra R A :=
     { carrier := {a | KaehlerDifferential.D R A a ∈ N}
       mul_mem' := fun {a b} ha hb => by
-        simp only [Set.mem_setOf_eq, Derivation.leibniz] at ha hb ⊢
+        simp only [Set.mem_ofPred_eq, Derivation.leibniz] at ha hb ⊢
         exact N.add_mem (N.smul_mem _ hb) (N.smul_mem _ ha)
       add_mem' := fun {a b} ha hb => by
-        simp only [Set.mem_setOf_eq, map_add] at ha hb ⊢
+        simp only [Set.mem_ofPred_eq, map_add] at ha hb ⊢
         exact N.add_mem ha hb
       algebraMap_mem' := fun r => by
-        simp only [Set.mem_setOf_eq, Derivation.map_algebraMap]
+        simp only [Set.mem_ofPred_eq, Derivation.map_algebraMap]
         exact N.zero_mem }
   have hT : T = ⊤ := top_le_iff.mp (hG ▸ Algebra.adjoin_le fun g hg => hN g hg)
   rw [eq_top_iff, ← KaehlerDifferential.span_range_derivation, Submodule.span_le]
@@ -1612,8 +1612,7 @@ private theorem adjoin_image_eq_top_of_isPushout {R A R' A' : Type} [CommRing R]
   intro x _
   obtain ⟨y, rfl⟩ := (Algebra.IsPushout.equiv R R' A A').surjective x
   clear ‹_ ∈ ⊤›
-  induction y using TensorProduct.induction_on with
-  | zero => simp
+  induction y using TensorProduct.inductionOn with
   | tmul r a =>
     rw [Algebra.IsPushout.equiv_tmul]
     exact Subalgebra.mul_mem _ (Subalgebra.algebraMap_mem _ r) (hA a)
@@ -2375,7 +2374,7 @@ public theorem exists_isRelativeSNC_of_isPullback (n : ℕ) {R₀ : Type} [CommR
   set DY : MMP.Mori.Divisor Y := ∑ E ∈ F, Finsupp.single E (1 : ℤ)
   have hDY : ∀ E, DY E = if E ∈ F then 1 else 0 := by
     intro E
-    simp only [DY, Finsupp.coe_finset_sum, Finset.sum_apply, Finsupp.single_apply]
+    simp only [DY, Finsupp.coe_finsetSum, Finset.sum_apply, Finsupp.single_apply]
     rw [Finset.sum_ite_eq']
   have hsupport : DY.support = F := by
     ext E
@@ -3366,7 +3365,8 @@ private theorem main (n : ℕ) {X : Scheme.{0}}
   · rw [h𝒟supp, ← Set.preimage_comp, ← hZ₀, ← he₂]
     rfl
   · intro s'
-    set γ := (Spec (CommRingCat.of R)).fromSpecResidueField s'
+    -- `let`, not `set`: `set` rewrites every hypothesis of this large context (~60k heartbeats).
+    let γ := (Spec (CommRingCat.of R)).fromSpecResidueField s'
     have hfsq : IsPullback (pullback.fst g γ) (pullback.snd g γ) g γ :=
       IsPullback.of_hasPullback g γ
     haveI : SmoothOfRelativeDimension n (pullback.snd g γ) :=

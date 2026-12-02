@@ -90,12 +90,11 @@ theorem mem_mul {D E : X.CartierDivisor} {V : X.Opens}
     (isLocalEquation_mul hf' hg')
   refine ⟨W', hW, ⟨hx, hx₁, hx₂⟩, a * b * c.val, ?_⟩
   have hc' := congrArg Units.val hc
-  simp only [Units.coe_map, MonoidHom.coe_coe, Units.val_mul, Units.coe_map_inv,
-    mul_inv_rev] at hc'
+  simp only [Units.coe_map, Units.val_mul, Units.coe_map_inv, mul_inv_rev] at hc'
   have hc'' : toK W' c.val = resK hW (k : X.totalQuotientSheaf.obj.obj (op W)) *
       (resK h₂ ↑g⁻¹ * resK h₁ ↑f⁻¹) := hc'
   rw [map_mul, map_mul, ha, hb, hc'', map_mul (resK hW), resK_resK, map_mul (resK (hW.trans h))]
-  simp only [Units.coe_map, MonoidHom.coe_coe]
+  simp only [Units.coe_map]
   have hF : resK h₁ (f : X.totalQuotientSheaf.obj.obj (op U₁)) * resK h₁ ↑f⁻¹ = 1 := by
     rw [← map_mul, Units.mul_inv, map_one]
   have hG : resK h₂ (g : X.totalQuotientSheaf.obj.obj (op U₂)) * resK h₂ ↑g⁻¹ = 1 := by
@@ -198,8 +197,7 @@ theorem exists_eq_smul_tmul_gen {W : X.Opens} {f g : (X.totalQuotientSheaf.obj.o
     ∃ c : (X.sheaf.obj ⋙ forget₂ CommRingCat RingCat).obj (op W), c •
       (gen hf ⊗ₜ gen hg : (PresheafOfModules.tensorObj (sheafVal D) (sheafVal E)).obj (op W)) =
         z := by
-  induction z using TensorProduct.induction_on with
-  | zero => exact ⟨0, zero_smul _ _⟩
+  induction z using TensorProduct.inductionOn with
   | tmul x y =>
     obtain ⟨a, rfl⟩ := exists_eq_smul_gen hf x
     obtain ⟨b, rfl⟩ := exists_eq_smul_gen hg y
@@ -304,8 +302,7 @@ instance isLocallySurjective_mulPresheafHom :
 
 /-- The sheafification adjunction through which `Scheme.Modules.tensorObj` is defined. -/
 abbrev tensorAdj (X : Scheme.{u}) :=
-  PresheafOfModules.sheafificationAdjunction (R := Stacks.SheafOfModules.Tensor.ringSheaf X.sheaf)
-    (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf X.sheaf).obj)
+  Stacks.SheafOfModules.Tensor.sheafificationAdjunction X.sheaf
 
 /-- The canonical morphism from the objectwise tensor product of `L` and `N` to `L ⊗ N`. -/
 abbrev tensorUnit (L N : X.Modules) :=
@@ -316,14 +313,14 @@ abbrev tensorUnit (L N : X.Modules) :=
 def sheafMulHom (D E : X.CartierDivisor) :
     Scheme.Modules.tensorObj (MMP.CartierDivisor.sheaf D) (MMP.CartierDivisor.sheaf E) ⟶
       MMP.CartierDivisor.sheaf (D + E) :=
-  ((PresheafOfModules.sheafificationAdjunction _).homEquiv _ _).symm mulPresheafHom
+  ((tensorAdj X).homEquiv _ _).symm mulPresheafHom
 
 /-- `sheafMulHom D E` restricted to the objectwise tensor product is `mulPresheafHom`. -/
 theorem unit_comp_sheafMulHom (D E : X.CartierDivisor) :
-    (PresheafOfModules.sheafificationAdjunction _).unit.app _ ≫
+    (tensorAdj X).unit.app _ ≫
       (SheafOfModules.forget _ ⋙ PresheafOfModules.restrictScalars _).map (sheafMulHom D E) =
     mulPresheafHom :=
-  PresheafOfModules.sheafificationAdjunction_unit_comp_homEquiv_symm _ _
+  Stacks.SheafOfModules.Tensor.sheafificationAdjunction_unit_comp_homEquiv_symm (R := X.sheaf) _
 
 /-- If `f₁ ≫ f₂` is locally bijective and `f₁` is locally surjective, then `f₂` is locally
 bijective. -/
@@ -343,7 +340,7 @@ instance isIso_sheafMulHom (D E : X.CartierDivisor) : IsIso (sheafMulHom D E) :=
   have hiso := (Sheaf.isLocallyBijective_iff_isIso
     ((_root_.SheafOfModules.toSheaf X.ringCatSheaf).map (sheafMulHom D E))).mp
     (isLocallyBijective_of_comp _ _ _ hfac
-      (PresheafOfModules.isLocallySurjective_sheafificationAdjunction_unit_app _ _)
+      (Stacks.SheafOfModules.Tensor.isLocallySurjective_sheafificationAdjunction_unit_app _ _)
       isLocallyInjective_mulPresheafHom isLocallySurjective_mulPresheafHom)
   have hrefl : (_root_.SheafOfModules.toSheaf X.ringCatSheaf).ReflectsIsomorphisms :=
     inferInstance

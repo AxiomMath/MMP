@@ -64,7 +64,7 @@ lemma isClosed_pointsOver {T : Set X} (hT : IsClosed T) :
   let U : X.Opens := ⟨Tᶜ, hT.isOpen_compl⟩
   convert (isOpen_setOf_le_preimage (K := K) U).isClosed_compl using 1
   ext p
-  rw [Set.mem_compl_iff, Set.mem_setOf_eq, top_le_preimage_iff]
+  rw [Set.mem_compl_iff, Set.notMem_ofPred_iff, top_le_preimage_iff]
   simp [U, mem_pointsOver]
 
 end PointsOver

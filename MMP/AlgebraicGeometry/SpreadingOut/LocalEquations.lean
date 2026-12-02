@@ -955,7 +955,7 @@ private lemma sum_ite_coeff_sum_single {X : Type*} [DecidableEq X] (T : Finset X
     {m : ℕ} (P : Fin m → X) (hP : ∀ l, P l ∈ T) (q : Fin m → ℚ) :
     (∑ E ∈ T, if R E then ((∑ l, Finsupp.single (P l) (q l) : X →₀ ℚ) E) else 0) =
       ∑ l, if R (P l) then q l else 0 := by
-  simp only [Finsupp.finset_sum_apply, Finsupp.single_apply]
+  simp only [Finsupp.finsetSum_apply, Finsupp.single_apply]
   rw [Finset.sum_congr rfl fun E _ => (show (if R E then ∑ l, (if P l = E then q l else 0) else 0) =
     ∑ l, (if P l = E then (if R E then q l else 0) else 0) by
       split_ifs with h <;> simp [h])]
@@ -1062,7 +1062,7 @@ public lemma isCrepantBoundary_of_spreading {K L : Type u} [Field K] [PerfectFie
       exact hET (hT₁ω E h)
     have h2 : (∑ l, Finsupp.single (P l) (q l) : Mori.QDivisor Z).coeff E = 0 := by
       change (∑ l, Finsupp.single (P l) (q l) : Mori.PrimeDivisor Z →₀ ℚ) E = 0
-      rw [Finsupp.finset_sum_apply]
+      rw [Finsupp.finsetSum_apply]
       refine Finset.sum_eq_zero fun l _ => ?_
       rw [Finsupp.single_apply, if_neg]
       rintro rfl
@@ -1076,7 +1076,7 @@ public lemma isCrepantBoundary_of_spreading {K L : Type u} [Field K] [PerfectFie
   have hDs : ∀ Γ, Ds.coeff Γ = ∑ E ∈ TZ, if RZ Γ E then D.coeff E else 0 := by
     intro Γ
     change (Ds : Mori.PrimeDivisor Zs →₀ ℤ) Γ = _
-    simp only [Ds, Finsupp.finset_sum_apply, Finsupp.smul_apply, smul_eq_mul]
+    simp only [Ds, Finsupp.finsetSum_apply, Finsupp.smul_apply, smul_eq_mul]
     refine Finset.sum_congr rfl fun E _ => ?_
     split_ifs with h1 h2 h2
     · rw [Finsupp.single_apply, if_pos (hRZ E _ _ h1.choose_spec h2), mul_one]
@@ -1104,7 +1104,7 @@ public lemma isCrepantBoundary_of_spreading {K L : Type u} [Field K] [PerfectFie
     have hΔs : (∑ l, Finsupp.single (Ps l) (q l) : Mori.QDivisor Zs).coeff Γ =
         ∑ l, if RZ Γ (P l) then q l else 0 := by
       change (∑ l, Finsupp.single (Ps l) (q l) : Mori.PrimeDivisor Zs →₀ ℚ) Γ = _
-      rw [Finsupp.finset_sum_apply]
+      rw [Finsupp.finsetSum_apply]
       refine Finset.sum_congr rfl fun l _ => ?_
       rw [Finsupp.single_apply]
       by_cases h : RZ Γ (P l)
@@ -1127,7 +1127,7 @@ public lemma isCrepantBoundary_of_spreading {K L : Type u} [Field K] [PerfectFie
         else 0 := by
     have hΔ := sum_ite_coeff_sum_single TW (fun E => RW F E) P' hP'T q'
     change (∑ l, Finsupp.single (Ps' l) (q' l) : Mori.PrimeDivisor Ws →₀ ℚ) F = _
-    rw [Finsupp.finset_sum_apply]
+    rw [Finsupp.finsetSum_apply]
     refine (Finset.sum_congr rfl fun l _ => ?_).trans hΔ.symm
     rw [Finsupp.single_apply]
     by_cases h : RW F (P' l)

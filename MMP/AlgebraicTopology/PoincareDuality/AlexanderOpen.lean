@@ -155,7 +155,6 @@ theorem dualityAt_resCycOpen_of_chart {n : ℕ} (b : Module.Basis (Fin n) ℝ H)
         r • (restrict R (ModuleCat.of R R) U n).hom μ := by
     funext r
     simp only [Function.comp_apply, map_smul, hres]
-    rfl
   rw [this]
   exact (homologyEquiv R (TopCat.of U) n).bijective.comp
     (PoincareDuality.topHomologyFreeOnFundamentalClass_of_manifold (R := R) (Y := U) b _

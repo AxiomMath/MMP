@@ -122,7 +122,9 @@ private theorem exists_pinchTest {L : Type*} [CommRing L] [IsLocalRing L] [IsDom
   set ψ' : PinchRing b →+* L := ψ.comp ι.symm.toRingEquiv.toRingHom
   have hψ' : ∀ r, ψ' (ι r) = ψ r := fun r => by simp [ψ']
   have hψ'inj : Function.Injective ψ' := by
-    rw [injective_iff_map_eq_zero]
+    -- not `injective_iff_map_eq_zero`: instance search for the `AddMonoidHomClass` of a ring hom
+    -- out of a quotient runs out of heartbeats
+    rw [RingHom.injective_iff_ker_eq_bot, RingHom.ker_eq_bot_iff_eq_zero]
     intro r hr
     by_contra hr0
     refine hnz (ι.symm r) ?_ hr

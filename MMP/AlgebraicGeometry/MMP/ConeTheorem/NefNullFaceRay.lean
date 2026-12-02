@@ -49,6 +49,7 @@ the linear forms `MMP.Fourfold.QDivisor.curveForm`; nefness is
 section
 
 open CategoryTheory AlgebraicGeometry
+open scoped Pointwise
 
 namespace MMP.FourfoldProofs.FourfoldFa15ProjectiveNefNullConeProof
 
@@ -134,6 +135,7 @@ section
 @[expose] public section
 
 open CategoryTheory AlgebraicGeometry
+open scoped Pointwise
 
 attribute [-instance] AlgebraicGeometry.IsVariety.toIsIntegral
 

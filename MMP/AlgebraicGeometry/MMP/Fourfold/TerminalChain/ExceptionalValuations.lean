@@ -959,7 +959,7 @@ private theorem exists_of_mapPrimeDivisors_apply_ne_zero {X Y : Scheme.{u}} {R :
   push Not at hne
   refine h ?_
   conv_lhs => rw [← Finsupp.sum_single D]
-  rw [map_finsuppSum, Finsupp.sum, Finsupp.finset_sum_apply]
+  rw [map_finsuppSum, Finsupp.sum, Finsupp.finsetSum_apply]
   refine Finset.sum_eq_zero fun Q hQ => ?_
   cases hφ : φ Q with
   | none => rw [DivisorWithCoeffs.mapPrimeDivisors_single_of_eq_none hφ]; rfl
@@ -1069,7 +1069,7 @@ private theorem junction_support (J : FourfoldCrepantJunction sX B I) (c : I →
   · exact Or.inr hs
   refine Or.inl (exists_of_inverseTransformDivisor_apply_ne_zero J.isBirationalMorphism B P ?_)
   have h0 : (∑ s : I, Finsupp.single (J.E s) (c s)) P = 0 := by
-    rw [Finsupp.finset_sum_apply]
+    rw [Finsupp.finsetSum_apply]
     refine Finset.sum_eq_zero fun s _ => ?_
     rw [Finsupp.single_apply, if_neg]
     rintro rfl

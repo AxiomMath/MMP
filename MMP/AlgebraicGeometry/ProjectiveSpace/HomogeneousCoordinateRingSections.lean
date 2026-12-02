@@ -231,9 +231,8 @@ theorem eventually_finrank_globalSections_tensorPower_eq_finrank_homogeneousQuot
   have hrange : (polyGrading K n t).map (Ideal.Quotient.mkₐ K I.toIdeal).toLinearMap =
       LinearMap.range g := by
     rw [LinearMap.range_comp, Submodule.range_subtype]
-  have h := LinearEquiv.finrank_eq (β.quotKerEquivRange.symm.trans
+  have h := LinearEquiv.finrank_eq ((β.quotKerEquivOfSurjective hsurj).symm.trans
     ((Submodule.quotEquivOfEq _ _ hker).trans g.quotKerEquivRange))
-  rw [LinearMap.range_eq_top.2 hsurj, finrank_top] at h
   rwa [hrange]
 
 end MMP

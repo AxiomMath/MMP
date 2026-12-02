@@ -880,7 +880,7 @@ private theorem coeff_sum_single {Y : Scheme.{0}} (S : Finset (PrimeDivisor Y))
       if F ∈ S then 1 else 0 := by
   classical
   change (∑ E ∈ S, Finsupp.single E (1 : ℤ)) F = _
-  rw [Finsupp.finset_sum_apply]
+  rw [Finsupp.finsetSum_apply]
   simp [Finsupp.single_apply]
 
 /-- A divisor `H` admitting finitely many sections of `𝒪_X(H)` without common zero is Cartier:
@@ -1283,7 +1283,7 @@ private theorem isKltPair_of_isSNC_finset {k : Type} [Field k] [IsAlgClosed k] [
   have hsuppΘ : Θ.support ⊆ (∑ E ∈ S, Finsupp.single E (1 : ℤ)).support := by
     intro G hG
     have hGS := hsuppS' G (Finsupp.mem_support_iff.mp hG)
-    rw [Finsupp.mem_support_iff, Finsupp.finset_sum_apply]
+    rw [Finsupp.mem_support_iff, Finsupp.finsetSum_apply]
     simp [Finsupp.single_apply, hGS]
   have hYklt := isKltPair_of_isSNC (g ≫ sX) hY hg.isSmoothScheme hKY
     (hsncS.of_support_subset hsuppΘ) hθ
@@ -2119,7 +2119,8 @@ private theorem exists_isCanonicalDivisor {K : Type} [Field K] [PerfectField K]
   have hKS : KS.restrictOpen T = KT := by
     ext W
     rw [MMP.Mori.DivisorWithCoeffs.coeff_restrictOpen]
-    exact Finsupp.mapDomain_apply_of_injective (OpenWeilRestriction.primeDivisorMap_injective T.ι) KT W
+    exact Finsupp.mapDomain_apply_of_injective
+      (OpenWeilRestriction.primeDivisorMap_injective T.ι) KT W
   obtain ⟨e₀⟩ := nonempty_divisorialSheaf_restrictOpen_iso KS T
   set T' := MMP.Mori.smoothLocus (T.ι ≫ sS)
   obtain ⟨e₁⟩ := nonempty_restrict_relativeDifferentialForms_iso T'.ι

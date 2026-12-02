@@ -2226,7 +2226,7 @@ private theorem exists_resolution [IsLocallyNoetherian (pullback sC sT)] [IsNorm
   letI : X.Over (Spec (.of k)) := ⟨sX⟩
   letI : V.Over (Spec (.of k)) := ⟨sV⟩
   let f : X.PartialMap V := ⟨O, hO, (restrictProductIso sC sT U).hom ≫ φ⟩
-  haveI : f.IsOver (Spec (.of k)) := by
+  have : f.IsOver (X ↘ Spec (.of k)) (V ↘ Spec (.of k)) := by
     rw [Scheme.PartialMap.isOver_iff]
     change ((restrictProductIso sC sT U).hom ≫ φ) ≫ sV = O.ι ≫ pullback.fst sC sT ≫ sC
     rw [Category.assoc, hφ, restrictProductIso_hom_snd_assoc, pullback.condition]

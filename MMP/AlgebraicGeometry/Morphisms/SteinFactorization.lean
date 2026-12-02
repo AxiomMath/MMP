@@ -100,7 +100,7 @@ instances on `f.normalization` apply. -/
 private noncomputable def steinFactorizationNormalization {X S : Scheme.{u}} (f : X ⟶ S)
     [IsLocallyNoetherian S] [IsProper f] :
     Stacks.SteinFactorization.IsSteinFactorization f f.toNormalization f.fromNormalization where
-  comp := Stacks.SteinFactorization.toNormalization_fromNormalization f
+  comp := Scheme.Hom.toNormalization_fromNormalization f
   isProper := Stacks.SteinFactorization.isProper_toNormalization f
   geometricallyConnected := Stacks.SteinFactorization.geometricallyConnected_toNormalization f
   isFinite := Stacks.SteinFactorization.isFinite_fromNormalization f
@@ -242,7 +242,7 @@ theorem isIso_app_and_isConnected_of_isBirationalMorphism {k : Type u} [Field k]
     ext x
     simp only [Set.mem_preimage, Set.mem_singleton_iff]
     have hx : f x = f.fromNormalization (f.toNormalization x) := by
-      rw [← Scheme.Hom.comp_apply, Stacks.SteinFactorization.toNormalization_fromNormalization]
+      rw [← Scheme.Hom.comp_apply, Scheme.Hom.toNormalization_fromNormalization]
     rw [hx]
     constructor
     · rintro rfl

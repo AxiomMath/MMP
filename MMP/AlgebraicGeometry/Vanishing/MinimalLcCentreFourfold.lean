@@ -463,7 +463,7 @@ private theorem isSNC_of_forall_genericPoint_mem {Y : Scheme.{0}} {sY : Y ⟶ Sp
     rw [← SetLike.mem_coe, ← hs, Set.mem_iUnion₂] at h
     obtain ⟨E', hE', hm⟩ := h
     obtain rfl := MMP.Flips.eq_of_genericPoint_mem_primeDivisor_support hm
-    rw [Finsupp.mem_support_iff, Finsupp.finset_sum_apply]
+    rw [Finsupp.mem_support_iff, Finsupp.finsetSum_apply]
     simp [Finsupp.single_apply, hE']
 
 open MMP.Mori in
@@ -570,7 +570,7 @@ private theorem isDltStratum_closure_of_isDiscrepancy_eq_neg_one {Y : Scheme.{0}
   · set S := (Δ.restrictOpen U).support with hS
     have hsncS : DivisorWithCoeffs.IsSNC (U.ι ≫ sY) (∑ E ∈ S, Finsupp.single E (1 : ℤ)) :=
       hsncU.of_support_subset fun E hE => by
-        rw [Finsupp.mem_support_iff, Finsupp.finset_sum_apply] at hE
+        rw [Finsupp.mem_support_iff, Finsupp.finsetSum_apply] at hE
         by_contra hES
         apply hE
         exact Finset.sum_eq_zero fun E' hE' => by

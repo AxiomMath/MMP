@@ -202,7 +202,8 @@ private theorem comp_symm_equiv_id [IsReduced Y] [IsSeparated (Y ↘ ⊤_ Scheme
     [PreirreducibleSpace Y] [Nonempty Z] (φ : Y.PartialIso Z) [IsDominant φ.toPartialMap.hom] :
     (φ.toPartialMap.comp φ.symm.toPartialMap).equiv (Scheme.PartialMap.id Y) := by
   rw [Scheme.PartialMap.id,
-    Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)]
+    Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (Y ↘ ⊤_ Scheme) (Y ↘ ⊤_ Scheme)
+      (Limits.terminal.hom_ext _ _)]
   have h1 : (φ.toPartialMap.hom ∣_ φ.target) =
       (φ.toPartialMap.hom ⁻¹ᵁ φ.target).ι ≫ φ.iso.hom := by
     rw [← cancel_mono φ.target.ι, morphismRestrict_ι]
@@ -519,7 +520,8 @@ private theorem isOver_of_isOver_toRationalMap [IsReduced X] {S : Scheme.{0}}
   unfold MMP.Flips.RationalMap.IsOver at h
   rw [Scheme.PartialIso.toRationalMap, ← Scheme.RationalMap.compHom_toRationalMap] at h
   change _ = sX.toPartialMap.toRationalMap at h
-  have h' := (Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)).mp
+  have h' := (Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (X ↘ ⊤_ Scheme)
+    (S ↘ ⊤_ Scheme) (Limits.terminal.hom_ext _ _)).mp
     (Scheme.PartialMap.toRationalMap_eq_iff.mp h)
   exact (Category.assoc _ _ _).symm.trans h'
 
@@ -800,7 +802,7 @@ private theorem isCartierCombination_of_isQFactorial {X : Scheme.{0}} [IsIntegra
   refine ⟨m, r, C, hC, ?_⟩
   ext Γ
   rw [hD Γ]
-  simp only [DivisorWithCoeffs.coeff_apply, Finsupp.finset_sum_apply, Finsupp.smul_apply,
+  simp only [DivisorWithCoeffs.coeff_apply, Finsupp.finsetSum_apply, Finsupp.smul_apply,
     smul_eq_mul]
   rfl
 

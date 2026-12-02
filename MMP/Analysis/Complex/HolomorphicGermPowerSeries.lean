@@ -143,7 +143,7 @@ private lemma itInt_mul_left (l : List σ) {i : σ} (hi : i ∉ l) (g : ℂ → 
       (fun w ↦ itInt p R l φ (Function.update y j w)) (p j) R
 
 /-- The torus with centre `p` and radius `R` in each coordinate. -/
-private abbrev torus : Set (σ → ℂ) := Set.univ.pi fun j ↦ sphere (p j) R
+private noncomputable abbrev torus : Set (σ → ℂ) := Set.univ.pi fun j ↦ sphere (p j) R
 
 private lemma update_mem_torus {y : σ → ℂ} (hy : y ∈ torus p R) {i : σ} {w : ℂ}
     (hw : w ∈ sphere (p i) R) : Function.update y i w ∈ torus p R := by
@@ -339,7 +339,7 @@ private theorem exists_hasSum_of_eventually_differentiableAt [Fintype σ] (p : �
   have hmono : ∀ α : σ →₀ ℕ, (α.prod fun i k ↦ (z i - p i) ^ k) = mono α := fun α ↦
     Finsupp.prod_fintype _ _ (fun _ ↦ pow_zero _)
   have hcont : ∀ α, ContinuousOn (fun w ↦ mono α * g α w) (torus p R) := fun α ↦
-    continuousOn_const.mul ((continuousOn_finset_prod _ fun j _ ↦
+    continuousOn_const.mul ((continuousOn_finsetProd _ fun j _ ↦
       ((((continuous_apply j).sub continuous_const).continuousOn).inv₀ fun w hw h0 ↦ by
         have := htorus w hw j
         simp only [Pi.sub_apply] at h0
@@ -458,7 +458,7 @@ private theorem eventually_differentiableAt_of_hasSum {σ : Type*} [Fintype σ]
   set F' : (σ →₀ ℕ) → (σ → ℂ) → (σ → ℂ) →L[ℂ] ℂ := fun α z ↦
     c α • ∑ i ∈ α.support, (∏ j ∈ α.support.erase i, g α j z) • g' α i z with hF'def
   have hF : ∀ α z, HasFDerivAt (fun y ↦ c α * α.prod fun i k ↦ (y i - p i) ^ k) (F' α z) z :=
-    fun α z ↦ (HasFDerivAt.finset_prod fun i _ ↦ hg α i z).const_mul (c α)
+    fun α z ↦ (HasFDerivAt.finsetProd fun i _ ↦ hg α i z).const_mul (c α)
   have hbound : ∀ α, ∀ z ∈ Metric.ball p ρ,
       ‖F' α z‖ ≤ ‖c α‖ * (α.degree * ρ ^ α.degree / ρ) := by
     intro α z hz
@@ -573,7 +573,7 @@ private theorem eq_zero_of_hasSum_zero {σ : Type*} [Fintype σ] (p : σ → ℂ
     simpa [FormalMultilinearSeries.coeff] using h0
   ext α
   have hQ0 : Q α.degree = 0 := MvPolynomial.funext fun v ↦ by simpa using hQ _ v
-  have := congrArg (fun q : MvPolynomial σ ℂ ↦ q.coeff α) hQ0
+  have := congrArg (fun q ↦ q.coeff α) hQ0
   simpa [hQdef, MvPolynomial.coeff_sum, MvPolynomial.coeff_monomial, hS] using this
 
 /-- Identity theorem for coordinate power series: two series with the same sum near `p` are

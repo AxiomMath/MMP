@@ -46,7 +46,7 @@ private theorem component_eq_univ {Y : Scheme.{u}} [IsIntegral Y]
 /-- In an irreducible scheme the generic point lies in every nonempty open. -/
 private theorem genericPoint_mem {X : Scheme.{u}} [IrreducibleSpace X] {U : X.Opens}
     (hU : (U : Set X).Nonempty) : genericPoint X ∈ U :=
-  ((genericPoint_spec X).mem_open_set_iff U.isOpen).mpr (by simpa using hU)
+  ((genericPoint_spec X).mem_open_set_iff U.isOpen).mpr (by rwa [Set.univ_inter])
 
 /-- A specialization between equal points induces an isomorphism of stalks. -/
 private theorem isIso_stalkSpecializes {X : Scheme.{u}} {x y : X} (hsp : x ⤳ y)

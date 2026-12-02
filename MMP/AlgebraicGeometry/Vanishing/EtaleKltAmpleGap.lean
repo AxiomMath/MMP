@@ -935,7 +935,7 @@ private theorem mem_componentsOf_of_support_subset {X : Scheme.{0}} {S : Set X} 
     ⟨hW.1.2, fun W' hW' hle => hW.2 ⟨W'.isIrreducible, hW'⟩ hle⟩
   have hcod := hpure _ hmax
   have hξc : Order.coheight ξ = 1 := by
-    rw [← Stacks.Divisors.PrimeDivisor.codimension_closureSingleton]
+    rw [AlgebraicGeometry.coheight_eq_codimension_closureSingleton]
     convert hcod using 2
     ext1
     exact hξ.def
@@ -1204,7 +1204,8 @@ private theorem isSNC_of_etale {k : Type} [Field k] [PerfectField k] {Y₀ Y' : 
         rw [Set.preimage_iUnion]
         congr 1
         ext i y
-        exact (MMP.Resolution.mem_support_comap_iff q _ y).symm
+        exact (MMP.Resolution.mem_support_comap_iff q
+          (MMP.Resolution.componentsFamily S₀ i) y).symm
       rw [hpre]
       exact hC
   haveI : IsLocallyNoetherian Y' := LocallyOfFiniteType.isLocallyNoetherian (q ≫ s)

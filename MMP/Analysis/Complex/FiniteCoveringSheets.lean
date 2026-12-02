@@ -39,7 +39,7 @@ lemma contDiff_mvPolynomial_eval {ι : Type*} [Fintype ι] (P : MvPolynomial ι 
   induction P using MvPolynomial.induction_on with
   | C a => simpa using contDiff_const
   | add p q hp hq => simpa using hp.add hq
-  | mul_X p i hp => simpa using hp.mul (contDiff_apply ℂ (fun _ : ι ↦ ℂ) i)
+  | mul_X p i hp => simpa using hp.mul (contDiff_apply ℂ (fun _ ↦ ℂ) i)
 
 /-- **A holomorphic implicit root.** If `F(u) = 0` and `∂F/∂t (u) ≠ 0` for a `C¹` function
 `F : E × ℂ → ℂ`, there is a function `φ`, holomorphic near `u.1`, with `φ(u.1) = u.2` and

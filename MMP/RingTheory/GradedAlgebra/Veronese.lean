@@ -180,7 +180,8 @@ theorem coe_decompose_coeAddMonoidHom_veroneseGrade {d : ℕ} (hd : 0 < d)
     · rw [of_eq_of_ne _ _ _ (Ne.symm h)]
       exact decompose_of_mem_ne 𝒜 y.2 fun h' => h (Nat.eq_of_mul_eq_mul_left hd h')
   | add z₁ z₂ h₁ h₂ =>
-    simp only [map_add, Subalgebra.coe_add, decompose_add, add_apply, Submodule.coe_add, h₁, h₂]
+    simp only [map_add, Subalgebra.coe_add, decompose_add, DirectSum.add_apply, Submodule.coe_add,
+      h₁, h₂]
 
 /-- For `d ≥ 1`, the Veronese subalgebra `R^(d)` is the internal direct sum of the `R_{dm}`. -/
 @[mmp "def_fourfold_veronese"]

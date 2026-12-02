@@ -1875,7 +1875,7 @@ private lemma ιMulti_mem_span_of_forall_mem_span {B L M : Type*} [CommRing B] [
         rw [F.map_update_add]
         exact add_mem hx hy
       | smul b x _ hx =>
-        rw [← algebraMap_smul L b x, F.map_update_smul, algebraMap_smul]
+        rw [← algebraMap_smul L b x, F.map_update_smul, RingHom.id_apply, algebraMap_smul]
         exact Submodule.smul_mem _ _ hx
     simpa only [Function.update_eq_self] using key (w a) (hs a (Finset.mem_insert_self a s))
 

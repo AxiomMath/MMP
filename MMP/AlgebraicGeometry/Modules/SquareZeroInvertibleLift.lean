@@ -30,7 +30,6 @@ section LineBundleLifting
 
 open Stacks.Thickenings
 
-attribute [local implicit_reducible] TopCat.Sheaf
 attribute [local instance] hasExtAbelianSheaf
 
 /-- **Lifting an invertible sheaf across a square-zero thickening.** Let `i : X ⟶ Y` be a closed

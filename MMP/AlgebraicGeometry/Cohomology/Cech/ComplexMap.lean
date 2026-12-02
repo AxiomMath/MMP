@@ -128,8 +128,8 @@ theorem cechAug_exact (hU : ⨆ i, U i = ⊤) (F : V.Modules) :
       Mono (cechAug (U := U) F) := by
   have hq := quasiIso_augOpens_app V U hU F
   have h0 : QuasiIsoAt ((augOpens V U).app F) 0 := inferInstance
-  rw [CochainComplex.quasiIsoAt₀_iff, ShortComplex.quasiIso_iff_of_zeros _ (by simp; rfl)
-    (by simp; rfl) (by simp)] at h0
+  rw [CochainComplex.quasiIsoAt₀_iff, ShortComplex.quasiIso_iff_of_zeros _ (by simp) (by simp)
+    (by simp)] at h0
   obtain ⟨h1, h2⟩ := h0
   refine ⟨ShortComplex.exact_of_iso
     (ShortComplex.isoMk (HomologicalComplex.singleObjXSelf (up ℕ) 0 F)
@@ -185,7 +185,6 @@ theorem cechAugExt_exact (hU : ⨆ i, U i = ⊤) (F : V.Modules) :
   · simp [cechAugExt]
   · simp [HomologicalComplex.extend_d_eq _ embeddingUpNat (i' := 0) (j' := 1) (i := 0) (j := 1)
       embeddingUpNat_f_zero rfl]
-    rfl
   · exact mono_comp _ _
 
 variable (U) in

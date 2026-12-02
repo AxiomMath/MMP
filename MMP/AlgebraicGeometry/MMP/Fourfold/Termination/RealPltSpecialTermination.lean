@@ -205,7 +205,7 @@ private theorem isCartierCombination_of_isQFactorial {X : Scheme.{0}} [IsIntegra
   refine ⟨m, r, C, hC, ?_⟩
   ext Γ
   rw [hD Γ]
-  simp only [DivisorWithCoeffs.coeff_apply, Finsupp.finset_sum_apply, Finsupp.smul_apply,
+  simp only [DivisorWithCoeffs.coeff_apply, Finsupp.finsetSum_apply, Finsupp.smul_apply,
     smul_eq_mul]
   rfl
 
@@ -2064,7 +2064,7 @@ private theorem exists_convex_reduced {X : Scheme.{0}} (B : RDivisor X)
     ∑ P : s, if ε P then Finsupp.single (P : MMP.Mori.PrimeDivisor X) (1 : ℚ) else 0
   have hV : ∀ ε Q, (V ε).coeff Q = if h : Q ∈ s then (if ε ⟨Q, h⟩ then 1 else 0) else 0 := by
     intro ε Q
-    simp only [V, DivisorWithCoeffs.coeff_apply, Finsupp.finset_sum_apply]
+    simp only [V, DivisorWithCoeffs.coeff_apply, Finsupp.finsetSum_apply]
     by_cases h : Q ∈ s
     · rw [dif_pos h, Finset.sum_eq_single ⟨Q, h⟩]
       · by_cases hε : ε ⟨Q, h⟩ <;> simp [hε]
@@ -2133,7 +2133,7 @@ private theorem exists_convex_reduced {X : Scheme.{0}} (B : RDivisor X)
     rw [hmarg] at this
     change B.coeff Q = DivisorWithCoeffs.coeff (∑ k, _) Q
     rw [← this]
-    simp only [DivisorWithCoeffs.coeff_apply, Finsupp.finset_sum_apply, Finsupp.smul_apply,
+    simp only [DivisorWithCoeffs.coeff_apply, Finsupp.finsetSum_apply, Finsupp.smul_apply,
       smul_eq_mul]
     rfl
   · rw [hV]

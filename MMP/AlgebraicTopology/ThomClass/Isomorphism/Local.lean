@@ -41,7 +41,7 @@ variable {S}
 lemma postcomp_eq_of_eqOn {f g : C(Y, Z)} {T : Set Y} (hfg : EqOn f g T) {k : ℕ}
     {c : Chain R Y k} (hc : c ∈ inside R k T) : postcomp R f k c = postcomp R g k c := by
   simp only [postcomp, lmapDomain_apply]
-  refine Finsupp.mapDomain_congr fun σ hσ ↦ ContinuousMap.ext fun t ↦ ?_
+  refine Finsupp.mapDomain_congr rfl fun σ hσ ↦ ContinuousMap.ext fun t ↦ ?_
   exact hfg ((mem_supported R c).1 hc hσ ⟨t, rfl⟩)
 
 /-- A chain of `Y` lying in `S` is the image of a chain of the subspace `S`. -/

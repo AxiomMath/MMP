@@ -435,8 +435,8 @@ private theorem pullbackRationalPluriForms_ne_zero {k : Type u} [Field k] [Perfe
 private theorem source_ι_comp_eq_of_toRationalMap_eq {X Y : Scheme.{u}} [IsReduced Y]
     [IsSeparated (X ↘ ⊤_ Scheme)] (f : Y ⟶ X) (e : Y.PartialIso X)
     (he : e.toRationalMap = f.toRationalMap) : e.source.ι ≫ f = e.iso.hom ≫ e.target.ι :=
-  ((Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)).mp
-    (Scheme.PartialMap.toRationalMap_eq_iff.mp he)).symm
+  ((Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (Y ↘ ⊤_ Scheme) (X ↘ ⊤_ Scheme)
+    (Limits.terminal.hom_ext _ _)).mp (Scheme.PartialMap.toRationalMap_eq_iff.mp he)).symm
 
 /-- A partial map representing the inverse of the rational map of `f` is a right inverse of `f`
 on its domain. -/
@@ -448,7 +448,8 @@ private theorem apply_hom_eq_of_isInverse {X Y : Scheme.{u}} [IsReduced Y] [IsRe
   have h1 : (g'.compHom f).toRationalMap = (Scheme.PartialMap.id X).toRationalMap := by
     rw [Scheme.RationalMap.compHom_toRationalMap, hg', ← Scheme.RationalMap.compHom_toRationalMap,
       Scheme.PartialMap.toRationalMap_eq_iff,
-      Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)]
+      Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (X ↘ ⊤_ Scheme) (X ↘ ⊤_ Scheme)
+        (Limits.terminal.hom_ext _ _)]
     change e.iso.inv ≫ e.source.ι ≫ f = e.target.ι ≫ 𝟙 X
     rw [source_ι_comp_eq_of_toRationalMap_eq f e he, Iso.inv_hom_id_assoc, Category.comp_id]
   have h2 := MMP.Positivity.PartialMap.hom_apply_eq_of_toRationalMap_eq
@@ -771,19 +772,19 @@ private theorem isIntersectionNumber_canonical_add_single [PerfectField k]
   subst hI
   intro _ hdim h
   convert h using 1
-  · have := hpr
-    have := Stacks.AlgebraicGeometry.CurveEulerBridge.isCoherent_unit k
-      (E.idealSheaf.subschemeι ≫ sY)
-    have he := eulerCharacteristic_eq_sub k (E.idealSheaf.subschemeι ≫ sY) hdim
-      (SheafOfModules.unit E.idealSheaf.subscheme.ringCatSheaf)
-    have he' : ((eulerCharacteristic k (E.idealSheaf.subschemeι ≫ sY)
-        (SheafOfModules.unit E.idealSheaf.subscheme.ringCatSheaf) : ℤ) : ℚ) =
-        (Module.finrank k (cohomologyOverField k (E.idealSheaf.subschemeι ≫ sY)
-          (SheafOfModules.unit E.idealSheaf.subscheme.ringCatSheaf) 0) : ℚ) -
-        Module.finrank k (cohomologyOverField k (E.idealSheaf.subschemeι ≫ sY)
-          (SheafOfModules.unit E.idealSheaf.subscheme.ringCatSheaf) 1) := by
-      exact_mod_cast he
-    linear_combination 2 * he'
+  have := hpr
+  have := Stacks.AlgebraicGeometry.CurveEulerBridge.isCoherent_unit k
+    (E.idealSheaf.subschemeι ≫ sY)
+  have he := eulerCharacteristic_eq_sub k (E.idealSheaf.subschemeι ≫ sY) hdim
+    (SheafOfModules.unit E.idealSheaf.subscheme.ringCatSheaf)
+  have he' : ((eulerCharacteristic k (E.idealSheaf.subschemeι ≫ sY)
+      (SheafOfModules.unit E.idealSheaf.subscheme.ringCatSheaf) : ℤ) : ℚ) =
+      (Module.finrank k (cohomologyOverField k (E.idealSheaf.subschemeι ≫ sY)
+        (SheafOfModules.unit E.idealSheaf.subscheme.ringCatSheaf) 0) : ℚ) -
+      Module.finrank k (cohomologyOverField k (E.idealSheaf.subschemeι ≫ sY)
+        (SheafOfModules.unit E.idealSheaf.subscheme.ringCatSheaf) 1) := by
+    exact_mod_cast he
+  linear_combination 2 * he'
 
 end Adjunction
 
@@ -2646,7 +2647,7 @@ private theorem exists_minimalLogDiscrepancy_eq_div {k : Type u} [Field k] {X : 
   obtain ⟨m, hm0, hm⟩ := hTm _ (Nat.find_spec hP)
   refine ⟨Nat.find hP, ?_, ?_, heq⟩
   · have h := EReal.coe_injective hm
-    rw [div_left_inj' hDpos.ne'] at h
+    rw [div_left_inj₀ hDpos.ne'] at h
     have : (Nat.find hP : ℝ) = m := h
     exact_mod_cast (show (0 : ℝ) < Nat.find hP by rw [this]; exact_mod_cast hm0)
   · have h1 : ((Nat.find hP : ℝ) / D : ℝ) ≤ 1 := by
@@ -3004,7 +3005,7 @@ private theorem sInf_mem_of_forall_eq_natCast_div {S : Set EReal} {D : ℝ} (hD 
     (hS : sInf S ≠ ⊤) (h : ∀ t ∈ S, ∃ m : ℕ, t = ((m / D : ℝ) : EReal)) : sInf S ∈ S := by
   classical
   have hex : ∃ m : ℕ, ((m / D : ℝ) : EReal) ∈ S :=
-    let ⟨t, ht⟩ := Set.nonempty_iff_ne_empty.2 fun h : S = ∅ => hS (h ▸ sInf_empty)
+    let ⟨t, ht⟩ := Set.ne_empty_iff_nonempty.1 fun h : S = ∅ => hS (h ▸ sInf_empty)
     let ⟨m, hm⟩ := h t ht
     ⟨m, hm ▸ ht⟩
   convert Nat.find_spec hex
