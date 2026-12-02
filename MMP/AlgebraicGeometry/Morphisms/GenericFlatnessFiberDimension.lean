@@ -824,8 +824,8 @@ private theorem blowUpTransformFamily_inl_eq_inverseTransformIdeal {Y : Scheme} 
   congr 1
   ext1
   rw [Closeds.coe_closure, hinv]
-  refine (closure_minimal (fun y hy => hpre ⟨hy.1, hreg _ hy.2⟩) isClosed_closure).antisymm
-    (closure_mono ?_)
+  refine (closure_minimal ?_ isClosed_closure).antisymm (closure_mono ?_)
+  · exact fun y hy => hpre ⟨hy.1, hreg _ hy.2⟩
   rw [Set.singleton_subset_iff, Set.mem_preimage, hx]
   exact ⟨hξS, hj⟩
 
@@ -1187,8 +1187,8 @@ private lemma towerDelta_π (j : ℕ) :
 private lemma lift_towerDelta (c : Cone G) :
     Pi.lift (fun j : ℕ => c.π.app (op j)) ≫ towerDelta G = 0 := by
   refine Pi.hom_ext _ _ fun j => ?_
-  rw [Category.assoc, towerDelta_π, Preadditive.comp_sub, Pi.lift_comp_π, Pi.lift_comp_π_assoc, c.w,
-    sub_self, zero_comp]
+  rw [Category.assoc, towerDelta_π, Preadditive.comp_sub, Pi.lift_comp_π, Pi.lift_comp_π_assoc,
+    c.w, sub_self, zero_comp]
 
 /-- The limit of a tower is the kernel of `towerDelta`. -/
 private noncomputable def isLimitKernelFork (c : Cone G) (hc : IsLimit c) :

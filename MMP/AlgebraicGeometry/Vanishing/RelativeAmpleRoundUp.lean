@@ -840,7 +840,7 @@ private theorem mem_componentsOf_of_support_subset {X : Scheme.{0}} {S : Set X} 
     ⟨hW.1.2, fun W' hW' hle => hW.2 ⟨W'.isIrreducible, hW'⟩ hle⟩
   have hcod := hpure _ hmax
   have hξc : Order.coheight ξ = 1 := by
-    rw [← Stacks.Divisors.PrimeDivisor.codimension_closureSingleton]
+    rw [AlgebraicGeometry.coheight_eq_codimension_closureSingleton]
     convert hcod using 2
     ext1
     exact hξ.def

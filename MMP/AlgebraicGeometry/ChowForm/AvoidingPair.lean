@@ -992,7 +992,7 @@ theorem totalDegree_ptForm (p : AlgebraicGeometry.Proj (polyGrading k N)) :
     (ptForm p).totalDegree = 1 := by
   classical
   apply le_antisymm
-  · refine (totalDegree_finset_sum _ _).trans (Finset.sup_le fun j _ => ?_)
+  · refine (totalDegree_finsetSum _ _).trans (Finset.sup_le fun j _ => ?_)
     exact (totalDegree_mul _ _).trans (by simp)
   · obtain ⟨j, hj⟩ : ∃ j, ptCoord p j ≠ 0 := Function.ne_iff.mp (ptCoord_spec p).1
     have := le_totalDegree (s := Finsupp.single j 1) (p := ptForm p)
@@ -1286,7 +1286,7 @@ theorem finsum_apply_eq_zero {ι α M : Type*} [AddCommMonoid M] (f : ι → α 
     (h : ∀ i, f i a = 0) : (∑ᶠ i, f i) a = 0 := by
   classical
   by_cases hfs : (Function.support f).Finite
-  · rw [finsum_eq_sum f hfs, Finsupp.finset_sum_apply]
+  · rw [finsum_eq_sum f hfs, Finsupp.finsetSum_apply]
     exact Finset.sum_eq_zero fun i _ => h i
   · rw [finsum_of_infinite_support hfs]
     rfl
@@ -1322,7 +1322,7 @@ theorem not_dvd_sum_C_mul_X_inl_and_inr (q : Fin (N + 1) → k) (hq : q ≠ 0)
   have hdeg : (∑ j, MvPolynomial.C (q j) * X (Sum.inl j) :
       MvPolynomial (Fin (N + 1) ⊕ Fin (N + 1)) k).totalDegree = 1 := by
     apply le_antisymm
-    · refine (totalDegree_finset_sum _ _).trans (Finset.sup_le fun j _ => ?_)
+    · refine (totalDegree_finsetSum _ _).trans (Finset.sup_le fun j _ => ?_)
       exact (totalDegree_mul _ _).trans (by simp)
     · have hc : (∑ j, MvPolynomial.C (q j) * X (Sum.inl j) :
           MvPolynomial (Fin (N + 1) ⊕ Fin (N + 1)) k).coeff (Finsupp.single (Sum.inl j0) 1) =

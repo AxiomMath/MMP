@@ -1333,7 +1333,7 @@ private theorem exists_lt_eulerCharacteristic (k : Type u) [Field k] {X : Scheme
     rw [Polynomial.leadingCoeff, hdeg]; exact hcoeff.le
   have hdeg' : 0 < p.degree := by
     rw [Polynomial.degree_eq_natDegree hp0, hdeg]; exact_mod_cast Nat.succ_pos n
-  have ht := (Polynomial.tendsto_atTop_of_leadingCoeff_nonneg p hdeg' hlead).comp
+  have ht := (Polynomial.tendsto_atTop_of_leadingCoeff_nonneg hdeg' hlead).comp
     tendsto_natCast_atTop_atTop
   obtain ⟨m, hm1, hm2⟩ := ((ht.eventually (Filter.eventually_gt_atTop (C : ℚ))).and
     (Filter.eventually_ge_atTop m₀)).exists
@@ -2198,7 +2198,7 @@ private theorem exists_rat_sum_pos_sum_neg (m : ℕ) (e : Finset (Fin (m + 1)) �
   -- `H(t₀) > 0`, hence `G(t₀) < 0`
   have hH : 0 < H t₀ := by
     have hterm : ∀ S ∈ P0.powerset, 0 ≤ t₀ ^ S.card * e (insert 0 S) := fun S _ =>
-      mul_nonneg (pow_nonneg ht₀pos.le _) (hnn _ (Finset.insert_ne_empty _ _))
+      mul_nonneg (pow_nonneg ht₀pos.le _) (hnn _ (Finset.insert_nonempty _ _).ne_empty)
     have hlt : 0 < t₀ ^ P0.card * e (insert 0 P0) := by
       rw [hins]; exact mul_pos (pow_pos ht₀pos _) hU
     exact hlt.trans_le (Finset.single_le_sum hterm (Finset.mem_powerset.mpr le_rfl))

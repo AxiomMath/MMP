@@ -113,16 +113,17 @@ entry `1`, `vᵢ = (P k i / P i i)_k`, and a vector `λ vᵢ` has coordinate `λ
 def tautologicalCore : VectorBundleCore ℂ (lineProjections n) ℂ (Fin (n + 1)) where
   baseSet i := {P | P.1 i i ≠ 0}
   isOpen_baseSet i :=
-    isOpen_compl_singleton.preimage (continuous_entry continuous_subtype_val i i)
+    isOpen_compl_singleton.preimage (continuous_entry continuous_subtypeVal i i)
   indexAt := chartIndex
   mem_baseSet_at := chartIndex_diag_ne_zero
   coordChange i j P := (P.1 j i / P.1 i i) • ContinuousLinearMap.id ℂ ℂ
   coordChange_self i P hP v := by
     simp [div_self (show P.1 i i ≠ 0 from hP)]
   continuousOn_coordChange i j :=
-    (((continuous_entry continuous_subtype_val j i).continuousOn).div
-      (continuous_entry continuous_subtype_val i i).continuousOn
-      (fun P hP ↦ hP.1)).smul continuousOn_const
+    (((continuous_entry continuous_subtypeVal j i).continuousOn).div
+      (continuous_entry continuous_subtypeVal i i).continuousOn
+      (fun P (hP : P ∈ {P : lineProjections n | P.val i i ≠ 0} ∩ {P | P.val j j ≠ 0}) ↦
+        hP.1)).smul continuousOn_const
   coordChange_comp i j k P hP v := by
     obtain ⟨⟨hi, hj⟩, -⟩ := hP
     change P.1 i i ≠ 0 at hi
@@ -169,7 +170,7 @@ def zeroSectionHomotopy :
     have hc : ContinuousAt (fun q : unitInterval × TotalSpace ℂ E ↦
         ((q.1 : ℝ) : ℂ) • (e q.2).2) q₀ :=
       ((Complex.continuous_ofReal.comp
-        (continuous_subtype_val.comp continuous_fst)).continuousAt).smul
+        (continuous_subtypeVal.comp continuous_fst)).continuousAt).smul
         (continuous_snd.continuousAt.comp ((e.continuousOn.continuousAt
           (e.open_source.mem_nhds hsrc)).comp continuous_snd.continuousAt))
     refine hc.congr ?_
@@ -342,7 +343,7 @@ theorem continuous_tautologicalVector : Continuous (tautologicalVector n) := by
     (FiberBundle.continuous_proj ℂ (TautologicalBundle n)).continuousAt.preimage_mem_nhds
       (((tautologicalCore n).isOpen_baseSet j).mem_nhds hj)
   have hp : Continuous fun p : TotalSpace ℂ (TautologicalBundle n) ↦ p.1.1 :=
-    continuous_subtype_val.comp (FiberBundle.continuous_proj ℂ (TautologicalBundle n))
+    continuous_subtypeVal.comp (FiberBundle.continuous_proj ℂ (TautologicalBundle n))
   have hc : ContinuousAt (fun (p : TotalSpace ℂ (TautologicalBundle n)) (k : Fin (n + 1)) ↦
       ((tautologicalCore n).localTriv j p).2 * (p.1.1 k j / p.1.1 j j)) p₀ :=
     continuousAt_pi.2 fun k ↦ (continuous_snd.continuousAt.comp
@@ -429,12 +430,12 @@ continuous. -/
 theorem continuous_tautologicalPoint : Continuous (tautologicalPoint n) := by
   refine continuous_iff_continuousAt.2 fun w₀ ↦ ?_
   rw [FiberBundle.continuousAt_totalSpace]
-  refine ⟨((continuous_lineProjection_comp continuous_subtype_val
+  refine ⟨((continuous_lineProjection_comp continuous_subtypeVal
     ne_zero_of_mem_compl).subtype_mk _).continuousAt, ?_⟩
   change ContinuousAt (fun w ↦ ((tautologicalCore n).localTriv
     (chartIndex (lineOf (ne_zero_of_mem_compl w₀))) (tautologicalPoint n w)).2) w₀
   simp_rw [localTriv_tautologicalPoint]
-  exact ((continuous_apply _).comp continuous_subtype_val).continuousAt
+  exact ((continuous_apply _).comp continuous_subtypeVal).continuousAt
 
 /-- A point `p` of the tautological bundle off the zero section is the point
 `tautologicalPoint n` of its vector `tautologicalVector n p`. -/
@@ -477,7 +478,7 @@ def tautologicalComplHomeomorph :
     ((mem_range_zeroSection_tautological_iff _).1 h)⟩
   left_inv p := Subtype.ext (tautologicalPoint_tautologicalVector p.1 p.2)
   right_inv w := Subtype.ext (tautologicalVector_tautologicalPoint w)
-  continuous_toFun := (continuous_tautologicalVector.comp continuous_subtype_val).subtype_mk _
+  continuous_toFun := (continuous_tautologicalVector.comp continuous_subtypeVal).subtype_mk _
   continuous_invFun := continuous_tautologicalPoint.subtype_mk _
 
 /-- The homeomorphism `tautologicalComplHomeomorph n` sends `p` to its vector. -/

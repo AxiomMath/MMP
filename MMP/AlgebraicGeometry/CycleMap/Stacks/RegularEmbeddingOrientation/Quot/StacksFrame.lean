@@ -55,7 +55,7 @@ lemma continuousOn_evalMatrixExt (W : Y.Opens) (M : Fin e → Fin d → Γ(Y, W)
     ContinuousOn (evalMatrixExt W M) {y | ⊤ ≤ y.toHom ⁻¹ᵁ W} := by
   refine continuousOn_clm_apply.2 fun v ↦ continuousOn_pi.2 fun a ↦ ?_
   refine ContinuousOn.congr (f := fun y ↦ ∑ b, evalExt W (M a b) y * v b) ?_ fun y _ ↦ ?_
-  · exact continuousOn_finset_sum _ fun b _ ↦ (continuousOn_evalExt W _).mul continuousOn_const
+  · exact continuousOn_finsetSum _ fun b _ ↦ (continuousOn_evalExt W _).mul continuousOn_const
   · simp only [evalMatrixExt, LinearMap.coe_toContinuousLinearMap', Matrix.mulVecLin_apply,
       Matrix.mulVec, dotProduct, Matrix.of_apply]
 
@@ -122,7 +122,7 @@ lemma injective_localFrame
     (h : IsLocalRegularPresentation σ c y hWc hyW M G f) :
     Function.Injective (localFrame Φ c M y) := by
   intro v v' hvv'
-  simp only [localFrame, ContinuousLinearMap.coe_comp', Function.comp_apply,
+  simp only [localFrame, ContinuousLinearMap.coe_comp, Function.comp_apply,
     ContinuousLinearEquiv.coe_coe] at hvv'
   have h1 := hΦi c y hyc hvv'
   rw [evalMatrixExt_apply M hyW, evalMatrixExt_apply M hyW] at h1

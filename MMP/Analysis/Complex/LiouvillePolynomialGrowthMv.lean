@@ -126,7 +126,7 @@ lemma coeff_eq_sum_lagrange {p : ℂ[X]} {N : ℕ} (hp : p.natDegree ≤ N) {s :
     rw [hs]
     exact (degree_le_natDegree).trans_lt (by exact_mod_cast Nat.lt_succ_of_le hp)
   conv_lhs => rw [Lagrange.eq_interpolate hinj hdeg]
-  rw [Lagrange.interpolate_apply, finset_sum_coeff]
+  rw [Lagrange.interpolate_apply, finsetSum_coeff]
   simp only [coeff_C_mul]
 
 /-- Off the zeros of the leading coefficient, `N + 1` interpolation nodes avoiding the roots of the
@@ -291,7 +291,7 @@ theorem exists_mvPolynomial_eq_of_differentiableOn_of_norm_le {n : ℕ}
       intro t x hx htx
       obtain ⟨hdeg, heq⟩ := slicePoly_spec hh hb hx
       rw [heq t htx, MvPolynomial.eval_eq_eval_mv_eval', AlgEquiv.apply_symm_apply,
-        eval_eq_sum_range' (n := N + 1) (by omega), Polynomial.map_sum, eval_finset_sum]
+        eval_eq_sum_range' (n := N + 1) (by omega), Polynomial.map_sum, eval_finsetSum]
       refine Finset.sum_congr rfl fun k _ ↦ ?_
       rw [Polynomial.map_monomial, eval_monomial, hP k x hx]
     set ℓ' := MvPolynomial.rename Fin.succ G.leadingCoeff

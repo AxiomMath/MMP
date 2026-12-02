@@ -39,14 +39,11 @@ attribute [-instance] AlgebraicGeometry.IsVariety.toIsIntegral
 
 namespace MMP.OAI4LocalSchemeFibreVanishingB
 
-attribute [-instance] Stacks.Cohomology.SpectralLimit.hasSheafifyOpensMax
 attribute [local instance] MMP.Analytic.globalSections_additive
 
 section AnalyticLineBundle
 
 open Filter Topology Opposite MMP.Analytic MMP.Analytic.ComplexPoints MMP.Analytic.Analytification
-
-attribute [local implicit_reducible] TopCat.Sheaf
 
 section Residue
 
@@ -241,10 +238,10 @@ private lemma isOpen_setOf_mem_chart (U : X.affineOpens)
     refine continuous_iInf_rng.2 fun f => continuous_induced_rng.2 ?_
     refine continuous_def.2 fun T hT => ?_
     convert (isOpen_setOf_evalHom_mem (sX := sX) (U : X.Opens) f hT).preimage
-      continuous_subtype_val using 1
+      continuous_subtypeVal using 1
     ext q
     exact ⟨fun h => ⟨q.2, h⟩, fun ⟨_, h⟩ => h⟩
-  convert hS.isOpenMap_subtype_val _
+  convert hS.isOpenMap_subtypeVal _
     (@IsOpen.preimage _ _ instTopologicalSpaceSubtype (ComplexPoints.chartTopology _) _ hid _ hO)
     using 1
   ext y
@@ -309,7 +306,7 @@ private lemma continuous_sectionValue {W : Opens (space sX)}
   intro N hN
   obtain ⟨V, hxV, hV⟩ := exists_opens_residue_mem s x (pointChart sX x.1).1 (pointChart sX x.1).2
     (N := N) (by rwa [← sectionValue])
-  exact Filter.mem_of_superset ((V.isOpen.preimage continuous_subtype_val).mem_nhds hxV)
+  exact Filter.mem_of_superset ((V.isOpen.preimage continuous_subtypeVal).mem_nhds hxV)
     fun y hy => hV y hy _ _
 
 end Residue
@@ -733,11 +730,11 @@ private lemma continuous_valN (V : Opens (space (X ↘ Spec (.of ℂ))))
     Continuous fun x : V => (⟨x.1, valN L V m x⟩ : TotalSpace ℂ (topologicalLineBundle L)) := by
   refine continuous_iff_continuousAt.2 fun x₀ => ?_
   rw [FiberBundle.continuousAt_totalSpace]
-  refine ⟨continuous_subtype_val.continuousAt, ?_⟩
+  refine ⟨continuous_subtypeVal.continuousAt, ?_⟩
   obtain ⟨U, hx₀U, hUV, hUs, σ, hσ⟩ :=
     exists_stalkTriv_eq_germ (idx L x₀.1) m x₀.1 x₀.2 (mem_idx L x₀.1)
   let S : Set V := {x | x.1 ∈ U}
-  have hS : IsOpen S := U.isOpen.preimage continuous_subtype_val
+  have hS : IsOpen S := U.isOpen.preimage continuous_subtypeVal
   refine ContinuousOn.continuousAt ?_ (hS.mem_nhds hx₀U)
   have key : ∀ (x : V) (hx : x.1 ∈ U),
       ((trivializationAt ℂ (topologicalLineBundle L) x₀.1) ⟨x.1, valN L V m x⟩).2 =
@@ -748,7 +745,7 @@ private lemma continuous_valN (V : Opens (space (X ↘ Spec (.of ℂ))))
       (hUs hx), hσ x.1 hx, stalkValue_germ]
   rw [continuousOn_iff_continuous_restrict]
   refine ((continuous_sectionValue _ σ).comp
-    ((continuous_subtype_val.comp continuous_subtype_val).subtype_mk
+    ((continuous_subtypeVal.comp continuous_subtypeVal).subtype_mk
       (fun x : S => show x.1.1 ∈ U from x.2))).congr fun x => (key x.1 x.2).symm
 
 private theorem exists_val_topologicalLineBundle
@@ -809,9 +806,6 @@ private theorem span_range_mapCoeff_eq_top_of_isProjective {X : Scheme.{0}}
       ⊤ :=
   eq_top_iff.2 fun x _ => (isBaseChange_mapCoeff_of_isProjectiveMorphism sX
       (isProjectiveMorphism_of_isProjective_of_isAffine sX hX) 2).inductionOn x
-    (motive := fun x => x ∈ Submodule.span ℚ (Set.range (singularCohomology.mapCoeff
-      (Int.castRingHom ℚ) 2 :
-        singularCohomology ℤ (analyticSpace sX) 2 → singularCohomology ℚ (analyticSpace sX) 2)))
     (fun m => Submodule.subset_span ⟨m, rfl⟩)
     (fun _ _ h => Submodule.smul_mem _ _ h) (fun _ _ h h' => Submodule.add_mem _ h h')
 

@@ -3254,7 +3254,6 @@ private theorem exists_logFrame {Y T : Scheme.{0}} [IsIntegral Y]
     rw [hpow, smul_smul, hfτ, div_mul_cancel₀ _ (pow_ne_zero _ hc0)]
     exact eq_repr_smul_formPow b τ
   have hrepr0 : (ZTensorPower.basis b m).repr τ () ≠ 0 := repr_ne_zero_of_ne_zero b hτ0
-  have hf0 : fτ ≠ 0 := div_ne_zero hrepr0 (pow_ne_zero _ hc0)
   have hford : 0 ≤ Y.ord fτ (j (genericPoint T)) := by
     have h1 := hτ hτ0
     rw [hN m τ hτ0] at h1
@@ -3262,7 +3261,7 @@ private theorem exists_logFrame {Y T : Scheme.{0}} [IsIntegral Y]
       ← zpow_natCast, ← zpow_neg, ord_zpow _ hc0]
     push_cast
     nlinarith
-  obtain ⟨h, hh⟩ := (Scheme.mem_range_algebraMap_stalk_iff_zero_le_ord hcoh hf0).mpr hford
+  obtain ⟨h, hh⟩ := (Scheme.mem_range_algebraMap_stalk_iff_zero_le_ord hcoh).mpr hford
   exact ⟨h, by rw [hτf, ← hh]⟩
 
 /-- A nonzero multiple of a power of a nonzero top form is nonzero. -/
@@ -3635,7 +3634,7 @@ private theorem exists_isPoincareResidue_of_curve {C Q : Scheme.{0}} [IsIntegral
         rw [hP] at hsp
         exact MMP.ProgramBaseChange.eq_of_specializes_of_coheight_eq_one hsp
           Γ.coheight_genericPoint P.coheight_genericPoint
-      rw [hΓP, Scheme.ord_mul hc0 (pow_ne_zero _ hϖ0), Scheme.ord_pow hϖ0, ← hP, hord]
+      rw [hΓP, Scheme.ord_mul hc0 (pow_ne_zero _ hϖ0), Scheme.ord_pow, ← hP, hord]
       rw [hP]
       omega
   refine ⟨_, ϖ, g, Fin.elim0, hord, ?_, rfl⟩
@@ -4011,7 +4010,8 @@ private theorem exists_isIteratedResidueRec_mem {X : Scheme.{0}} [IsIntegral X]
 /-- The floor of a `ℚ`-divisor has finitely many components. -/
 private theorem finite_floor {Y : Scheme.{0}} (BY : QDivisor Y) :
     Finite {P : Mori.PrimeDivisor Y // ⌊BY.coeff P⌋ ≠ 0} := by
-  refine Finite.Set.subset (BY.support : Set (Mori.PrimeDivisor Y)) fun P hP => ?_
+  refine Finite.Set.subset (t := {P | ⌊BY.coeff P⌋ ≠ 0}) (BY.support : Set (Mori.PrimeDivisor Y))
+    fun P hP => ?_
   simp only [Finset.mem_coe, Finsupp.mem_support_iff]
   intro h0
   exact hP (by rw [DivisorWithCoeffs.coeff] at *; simp [h0])
@@ -4718,7 +4718,8 @@ private theorem relativeToAbsolute_mem_coneOfCurves {z : RelativeNumericalCurveC
 private theorem relativeToAbsolute_mem_closedConeOfCurves {z : RelativeNumericalCurveClasses sX f}
     (hz : z ∈ relativeClosedConeOfCurves sX f) :
     relativeToAbsolute sX f z ∈ closedConeOfCurves sX :=
-  closure_mono (Set.image_subset_iff.2 fun _ hw => relativeToAbsolute_mem_coneOfCurves hw)
+  closure_mono (Set.image_subset_iff.2 fun _ hw =>
+    Set.mem_preimage.2 (relativeToAbsolute_mem_coneOfCurves hw))
     (image_closure_subset_closure_image continuous_relativeToAbsolute ⟨z, hz, rfl⟩)
 
 /-- The natural map `N₁(X/Y) → N₁(X)` is injective. -/
@@ -5213,7 +5214,8 @@ private theorem apply_hom_eq_of_compHom_eq {X Y W : Scheme.{0}} [IsReduced X]
   have h1 : (g'.compHom fp).equiv f.toPartialMap := by
     rw [← Scheme.PartialMap.toRationalMap_eq_iff, Scheme.RationalMap.compHom_toRationalMap, hg',
       h]
-  have h2 := (Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)).mp h1
+  have h2 := (Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (X ↘ ⊤_ Scheme)
+    (W ↘ ⊤_ Scheme) (Limits.terminal.hom_ext _ _)).mp h1
   have h3 := congrArg (fun φ => φ.base x) h2
   simp only [Scheme.PartialMap.compHom] at h3
   exact h3
@@ -7339,7 +7341,7 @@ private lemma isSNCSubset_of_le {X : Scheme.{u}} {sX : X ⟶ Spec (.of k)} {S C 
       · rw [← coe_primeIrr, ← hWE']; exact hxW'
   · refine hsnc.of_support_subset ?_
     intro E hE
-    rw [Finsupp.mem_support_iff, Finsupp.finset_sum_apply] at hE ⊢
+    rw [Finsupp.mem_support_iff, Finsupp.finsetSum_apply] at hE ⊢
     simp only [Finsupp.single_apply] at hE ⊢
     rw [Finset.sum_ite_eq'] at hE ⊢
     split_ifs at hE with h1
@@ -7850,7 +7852,7 @@ private theorem isIso_relativeDifferentialsMap_of_isIso_stalkMap {X Y S : Scheme
       (ConcreteCategory.isIso_iff_bijective _).mpr (key x)
     exact TopCat.Presheaf.isIso_of_stalkFunctor_map_iso _
   exact @isIso_of_reflects_iso _ _ _ _ _ _ _ (SheafOfModules.toSheaf X.ringCatSheaf) this
-    (PresheafOfModules.instReflectsIsomorphismsSheafOfModulesSheafAddCommGrpCatToSheaf_1
+    (PresheafOfModules.instReflectsIsomorphismsSheafOfModulesSheafAddCommGrpCatToSheaf
       (R := X.ringCatSheaf))
 
 /-- The same, for a structure morphism `q` of `X` equal to `f ≫ g`. -/
@@ -7884,7 +7886,7 @@ private theorem mem_smoothLocus_of_isRegularLocalRing {k : Type u} [Field k] [Pe
     have := isScalarTower_section_stalk sX U x'
     have := hU'.isLocalization_stalk x'
     set q := (hU'.primeIdealOf x').asIdeal
-    have := Algebra.isSeparableExtension_of_perfectField k q.ResidueField
+    have := Algebra.isTranscendentalSeparable_of_perfectField k q.ResidueField
     have hs : Algebra.IsSmoothAt k q :=
       (Algebra.isSmoothAt_iff_isRegularLocalRing q (X.presheaf.stalk x)).mpr inferInstance
     exact Algebra.FormallySmooth.of_equiv
@@ -8133,11 +8135,13 @@ private theorem span_evalAt_eq_span_of_isLocalEquation' {Y : Scheme.{u}}
     (hloc : Divisor.IsLocalEquation (Finsupp.single P 1 : Divisor Y) V φ)
     (hφ : ∀ (Z : irreducibleComponents Y) (hZ : componentGenericPoint Y Z ∈ V),
       (φ : RationalFunctions Y) Z = (Y.presheaf.germ V _ hZ).hom f) :
-    Ideal.span ({(evalAt (Divisor.divisorialSheaf (Finsupp.single P 1 : Divisor Y))
-      (dualBasisCoord (Divisor.divisorialSheaf (Finsupp.single P 1 : Divisor Y)) b)
-      ((Divisor.divisorialSheaf (Finsupp.single P 1 : Divisor Y)).presheaf.map
-        (homOfLE le_top).op ((Divisor.divisorialSheafOneSection hD0).eval (Opposite.op ⊤))))} :
-        Set Γ(Y, V)) =
+    Ideal.span
+        ({evalAt (Divisor.divisorialSheaf (Finsupp.single P 1 : Divisor Y))
+            (dualBasisCoord (Divisor.divisorialSheaf (Finsupp.single P 1 : Divisor Y)) b)
+            ((Divisor.divisorialSheaf (Finsupp.single P 1 : Divisor Y)).presheaf.map
+              (homOfLE le_top).op
+              ((Divisor.divisorialSheafOneSection hD0).eval (Opposite.op ⊤)))} :
+          Set Γ(Y, V)) =
       Ideal.span {f} := by
   set c := evalAt _ (dualBasisCoord _ b)
       ((Divisor.divisorialSheaf (Finsupp.single P 1 : Divisor Y)).presheaf.map (homOfLE le_top).op
@@ -9708,7 +9712,7 @@ private theorem pullback_smul_formPow_mem_logPluricanonicalSections
     exact hne (by simp [h0])
   have hg0 : g ≠ 0 := left_ne_zero_of_mul hgu0
   rw [Γ.ordForm_smul_of_topologicalKrullDim_eq hdim hgu0 (hw _ hN).1, (hw _ hN).2 Γ,
-    Scheme.ord_mul hg0 (pow_ne_zero _ hu0), Scheme.ord_pow hu0]
+    Scheme.ord_mul hg0 (pow_ne_zero _ hu0), Scheme.ord_pow]
   -- the coefficient of `⌊akc B⌋`
   have hB : (DivisorWithCoeffs.roundDown (((a * (k * c) : ℕ) : ℤ) • B)).coeff Γ =
       ((a * c : ℕ) : ℤ) * M.coeff Γ - ((a * (k * c) : ℕ) : ℤ) * K.coeff Γ -
@@ -10286,7 +10290,7 @@ private theorem generatesOn_base
   have hMΓ := MMP.Threefold.Bridges.coeff_isPullback_eq_ord_evalFF hM he Γ hΓU (univComponent R)
   rw [Γ.ordForm_smul_of_topologicalKrullDim_eq hdim hc0 (hw _ hm0).1, (hw _ hm0).2 Γ, mul_pow,
     Scheme.ord_mul (pow_ne_zero _ (inv_ne_zero hfu0)) (pow_ne_zero _ hu0),
-    MMP.Flips.ord_inv_pow hfu0, Scheme.ord_pow hu0, ← hMΓ]
+    MMP.Flips.ord_inv_pow hfu0, Scheme.ord_pow, ← hMΓ]
   have h1 := hMu Γ
   push_cast
   linear_combination (r : ℚ) * h1
@@ -10401,7 +10405,7 @@ private theorem exists_isPoincareResidue_ne_zero_of_curve {C Q : Scheme.{0}} [Is
         rw [hP] at hsp
         exact MMP.ProgramBaseChange.eq_of_specializes_of_coheight_eq_one hsp
           Γ.coheight_genericPoint P.coheight_genericPoint
-      rw [hΓP, Scheme.ord_mul hc0 (pow_ne_zero _ hϖ0), Scheme.ord_pow hϖ0, ← hP, hord]
+      rw [hΓP, Scheme.ord_mul hc0 (pow_ne_zero _ hϖ0), Scheme.ord_pow, ← hP, hord]
       rw [hP]
       omega
   refine ⟨_, ⟨ϖ, g, Fin.elim0, hord, ?_, rfl⟩, ?_⟩
@@ -12190,7 +12194,8 @@ private theorem exists_isPoincareResidue_mem_logPluricanonicalSections
   have hα'0 : α' ≠ 0 := smul_formPow_ne_zero hdY hω₀ hhK 1
   have hordα : ∀ Γ : Mori.PrimeDivisor Y, Γ.ordForm α =
       Γ.ordForm (show RationalPluriForms sY (d + 1) 1 from formPow ω₀ 1) := fun Γ => by
-    rw [hαdef, ordForm_smul_formPow hdY Γ hω₀ one_ne_zero 1, Scheme.ord_one]; push_cast; ring
+    rw [hαdef, ordForm_smul_formPow hdY Γ hω₀ one_ne_zero 1, Scheme.ord_one, Pi.zero_apply]
+    push_cast; ring
   have hordα' : ∀ Γ : Mori.PrimeDivisor Y, Γ.ordForm α' = Y.ord (algebraMap _ Y.functionField h)
       Γ.genericPoint + Γ.ordForm (show RationalPluriForms sY (d + 1) 1 from formPow ω₀ 1) :=
     fun Γ => by rw [hα'def, ordForm_smul_formPow hdY Γ hω₀ hhK 1]; push_cast; ring
@@ -12267,7 +12272,7 @@ private theorem exists_isPoincareResidue_mem_logPluricanonicalSections
   have e2 : (divisorOfForm r₀).coeff Γ = Γ.ordForm w₁ := by
     rw [coeff_divisorOfForm]
     have := ordForm_smul_formPow hdT Γ hω₁ one_ne_zero 1
-    simp only [Nat.cast_one, one_mul, Scheme.ord_one, zero_add] at this
+    simp only [Nat.cast_one, one_mul, Scheme.ord_one, Pi.zero_apply, zero_add] at this
     exact this
   have hcast : ((N - 1 : ℕ) : ℚ) = (N : ℚ) - 1 := by
     rw [Nat.cast_sub hN]; push_cast; ring
@@ -13283,7 +13288,7 @@ private theorem isUnit_germ_of_ord_eq_zero {X : Scheme.{0}} [IsIntegral X] [IsLo
   obtain ⟨k, hk⟩ := MMP.Threefold.Bridges.exists_germToFunctionField_eq_of_forall_zero_le_ord V
     (X.germToFunctionField V g)⁻¹ fun Γ hΓ => by
       have h1 := Scheme.ord_mul (x := Γ.genericPoint) hg0 (inv_ne_zero hg0)
-      rw [mul_inv_cancel₀ hg0, AlgebraicGeometry.ord_one', hord Γ hΓ] at h1
+      rw [mul_inv_cancel₀ hg0, Scheme.ord_one, Pi.zero_apply, hord Γ hΓ] at h1
       omega
   have hgk : g * k = 1 := by
     apply Scheme.germToFunctionField_injective X V
@@ -13850,7 +13855,7 @@ private theorem isIso_app_floor_of_isIso_app_endpoint (i : I) [CompactSpace (X i
   have hTW : ∀ F, TW.coeff F = if BW.coeff F = 1 then 1 else 0 := by
     intro F
     change (∑ F' ∈ BW.support.filter (fun F => BW.coeff F = 1), Finsupp.single F' (1 : ℤ)) F = _
-    rw [Finsupp.finset_sum_apply]
+    rw [Finsupp.finsetSum_apply]
     simp only [Finsupp.single_apply]
     rw [Finset.sum_ite_eq']
     by_cases h1 : BW.coeff F = 1
@@ -18202,7 +18207,7 @@ private theorem liftsPow_twoFloor_post.{u_1} :
   have hTW : ∀ F, TW.coeff F = if BW.coeff F = 1 then 1 else 0 := by
     intro F
     change (∑ F' ∈ BW.support.filter (fun F => BW.coeff F = 1), Finsupp.single F' (1 : ℤ)) F = _
-    rw [Finsupp.finset_sum_apply]
+    rw [Finsupp.finsetSum_apply]
     simp only [Finsupp.single_apply]
     rw [Finset.sum_ite_eq']
     by_cases h1 : BW.coeff F = 1

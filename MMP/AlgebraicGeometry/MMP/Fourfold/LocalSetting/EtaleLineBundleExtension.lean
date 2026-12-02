@@ -383,7 +383,7 @@ private lemma exists_isOpen_isIrreducible (X : Scheme.{0}) [NoetherianSpace X] (
   obtain ⟨C, hC, hGC⟩ := exists_mem_irreducibleComponents_subset_of_isIrreducible _ hG
   let s : Set (Set X) := {C' | C' ∈ irreducibleComponents X ∧ x ∉ C'}
   have hF : IsClosed (⋃ C' ∈ s, C') :=
-    (NoetherianSpace.finite_irreducibleComponents.subset fun _ h => h.1).isClosed_biUnion
+    (NoetherianSpace.finite_irreducibleComponents.subset fun _ (h : _ ∈ s) => h.1).isClosed_biUnion
       fun C' h => isClosed_of_mem_irreducibleComponents _ h.1
   refine ⟨(⋃ C' ∈ s, C')ᶜ, hF.isOpen_compl, ?_, ?_⟩
   · simp only [Set.mem_compl_iff, Set.mem_iUnion, not_exists]

@@ -270,7 +270,7 @@ private lemma genι_genPoint
   have h1 : (Spec.map (CommRingCat.ofHom (algebraMap Γ(X, U)
       (Localization (genSubmonoid sX t))))) (genPoint sX t hU hxU ht) =
       hU.primeIdealOf ⟨x, hxU⟩ :=
-    PrimeSpectrum.ext (IsLocalization.comap_map_of_isPrime_disjoint (genSubmonoid sX t) _
+    PrimeSpectrum.ext (IsLocalization.under_map_of_isPrime_disjoint (genSubmonoid sX t) _
       inferInstance (disjoint_polySubmonoid t ht))
   rw [genι, Scheme.Hom.comp_apply, h1, IsAffineOpen.primeIdealOf]
   change (hU.isoSpec.hom ≫ hU.isoSpec.inv) _ = _
@@ -1085,10 +1085,11 @@ private theorem exists_eq_smul_topFormsMap (d : ℕ) (s : Fin d → K)
     (hsurj : Function.Surjective (KaehlerDifferential.map k K R R))
     [Module.Free R Ω[R⁄K]] [Module.Finite R Ω[R⁄K]] (hrank : Module.finrank R Ω[R⁄K] = 2)
     (hcrit : ∀ ω : Fin 2 → Ω[R⁄k],
-      Submodule.span R {(exteriorPower.ιMulti R (d + 2)
-        (Fin.append (fun i => KaehlerDifferential.D k R (algebraMap K R (s i))) ω))} = ⊤ ↔
-      Submodule.span R {(exteriorPower.ιMulti R 2
-        (fun j => KaehlerDifferential.map k K R R (ω j)))} = ⊤)
+      Submodule.span R
+          {exteriorPower.ιMulti R (d + 2)
+            (Fin.append (fun i => KaehlerDifferential.D k R (algebraMap K R (s i))) ω)} = ⊤ ↔
+      Submodule.span R
+          {exteriorPower.ιMulti R 2 (fun j => KaehlerDifferential.map k K R R (ω j))} = ⊤)
     (η : Fin 2 → Ω[L⁄k]) :
     ∃ (σk : ⋀[R]^(d + 2) Ω[R⁄k]) (σK : ⋀[R]^2 Ω[R⁄K]), Submodule.span R {σk} = ⊤ ∧
       Submodule.span R {σK} = ⊤ ∧ ∃ c : L,
@@ -1100,8 +1101,8 @@ private theorem exists_eq_smul_topFormsMap (d : ℕ) (s : Fin d → K)
   let bK := Module.finBasisOfFinrankEq R Ω[R⁄K] hrank
   choose ω hω using fun j => hsurj (bK j)
   have hωb : (fun j => KaehlerDifferential.map k K R R (ω j)) = bK := funext hω
-  have hσK : Submodule.span R {(exteriorPower.ιMulti R 2
-      (fun j => KaehlerDifferential.map k K R R (ω j)))} = ⊤ := by
+  have hσK : Submodule.span R
+      {exteriorPower.ιMulti R 2 (fun j => KaehlerDifferential.map k K R R (ω j))} = ⊤ := by
     rw [hωb]; exact span_ιMulti_basis_two bK
   have hσk := (hcrit ω).2 hσK
   refine ⟨_, _, hσk, hσK, ?_⟩
@@ -1622,7 +1623,7 @@ private lemma valuation_eq_of_le_one_iff {L : Type*} [Field L] (v w : Valuation 
   have hbc : b * c = 1 := by
     have e1 : v π' = v (π ^ (-c)) := by
       rw [hpow, hπ, hexp, hvπ']; congr 1; ring
-    have e2 := (he.eq_iff).1 e1
+    have e2 := he.eq_iff.1 e1
     rw [hπ', hpow, hwπ, hexp, WithZero.exp_inj] at e2
     linarith
   have hb1 : b = -1 := by
@@ -1636,7 +1637,7 @@ private lemma valuation_eq_of_le_one_iff {L : Type*} [Field L] (v w : Valuation 
   have hvg : v g = WithZero.exp a := (WithZero.exp_log ((v.ne_zero_iff).2 hg)).symm
   have e1 : v g = v (π ^ (-a)) := by
     rw [hpow, hπ, hexp, hvg]; congr 1; ring
-  have e2 := (he.eq_iff).1 e1
+  have e2 := he.eq_iff.1 e1
   rw [e2, hpow, hwπ, hb1, hexp, hvg]
   congr 1; ring
 
@@ -1995,7 +1996,8 @@ private theorem exists_isCanonicalDivisor {K : Type u} [Field K] [PerfectField K
   have hKS : KS.restrictOpen T = KT := by
     ext W
     rw [MMP.Mori.DivisorWithCoeffs.coeff_restrictOpen]
-    exact Finsupp.mapDomain_apply_of_injective (OpenWeilRestriction.primeDivisorMap_injective T.ι) KT W
+    exact Finsupp.mapDomain_apply_of_injective (OpenWeilRestriction.primeDivisorMap_injective T.ι)
+      KT W
   obtain ⟨e₀⟩ := nonempty_divisorialSheaf_restrictOpen_iso KS T
   set T' := MMP.Mori.smoothLocus (T.ι ≫ sS)
   obtain ⟨e₁⟩ := nonempty_restrict_relativeDifferentialForms_iso T'.ι

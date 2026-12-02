@@ -1429,7 +1429,6 @@ public theorem exists_quasiIso_total_of_acyclic_augment {C : Type*} [Category C]
     change (ComplexShape.up ℕ).ε (0 * q) = 1
     rw [zero_mul, ComplexShape.ε_zero]
   simp only [hσ, one_smul, Linear.comp_units_smul]
-  rfl
 
 end MMP.Homology
 
@@ -1851,7 +1850,7 @@ private lemma exists_smoothPartition (V : Opens (TopCat.of M)) (W : V → Opens 
   haveI : LocallyCompactSpace V := V.isOpen.locallyCompactSpace
   obtain ⟨ρ', hρ'⟩ := SmoothPartitionOfUnity.exists_isSubordinate I (M := V) isClosed_univ
     (fun k => ((↑) : V → M) ⁻¹' (W k : Set M))
-    (fun k => (W k).isOpen.preimage continuous_subtype_val)
+    (fun k => (W k).isOpen.preimage continuous_subtypeVal)
     (fun y _ => Set.mem_iUnion.2 ⟨y, hxW y⟩)
   let one : C^∞⟮I, V; 𝓘(ℝ, R), R⟯ := 1
   refine ⟨fun k => (ρ' k • one : C^∞⟮I, V; 𝓘(ℝ, R), R⟯), fun x hx => ?_⟩
@@ -1859,10 +1858,10 @@ private lemma exists_smoothPartition (V : Opens (TopCat.of M)) (W : V → Opens 
   have hev : ∀ᶠ y in 𝓝 x', ρ'.fintsupport y ⊆ ρ'.fintsupport x' ∧
       ∀ k ∈ ρ'.fintsupport x', y.1 ∈ W k :=
     (ρ'.eventually_fintsupport_subset x').and ((Finset.eventually_all _).2 fun k hk =>
-      ((W k).isOpen.preimage continuous_subtype_val).mem_nhds
+      ((W k).isOpen.preimage continuous_subtypeVal).mem_nhds
         (hρ' k ((ρ'.mem_fintsupport_iff x' k).1 hk)))
   obtain ⟨O, hO, hOo, hxO⟩ := eventually_nhds_iff.1 hev
-  let N : Opens (TopCat.of M) := ⟨Subtype.val '' O, V.isOpen.isOpenMap_subtype_val O hOo⟩
+  let N : Opens (TopCat.of M) := ⟨Subtype.val '' O, V.isOpen.isOpenMap_subtypeVal O hOo⟩
   have hN : N ≤ V := by rintro _ ⟨y, -, rfl⟩; exact y.2
   have hzero : ∀ z : N, ∀ k ∉ ρ'.fintsupport x', ρ' k ⟨z.1, hN z.2⟩ = 0 := by
     rintro ⟨_, y, hy, rfl⟩ k hk

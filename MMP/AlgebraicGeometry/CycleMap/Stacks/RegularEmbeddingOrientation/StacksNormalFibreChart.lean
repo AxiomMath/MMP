@@ -112,7 +112,8 @@ lemma totalSections_structureMap (V : Y.affineOpens) (a : Γ(Y, V.1)) :
     totalSections E V (((symAlg E).hom.hom.app (op V.1)).hom a) =
       (proj E).appLE V.1 (proj E ⁻¹ᵁ V.1) le_rfl a := by
   refine eq_of_appLE_specSectionsι_eq E V ?_
-  rw [appLE_specSectionsι_totalSections, ← CommRingCat.comp_apply,
+  rw [appLE_specSectionsι_totalSections,
+    ← CommRingCat.comp_apply ((proj E).appLE V.val (proj E ⁻¹ᵁ V.val) le_rfl),
     Scheme.Hom.appLE_comp_appLE]
   have key : ∀ (g : Spec (symSections E V.1) ⟶ Y) (hg : ⊤ ≤ g ⁻¹ᵁ V.1),
       g = (Spec.map ((symAlg E).hom.hom.app (op V.1)) ≫
@@ -284,7 +285,7 @@ theorem finrank_normalFibre (i : X ⟶ Y) [i.IsOver (Spec (.of ℂ))] [IsClosedI
   simp only [evalMatrix_apply, Finset.mul_sum] at hb
   rw [Finset.sum_comm, Finset.sum_comm (f := fun _ _ ↦ _ * (_ * v' _))] at hb
   simpa only [← mul_assoc, ← Finset.sum_mul, eval_mul_eval_eq_one h, ite_mul, one_mul, zero_mul,
-    Finset.sum_ite_eq, Finset.mem_univ, if_true] using hb
+    Finset.sum_ite_eq, Finset.mem_univ, ite_true] using hb
 
 /-- **The normal fibres in two charts correspond**: `N_{c',x} = g(x) N_{c,x}` at the points of a
 regular imbedding cut out by `σ`. -/

@@ -867,6 +867,8 @@ private theorem derivedMap_precomp (ψ : M' ⟶ M) (D : CechCocycleData U K M n)
   simp only [Functor.comp_map] at h
   rw [reassoc_of% h, Category.assoc]
 
+
+
 private theorem cechBicomplexMap_cechBiπ {K K' : CochainComplex V.Modules ℤ} (ψ : K ⟶ K') (p : ℤ)
     (m : ℕ) (x : Fin (m + 1) → ι) :
     ((cechBicomplexMap (U := U) ψ).f p).f m ≫ cechBiπ K' p m x =
@@ -5760,6 +5762,9 @@ private theorem finrankHyp_comm (a b : ℕ) (hab : (ComplexShape.up ℕ).Rel a b
     Category.assoc, hb, ← Category.assoc, ← G.map_comp, hT, G.map_comp, Category.assoc,
     ← hsq (a + 1), Category.assoc]
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal in
 /-- The comparison of the restriction complexes. -/
 private noncomputable def finrankHyp_ψ :
     ((finrankHyp_G g s).mapHomologicalComplex
@@ -6206,7 +6211,7 @@ private theorem resTotal_sum_eq_combo (cL : G1.LogData n g D) (p : ℕ) {W' : X.
       _ = (smU (f := g) (D := D) _ (((LU D).ι.app W').hom (a K)) *
             smU (f := g) (D := D) _ (((K.1.sort (· ≤ ·)).map (cL.σ hW')).prod)) *
             ((K.1.sort (· ≤ ·)).map δU).prod := by rw [e3]
-      _ = _ := by rw [mul_assoc, ← e2, ← hL]; rfl
+      _ = _ := by rw [mul_assoc, ← e2, ← hL]
   exact (map_sum (resTotal g D W') _ _).trans (Finset.sum_congr rfl fun K _ => hK K)
 
 /-- **Twisted logarithmic forms have no poles.** On an affine open `W'` of a weak chart, a form of
@@ -9122,7 +9127,6 @@ private theorem constantSheafAdj_unit_app (A : AddCommGrpCat.{0}) :
       (toSheafify (Opens.grothendieckTopology T) ((Functor.const (Opens T)ᵒᵖ).obj A)).app
         (op ⊤) := by
   simp [constantSheafAdj, Adjunction.comp_unit_app, constantPresheafAdj]
-  rfl
 
 /-- The adjoint of a map out of `ℂ_{T'}` through `ℂ_{T'} ≅ f⁻¹ ℂ_T`. -/
 private theorem homEquiv_constantSheafPullbackIso_hom_app_comp (A : AddCommGrpCat.{0})
@@ -11018,7 +11022,7 @@ private def HolSubOn (k : ℕ) (hk : k ≤ n) (c : Fin n → ℂ) {p : ℕ} (A :
 private theorem continuous_twistFactor (k : ℕ) (c : Fin n → ℂ) {p : ℕ} (I : Set.powersetCard (Fin n) p) :
     Continuous (twistFactor k c I : 𝔼 → ℂ) := by
   unfold twistFactor
-  refine continuous_finset_prod _ fun j _ => ?_
+  refine continuous_finsetProd _ fun j _ => ?_
   exact ((EuclideanSpace.proj j : 𝔼 →L[ℂ] ℂ).continuous).add continuous_const
 
 /-- A form of `HolSubOn` is, on all of `A`, the combination
@@ -11037,7 +11041,7 @@ private theorem eq_sum_twistFactor_of_holSubOn (k : ℕ) (hk : k ≤ n) (c : Fin
         v := fun I =>
       (((hg I).differentiableAt (hA.mem_nhds hv)).continuousAt.mul
         (continuous_twistFactor k c I).continuousAt).smul continuousAt_const
-    exact tendsto_finset_sum _ fun I _ => hc I
+    exact tendsto_finsetSum _ fun I _ => hc I
   · have hpathA : ∀ᶠ s in 𝓝 (0 : ℂ), v + s • (firstOnes k : 𝔼) ∈ A := by
       have hc : Continuous (fun s : ℂ => v + s • (firstOnes k : 𝔼)) :=
         continuous_const.add (continuous_id.smul continuous_const)
@@ -12265,8 +12269,6 @@ section DeRhamComparison
 open MMP.Analytic MMP.Analytic.Analytification MMP.Analytic.ComplexPoints MMP.DeRhamBetti
 open scoped Manifold ContDiff
 
-attribute [local implicit_reducible] TopCat.Sheaf
-
 variable {X : Scheme.{0}} (sX : X ⟶ Spec (.of ℂ))
 variable {n : ℕ} [cs : ChartedSpace (EuclideanSpace ℂ (Fin n)) (ComplexPoints sX)]
   [hmfd : IsManifold 𝓘(ℂ, EuclideanSpace ℂ (Fin n)) ∞ (ComplexPoints sX)]
@@ -12317,10 +12319,21 @@ end DeRhamComparison
 
 /-! ### The analytic restriction complex -/
 
+open MMP.Analytic.Analytification in
+/-- The inverse image of abelian sheaves along `X^an ⟶ X` is a left adjoint. Instance search does
+not find it: `space sX` is `TopCat.of _`, and since `TopCat.Sheaf` is reducible upstream, the keys
+of Mathlib's instance for an arbitrary space do not match its carrier. -/
+private theorem isLeftAdjoint_pullback_toSchemeHom {X : Scheme.{0}} (sX : X ⟶ Spec (.of ℂ)) :
+    (TopCat.Sheaf.pullback AddCommGrpCat.{0} (toSchemeHom sX)).IsLeftAdjoint :=
+  (TopCat.Sheaf.pullbackPushforwardAdjunction AddCommGrpCat.{0} (toSchemeHom sX)).isLeftAdjoint
+
 section AnalyticComplex
 
 open MMP.Analytic MMP.Analytic.Analytification MMP.Analytic.ComplexPoints MMP.DeRhamBetti
 open scoped Manifold ContDiff
+
+attribute [local instance] isLeftAdjoint_pullback_toSchemeHom
+  MMP.Analytic.additive_pullback_analyticMap MMP.Analytic.preservesFiniteLimits_pullback_analyticMap
 
 variable (n : ℕ) {Z : Scheme.{0}} (sZ : Z ⟶ Spec (CommRingCat.of ℂ))
   [SmoothOfRelativeDimension n sZ]
@@ -12414,7 +12427,6 @@ private theorem analytifyModuleι_comp_δanD (k : ℕ) :
           (forall_mem_weakChart_of_isRelativeSNC n sZ E hE)) (k + 1)))) := by
     erw [← n1, Category.assoc, c1, ← Category.assoc, ← c2, Category.assoc, n2, ← Category.assoc,
       ← Functor.map_comp, c3]
-    rfl
   refine (Category.assoc _ _ _).symm.trans (key.trans ?_)
   exact (congrArg (fun φ => φ ≫ analytifyModuleι sZ (cokernel (logToForms sZ
     ((isLocalSectionRel_twisted sZ hE (forall_mem_weakChart_of_isRelativeSNC n sZ E hE)) (k + 1)))))
@@ -12717,6 +12729,12 @@ private theorem mono_pullback_εZ :
   have hmono : Mono ((TopCat.Sheaf.forget AddCommGrpCat.{0} (space sZ) ⋙
       TopCat.Presheaf.stalkFunctor AddCommGrpCat.{0} (κE sZ E x)).map (εZ n sZ E hE A)) :=
     (AddCommGrpCat.mono_iff_injective _).2 hinj
+  have : (TopCat.Sheaf.forget AddCommGrpCat.{0} (space sZ) ⋙
+      TopCat.Presheaf.stalkFunctor AddCommGrpCat.{0} (κE sZ E x)).IsLeftAdjoint :=
+    instIsLeftAdjointSheafCompPresheafForgetStalkFunctor _
+  have : PreservesFiniteLimits (TopCat.Sheaf.forget AddCommGrpCat.{0} (space sZ) ⋙
+      TopCat.Presheaf.stalkFunctor AddCommGrpCat.{0} (κE sZ E x)) :=
+    TopCat.Sheaf.instPreservesFiniteLimitsCompPresheafForgetStalkFunctor _
   refine IsZero.of_iso ?_ (PreservesKernel.iso (TopCat.Sheaf.forget AddCommGrpCat.{0} (space sZ) ⋙
     TopCat.Presheaf.stalkFunctor AddCommGrpCat.{0} (κE sZ E x)) (εZ n sZ E hE A))
   exact isZero_kernel_of_mono _
@@ -12827,6 +12845,8 @@ open scoped Manifold ContDiff
 
 attribute [local instance] HasDerivedCategory.standard
 attribute [local instance 2000] HomotopyCategory.Plus.instHasPointwiseRightDerivedFunctorQuasiIso
+attribute [local instance] isLeftAdjoint_pullback_toSchemeHom
+  MMP.Analytic.additive_pullback_analyticMap
 
 variable (n : ℕ) {Z : Scheme.{0}} (sZ : Z ⟶ Spec (CommRingCat.of ℂ))
   [SmoothOfRelativeDimension n sZ] (hZ : IsProjective sZ)

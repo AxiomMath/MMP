@@ -781,7 +781,7 @@ private theorem hom_eq_of_toRationalMap_eq {X Y : Scheme.{u}} [IsReduced X]
     (h : (⟨U, hU, f⟩ : X.PartialMap Y).toRationalMap =
       (⟨U, hU, g⟩ : X.PartialMap Y).toRationalMap) :
     f = g := by
-  have := (Scheme.PartialMap.equiv_iff_of_domain_eq_of_isSeparated (S := ⊤_ Scheme)
+  have := (Scheme.PartialMap.equiv_iff_of_domain_eq_of_isSeparated (X ↘ ⊤_ Scheme) (Y ↘ ⊤_ Scheme)
     (f := ⟨U, hU, f⟩) (g := ⟨U, hU, g⟩) rfl).mp (Scheme.PartialMap.toRationalMap_eq_iff.mp h)
   injection this
 /-- The partial map given by the restriction of `g` to `U`, composed with `q`, represents
@@ -825,8 +825,8 @@ private theorem comp_eq_ι_comp_of_compHom_eq {X Y Z : Scheme.{u}} [IsReduced X]
 private theorem source_ι_comp_eq_of_toRationalMap_eq {X Y : Scheme.{u}} [IsReduced Y]
     [IsSeparated (X ↘ ⊤_ Scheme)] (f : Y ⟶ X) (e : Y.PartialIso X)
     (he : e.toRationalMap = f.toRationalMap) : e.source.ι ≫ f = e.iso.hom ≫ e.target.ι :=
-  ((Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)).mp
-    (Scheme.PartialMap.toRationalMap_eq_iff.mp he)).symm
+  ((Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (Y ↘ ⊤_ Scheme) (X ↘ ⊤_ Scheme)
+    (Limits.terminal.hom_ext _ _)).mp (Scheme.PartialMap.toRationalMap_eq_iff.mp he)).symm
 /-- If `h` is an inverse of the morphism `p`, then `p ∘ h` is the identity. -/
 private theorem compHom_eq_of_isInverse {X Y : Scheme.{u}} [IsReduced X] [IsReduced Y]
     [IsSeparated (X ↘ ⊤_ Scheme)] {p : Y ⟶ X} {h : X.RationalMap Y}
@@ -834,7 +834,8 @@ private theorem compHom_eq_of_isInverse {X Y : Scheme.{u}} [IsReduced X] [IsRedu
     h.compHom p = Scheme.Hom.toRationalMap (𝟙 X) := by
   obtain ⟨e, he1, he2⟩ := id hinv
   rw [← he2, ← Scheme.RationalMap.compHom_toRationalMap, Scheme.PartialMap.toRationalMap_eq_iff,
-    Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)]
+    Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (X ↘ ⊤_ Scheme) (X ↘ ⊤_ Scheme)
+      (Limits.terminal.hom_ext _ _)]
   change e.iso.inv ≫ e.source.ι ≫ p = e.target.ι ≫ 𝟙 X
   rw [source_ι_comp_eq_of_toRationalMap_eq p e he1, Iso.inv_hom_id_assoc, Category.comp_id]
 /-- A morphism whose composite with `s` is a given separated morphism is separated. -/
@@ -1434,7 +1435,8 @@ private theorem exists_isCanonicalDivisor {K : Type u} [Field K] [PerfectField K
   have hKS : KS.restrictOpen T = KT := by
     ext W
     rw [MMP.Mori.DivisorWithCoeffs.coeff_restrictOpen]
-    exact Finsupp.mapDomain_apply_of_injective (OpenWeilRestriction.primeDivisorMap_injective T.ι) KT W
+    exact Finsupp.mapDomain_apply_of_injective (OpenWeilRestriction.primeDivisorMap_injective T.ι)
+      KT W
   obtain ⟨e₀⟩ := nonempty_divisorialSheaf_restrictOpen_iso KS T
   set T' := MMP.Mori.smoothLocus (T.ι ≫ sS)
   obtain ⟨e₁⟩ := nonempty_restrict_relativeDifferentialForms_iso T'.ι
@@ -1995,8 +1997,8 @@ private theorem comp_eq_comp_of_isOver {X Y Z W : Scheme.{u}} [IsIntegral X] [Is
             MMP.Flips.RationalMap.fromFunctionField_hom]
       _ = W.fromSpecStalk (genericPoint W) ≫ q ≫ πY := by
           rw [← Category.assoc, h1, Category.assoc]
-  have H := (Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)).mp
-    (Scheme.PartialMap.toRationalMap_eq_iff.mp h2)
+  have H := (Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (W ↘ ⊤_ Scheme)
+    (Z ↘ ⊤_ Scheme) (Limits.terminal.hom_ext _ _)).mp (Scheme.PartialMap.toRationalMap_eq_iff.mp h2)
   rw [Scheme.Hom.toPartialMap_hom] at H
   exact (cancel_epi _).mp H
 /- ### Strict transforms on a common resolution -/
@@ -6699,7 +6701,7 @@ private theorem ofCoeffs_apply (y : F → ℝ) :
 open Classical in
 private theorem coeff_ofCoeffs (y : F → ℝ) (P : MMP.Mori.PrimeDivisor Y) :
     (ofCoeffs F y).coeff P = if hP : P ∈ F then y ⟨P, hP⟩ else 0 := by
-  rw [ofCoeffs_apply, DivisorWithCoeffs.coeff_apply, Finsupp.finset_sum_apply]
+  rw [ofCoeffs_apply, DivisorWithCoeffs.coeff_apply, Finsupp.finsetSum_apply]
   split_ifs with hP
   · rw [Finset.sum_eq_single ⟨P, hP⟩ (fun Q _ hQ => by
         rw [Finsupp.single_apply, if_neg fun h => hQ (Subtype.ext h)])
@@ -7000,8 +7002,8 @@ private theorem exists_transformPrimeDivisor_eq_some_of_isInverse {W X : Scheme.
     ∃ P' : MMP.Mori.PrimeDivisor W, MMP.Mori.RationalMap.transformPrimeDivisor h P = some P' := by
   obtain ⟨e, he, rfl⟩ := hh
   have hsrc : e.source.ι ≫ p = e.iso.hom ≫ e.target.ι :=
-    ((Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)).mp
-      (Scheme.PartialMap.toRationalMap_eq_iff.mp he)).symm
+    ((Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (W ↘ ⊤_ Scheme) (X ↘ ⊤_ Scheme)
+      (Limits.terminal.hom_ext _ _)).mp (Scheme.PartialMap.toRationalMap_eq_iff.mp he)).symm
   have hcomp : e.symm.toRationalMap.compHom p = (𝟙 X : X ⟶ X).toRationalMap := by
     rw [← Scheme.RationalMap.compHom_toRationalMap]
     have : e.symm.toPartialMap.compHom p = ⟨e.target, e.dense_target, e.target.ι ≫ 𝟙 X⟩ := by
@@ -8257,7 +8259,7 @@ private theorem mem_support_sum_single {Y : Scheme.{u}} {s : Finset (MMP.Mori.Pr
     {F : MMP.Mori.PrimeDivisor Y} (hF : F ∈ s) :
     F ∈ (∑ P ∈ s, Finsupp.single P (1 : ℤ) : Divisor Y).support := by
   classical
-  simp [Finsupp.finset_sum_apply, Finsupp.single_apply, hF]
+  simp [Finsupp.finsetSum_apply, Finsupp.single_apply, hF]
 /-- The prime divisors of the support of `Δ` lie in `Supp Δ`. -/
 private theorem support_subset_supp_of_mem {X : Scheme.{u}} {Δ : RDivisor X}
     {D : MMP.Mori.PrimeDivisor X} (hD : D ∈ Δ.support) :
@@ -8636,7 +8638,7 @@ private theorem exists_step {k : Type u} [Field k] [IsAlgClosed k] [CharZero k]
   have hsuppΔ' : (Δ'.supp : Set Y) = ⋃ T ∈ s, (T.support : Set Y) := by
     have : Δ'.support = s := by
       ext F
-      simp [Δ', Finsupp.mem_support_iff, Finsupp.finset_sum_apply, Finsupp.single_apply]
+      simp [Δ', Finsupp.mem_support_iff, Finsupp.finsetSum_apply, Finsupp.single_apply]
     rw [DivisorWithCoeffs.coe_supp, this]
   -- the new snc divisor
   let s' : Finset (MMP.Mori.PrimeDivisor (blowUp I)) := insert E (Finset.univ.image S')
@@ -8991,7 +8993,7 @@ private theorem exists_isLogDiscrepancy_sum_single {U : Scheme.{0}} [IsIntegral 
     rw [DivisorWithCoeffs.coeff_apply] at hKΓ
     rw [hKΓ]
     congr 1
-    simp [Finsupp.finset_sum_apply, Finsupp.single_apply]
+    simp [Finsupp.finsetSum_apply, Finsupp.single_apply]
   · refine Fin.cases ?_ (fun j => ?_) i
     · exact ⟨_, hK'⟩
     · exact ⟨_, hP' _⟩
@@ -9027,13 +9029,13 @@ private theorem isRealTerminalPair_of_isSNC {U : Scheme.{0}} [IsIntegral U]
   set Cq : QDivisor U := ∑ P ∈ S, Finsupp.single P (q P) with hCqdef
   have hCqc : ∀ P, Cq.coeff P = if P ∈ S then q P else 0 := by
     intro P
-    simp [hCqdef, DivisorWithCoeffs.coeff_apply, Finsupp.finset_sum_apply, Finsupp.single_apply,
+    simp [hCqdef, DivisorWithCoeffs.coeff_apply, Finsupp.finsetSum_apply, Finsupp.single_apply,
       eq_comm]
   have hCqR : QDivisor.toRDivisor Cq = ∑ P ∈ S, Finsupp.single P ((q P : ℚ) : ℝ) := by
     ext P
     rw [QDivisor.coeff_toRDivisor, hCqc]
     by_cases h : P ∈ S <;>
-      simp [h, DivisorWithCoeffs.coeff_apply, Finsupp.finset_sum_apply, Finsupp.single_apply,
+      simp [h, DivisorWithCoeffs.coeff_apply, Finsupp.finsetSum_apply, Finsupp.single_apply,
         eq_comm]
   have hCqsupp : Cq.support ⊆ S := by
     intro P hP
@@ -9046,8 +9048,8 @@ private theorem isRealTerminalPair_of_isSNC {U : Scheme.{0}} [IsIntegral U]
     have hPS : P ∈ S := by
       by_contra hPS
       apply Finsupp.mem_support_iff.mp hP
-      simp [Finsupp.finset_sum_apply, Finsupp.single_apply, hPS]
-    simp [Finsupp.finset_sum_apply, Finsupp.single_apply, hCs hPS]
+      simp [Finsupp.finsetSum_apply, Finsupp.single_apply, hPS]
+    simp [Finsupp.finsetSum_apply, Finsupp.single_apply, hCs hPS]
   have hsncS := hsnc.of_support_subset hSs
   -- the terminal inequality
   have hterm : ∀ (n : ℕ) (E : DivisorOver ℂ sU) (a : ℝ), E.IsExceptional →
@@ -9939,7 +9941,7 @@ private theorem isCartierCombination_of_isRCartier {D : RDivisor X} (hD : RDivis
     MMP.Flips.IsCartierCombination D := by
   obtain ⟨m, r, C, hC, hD⟩ := hD
   refine ⟨m, r, C, hC, Finsupp.ext fun Γ => ?_⟩
-  rw [← DivisorWithCoeffs.coeff_apply, hD Γ, Finsupp.finset_sum_apply]
+  rw [← DivisorWithCoeffs.coeff_apply, hD Γ, Finsupp.finsetSum_apply]
   refine Finset.sum_congr rfl fun j _ => ?_
   rw [Finsupp.smul_apply, ← DivisorWithCoeffs.coeff_apply (D := DivisorWithCoeffs.mapCoeffs _ _ _),
     DivisorWithCoeffs.coeff_mapCoeffs, smul_eq_mul]
@@ -10139,14 +10141,14 @@ private theorem hom_eq_of_toRationalMap_eq {X Y : Scheme.{u}} [IsReduced X]
     [IsSeparated (Y ↘ ⊤_ Scheme)] {U : X.Opens} (hU : Dense (U : Set X)) {f g : U.toScheme ⟶ Y}
     (h : (⟨U, hU, f⟩ : X.PartialMap Y).toRationalMap = (⟨U, hU, g⟩ : X.PartialMap Y).toRationalMap) :
     f = g := by
-  have := (Scheme.PartialMap.equiv_iff_of_domain_eq_of_isSeparated (S := ⊤_ Scheme)
+  have := (Scheme.PartialMap.equiv_iff_of_domain_eq_of_isSeparated (X ↘ ⊤_ Scheme) (Y ↘ ⊤_ Scheme)
     (f := ⟨U, hU, f⟩) (g := ⟨U, hU, g⟩) rfl).mp (Scheme.PartialMap.toRationalMap_eq_iff.mp h)
   injection this
 private theorem source_ι_comp_eq_of_toRationalMap_eq {X Y : Scheme.{u}} [IsReduced Y]
     [IsSeparated (X ↘ ⊤_ Scheme)] (f : Y ⟶ X) (e : Y.PartialIso X)
     (he : e.toRationalMap = f.toRationalMap) : e.source.ι ≫ f = e.iso.hom ≫ e.target.ι :=
-  ((Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)).mp
-    (Scheme.PartialMap.toRationalMap_eq_iff.mp he)).symm
+  ((Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (Y ↘ ⊤_ Scheme) (X ↘ ⊤_ Scheme)
+    (Limits.terminal.hom_ext _ _)).mp (Scheme.PartialMap.toRationalMap_eq_iff.mp he)).symm
 /-- If `h` is an inverse of the morphism `p`, then `p ∘ h` is the identity. -/
 private theorem compHom_eq_of_isInverse {X Y : Scheme.{u}} [IsReduced X] [IsReduced Y]
     [IsSeparated (X ↘ ⊤_ Scheme)] {p : Y ⟶ X} {h : X.RationalMap Y}
@@ -10154,7 +10156,8 @@ private theorem compHom_eq_of_isInverse {X Y : Scheme.{u}} [IsReduced X] [IsRedu
     h.compHom p = Scheme.Hom.toRationalMap (𝟙 X) := by
   obtain ⟨e, he1, he2⟩ := id hinv
   rw [← he2, ← Scheme.RationalMap.compHom_toRationalMap, Scheme.PartialMap.toRationalMap_eq_iff,
-    Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)]
+    Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (X ↘ ⊤_ Scheme) (X ↘ ⊤_ Scheme)
+      (Limits.terminal.hom_ext _ _)]
   change e.iso.inv ≫ e.source.ι ≫ p = e.target.ι ≫ 𝟙 X
   rw [source_ι_comp_eq_of_toRationalMap_eq p e he1, Iso.inv_hom_id_assoc, Category.comp_id]
 private theorem mem_irreducibleComponent' {T : Type*} [TopologicalSpace T] [IrreducibleSpace T]
@@ -10774,7 +10777,7 @@ private theorem exists_strictMono_finset_isNefModelEquivalent
       refine Finsupp.ext fun P => ?_
       rw [← DivisorWithCoeffs.coeff_apply, ← DivisorWithCoeffs.coeff_apply]
       simp only [MMP.Flips.logCanonicalDivisor, DivisorWithCoeffs.coeff_add]
-      rw [DivisorWithCoeffs.coeff_apply (∑ Q ∈ T, _), Finsupp.finset_sum_apply]
+      rw [DivisorWithCoeffs.coeff_apply (∑ Q ∈ T, _), Finsupp.finsetSum_apply]
       simp only [Finsupp.smul_apply, Finsupp.single_apply, smul_eq_mul, mul_ite, mul_one,
         mul_zero, Finset.sum_ite_eq']
       split_ifs with hP
@@ -10787,7 +10790,7 @@ private theorem exists_strictMono_finset_isNefModelEquivalent
       BY.coeff P + ∑ Q ∈ T, ((B i).coeff Q - B₀.coeff Q) * (GQ Q).coeff P := by
     intro i P
     have := hBYeq P
-    simp only [GX, DivisorWithCoeffs.coeff_apply, Finsupp.add_apply, Finsupp.finset_sum_apply,
+    simp only [GX, DivisorWithCoeffs.coeff_apply, Finsupp.add_apply, Finsupp.finsetSum_apply,
       Finsupp.smul_apply, smul_eq_mul] at this ⊢
     linarith
   have hu_lim : ∀ P, Tendsto (fun i => (GX i).coeff P - KY.coeff P) atTop (𝓝 (BY.coeff P)) := by
@@ -10796,7 +10799,7 @@ private theorem exists_strictMono_finset_isNefModelEquivalent
     have : Tendsto (fun i => ∑ Q ∈ T, ((B i).coeff Q - B₀.coeff Q) * (GQ Q).coeff P) atTop
         (𝓝 0) := by
       rw [show (0 : ℝ) = ∑ Q ∈ T, (0 : ℝ) * (GQ Q).coeff P by simp]
-      refine tendsto_finset_sum _ fun Q _ => Tendsto.mul_const _ ?_
+      refine tendsto_finsetSum _ fun Q _ => Tendsto.mul_const _ ?_
       simpa using (hlim Q).sub_const (B₀.coeff Q)
     simpa using this.const_add (BY.coeff P)
   let A : Finset (MMP.Mori.PrimeDivisor Y) := BY.support ∪ T.biUnion fun Q => (GQ Q).support
@@ -10836,7 +10839,7 @@ private theorem exists_strictMono_finset_isNefModelEquivalent
   have hDc : ∀ (x : A → ℝ) (P : MMP.Mori.PrimeDivisor Y),
       (D x).coeff P = if hP : P ∈ A then x ⟨P, hP⟩ else 0 := by
     intro x P
-    rw [DivisorWithCoeffs.coeff_apply, Finsupp.finset_sum_apply]
+    rw [DivisorWithCoeffs.coeff_apply, Finsupp.finsetSum_apply]
     split_ifs with hP
     · rw [Finset.sum_eq_single ⟨P, hP⟩ (fun Q _ hQ => by
           rw [Finsupp.single_apply, if_neg fun h => hQ (Subtype.ext h)])
@@ -11345,7 +11348,7 @@ private theorem eq_sum_smul_single (D : RDivisor X) :
     D = ∑ P ∈ D.support, D P • Divisor.toRDivisor (Finsupp.single P (1 : ℤ)) := by
   classical
   refine Finsupp.ext fun E => ?_
-  rw [Finsupp.finset_sum_apply]
+  rw [Finsupp.finsetSum_apply]
   simp only [Finsupp.smul_apply, toRDivisor_apply, Finsupp.single_apply, smul_eq_mul]
   rw [Finset.sum_eq_single E]
   · simp
@@ -12363,7 +12366,7 @@ private theorem isQCartier_of_isQFactorial {X : Scheme.{0}} [IsIntegral X]
   classical
   have hD : D = ∑ P ∈ D.support, D P • Divisor.toQDivisor (Finsupp.single P (1 : ℤ)) := by
     refine Finsupp.ext fun E => ?_
-    rw [Finsupp.finset_sum_apply]
+    rw [Finsupp.finsetSum_apply]
     simp only [Finsupp.smul_apply, smul_eq_mul]
     rw [Finset.sum_eq_single E]
     · simp [Divisor.toQDivisor, DivisorWithCoeffs.mapCoeffsAddMonoidHom]
@@ -12605,11 +12608,11 @@ private theorem exists_isFlipOf_of_isRealFlipStep {X X' Zs : Scheme.{0}} [IsInte
     refine Finsupp.ext fun E => ?_
     have hL : (QDivisor.toRDivisor Bq) E =
         ∑ P : T, (((Finsupp.single P.1 (q P) : QDivisor X) E : ℚ) : ℝ) := by
-      simp only [Bq, map_sum, Finsupp.finset_sum_apply] <;> rfl
+      simp only [Bq, map_sum, Finsupp.finsetSum_apply]; rfl
     have hR : (B + ∑ P : T, ((q P : ℝ) - B P) • e P) E =
         B E + ∑ P : T, ((q P : ℝ) - B P) *
           (((Finsupp.single P.1 (1 : ℤ) : Divisor X) E : ℤ) : ℝ) := by
-      simp only [Finsupp.add_apply, Finsupp.finset_sum_apply, Finsupp.smul_apply, smul_eq_mul]
+      simp only [Finsupp.add_apply, Finsupp.finsetSum_apply, Finsupp.smul_apply, smul_eq_mul]
         <;> rfl
     rw [hL, hR]
     by_cases hE : E ∈ T
@@ -12970,12 +12973,13 @@ private theorem compHom_eq_id_of_isInverse_ph {W X : Scheme.{0}} [IsReduced W] [
     h.compHom p = Scheme.Hom.toRationalMap (𝟙 X) := by
   obtain ⟨e, he, rfl⟩ := hh
   have hsrc : e.source.ι ≫ p = e.iso.hom ≫ e.target.ι :=
-    ((Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)).mp
-      (Scheme.PartialMap.toRationalMap_eq_iff.mp he)).symm
+    ((Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (W ↘ ⊤_ Scheme) (X ↘ ⊤_ Scheme)
+      (Limits.terminal.hom_ext _ _)).mp (Scheme.PartialMap.toRationalMap_eq_iff.mp he)).symm
   change (e.symm.toPartialMap.compHom p).toRationalMap =
     (Scheme.Hom.toPartialMap (𝟙 X)).toRationalMap
   rw [Scheme.PartialMap.toRationalMap_eq_iff,
-    Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)]
+    Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (X ↘ ⊤_ Scheme) (X ↘ ⊤_ Scheme)
+      (Limits.terminal.hom_ext _ _)]
   change e.iso.inv ≫ e.source.ι ≫ p = e.target.ι ≫ 𝟙 X
   rw [hsrc, Iso.inv_hom_id_assoc, Category.comp_id]
 
@@ -13084,8 +13088,8 @@ private theorem isBirational_compHom_of_isInverse_ph {W X Y : Scheme.{0}} [Irred
   obtain ⟨e₀, he₀, rfl⟩ := hh
   obtain ⟨e₁, he₁⟩ := hq
   have hsrc : e₁.source.ι ≫ q = e₁.iso.hom ≫ e₁.target.ι :=
-    ((Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)).mp
-      (Scheme.PartialMap.toRationalMap_eq_iff.mp he₁)).symm
+    ((Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (W ↘ ⊤_ Scheme) (Y ↘ ⊤_ Scheme)
+      (Limits.terminal.hom_ext _ _)).mp (Scheme.PartialMap.toRationalMap_eq_iff.mp he₁)).symm
   set U : W.Opens := e₀.source ⊓ e₁.source
   have hU : Dense (U : Set W) := e₀.dense_source.inter_of_isOpen_left e₁.dense_source
     e₀.source.isOpen
@@ -13932,7 +13936,7 @@ private theorem scheme_ord_algebraMap_wc {z : Y} (hz : Order.coheight z = 1)
     rwa [Ne, IsFractionRing.to_map_eq_zero_iff]
   rw [Scheme.ord_eq_iff hz hne]
   unfold Scheme.ordHom
-  rw [Ring.ordFrac_eq_ord _ ha]
+  rw [Ring.ordFrac_eq_ord _]
   have hnzd : a ∈ nonZeroDivisors _ := mem_nonZeroDivisors_of_ne_zero ha
   exact Ring.ordMonoidWithZeroHom_eq_coe (R := Y.presheaf.stalk z) hnzd
     (ENat.natCast_toNat (Ring.ord_ne_top hnzd)).symm

@@ -195,8 +195,7 @@ theorem span_tmul_range_D :
     ⊤ ≤ Submodule.span (ResidueField R)
       (Set.range fun r : R => (1 : ResidueField R) ⊗ₜ[R] D k R r) := by
   rintro v -
-  induction v using TensorProduct.induction_on with
-  | zero => exact zero_mem _
+  induction v using TensorProduct.inductionOn with
   | tmul c ω =>
     have hω : ω ∈ Submodule.span R (Set.range (D k R)) := by
       rw [span_range_derivation]

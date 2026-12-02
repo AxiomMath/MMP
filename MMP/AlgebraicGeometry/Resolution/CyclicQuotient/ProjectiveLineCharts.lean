@@ -1175,9 +1175,7 @@ open TopologicalSpace Stacks.PicardUFD Stacks.ProjectiveChart AlgebraicGeometry.
 open Stacks.SheafOfModules Stacks.SheafOfModules.TensorStalkRingedSpace RingedSpaceModuleAdjunction
 
 attribute [local instance] MvPolynomial.gradedAlgebra
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-  Stacks.SheafOfModules.TensorSheafification.structureSheaf
-attribute [local instance_reducible] ProjectiveSpectrum.top
+attribute [local implicit_reducible] Stacks.SheafOfModules.TensorSheafification.structureSheaf
 
 /-- An invertible sheaf `L` on `Proj R[T₀, T₁]` with generators over `D₊(T₀)` and `D₊(T₁)` whose
 transition on the overlap is `a · (T₁/T₀)^m`, `a` a unit over `D₊(T₀)`, is isomorphic to `𝒪(m)`. -/

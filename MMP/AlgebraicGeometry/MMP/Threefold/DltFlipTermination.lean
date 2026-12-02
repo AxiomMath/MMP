@@ -302,7 +302,7 @@ private theorem hasRelativelyAmpleMultiple_of_isRelativelyAmple {S X : Scheme.{0
     intro P
     have := congrArg (fun E : RDivisor X => E P) hD
     change ((D P : ℚ) : ℝ) = _ at this
-    rw [show ((D.coeff P : ℚ) : ℝ) = ((D P : ℚ) : ℝ) from rfl, this, Finsupp.finset_sum_apply]
+    rw [show ((D.coeff P : ℚ) : ℝ) = ((D P : ℚ) : ℝ) from rfl, this, Finsupp.finsetSum_apply]
     refine Finset.sum_congr rfl fun j _ => ?_
     rw [Finsupp.smul_apply, smul_eq_mul]
     change r j * (((L j P : ℤ) : ℚ) : ℝ) = r j * (((L j P : ℤ)) : ℝ)
@@ -319,7 +319,7 @@ private theorem hasRelativelyAmpleMultiple_of_isRelativelyAmple {S X : Scheme.{0
   refine ⟨N, hN, _, hL'c, ?_, hL'a⟩
   refine Finsupp.ext fun P => ?_
   change (((∑ j, ((n j : ℤ) + 1) • L j) P : ℤ) : ℚ) = ((N : ℤ) : ℚ) * D P
-  rw [Finsupp.finset_sum_apply]
+  rw [Finsupp.finsetSum_apply]
   push_cast
   have h1 := hqeq P
   change ∑ j, q j * ((L j P : ℤ) : ℚ) = D P at h1

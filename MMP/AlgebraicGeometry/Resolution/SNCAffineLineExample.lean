@@ -78,8 +78,9 @@ private theorem germ_eq (x : Spec (.of k[X])) (f : k[X]) :
 
 private theorem stalk_origin (x : Spec (.of k[X])) :
     IdealSheafData.stalk (affineLineOriginIdeal k) x =
-      Ideal.span {((Spec (.of k[X])).presheaf.germ ⊤ x trivial
-        ((Scheme.ΓSpecIso (.of k[X])).inv.hom Polynomial.X))} := by
+      Ideal.span
+        {(Spec (.of k[X])).presheaf.germ ⊤ x trivial
+          ((Scheme.ΓSpecIso (.of k[X])).inv.hom Polynomial.X)} := by
   rw [IdealSheafData.stalk_eq_map_germ _ x ⟨⊤, isAffineOpen_top _⟩ trivial, affineLineOriginIdeal,
     Stacks.Divisors.ideal_ofIdealTop_top (isAffineOpen_top _), Ideal.map_span, Set.image_singleton]
 
@@ -96,8 +97,9 @@ by the germ of `f`, and the local ring has dimension one. -/
 private theorem stalk_facts (x : Spec (.of k[X])) (f : k[X])
     (hp : (show PrimeSpectrum k[X] from x).asIdeal = Ideal.span {f}) (hf : f ≠ 0) :
     IsLocalRing.maximalIdeal ((Spec (.of k[X])).presheaf.stalk x) =
-      Ideal.span {((Spec (.of k[X])).presheaf.germ ⊤ x trivial
-        ((Scheme.ΓSpecIso (.of k[X])).inv.hom f))} ∧
+      Ideal.span
+        {(Spec (.of k[X])).presheaf.germ ⊤ x trivial
+          ((Scheme.ΓSpecIso (.of k[X])).inv.hom f)} ∧
     ringKrullDim ((Spec (.of k[X])).presheaf.stalk x) = 1 := by
   have : x.asIdeal.IsPrime := x.isPrime
   let e := (Spec.stalkIso (.of k[X]) x).commRingCatIsoToRingEquiv

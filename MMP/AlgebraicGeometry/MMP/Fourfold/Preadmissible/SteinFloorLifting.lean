@@ -2327,7 +2327,7 @@ private theorem pullback_smul_formPow_mem_logPluricanonicalSections
     exact hne (by simp [h0])
   have hg0 : g ≠ 0 := left_ne_zero_of_mul hgu0
   rw [Γ.ordForm_smul_of_topologicalKrullDim_eq hdim hgu0 (hw _ hN).1, (hw _ hN).2 Γ,
-    Scheme.ord_mul hg0 (pow_ne_zero _ hu0), Scheme.ord_pow hu0]
+    Scheme.ord_mul hg0 (pow_ne_zero _ hu0), Scheme.ord_pow]
   -- the coefficient of `⌊akc B⌋`
   have hB : (DivisorWithCoeffs.roundDown (((a * (k * c) : ℕ) : ℤ) • B)).coeff Γ =
       ((a * c : ℕ) : ℤ) * M.coeff Γ - ((a * (k * c) : ℕ) : ℤ) * K.coeff Γ -
@@ -2441,7 +2441,7 @@ private theorem generatesOn_pullback_smul_formPowR
   have hgu0 : g * u ^ (a * c) ≠ 0 := mul_ne_zero hg0 (pow_ne_zero _ hu0)
   refine ⟨smul_ne_zero hgu0 (hw _ hN).1, fun Γ hΓ => ?_⟩
   rw [Γ.ordForm_smul_of_topologicalKrullDim_eq hdim hgu0 (hw _ hN).1, (hw _ hN).2 Γ,
-    Scheme.ord_mul hg0 (pow_ne_zero _ hu0), Scheme.ord_pow hu0]
+    Scheme.ord_mul hg0 (pow_ne_zero _ hu0), Scheme.ord_pow]
   have hΓU : Γ.genericPoint ∈ f ⁻¹ᵁ U := by
     obtain ⟨y, hyΓ, hy⟩ := hΓ
     exact Mori.PrimeDivisor.genericPoint_mem_of_nonempty (E := Γ) ⟨y, hyΓ, f.preimage_mono
@@ -3371,7 +3371,6 @@ private theorem exists_logFrame {Y T : Scheme.{0}} [IsIntegral Y]
     rw [hpow, smul_smul, hfτ, div_mul_cancel₀ _ (pow_ne_zero _ hc0)]
     exact eq_repr_smul_formPow b τ
   have hrepr0 : (ZTensorPower.basis b m).repr τ () ≠ 0 := repr_ne_zero_of_ne_zero b hτ0
-  have hf0 : fτ ≠ 0 := div_ne_zero hrepr0 (pow_ne_zero _ hc0)
   have hford : 0 ≤ Y.ord fτ (j (genericPoint T)) := by
     have h1 := hτ hτ0
     rw [hN m τ hτ0] at h1
@@ -3379,7 +3378,7 @@ private theorem exists_logFrame {Y T : Scheme.{0}} [IsIntegral Y]
       ← zpow_natCast, ← zpow_neg, ord_zpow _ hc0]
     push_cast
     nlinarith
-  obtain ⟨h, hh⟩ := (Scheme.mem_range_algebraMap_stalk_iff_zero_le_ord hcoh hf0).mpr hford
+  obtain ⟨h, hh⟩ := (Scheme.mem_range_algebraMap_stalk_iff_zero_le_ord hcoh).mpr hford
   exact ⟨h, by rw [hτf, ← hh]⟩
 
 /-- A nonzero multiple of a power of a nonzero top form is nonzero. -/
@@ -3607,7 +3606,7 @@ private theorem generatesOn_base
   have hMΓ := MMP.Threefold.Bridges.coeff_isPullback_eq_ord_evalFF hM he Γ hΓU (univComponent R)
   rw [Γ.ordForm_smul_of_topologicalKrullDim_eq hdim hc0 (hw _ hm0).1, (hw _ hm0).2 Γ, mul_pow,
     Scheme.ord_mul (pow_ne_zero _ (inv_ne_zero hfu0)) (pow_ne_zero _ hu0),
-    MMP.Flips.ord_inv_pow hfu0, Scheme.ord_pow hu0, ← hMΓ]
+    MMP.Flips.ord_inv_pow hfu0, Scheme.ord_pow, ← hMΓ]
   have h1 := hMu Γ
   push_cast
   linear_combination (r : ℚ) * h1
@@ -3731,7 +3730,7 @@ private theorem exists_eq_smul_formPow_logFrame_of_curve {C Q : Scheme.{0}} [IsI
       rw [hP] at hsp
       exact MMP.ProgramBaseChange.eq_of_specializes_of_coheight_eq_one hsp
         Γ.coheight_genericPoint P.coheight_genericPoint
-    rw [hΓP, Scheme.ord_mul hc0 (pow_ne_zero _ hϖ0), Scheme.ord_pow hϖ0, ← hP, hord, hP, hordc]
+    rw [hΓP, Scheme.ord_mul hc0 (pow_ne_zero _ hϖ0), Scheme.ord_pow, ← hP, hord, hP, hordc]
     omega
   obtain ⟨g, hg⟩ := MMP.Threefold.Mori.Helpers.exists_algebraMap_stalk_eq_of_forall_ord_nonneg
     (j (genericPoint Q)) hgK fun Γ hΓ => by
@@ -6016,7 +6015,8 @@ private theorem exists_isPoincareResidue_mem_logPluricanonicalSections
   have hα'0 : α' ≠ 0 := smul_formPow_ne_zero hdY hω₀ hhK 1
   have hordα : ∀ Γ : Mori.PrimeDivisor Y, Γ.ordForm α =
       Γ.ordForm (show RationalPluriForms sY (d + 1) 1 from formPow ω₀ 1) := fun Γ => by
-    rw [hαdef, ordForm_smul_formPow hdY Γ hω₀ one_ne_zero 1, Scheme.ord_one]; push_cast; ring
+    rw [hαdef, ordForm_smul_formPow hdY Γ hω₀ one_ne_zero 1, Scheme.ord_one, Pi.zero_apply]
+    push_cast; ring
   have hordα' : ∀ Γ : Mori.PrimeDivisor Y, Γ.ordForm α' = Y.ord (algebraMap _ Y.functionField h)
       Γ.genericPoint + Γ.ordForm (show RationalPluriForms sY (d + 1) 1 from formPow ω₀ 1) :=
     fun Γ => by rw [hα'def, ordForm_smul_formPow hdY Γ hω₀ hhK 1]; push_cast; ring
@@ -6093,7 +6093,7 @@ private theorem exists_isPoincareResidue_mem_logPluricanonicalSections
   have e2 : (divisorOfForm r₀).coeff Γ = Γ.ordForm w₁ := by
     rw [coeff_divisorOfForm]
     have := ordForm_smul_formPow hdT Γ hω₁ one_ne_zero 1
-    simp only [Nat.cast_one, one_mul, Scheme.ord_one, zero_add] at this
+    simp only [Nat.cast_one, one_mul, Scheme.ord_one, Pi.zero_apply, zero_add] at this
     exact this
   have hcast : ((N - 1 : ℕ) : ℚ) = (N : ℚ) - 1 := by
     rw [Nat.cast_sub hN]; push_cast; ring
@@ -6325,7 +6325,7 @@ private theorem exists_pow_mem_admissibleSections {I : Type*} {Y : I → Scheme.
     change Γ.ordForm (show RationalPluriForms (sY i) n ((q * m : ℕ) : ℤ) from
       c i ^ q • formPow ((b i) ()) (q * m)) = _
     rw [ordForm_smul_formPow hd Γ hb0 (pow_ne_zero _ hc) (q * m),
-      ordForm_smul_formPow hd Γ hb0 hc m, Scheme.ord_pow hc]
+      ordForm_smul_formPow hd Γ hb0 hc m, Scheme.ord_pow]
     push_cast
     ring
   have hv0 : ∀ i, v i ≠ 0 → c i ≠ 0 := fun i hv h0 => hv (by

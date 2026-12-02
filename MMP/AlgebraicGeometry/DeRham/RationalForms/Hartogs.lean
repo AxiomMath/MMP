@@ -169,7 +169,7 @@ theorem exists_form_of_forall_primeDivisor [IsIntegral X] [IsLocallyNoetherian X
   let b := (Module.Free.chooseBasis Γ(X, W) Ω[Γ(X, W)⁄k]).reindex
     (Fintype.equivFin (Module.Free.ChooseBasisIndex Γ(X, W) Ω[Γ(X, W)⁄k]))
   obtain ⟨ω, hω⟩ := exists_ratForm_eq_of_forall_primeDivisor sX q W b β fun E hE =>
-    hβ E (hE.mono fun y hy => ⟨hy.1, hWO hy.2⟩)
+    hβ E (hE.mono fun y (hy : y ∈ E.support ∩ (W : X.Opens)) => ⟨hy.1, hWO hy.2⟩)
   exact ⟨ω, fun _ => hω⟩
 
 end Scheme

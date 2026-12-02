@@ -266,8 +266,6 @@ section Toolkit
 
 open CategoryTheory Limits TopologicalSpace Opposite AlgebraicGeometry
 
-attribute [-instance] Stacks.Cohomology.SpectralLimit.hasSheafifyOpensMax
-
 /-- Flasqueness of presheaves is invariant under isomorphism. -/
 private lemma isFlasque_of_iso {X : TopCat.{u}} {F G : TopCat.Presheaf AddCommGrpCat.{u} X}
     (e : F ≅ G) [F.IsFlasque] : G.IsFlasque where
@@ -617,8 +615,8 @@ variable {C : Type u₁} [Category.{v₁} C] [Abelian C]
 exact sequence of cokernels (snake lemma). -/
 private lemma cokernelRow_shortExact {S₁ S₂ : ShortComplex C} (φ : S₁ ⟶ S₂)
     (h₁ : S₁.ShortExact) (h₂ : S₂.ShortExact) [Mono φ.τ₃] :
-    (ShortComplex.mk (cokernel.map φ.τ₁ φ.τ₂ S₁.f S₂.f φ.comm₁₂)
-      (cokernel.map φ.τ₂ φ.τ₃ S₁.g S₂.g φ.comm₂₃)
+    (ShortComplex.mk (cokernel.map φ.τ₁ φ.τ₂ S₁.f S₂.f φ.comm₁₂.symm)
+      (cokernel.map φ.τ₂ φ.τ₃ S₁.g S₂.g φ.comm₂₃.symm)
       (by ext; simp [S₂.zero])).ShortExact := by
   let SI : ShortComplex.SnakeInput C :=
     { L₀ := ShortComplex.mk (kernel.map φ.τ₁ φ.τ₂ S₁.f S₂.f φ.comm₁₂)
@@ -626,8 +624,8 @@ private lemma cokernelRow_shortExact {S₁ S₂ : ShortComplex C} (φ : S₁ ⟶
         (by ext; simp [S₁.zero])
       L₁ := S₁
       L₂ := S₂
-      L₃ := ShortComplex.mk (cokernel.map φ.τ₁ φ.τ₂ S₁.f S₂.f φ.comm₁₂)
-        (cokernel.map φ.τ₂ φ.τ₃ S₁.g S₂.g φ.comm₂₃)
+      L₃ := ShortComplex.mk (cokernel.map φ.τ₁ φ.τ₂ S₁.f S₂.f φ.comm₁₂.symm)
+        (cokernel.map φ.τ₂ φ.τ₃ S₁.g S₂.g φ.comm₂₃.symm)
         (by ext; simp [S₂.zero])
       v₀₁ := { τ₁ := kernel.ι _, τ₂ := kernel.ι _, τ₃ := kernel.ι _ }
       v₁₂ := φ
@@ -655,8 +653,8 @@ complexes. -/
 private lemma cokernelRow_shortExact_of_epi {S₀ S₁ S₂ : ShortComplex C} (p : S₀ ⟶ S₁)
     (φ : S₁ ⟶ S₂) (h₁ : S₁.ShortExact) (h₂ : S₂.ShortExact) [Epi p.τ₁] [Epi p.τ₂] [Epi p.τ₃]
     [Mono φ.τ₃] :
-    (ShortComplex.mk (cokernel.map (p.τ₁ ≫ φ.τ₁) (p.τ₂ ≫ φ.τ₂) S₀.f S₂.f (p ≫ φ).comm₁₂)
-      (cokernel.map (p.τ₂ ≫ φ.τ₂) (p.τ₃ ≫ φ.τ₃) S₀.g S₂.g (p ≫ φ).comm₂₃)
+    (ShortComplex.mk (cokernel.map (p.τ₁ ≫ φ.τ₁) (p.τ₂ ≫ φ.τ₂) S₀.f S₂.f (p ≫ φ).comm₁₂.symm)
+      (cokernel.map (p.τ₂ ≫ φ.τ₂) (p.τ₃ ≫ φ.τ₃) S₀.g S₂.g (p ≫ φ).comm₂₃.symm)
       (by ext; simp [S₂.zero])).ShortExact := by
   refine ShortComplex.shortExact_of_iso ?_ (cokernelRow_shortExact φ h₁ h₂)
   refine ShortComplex.isoMk (cokernelEpiComp _ _).symm (cokernelEpiComp _ _).symm
@@ -957,7 +955,7 @@ private lemma godementAugmentation_naturality {F F' : TopCat.Sheaf AddCommGrpCat
     (a : F ⟶ F') :
     godementAugmentation S F ≫ (godementResolution S).map a =
       (CochainComplex.single₀ _).map a ≫ godementAugmentation S F' := by
-  ext
+  ext : 1
   simp only [CochainComplex.single₀_obj_zero, godementResolution, godementAugmentation]
   exact ((godementUnit S).naturality a).symm
 
@@ -1287,10 +1285,9 @@ theorem sheafCohomologyIso_pullback (F : TopCat.Sheaf AddCommGrpCat.{u} T)
     rfl
   simp only [Category.assoc]
   refine (sheafCohomologyGodementIso_pullback_assoc f F F' θ n _).trans (congrArg (_ ≫ ·) ?_)
-  refine Eq.trans ?_ ((Category.assoc _ _ _).trans
-    (congrArg (_ ≫ ·) (Iso.inv_hom_id_assoc _ _))).symm
-  exact (Category.assoc _ _ _).trans (((hH =≫ _).trans ((Category.assoc _ _ _).trans
-    (congrArg (_ ≫ ·) (Category.assoc _ _ _)))).symm.trans (Category.assoc _ _ _))
+  rw [Iso.inv_hom_id_assoc]
+  exact ((Category.assoc _ _ _).symm.trans (((Category.assoc _ _ _).trans hH.symm) =≫ _)).trans
+    (Category.assoc _ _ _)
 
 end SheafCohomologyPullback
 

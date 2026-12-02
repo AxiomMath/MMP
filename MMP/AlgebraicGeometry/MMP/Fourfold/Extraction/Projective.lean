@@ -157,7 +157,7 @@ private theorem solution
   have hΘ : ΔV = inverseTransformDivisor p Δ + ∑ s : I, Finsupp.single (E s) (ΔV (E s)) := by
     classical
     refine Finsupp.ext fun F => ?_
-    rw [Finsupp.add_apply, Finsupp.finset_sum_apply]
+    rw [Finsupp.add_apply, Finsupp.finsetSum_apply]
     by_cases hF : F ∈ Set.range E
     · obtain ⟨s, rfl⟩ := hF
       rw [inverseTransformDivisor_apply_eq_zero_of_isExceptional Δ ((hexc (E s)).mpr ⟨s, rfl⟩),

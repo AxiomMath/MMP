@@ -195,7 +195,7 @@ public theorem IsKltPair.exists_relativeClosedConeOfCurves_eq_add_hull
       OneCycle.numericalClass sX (C.cycle ℝ) ∈ closedConeOfCurves sX := fun C =>
     coneOfCurves_le_closedConeOfCurves sX (numericalClass_cycle_mem_coneOfCurves sX C)
   let T := {C : ProperCurve sX // C ∈ S ∧ C.IsContractedBy f}
-  have hTc : Countable T := (hSc.mono fun _ h => h.1).to_subtype
+  have hTc : Countable T := (hSc.mono (Set.sep_subset _ _)).to_subtype
   set B : PointedCone ℝ (RelativeNumericalCurveClasses sX f) :=
     PointedCone.hull ℝ (Set.range fun j : T => j.1.relativeClass f j.2.2)
   refine ⟨T, hTc, fun j => j.1, fun j => j.2.2, fun j => (hS _ j.2.1).1, fun j => ?_, ?_⟩

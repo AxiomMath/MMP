@@ -625,7 +625,9 @@ public theorem IsFlip.exists_isFlippedCurve_of_mem_exceptionalSet {k : Type u} [
       (MMP.Resolution.Bridges.isIso_app_and_isConnected_of_isBirationalMorphism
         sX' sY hX' hY fp h.isBirationalMorphism).1 hxc hx
   have hW : (fp.base '' W).Subsingleton := hy ▸ Set.subsingleton_singleton
-  exact ⟨_, isFlippedCurve_vanishingIdeal h hWc hWi hWd hW, by simpa, by simpa⟩
+  exact ⟨_, isFlippedCurve_vanishingIdeal h hWc hWi hWd hW,
+    by rw [Scheme.IdealSheafData.coe_support_vanishingIdeal]; exact hxW,
+    by rw [Scheme.IdealSheafData.coe_support_vanishingIdeal]; exact hW⟩
 
 end FlippedCurves
 
@@ -1695,7 +1697,7 @@ variable [IsIntegral X] [CompactSpace X] (m : ℕ) [NeZero m] {φ : (RationalFun
 private noncomputable def kbasis (Z : irreducibleComponents X) :
     Module.Basis (Fin m) (X.presheaf.stalk (componentGenericPoint X Z)) (Fiber m φ Z) :=
   (AdjoinRoot.powerBasis' (poly_monic m φ Z)).basis.reindex
-    (finCongr (by unfold poly; exact natDegree_X_pow_sub_C))
+    (finCongr (by unfold poly; exact natDegree_X_pow_sub_C _))
 
 private theorem kbasis_repr (Z : irreducibleComponents X) (x : Fiber m φ Z) (j : Fin m) :
     (kbasis m (φ := φ) Z).repr x j =

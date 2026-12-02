@@ -1,6 +1,7 @@
 module
 
 public import MMP.Analysis.Complex.Dolbeault.Basic
+public import Mathlib.Analysis.Calculus.ContDiff.WithLp
 public import Mathlib.Analysis.CStarAlgebra.Classes
 public import Mathlib.Analysis.Calculus.ContDiff.WithLp
 public import Mathlib.Analysis.LocallyConvex.AbsConvexOpen
@@ -142,7 +143,7 @@ lemma contDiff_insertCoord (k : Fin n) {m : WithTop ℕ∞} : ContDiff ℝ m (in
     PiLp.contDiff_toLp.comp contDiff_snd
   have h2 : ContDiff ℝ m
       (fun p : ℂ × (Fin n → ℂ) => (p.1 - p.2 k) • EuclideanSpace.single k (1 : ℂ)) :=
-    (contDiff_fst.sub ((contDiff_apply ℝ (fun _ : Fin n ↦ ℂ) k).comp contDiff_snd)).fun_smul contDiff_const
+    (contDiff_fst.sub ((contDiff_apply ℝ (fun _ ↦ ℂ) k).comp contDiff_snd)).smul contDiff_const
   have e : insertCoord k = fun p : ℂ × (Fin n → ℂ) =>
       (WithLp.toLp 2 p.2 : EuclideanSpace ℂ (Fin n)) +
         (p.1 - p.2 k) • EuclideanSpace.single k (1 : ℂ) := by

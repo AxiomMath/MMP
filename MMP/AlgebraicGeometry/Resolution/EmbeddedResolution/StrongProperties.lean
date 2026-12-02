@@ -106,8 +106,8 @@ private theorem connectedComponent_isClopen_mem_irreducibleComponents [Noetheria
       exact Set.disjoint_left.mp (hd C' hC' C hC hne) hyC' hyC
   have hCop : IsOpen C := by
     rw [← isClosed_compl_iff, hcompl]
-    exact ((NoetherianSpace.finite_irreducibleComponents).subset fun _ h ↦ h.1).isClosed_biUnion
-      fun C' h ↦ isClosed_of_mem_irreducibleComponents C' h.1
+    exact (NoetherianSpace.finite_irreducibleComponents.subset
+      (Set.sep_subset _ _)).isClosed_biUnion fun C' h ↦ isClosed_of_mem_irreducibleComponents C' h.1
   have hcc : connectedComponent x = C :=
     (IsClopen.connectedComponent_subset (show IsClopen C from ⟨hCcl, hCop⟩) hxC).antisymm
       ((IsPreirreducible.isPreconnected hC.1.2).subset_connectedComponent hxC)

@@ -639,9 +639,9 @@ private theorem not_forall_natTrdeg_snd_le_one [LocallyOfFiniteType sZbar] [IsPr
     (hA : ∀ e ∈ G, gg e = ζ → NX (uu e) ≤ 1) : False := by
   have := LocallyOfFiniteType.jacobsonSpace sZbar
   set bad := (gg).base '' {e ∈ G | gg e ≠ ζ}
-  have hbad : bad.Finite := (hGfin.subset fun e he => he.1).image _
+  have hbad : bad.Finite := (hGfin.sep _).image _
   have hPfin : ((uu).base '' {e ∈ G | gg e = ζ ∧ NX (uu e) = 1}).Finite :=
-    (hGfin.subset fun e he => he.1).image _
+    (hGfin.sep _).image _
   obtain ⟨S, -, hSu⟩ := exists_finset_properCurve k sX hPfin
     (Set.forall_mem_image.2 fun _ he => he.2.2)
   have hcover : ∀ z, IsClosed {z} → z ∈ closure {ζ} → z ∉ bad →
@@ -755,9 +755,9 @@ private theorem exists_components [LocallyOfFiniteType sZbar] [IsProper sX]
   obtain ⟨ea0, hea0G, hea0ζ, hea02⟩ := hA
   -- the generic fibre is connected
   have htA : IsClosed (⋃ e ∈ {e ∈ G | gg e = ζ ∧ NX (uu e) = 2}, closure {e}) :=
-    (hGfin.subset fun e he => he.1).isClosed_biUnion fun _ _ => isClosed_closure
+    (hGfin.sep _).isClosed_biUnion fun _ _ => isClosed_closure
   have htB : IsClosed (⋃ e ∈ {e ∈ G | gg e = ζ ∧ NX (uu e) ≤ 1}, closure {e}) :=
-    (hGfin.subset fun e he => he.1).isClosed_biUnion fun _ _ => isClosed_closure
+    (hGfin.sep _).isClosed_biUnion fun _ _ => isClosed_closure
   have hcov : (gg).base ⁻¹' {ζ} ⊆ (⋃ e ∈ {e ∈ G | gg e = ζ ∧ NX (uu e) = 2}, closure {e}) ∪
       (⋃ e ∈ {e ∈ G | gg e = ζ ∧ NX (uu e) ≤ 1}, closure {e}) := by
     intro p hp

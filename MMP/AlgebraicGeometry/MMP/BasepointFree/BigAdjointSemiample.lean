@@ -65,7 +65,7 @@ private theorem coeff_sum_single_apply {R : Type*} [AddCommMonoid R] {Y : Scheme
     DivisorWithCoeffs.coeff (∑ i, Finsupp.single (p i) (v i) : DivisorWithCoeffs R Y) (p j) =
       v j := by
   classical
-  rw [DivisorWithCoeffs.coeff_apply, Finsupp.finset_sum_apply, Finset.sum_eq_single j]
+  rw [DivisorWithCoeffs.coeff_apply, Finsupp.finsetSum_apply, Finset.sum_eq_single j]
   · exact Finsupp.single_eq_same
   · intro b _ hb
     exact Finsupp.single_eq_of_ne (fun h => hb (hp h.symm))
@@ -77,7 +77,7 @@ private theorem coeff_sum_single_of_notMem {R : Type*} [AddCommMonoid R] {Y : Sc
     {P : MMP.Mori.PrimeDivisor Y} (hP : P ∉ Set.range p) :
     DivisorWithCoeffs.coeff (∑ i, Finsupp.single (p i) (v i) : DivisorWithCoeffs R Y) P = 0 := by
   classical
-  rw [DivisorWithCoeffs.coeff_apply, Finsupp.finset_sum_apply]
+  rw [DivisorWithCoeffs.coeff_apply, Finsupp.finsetSum_apply]
   exact Finset.sum_eq_zero fun i _ => Finsupp.single_eq_of_ne (fun h => hP ⟨i, h.symm⟩)
 
 /-- A nonnegative real combination of Cartier divisors, each with a relatively free positive

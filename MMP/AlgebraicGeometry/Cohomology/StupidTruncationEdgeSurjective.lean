@@ -228,7 +228,11 @@ open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
 open MMP.FourfoldProofs.FractionalLogComplexProof MMP.Mori.Divisor.LogSpreadingProof
   MMP.FourfoldProofs.LogDegenerationProof StacksDraft.StupidTruncation HomologicalComplex ComplexShape
 
-attribute [local instance] HasDerivedCategory.standard
+attribute [local instance] HasDerivedCategory.standard abelianSheafOfModulesInvRing
+
+/- The goals below contain `hypFunctor h k`, whose type carries large instance terms: tactics that
+abstract a term over the whole goal (`set`, `obtain _ := term`, chains of `rw`) are expensive, so
+the proofs use `let`, `have` followed by `obtain`, and `CommSq.map`. -/
 
 variable {Y T : Scheme.{0}} (h : Y ⟶ T)
 
@@ -301,7 +305,8 @@ theorem surjective_hypFunctor_map_truncGEπ0 (hT : IsField Γ(T, ⊤))
   let := hT.toField
   let := Stacks.DerivedIndexing.commShiftRightDerivedFunctorPlus (globalSections h)
   have := CategoryTheory.Functor.isTriangulated_rightDerivedFunctorPlus (globalSections h)
-  obtain ⟨δ, hTr⟩ := distinguished_truncGE_zero h X
+  have hD := distinguished_truncGE_zero h X
+  obtain ⟨δ, hTr⟩ := hD
   let G := (globalSections h).rightDerivedFunctorPlus ⋙ DerivedCategory.Plus.ι ⋙
     DerivedCategory.homologyFunctor (ModuleCat.{0} ((invRing h).obj.obj (op ⊤))) k
   have hex := (ShortComplex.moduleCat_exact_iff _).1 (G.map_distinguished_exact _ hTr)
@@ -345,8 +350,10 @@ theorem surjective_hypFunctor_map_truncGEπ0_of_finrank_eq_sum (hT : IsField Γ(
           (hyp h ((DerivedCategory.Plus.singleFunctor _ 0).obj (X.X (k - q))) q)) :
     Function.Surjective
       ((hypFunctor h k).map (DerivedCategory.Plus.Q.map (truncGEπ0 h X))).hom := by
-  obtain ⟨f₀, r₀⟩ := finite_and_finrank_hyp_truncGE_le h hT X k (k + 1) hfin
-  obtain ⟨f₁, r₁⟩ := finite_and_finrank_hyp_truncGE_le h hT X k k fun q hq => hfin q (by omega)
+  have H₀ := finite_and_finrank_hyp_truncGE_le h hT X k (k + 1) hfin
+  have H₁ := finite_and_finrank_hyp_truncGE_le h hT X k k fun q hq => hfin q (by omega)
+  obtain ⟨f₀, r₀⟩ := H₀
+  obtain ⟨f₁, r₁⟩ := H₁
   have e₀ : (k : ℤ) + 1 - ((k + 1 : ℕ) : ℤ) = 0 := by push_cast; ring
   have e₁ : (k : ℤ) + 1 - (k : ℤ) = 0 + 1 := by ring
   rw [e₀] at f₀ r₀
@@ -357,8 +364,10 @@ theorem surjective_hypFunctor_map_truncGEπ0_of_finrank_eq_sum (hT : IsField Γ(
   have iC := finite_and_finrank_hyp_eq_of_iso h (single0Iso h (X.X 0)) (k : ℤ)
   have fC : Module.Finite Γ(T, ⊤) (hyp h (DerivedCategory.Plus.Q.obj (single0 h (X.X 0))) k) :=
     iC.1.2 fC'
-  obtain ⟨δ, hTr⟩ := distinguished_truncGE_zero h X
-  obtain ⟨-, rT⟩ := @finite_and_finrank_hyp_le_of_distinguished _ _ h hT _ hTr k f₁ fC
+  have hD := distinguished_truncGE_zero h X
+  obtain ⟨δ, hTr⟩ := hD
+  have hR := @finite_and_finrank_hyp_le_of_distinguished _ _ h hT _ hTr k f₁ fC
+  obtain ⟨-, rT⟩ := hR
   refine surjective_hypFunctor_map_truncGEπ0 h hT X k f₁ f₀ fC ?_
   have hs := Finset.sum_range_succ (fun q => Module.finrank Γ(T, ⊤)
     (hyp h ((DerivedCategory.Plus.singleFunctor _ 0).obj (X.X (k - q))) q)) k
@@ -417,7 +426,7 @@ theorem surjective_hypFunctor_map_truncGEπ0_extend_of_finrank_eq_sum (hT : IsFi
         Module.finrank Γ(T, ⊤) (Hc h (single0 h (K.X p)) ((k - p : ℕ) : ℤ))) :
     Function.Surjective ((hypFunctor h k).map (DerivedCategory.Plus.Q.map
       (truncGEπ0 h (K.extend ComplexShape.embeddingUpNat)))).hom := by
-  set X := K.extend ComplexShape.embeddingUpNat
+  let X := K.extend ComplexShape.embeddingUpNat
   have hidx : ∀ q : ℕ, q < k + 1 → (k : ℤ) - q = ((k - q : ℕ) : ℤ) := fun q hq => by omega
   have hX := finite_and_finrank_hyp_singleFunctor_extend_X h K
   refine surjective_hypFunctor_map_truncGEπ0_of_finrank_eq_sum h hT X k (fun q hq => ?_) ?_
@@ -425,7 +434,7 @@ theorem surjective_hypFunctor_map_truncGEπ0_extend_of_finrank_eq_sum (hT : IsFi
     refine (hX (k - q) q).1.2 ?_
     have := hfin (k - q) (by omega)
     rwa [Nat.sub_sub_self (by omega)] at this
-  · have hI := isIso_ιStupidTrunc X (embeddingUpIntGE 0)
+  · have hI : IsIso (ιStupidTrunc X (embeddingUpIntGE 0)) := inferInstance
     have e : DerivedCategory.Plus.Q.obj (truncGE h X 0) ≅
         DerivedCategory.Plus.Q.obj (extendPlus h K) :=
       DerivedCategory.Plus.Q.mapIso ((ObjectProperty.fullyFaithfulι _).preimageIso
@@ -464,14 +473,14 @@ theorem surjective_hypFunctor_map_singleFunctor_f_zero_of_quasiIso (hT : IsField
         Module.finrank Γ(T, ⊤) (Hc h (single0 h (K.X p)) ((k - p : ℕ) : ℤ))) :
     Function.Surjective
       ((hypFunctor h k).map ((DerivedCategory.Plus.singleFunctor _ 0).map (φ.f 0))).hom := by
-  set X := K.extend ComplexShape.embeddingUpNat
-  set X' := K'.extend ComplexShape.embeddingUpNat
+  let X := K.extend ComplexShape.embeddingUpNat
+  let X' := K'.extend ComplexShape.embeddingUpNat
   let ψ : X' ⟶ X := extendMap φ ComplexShape.embeddingUpNat
   have hedge := surjective_hypFunctor_map_truncGEπ0_extend_of_finrank_eq_sum h hT K k hfin heq
-  have hI := isIso_ιStupidTrunc X (embeddingUpIntGE 0)
+  have hI : IsIso (ιStupidTrunc X (embeddingUpIntGE 0)) := inferInstance
   have hq : QuasiIso (stupidTruncMap ψ (embeddingUpIntGE 0)) := by
     rw [← quasiIso_iff_comp_right _ (ιStupidTrunc X (embeddingUpIntGE 0)),
-      stupidTruncMap_ιStupidTrunc]
+      ιStupidTrunc_naturality]
     infer_instance
   let a : truncGE h X' 0 ⟶ truncGE h X 0 :=
     ObjectProperty.homMk (stupidTruncMap ψ (embeddingUpIntGE 0))
@@ -485,8 +494,7 @@ theorem surjective_hypFunctor_map_singleFunctor_f_zero_of_quasiIso (hT : IsField
     exact isIso_of_fully_faithful DerivedCategory.Plus.ι _
   have hb := surjective_map_of_comp_eq_of_isIso (hypFunctor h k) (DerivedCategory.Plus.Q.map a)
     _ (DerivedCategory.Plus.Q.map (truncGEπ0 h X')) (DerivedCategory.Plus.Q.map b)
-    (by rw [← Functor.map_comp, ← Functor.map_comp, ← Functor.map_comp, ← Functor.map_comp, sq])
-    hedge
+    (((CommSq.mk sq).map DerivedCategory.Plus.Q).map (hypFunctor h k)).w hedge
   have hψ : ψ.f 0 = (K'.extendXIso ComplexShape.embeddingUpNat rfl).hom ≫ φ.f 0 ≫
       (K.extendXIso ComplexShape.embeddingUpNat rfl).inv :=
     extendMap_f φ ComplexShape.embeddingUpNat rfl

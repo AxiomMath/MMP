@@ -492,8 +492,6 @@ private lemma kron_ofCocycle (n : ℕ) (φ : Simplex Y n → ℚ)
   simp only [kron, LinearMap.compr₂_apply, LinearMap.comp_apply, LinearEquiv.coe_coe,
     borelMooreHomology.capProduct_natCast Y Set.univ (le_refl n), LinearEquiv.apply_symm_apply,
     borelMooreHomology.congrDegree_congrDegree_eq, cohomologyWithSupports.ofCocycle]
-  rw [show (homologyEquiv ℚ Y n) ((homologyEquiv ℚ Y n).symm (Submodule.Quotient.mk z)) =
-    Submodule.Quotient.mk z from LinearEquiv.apply_symm_apply _ _]
   exact deg_congrDegree_capHomQ (Set.univᶜ) n (n - n) n (Nat.sub_self n) (by omega) _ ⟨φ, hφ⟩ z
 
 private lemma deg_symm_mk (z : Cyc (R := ℚ) Y 0) :
@@ -597,7 +595,7 @@ private lemma bd_mapRange {R S : Type*} [CommRing R] [CommRing S] (f : R →+ S)
     rw [Finsupp.mapRange_single]
     simp only [bd, Finsupp.linearCombination_single, Finset.smul_sum, Finsupp.smul_single,
       smul_eq_mul, mul_one]
-    rw [Finsupp.mapRange_finset_sum f]
+    rw [Finsupp.mapRange_finsetSum f]
     refine Finset.sum_congr rfl fun i _ ↦ ?_
     rw [Finsupp.mapRange_single]
     congr 1
@@ -626,7 +624,7 @@ private lemma eval_eq_zero_of_forall_rat (n : ℕ) (ψ : Simplex Z (n + 1) → �
   have hdec : c = ∑ j, (b j : ℂ) • Finsupp.mapRange (algebraMap ℚ ℂ) (map_zero _)
       (Finsupp.mapRange (lam j) (map_zero _) c) := by
     ext σ
-    simp only [Finsupp.coe_finset_sum, Finset.sum_apply, Finsupp.coe_smul, Pi.smul_apply,
+    simp only [Finsupp.coe_finsetSum, Finset.sum_apply, Finsupp.coe_smul, Pi.smul_apply,
       Finsupp.mapRange_apply, smul_eq_mul]
     have h1 := b.sum_repr ⟨c σ, hmem σ⟩
     have h2 := congrArg Subtype.val h1
@@ -3996,7 +3994,7 @@ private theorem cycleAssociatedToClosedSubscheme_id_eq_sum {Z : Scheme.{0}}
     fun j j' h ↦ Subtype.ext ((MMP.Chow.closure_componentGenericPoint j).symm.trans
       (h ▸ MMP.Chow.closure_componentGenericPoint j'))
   refine Subtype.ext (Function.locallyFinsuppWithin.ext fun y ↦ ?_)
-  simp only [AddSubmonoidClass.coe_finset_sum, Function.locallyFinsuppWithin.coe_sum,
+  simp only [AddSubmonoidClass.coe_finsetSum, Function.locallyFinsuppWithin.coe_sum,
     Finset.sum_apply, Stacks.Chow.pointCycle_apply]
   by_cases hy : ∃ j, MMP.Chow.componentGenericPoint j = y
   · obtain ⟨j, rfl⟩ := hy
@@ -4677,7 +4675,7 @@ section Core
 open borelMooreHomology Set
 
 /-- The complex points `E_P(ℂ) ⊆ W(ℂ)` of a component `E_P` of a divisor. -/
-private abbrev compPoints {W : Scheme.{0}} [W.Over (Spec (.of ℂ))] (D : Divisor W)
+private noncomputable abbrev compPoints {W : Scheme.{0}} [W.Over (Spec (.of ℂ))] (D : Divisor W)
     (P : D.support) : Set (TopCat.of (UnderlyingSpace ℂ W)) :=
   UnderlyingSpace.pointsOver (K := ℂ) (P.1.idealSheaf.support : Set W)
 

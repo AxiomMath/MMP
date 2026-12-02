@@ -217,7 +217,7 @@ lemma exists_restrFin_capFin_towardsChainMap_eq (hU : IsOpen U) {p q n : ℕ} (h
       intro h0
       exact hτ (by simp only [h0, zero_mul]))]
   conv_lhs => rw [← Finsupp.sum_single g]
-  rw [map_finsuppSum, Finsupp.sum, Finsupp.finset_sum_apply]
+  rw [map_finsuppSum, Finsupp.sum, Finsupp.finsetSum_apply]
   refine Finset.sum_congr rfl fun τ _ ↦ ?_
   rw [capFin_single, capFin_single, Finsupp.single_apply, Finsupp.single_apply]
   split_ifs <;> ring

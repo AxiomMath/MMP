@@ -65,7 +65,6 @@ open MMP.JacobianLogarithm
 namespace MMP.Analytic.SurfaceHodge
 
 attribute [local instance] hasExt_of_enoughInjectives
-attribute [local implicit_reducible] TopCat.Sheaf
 attribute [local instance] CategoryTheory.Hom.group
 
 /-- `Φ : ℂⁿ → J(ℂ)` is the **exponential uniformisation** of the Jacobian `J` of `C` (with
@@ -182,6 +181,12 @@ noncomputable abbrev moduleH1OfSmulConst {C : Scheme.{0}} (f : C ⟶ Spec (.of �
     rw [← hmadd, add_zero] at h
     exact left_eq_add.mp h
 
+set_option maxHeartbeats 800000 in
+-- Heartbeat workaround: 568,980 heartbeats measured, 278,203 in the kernel. One kernel check (22 s,
+-- profiled) joins the statement's let-bound `Ou` with `unitsSheaf (analytification f)` inside the
+-- instance arguments of `Sheaf.H` (`HasSheafify`, `HasExt`); `HasExt` is an abbrev in this Mathlib,
+-- so the kernel compares two `HasExt` arguments by unfolding them. Revisit at the bump that brings
+-- mathlib4#46589 (`HasExt` a reducible def).
 /-- **The exponential uniformisation of the Jacobian, pinned to the exponential map.** For any
 representative `J` of the rigidified degree-zero Picard functor, a `ℂ`-linear coordinate system
 `φ : ℂⁿ ≃ H¹(C^an, 𝒪)` with `n = h¹(𝒪_C)` gives a holomorphic, open homomorphism
@@ -430,6 +435,12 @@ theorem exists_uniformisation_jacobian_pinned {C : Scheme.{0}}
   exact picardToSheafPicard_classOf (analytification f : RingedSpace).sheaf.obj
     (structureSheaf (analytification f : RingedSpace).sheaf).property _ hLan
 
+set_option maxHeartbeats 1000000 in
+-- Heartbeat workaround: 644,045 heartbeats measured, 212,873 in the kernel. The kernel checks of
+-- 7.6 s and 6 × 3.5 s (profiled) join the statements of `PicardLogCoordinates`, whose `Sheaf.H`
+-- carry the diagonal `HasSheafify` shortcut and the let-bound `J` and `O`, with this file's
+-- spelling; `HasExt` is an abbrev in this Mathlib, so the kernel compares two `HasExt` arguments by
+-- unfolding them. Revisit at the bump that brings mathlib4#46589 (`HasExt` a reducible def).
 /-- **Logarithmic coordinates with a pinned uniformisation**, for a given short exact
 exponential sequence: `MMP.JacobianLogarithm.exists_isZLattice_exponential_of_shortExact` with
 the uniformisation `Φ` pinned to the exponential map,

@@ -1620,8 +1620,8 @@ private theorem mem_maximalIdeal_pow_of_ιMulti_eq_smul {k R K : Type*} [Field k
     refine ⟨KaehlerDifferential.D k R (uu (Fin.castLEEmb hcn j)),
       (ee (Fin.castLEEmb hcn j) : R) * uu (Fin.castLEEmb hcn j), ?_⟩
     simp only [w, ite_eq_left hj]
-  obtain ⟨⟨η, hη⟩, -⟩ := exists_eq_pow_smul_of_mem (M := Ω[R⁄k]) (N := ⋀[R]^n Ω[R⁄k])
-    (exteriorPower.ιMulti R n) ϖ (KaehlerDifferential.D k R ϖ) T w hwT
+  obtain ⟨⟨η, hη⟩, -⟩ := exists_eq_pow_smul_of_mem (exteriorPower.ιMulti R n (M := Ω[R⁄k])) ϖ
+    (KaehlerDifferential.D k R ϖ) T w hwT
   have hprod : exteriorPower.ιMulti R n v = ϖ ^ (∑ i, (ee i - 1)) • exteriorPower.ιMulti R n w := by
     rw [hvw, AlternatingMap.map_smul_univ, Finset.prod_pow_eq_pow_sum]
   obtain ⟨r, hr⟩ := Submodule.mem_span_singleton.mp (hσ ▸ Submodule.mem_top : η ∈ _)

@@ -834,7 +834,7 @@ private theorem exists_stalk_iInf_eq_span {K : Type*} [Field K] [IsAlgClosed K] 
         rw [Finset.iInf_insert, stalk_inf, ih ((Finset.subset_insert a s).trans hsub),
           (hπ a haS).2, Finset.prod_insert ha]
         refine span_inf_span_eq_span_mul (hπ a haS).1 fun hdvd => ?_
-        obtain ⟨c, hc, hac⟩ := ((hπ a haS).1.dvd_finset_prod_iff _).mp hdvd
+        obtain ⟨c, hc, hac⟩ := ((hπ a haS).1.dvd_finsetProd_iff _).mp hdvd
         have hcS := hsub (Finset.mem_insert_of_mem hc)
         have hassoc := (hπ a haS).1.associated_of_dvd (hπ c hcS).1 hac
         have heq := eq_of_stalk_idealSheaf_eq (C' := c) (hS a haS) (by
@@ -896,7 +896,7 @@ private theorem coeff_aeval_X_one {F : MvPolynomial (Fin 2) κ} {m : ℕ} (hF : 
     (i : ℕ) : (MvPolynomial.aeval ![(Polynomial.X : Polynomial κ), 1] F).coeff i =
       if i ≤ m then (MvPolynomial.aeval ![(1 : Polynomial κ), Polynomial.X] F).coeff (m - i)
       else 0 := by
-  rw [aeval_eq_sum, aeval_eq_sum, finset_sum_coeff, finset_sum_coeff]
+  rw [aeval_eq_sum, aeval_eq_sum, finsetSum_coeff, finsetSum_coeff]
   split_ifs with hi
   · refine Finset.sum_congr rfl fun d hd => ?_
     have h := add_eq_of_mem_support hF hd
@@ -914,7 +914,7 @@ private theorem coeff_aeval_X_one {F : MvPolynomial (Fin 2) κ} {m : ℕ} (hF : 
 private theorem coeff_aeval_one_X_eq_zero {F : MvPolynomial (Fin 2) κ} {m : ℕ}
     (hF : F.IsHomogeneous m) {j : ℕ} (hj : m < j) :
     (MvPolynomial.aeval ![(1 : Polynomial κ), Polynomial.X] F).coeff j = 0 := by
-  rw [aeval_eq_sum, finset_sum_coeff]
+  rw [aeval_eq_sum, finsetSum_coeff]
   refine Finset.sum_eq_zero fun d hd => ?_
   have h := add_eq_of_mem_support hF hd
   simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one, one_pow,
@@ -962,7 +962,7 @@ private theorem aeval_one_X_ne_zero {K : Type*} [CommRing K] {F : MvPolynomial (
   rw [F.as_sum, map_sum] at h
   simp only [MvPolynomial.aeval_monomial, Polynomial.algebraMap_eq, hprod] at h
   have h2 := congrArg (fun P : Polynomial K => P.coeff (d 1)) h
-  simp only [Polynomial.finset_sum_coeff, Polynomial.coeff_C_mul_X_pow, Polynomial.coeff_zero] at h2
+  simp only [Polynomial.finsetSum_coeff, Polynomial.coeff_C_mul_X_pow, Polynomial.coeff_zero] at h2
   rw [Finset.sum_eq_single d] at h2
   · simpa using h2
   · intro v hv hvd
@@ -1509,8 +1509,8 @@ private theorem subsingleton_support_of_aeval_eq_sq {S : Scheme.{v}} [IsNoetheri
           ⟨(swapCoordinates c).U, c.isAffineOpen⟩ ⟨(swapCoordinates c).x, hy⟩).1).hom w)) := by
     rw [h1]
     refine isUnit_mk_X_of_coeff_zero_ne_zero ?_
-    convert h01 using 2
-    exact congrArg Polynomial.coeff hren
+    convert h01 using 3
+    exact hren
   have hunit := (isUnit_map_iff ε₂ _).mp hunit0
   set Zi := birationalTransform p hp C ⊔
     exceptionalIdeal (Scheme.IdealSheafData.vanishingIdeal ⟨{p}, hp⟩) with hZi
@@ -1558,8 +1558,10 @@ private theorem isLeadingTerm_sub_mul {A : Type*} [CommRing A] [IsLocalRing A] {
     · exact (isHomogeneous_X R 0).add ((isHomogeneous_C_mul_X d 1))
     · exact isHomogeneous_X R 1
   refine ⟨m, hm, ?_, bind₁ ![X 0 + C c * X 1, X 1] G, ?_, ?_, ?_⟩
-  · simpa using hFm.aeval _ (hlin _ (residue A c))
-  · simpa using hG.aeval _ (hlin _ c)
+  · have h := hFm.aeval _ (hlin _ (residue A c))
+    rwa [one_mul] at h
+  · have h := hG.aeval _ (hlin _ c)
+    rwa [one_mul] at h
   · rw [map_bind₁, ← hGF]
     congr 2
     funext i
@@ -1580,7 +1582,7 @@ private theorem eval_aeval_bind₁ {κ : Type*} [Field κ] (F : MvPolynomial (Fi
   rw [Polynomial.coeff_zero_eq_eval_zero]
   have : (Polynomial.evalRingHom (0 : κ)).comp
       ((aeval ![(Polynomial.X : Polynomial κ), 1]).toRingHom.comp
-        (bind₁ ![X 0 + C l * X 1, X 1]).toRingHom) = MvPolynomial.eval ![l, 1] := by
+        (aeval ![X 0 + C l * X 1, X 1]).toRingHom) = MvPolynomial.eval ![l, 1] := by
     refine MvPolynomial.ringHom_ext (fun r => by simp) (fun i => ?_)
     fin_cases i <;> simp
   exact congrArg (fun φ => φ F) this
@@ -1851,8 +1853,8 @@ private theorem exists_span_eq_and_unit_mul_sub_mul_mem_pow_three {S : Scheme.{v
   have hGH : MvPolynomial.eval ![gx, gy] (G - H) ∈
       IsLocalRing.maximalIdeal (S.presheaf.stalk p) ^ (2 + 1) := by
     refine eval_mem_pow_succ_of_coeff_mem (hG.sub hHh) (fun e => ?_) (fun i => ?_)
-    · rw [← IsLocalRing.residue_eq_zero_iff, ← MvPolynomial.coeff_map (IsLocalRing.residue _),
-        map_sub, hGF, hHmap, hFF', sub_self, MvPolynomial.coeff_zero, Finsupp.zero_apply]
+    · rw [← IsLocalRing.residue_eq_zero_iff, ← MvPolynomial.coeff_map, map_sub, hGF, hHmap,
+        hFF', sub_self, AddMonoidAlgebra.coeff_zero, Finsupp.zero_apply]
     · fin_cases i
       · exact hgxm
       · exact hgym
@@ -1974,8 +1976,8 @@ private theorem coeff_eval₂_X_one (P : K[X]) (j : ℕ) :
       Polynomial.coeff_monomial]
     by_cases hd : d = j
     · subst hd; simp
-    · rw [if_neg (fun h => hd (Finsupp.single_injective 1 h).symm), if_neg hd,
-        mul_zero]
+    · rw [ite_eq_right (fun h => hd (Finsupp.single_injective 1 h).symm),
+        Finsupp.single_eq_of_ne' hd, mul_zero]
 
 /-- **The kernel of `K[X] → R/(h, w ^ (n + 1))`**, read off a coordinate system
 `R → K[[x₀, x₁]]` with `h ↦ x₀`, `w ↦ x₁`. -/
@@ -2107,7 +2109,7 @@ private theorem stalk_ker_pointι [QuasiCompact (Spec.map φ ≫ X.fromSpecStalk
   rw [IdealSheafData.stalk_eq_map_germ _ p ⟨U, hU⟩ hpU, ker_pointι_ideal p φ ⟨U, hU⟩ hpU]
   letI := X.presheaf.algebra_section_stalk ⟨p, hpU⟩
   haveI := hU.isLocalization_stalk ⟨p, hpU⟩
-  exact IsLocalization.map_comap (hU.primeIdealOf ⟨p, hpU⟩).asIdeal.primeCompl _ _
+  exact IsLocalization.map_under (hU.primeIdealOf ⟨p, hpU⟩).asIdeal.primeCompl _ _
 
 private theorem support_ker_pointι (hp : IsClosed ({p} : Set X))
     (hA : ∀ z : Spec A, z = IsLocalRing.closedPoint A)
@@ -2400,7 +2402,7 @@ theorem mem_of_forall_mem_sup_maximalIdeal_pow {A : Type*} [CommRing A] [IsLocal
     [IsNoetherianRing A] {𝔞 : Ideal A} {t : A} (h : ∀ N : ℕ, t ∈ 𝔞 ⊔ maximalIdeal A ^ N) :
     t ∈ 𝔞 := by
   have hbot := Ideal.iInf_pow_smul_eq_bot_of_le_jacobson (maximalIdeal A) (M := A ⧸ 𝔞)
-    (IsLocalRing.maximalIdeal_le_jacobson (⊥ : Ideal A))
+    (IsLocalRing.ringJacobson_eq_maximalIdeal A).ge
   have hmem : (Ideal.Quotient.mk 𝔞 t : A ⧸ 𝔞) ∈
       (⨅ i : ℕ, maximalIdeal A ^ i • ⊤ : Submodule A (A ⧸ 𝔞)) := by
     refine Submodule.mem_iInf _ |>.mpr fun N => ?_
@@ -2558,7 +2560,7 @@ private theorem mem_primeIdealOf_iff {X : Scheme.{v}} {U : X.Opens} (hU : IsAffi
     r ∈ (hU.primeIdealOf x).asIdeal ↔ (X.presheaf.germ U x x.2).hom r ∈ maximalIdeal _ := by
   letI := X.presheaf.algebra_section_stalk x
   haveI := hU.isLocalization_stalk x
-  rw [← IsLocalization.AtPrime.comap_maximalIdeal (X.presheaf.stalk x)
+  rw [← IsLocalization.AtPrime.under_maximalIdeal (X.presheaf.stalk x)
     (hU.primeIdealOf x).asIdeal]
   rfl
 
@@ -2610,7 +2612,7 @@ private theorem app_mem_primeIdealOf_pow {X Y : Scheme.{v}} (f : X ⟶ Y) (Z : X
   have hdisj : Disjoint (𝔫.primeCompl : Set Γ(Z.subscheme, (Z.subschemeι ≫ f) ⁻¹ᵁ U))
       ((𝔫 ^ (n + 1) : Ideal _) : Set Γ(Z.subscheme, (Z.subschemeι ≫ f) ⁻¹ᵁ U)) :=
     Set.disjoint_left.mpr fun x hx hx' => hx (Ideal.pow_le_self (Nat.succ_ne_zero n) hx')
-  rw [← IsLocalization.comap_map_of_isPrimary_disjoint 𝔫.primeCompl
+  rw [← IsLocalization.under_map_of_isPrimary_disjoint 𝔫.primeCompl
     (Z.subscheme.presheaf.stalk t) hprim hdisj, Ideal.map_pow,
     IsLocalization.AtPrime.map_eq_maximalIdeal]
   rw [Ideal.under, Ideal.mem_comap]
@@ -2647,8 +2649,7 @@ private theorem exists_mem_pow_eq_of_forall_mem_pow {R B : Type*} [CommRing R] [
   have : Module.Finite R B := hφ
   have : IsNoetherianRing B := isNoetherian_of_tower R inferInstance
   have hmax : ∀ a, (𝔫 a).IsMaximal := fun a =>
-    Ideal.isMaximal_of_isIntegral_of_isMaximal_under _ (by
-      change (Ideal.comap φ (𝔫 a)).IsMaximal; rwa [h𝔫 a])
+    Ideal.isMaximal_of_isIntegral_of_isMaximal_comap φ hφ.to_isIntegral _ (by rwa [h𝔫 a])
   have hrad : (⨅ a, 𝔫 a) ≤ (𝔮.map φ).radical := by
     rw [Ideal.radical_eq_sInf]
     refine le_sInf fun P ⟨hP, hPp⟩ => ?_
@@ -2732,11 +2733,8 @@ private theorem mem_sup_pow_of_forall_mem_span {X Y : Scheme.{v}} (f : X ⟶ Y) 
     rw [← ht a, ← ht b, h1]
   have hmax : ∀ a, (hV.primeIdealOf (t a)).asIdeal.IsMaximal := by
     intro a
-    letI := (g.app U₀).hom.toAlgebra
-    haveI : Module.Finite Γ(Y, U₀) Γ(Z.subscheme, g ⁻¹ᵁ U₀) := hφ
-    exact Ideal.isMaximal_of_isIntegral_of_isMaximal_under _ (by
-      change (Ideal.comap (g.app U₀).hom _).IsMaximal
-      rwa [hcomap _ (hgt a)])
+    exact Ideal.isMaximal_of_isIntegral_of_isMaximal_comap (g.app U₀).hom hφ.to_isIntegral _
+      (by rwa [hcomap _ (hgt a)])
   have hallP : ∀ P : Ideal Γ(Z.subscheme, g ⁻¹ᵁ U₀), P.IsPrime → P.comap (g.app U₀).hom = 𝔮 →
       ∃ a, (hV.primeIdealOf (t a)).asIdeal = P := by
     intro P hP hPc
@@ -2921,7 +2919,7 @@ private theorem exists_mem_support_of_inverseTransformDivisor_ne_zero {X Y : Sch
   by_contra! h
   apply hD
   conv_lhs => rw [← Finsupp.sum_single B]
-  rw [Finsupp.sum, map_sum, Finsupp.finset_sum_apply]
+  rw [Finsupp.sum, map_sum, Finsupp.finsetSum_apply]
   refine Finset.sum_eq_zero fun C hC => ?_
   rw [inverseTransformDivisor_single]
   rcases hφ : inverseTransformPrimeDivisor f C with _ | D'
@@ -3564,7 +3562,7 @@ private theorem exists_ringEquiv_of_chain (hS : IsSurfaceGermWithBoundary sY y B
       have hsum : inverseTransformDivisor f B D = ∑ C' ∈ B.support,
           ((inverseTransformPrimeDivisor f C').elim 0 (Finsupp.single · (B C'))) D := by
         conv_lhs => rw [← Finsupp.sum_single B]
-        rw [Finsupp.sum, map_sum, Finsupp.finset_sum_apply]
+        rw [Finsupp.sum, map_sum, Finsupp.finsetSum_apply]
         refine Finset.sum_congr rfl fun C' _ => ?_
         rw [inverseTransformDivisor_single]
       rw [hsum]

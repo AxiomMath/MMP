@@ -884,7 +884,7 @@ private theorem sum_smul_single_eq (s : Finset (MMP.Mori.PrimeDivisor X))
     ∑ P ∈ s, c P • Divisor.toRDivisor (Finsupp.single P 1 : Divisor X) = B := by
   classical
   refine Finsupp.ext fun Q => ?_
-  rw [Finsupp.finset_sum_apply]
+  rw [Finsupp.finsetSum_apply]
   simp only [Finsupp.smul_apply, smul_eq_mul]
   have h1 : ∀ P, (Divisor.toRDivisor (Finsupp.single P (1 : ℤ) : Divisor X)) Q =
       if P = Q then 1 else 0 := by

@@ -24,7 +24,7 @@ Let `(N_ℤ, NE̅, K, a)` be a cone datum and `L ∈ N_ℚ^*` with `L ≥ 0` on 
 
 universe u
 
-open TensorProduct
+open TensorProduct Pointwise
 
 namespace MMP.Positivity
 
@@ -37,8 +37,7 @@ variable {N : Type*} [AddCommGroup N]
 /-- The real extension of a rational form is additive in the form. -/
 theorem realOfRatForm_add_apply (L L' : N →ₗ[ℤ] ℚ) (z : ℝ ⊗[ℤ] N) :
     realOfRatForm N (L + L') z = realOfRatForm N L z + realOfRatForm N L' z := by
-  induction z using TensorProduct.induction_on with
-  | zero => simp
+  induction z using TensorProduct.inductionOn with
   | tmul r n =>
     simp only [realOfRatForm_tmul, LinearMap.add_apply]
     push_cast
@@ -50,8 +49,7 @@ theorem realOfRatForm_add_apply (L L' : N →ₗ[ℤ] ℚ) (z : ℝ ⊗[ℤ] N) 
 /-- The real extension of `q • L` is `q` times the real extension of `L`. -/
 theorem realOfRatForm_smul_apply (q : ℚ) (L : N →ₗ[ℤ] ℚ) (z : ℝ ⊗[ℤ] N) :
     realOfRatForm N (q • L) z = q * realOfRatForm N L z := by
-  induction z using TensorProduct.induction_on with
-  | zero => simp
+  induction z using TensorProduct.inductionOn with
   | tmul r n =>
     simp only [realOfRatForm_tmul, LinearMap.smul_apply, smul_eq_mul]
     push_cast
@@ -63,8 +61,7 @@ theorem realOfRatForm_smul_apply (q : ℚ) (L : N →ₗ[ℤ] ℚ) (z : ℝ ⊗[
 /-- The real extension of `k • L`, for `k ∈ ℤ`, is `k` times the real extension of `L`. -/
 theorem realOfRatForm_zsmul_apply (k : ℤ) (L : N →ₗ[ℤ] ℚ) (z : ℝ ⊗[ℤ] N) :
     realOfRatForm N (k • L) z = k * realOfRatForm N L z := by
-  induction z using TensorProduct.induction_on with
-  | zero => simp
+  induction z using TensorProduct.inductionOn with
   | tmul r n =>
     simp only [realOfRatForm_tmul, LinearMap.smul_apply, zsmul_eq_mul]
     push_cast
@@ -76,8 +73,7 @@ theorem realOfRatForm_zsmul_apply (k : ℤ) (L : N →ₗ[ℤ] ℚ) (z : ℝ ⊗
 /-- A rational form agreeing with an integral form on `N` has the same real extension. -/
 theorem realOfRatForm_eq_realOfIntForm {L : N →ₗ[ℤ] ℚ} {H : Module.Dual ℤ N}
     (h : ∀ x, L x = H x) (z : ℝ ⊗[ℤ] N) : realOfRatForm N L z = realOfIntForm N H z := by
-  induction z using TensorProduct.induction_on with
-  | zero => simp
+  induction z using TensorProduct.inductionOn with
   | tmul r n =>
     rw [realOfRatForm_tmul, realOfIntForm_tmul, h n]
     push_cast

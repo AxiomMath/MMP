@@ -1614,7 +1614,7 @@ private theorem exists_intCast_eq_coeff_mapPrimeDivisors {X Y : Scheme.{0}} (N :
     conv_lhs => rw [← Finsupp.sum_single D]
     rw [map_finsuppSum]
     exact Finsupp.sum_congr fun P _ => DivisorWithCoeffs.mapPrimeDivisors_single φ P _
-  rw [DivisorWithCoeffs.coeff, key, Finsupp.sum, Finsupp.finset_sum_apply, Finset.mul_sum]
+  rw [DivisorWithCoeffs.coeff, key, Finsupp.sum, Finsupp.finsetSum_apply, Finset.mul_sum]
   refine Finset.sum_induction _ (fun q : ℚ => ∃ z : ℤ, q = z) ?_ ⟨0, by simp⟩ ?_
   · rintro _ _ ⟨a, rfl⟩ ⟨b, rfl⟩
     exact ⟨a + b, by push_cast; ring⟩

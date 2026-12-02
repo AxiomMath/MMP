@@ -95,9 +95,9 @@ private lemma d_gen {n : ℕ} (τ : Simplex Y (n + 1)) :
   change (Sigma.ι (fun _ ↦ ModuleCat.of ℤ ℤ) ((simplexEquiv Y (n + 1)).symm τ) ≫
     (chainCx ℤ Y).d (n + 1) n).hom 1 = _
   erw [ι_chainCx_d, ModuleCat.hom_sum, LinearMap.sum_apply]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  exact congrArg (fun s => ((-1 : ℤ) ^ (i : ℕ) • Sigma.ι (fun _ ↦ ModuleCat.of ℤ ℤ) s).hom 1)
-    (simplexEquiv_symm_δ Y n τ i)
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
+  rw [simplexEquiv_symm_δ]
+  rfl
 
 private lemma linearMap_ext {M : Type} [AddCommGroup M] [Module ℤ M] {n : ℕ}
     {L L' : (chainCx ℤ Y).X n →ₗ[ℤ] M} (h : ∀ τ : Simplex Y n, L (gen τ) = L' (gen τ)) :
@@ -697,7 +697,7 @@ private lemma subset_of_mem_support_dS {n : ℕ} {s : Face Kab (n + 1)} {s' : Fa
   rw [Finsupp.mem_support_iff, ← embS_apply, embS_dS, embS_single, bdS_single] at h
   by_contra hne
   apply h
-  rw [Finsupp.finset_sum_apply]
+  rw [Finsupp.finsetSum_apply]
   refine Finset.sum_eq_zero fun u _ ↦ ?_
   rw [Finsupp.smul_apply, Finsupp.single_apply,
     if_neg fun (h : (s.1).erase u = s'.1) ↦ hne (h ▸ Finset.erase_subset u s.1), smul_zero]
@@ -864,7 +864,7 @@ private lemma isOpen_openStar (hK : K.faces.Finite) (v : E) : IsOpen (openStar K
     simp only [openStar, mem_compl_iff, mem_setOf_eq, not_forall, mem_iUnion, exists_prop]
     exact ⟨fun ⟨σ, hσ, hx, hv⟩ ↦ ⟨σ, ⟨hσ, hv⟩, hx⟩, fun ⟨σ, ⟨hσ, hv⟩, hx⟩ ↦ ⟨σ, hσ, hx, hv⟩⟩
   rw [← isClosed_compl_iff, this]
-  exact (hK.subset fun σ hσ ↦ hσ.1).isClosed_biUnion fun σ _ ↦
+  exact (hK.subset fun σ (hσ : σ ∈ {σ | σ ∈ K.faces ∧ v ∉ σ}) ↦ hσ.1).isClosed_biUnion fun σ _ ↦
     (σ.finite_toSet.isCompact_convexHull (𝕜 := ℝ)).isClosed
 
 variable {K}
@@ -1075,7 +1075,7 @@ variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
 /-- The affine simplex `t ↦ ∑ i, t i • w i` with vertices `w`. -/
 private def affineMap {n : ℕ} (w : Fin (n + 1) → E) : C(stdSimplex ℝ (Fin (n + 1)), E) :=
   ⟨fun t ↦ ∑ i, (t i) • w i, by
-    refine continuous_finset_sum _ fun i _ ↦ Continuous.smul ?_ continuous_const
+    refine continuous_finsetSum _ fun i _ ↦ Continuous.smul ?_ continuous_const
     exact (continuous_apply i).comp continuous_subtype_val⟩
 
 private lemma affineMap_apply {n : ℕ} (w : Fin (n + 1) → E) (t : stdSimplex ℝ (Fin (n + 1))) :
@@ -1239,7 +1239,7 @@ private lemma mem_support_dSm {n : ℕ} {σ : SmallSimplex 𝒰 (n + 1)} {τ : S
   by_contra hne
   simp only [not_exists] at hne
   apply h
-  rw [Finsupp.finset_sum_apply]
+  rw [Finsupp.finsetSum_apply]
   refine Finset.sum_eq_zero fun i _ ↦ ?_
   rw [Finsupp.smul_apply, Finsupp.single_apply, if_neg fun h ↦ hne i h.symm, smul_zero]
 
@@ -1340,7 +1340,8 @@ private theorem exists_simplicial_singular_comparison (hK : K.faces.Finite) :
     (fun b ↦ single ({v 0 b} : Finset E) (1 : ℤ))
     (fun b ↦ single_mem_supported ℤ _ ⟨singleton_mem_carrierFaces (hv 0 b), rfl⟩) heps1
   have hψK : ∀ n c, ψ n c ∈ facesOn K.faces n := fun n c ↦
-    map_mem_of_forall_single (ψ n) (fun b ↦ facesOn_mono (fun _ hs ↦ hs.1) n (hψΦ n b)) c
+    map_mem_of_forall_single (ψ n)
+      (fun b ↦ facesOn_mono (L := carrierFaces b.val) (fun _ hs ↦ hs.1) n (hψΦ n b)) c
   have hψaug : ∀ c, augS (ψ 0 c) = aug ℤ 0 (inclSm 𝒰 0 c) := by
     intro c
     have h1 : augS ∘ₗ ψ 0 = aug ℤ 0 ∘ₗ inclSm 𝒰 0 :=
@@ -1418,7 +1419,8 @@ private theorem exists_simplicial_singular_comparison (hK : K.faces.Finite) :
     (fun n ↦ embS K.faces n ∘ₗ G n ∘ₗ F n) (fun n ↦ embS K.faces n) hf2
     (fun n c ↦ (embS_dS (faces_down K) n c).symm) hfΦ2 hgΦ2 hε2
   have hk₁K : ∀ n c, k₁ n c ∈ facesOn K.faces (n + 1) := fun n c ↦
-    map_mem_of_forall_single (k₁ n) (fun s ↦ facesOn_mono (fun _ ht ↦ ht.1) _ (hk₁Φ n s)) c
+    map_mem_of_forall_single (k₁ n)
+      (fun s ↦ facesOn_mono (L := {t | t ∈ K.faces ∧ t ⊆ s.val}) (fun _ ht ↦ ht.1) _ (hk₁Φ n s)) c
   let h₁ : ∀ n, (Face K.faces n →₀ ℤ) →ₗ[ℤ] (Face K.faces (n + 1) →₀ ℤ) := fun n ↦
     (supportedEquivFinsupp (M := ℤ) (R := ℤ) _).toLinearMap ∘ₗ
       LinearMap.codRestrict (facesOn K.faces (n + 1)) (k₁ n) (hk₁K n)
@@ -1674,7 +1676,8 @@ private theorem exists_finite_free_model {X : Scheme.{0}} (sX : X ⟶ Spec (.of 
     exists_simplicial_singular_comparison (K := K) hK
   refine ⟨ofLinear (fun n ↦ Face K.faces n →₀ ℤ) (dS (faces_down K)) (dS_dS (faces_down K)),
     fun i ↦ ?_, ⟨hK.toFinset.sup Finset.card, fun i hi ↦ ?_⟩, ⟨?_⟩⟩
-  · haveI : Finite (Face K.faces i) := (hK.subset fun s hs ↦ hs.1).to_subtype
+  · have : Finite (Face K.faces i) :=
+      (hK.subset fun s (hs : s ∈ {s | s ∈ K.faces ∧ s.card = i + 1}) ↦ hs.1).to_subtype
     exact ⟨inferInstance, inferInstance⟩
   · haveI : IsEmpty (Face K.faces i) := ⟨fun s ↦ by
       have := Finset.le_sup (f := Finset.card) (hK.mem_toFinset.2 s.2.1)
@@ -1802,7 +1805,7 @@ private noncomputable def finsuppToLF (n : SimplexCategoryᵒᵖ) :
     ((TopCat.toSSet.obj Y).obj n →₀ ℚ) →ₗ[ℚ]
       lfChains ℚ (ModuleCat.of ℚ ℚ) (singularSimplexImage Y (n := n)) :=
   (Finsupp.lcoeFun).codRestrict _ fun f ↦
-    isLocallyFiniteSet_of_finite Y (by simpa [Finsupp.fun_support_eq] using f.support.finite_toSet)
+    isLocallyFiniteSet_of_finite Y f.hasFiniteSupport
 
 /-- On a compact space every locally finite chain is finite. -/
 private lemma bijective_finsuppToLF [CompactSpace Y] (n : SimplexCategoryᵒᵖ) :

@@ -791,7 +791,7 @@ private theorem valuation_toComponent_eq_ord {Y : Scheme.{0}} [IsLocallyNoetheri
   have := Q.isDiscreteValuationRing_localRing
   change Ring.ordFrac Q.localRing (IsLocalization.algEquiv (nonZeroDivisors Q.localRing) _
     (FractionRing Q.localRing) (algebraMap Q.localRing _ t)) = _
-  rw [AlgEquiv.commutes, Ring.ordFrac_eq_ord _ ht]
+  rw [AlgEquiv.commutes, Ring.ordFrac_eq_ord _]
   have hnz : t ∈ nonZeroDivisors Q.localRing := mem_nonZeroDivisors_of_ne_zero ht
   rw [Ring.ordMonoidWithZeroHom_eq_coe _ hnz (n := (Ring.ord Q.localRing t).toNat)
     (ENat.coe_toNat (Ring.ord_ne_top hnz)).symm]
@@ -1205,7 +1205,7 @@ private theorem exists_linearIndependent_forall_mem_Ioo (K : Type*) [Field K] [C
       have h1 := hcount.mono hcon
       rw [← Cardinal.le_aleph0_iff_set_countable, Cardinal.mk_Ioo_real hab] at h1
       exact absurd h1 (not_le.mpr Cardinal.aleph0_lt_continuum)
-    refine ⟨Fin.snoc h x, fun j => ?_, linearIndependent_fin_snoc.mpr ⟨hli, hx⟩⟩
+    refine ⟨Fin.snoc h x, fun j => ?_, linearIndependent_finSnoc.mpr ⟨hli, hx⟩⟩
     refine Fin.lastCases ?_ (fun i => ?_) j <;> simp [hxI, hI]
 
 /-- The subfield of `ℝ` generated over `ℚ` by countably many reals is countable. -/

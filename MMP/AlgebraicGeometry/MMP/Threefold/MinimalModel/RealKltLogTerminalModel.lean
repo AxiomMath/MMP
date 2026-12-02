@@ -571,12 +571,13 @@ private theorem compHom_eq_id_of_isInverse {W X : Scheme.{0}} [IsReduced W] [IsR
     h.compHom p = Scheme.Hom.toRationalMap (𝟙 X) := by
   obtain ⟨e, he, rfl⟩ := hh
   have hsrc : e.source.ι ≫ p = e.iso.hom ≫ e.target.ι :=
-    ((Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)).mp
-      (Scheme.PartialMap.toRationalMap_eq_iff.mp he)).symm
+    ((Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (W ↘ ⊤_ Scheme) (X ↘ ⊤_ Scheme)
+      (Limits.terminal.hom_ext _ _)).mp (Scheme.PartialMap.toRationalMap_eq_iff.mp he)).symm
   change (e.symm.toPartialMap.compHom p).toRationalMap =
     (Scheme.Hom.toPartialMap (𝟙 X)).toRationalMap
   rw [Scheme.PartialMap.toRationalMap_eq_iff,
-    Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)]
+    Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (X ↘ ⊤_ Scheme) (X ↘ ⊤_ Scheme)
+      (Limits.terminal.hom_ext _ _)]
   change e.iso.inv ≫ e.source.ι ≫ p = e.target.ι ≫ 𝟙 X
   rw [hsrc, Iso.inv_hom_id_assoc, Category.comp_id]
 
@@ -667,8 +668,8 @@ private theorem isBirational_compHom_of_isInverse {W X Y : Scheme.{0}} [Irreduci
   obtain ⟨e₀, he₀, rfl⟩ := hh
   obtain ⟨e₁, he₁⟩ := hq
   have hsrc : e₁.source.ι ≫ q = e₁.iso.hom ≫ e₁.target.ι :=
-    ((Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)).mp
-      (Scheme.PartialMap.toRationalMap_eq_iff.mp he₁)).symm
+    ((Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (W ↘ ⊤_ Scheme) (Y ↘ ⊤_ Scheme)
+      (Limits.terminal.hom_ext _ _)).mp (Scheme.PartialMap.toRationalMap_eq_iff.mp he₁)).symm
   set U : W.Opens := e₀.source ⊓ e₁.source
   have hU : Dense (U : Set W) := e₀.dense_source.inter_of_isOpen_left e₁.dense_source
     e₀.source.isOpen

@@ -648,7 +648,7 @@ private theorem ofCoeffs_apply (y : F → ℝ) :
 open Classical in
 private theorem coeff_ofCoeffs (y : F → ℝ) (P : MMP.Mori.PrimeDivisor Y) :
     (ofCoeffs F y).coeff P = if hP : P ∈ F then y ⟨P, hP⟩ else 0 := by
-  rw [ofCoeffs_apply, DivisorWithCoeffs.coeff_apply, Finsupp.finset_sum_apply]
+  rw [ofCoeffs_apply, DivisorWithCoeffs.coeff_apply, Finsupp.finsetSum_apply]
   split_ifs with hP
   · rw [Finset.sum_eq_single ⟨P, hP⟩ (fun Q _ hQ => by
         rw [Finsupp.single_apply, if_neg fun h => hQ (Subtype.ext h)])
@@ -974,8 +974,8 @@ private theorem exists_transformPrimeDivisor_eq_some_of_isInverse {W X : Scheme.
     ∃ P' : MMP.Mori.PrimeDivisor W, MMP.Mori.RationalMap.transformPrimeDivisor h P = some P' := by
   obtain ⟨e, he, rfl⟩ := hh
   have hsrc : e.source.ι ≫ p = e.iso.hom ≫ e.target.ι :=
-    ((Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)).mp
-      (Scheme.PartialMap.toRationalMap_eq_iff.mp he)).symm
+    ((Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (W ↘ ⊤_ Scheme) (X ↘ ⊤_ Scheme)
+      (Limits.terminal.hom_ext _ _)).mp (Scheme.PartialMap.toRationalMap_eq_iff.mp he)).symm
   have hcomp : e.symm.toRationalMap.compHom p = (𝟙 X : X ⟶ X).toRationalMap := by
     rw [← Scheme.RationalMap.compHom_toRationalMap]
     have : e.symm.toPartialMap.compHom p = ⟨e.target, e.dense_target, e.target.ι ≫ 𝟙 X⟩ := by

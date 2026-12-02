@@ -548,8 +548,9 @@ theorem isCoherentModule_of_finGen_of_relFin {M : SheafOfModules.{0} A} (hF : Fi
     rw [Sieve.overEquiv_iff]
     exact ⟨x, ⟨Over.homMk (homOfLE inf_le_right) (Subsingleton.elim _ _)⟩⟩
   · intro x Z z t
-    obtain ⟨a, ha⟩ := MMP.exists_eq_sum_smul_freeSection (R := A.over V) (op Z)
+    have hex := MMP.exists_eq_sum_smul_freeSection (R := A.over V) (op Z)
       ((kernel.ι g).val.app (op Z) t)
+    obtain ⟨a, ha⟩ := hex
     have hZW : Z.left ≤ W x := z.left.le
     let a' : Fin p → A.obj.obj (op Z.left) := a
     have hm' : ∑ i, a' i • resM M (hZW.trans (hWV x)) (f i) = 0 := by
@@ -1610,7 +1611,8 @@ theorem serG_neg (g : holGerms (0 : Fin n → ℂ)) : serG (-g) = - serG g := by
   exact (neg_eq_of_add_eq_zero_right h.symm).symm
 
 /-- The closed polydisc of radius `ρ` about `0`. -/
-abbrev polydisc (ρ : ℝ) : Set (Fin n → ℂ) := Set.univ.pi fun _ => Metric.closedBall (0 : ℂ) ρ
+noncomputable abbrev polydisc (ρ : ℝ) : Set (Fin n → ℂ) :=
+  Set.univ.pi fun _ => Metric.closedBall (0 : ℂ) ρ
 
 /-- **Cauchy estimates** for the power series of a germ. -/
 theorem norm_coeff_serG_le {U : Set (Fin n → ℂ)} (hU : IsOpen U) {ρ : ℝ} (hρ : 0 < ρ)

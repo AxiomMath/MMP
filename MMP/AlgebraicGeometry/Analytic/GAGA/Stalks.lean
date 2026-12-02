@@ -382,6 +382,24 @@ private theorem tot_shortExact (S : ShortComplex (TopCat.Sheaf AddCommGrpCat.{0}
   exact (hles (S.map (HomologicalComplex.single _ (ComplexShape.up ℤ) 0))
     (single_map_shortExact S hS) ⟨0, 0, ge S.X₁, le S.X₁, ge S.X₂, le S.X₂, ge S.X₃, le S.X₃⟩).1
 
+/-- Instance search does not find that `Γ(X^an, G^•(-))` preserves zero morphisms, nor that the
+inverse image along `toSchemeHom sX` is a left adjoint: `space sX` unfolds to `TopCat.of _`, and
+since `TopCat.Sheaf` is reducible upstream, the keys of the instances stated for an arbitrary space
+no longer match the carrier of `TopCat.of _`. Both facts are stated here at `space sX` and
+installed as local instances. -/
+private theorem preservesZeroMorphisms_godementSections_space {X : Scheme.{0}}
+    (sX : X ⟶ Spec (.of ℂ)) : (godementSections (space sX)).PreservesZeroMorphisms := by
+  generalize space sX = T
+  infer_instance
+
+/-- The inverse image of sheaves of abelian groups along `toSchemeHom sX` is a left adjoint. -/
+private theorem isLeftAdjoint_pullback_toSchemeHom {X : Scheme.{0}} (sX : X ⟶ Spec (.of ℂ)) :
+    (TopCat.Sheaf.pullback AddCommGrpCat.{0} (toSchemeHom sX)).IsLeftAdjoint :=
+  (TopCat.Sheaf.pullbackPushforwardAdjunction AddCommGrpCat.{0} (toSchemeHom sX)).isLeftAdjoint
+
+attribute [local instance] preservesZeroMorphisms_godementSections_space
+  isLeftAdjoint_pullback_toSchemeHom
+
 section X
 
 variable {X : Scheme.{0}} (sX : X ⟶ Spec (.of ℂ))
@@ -927,14 +945,14 @@ private theorem ι_comp_homEquiv_symm {F : TopCat.Sheaf AddCommGrpCat.{0} T}
   have h2 :=
     (TopCat.Sheaf.pullbackPushforwardAdjunction AddCommGrpCat.{0} k).homEquiv_naturality_right_symm
     ψ (J'.ι.f 0)
-  rw [Adjunction.homEquiv_counit, Adjunction.homEquiv_counit] at h2
+  rw [Adjunction.homEquiv_counit, Adjunction.homEquiv_counit, Functor.map_comp] at h2
   simp only [CochainComplex.single₀_obj_zero, Functor.comp_obj, Adjunction.homEquiv_counit,
     Category.assoc, HomologicalComplex.comp_f, Functor.mapHomologicalComplex_obj_X,
     HomologicalComplex.singleMapHomologicalComplex_inv_app_self, CochainComplex.single₀ObjXSelf,
     Iso.refl_hom, Iso.refl_inv, CategoryTheory.Functor.map_id, Category.comp_id,
     Functor.mapHomologicalComplex_map_f, Category.id_comp, Functor.map_comp,
     CochainComplex.single₀_map_f_zero]
-  exact h1.trans (h2.trans (Category.assoc _ _ _))
+  exact h1.trans ((Category.assoc _ _ _).symm.trans (h2.trans (Category.assoc _ _ _)))
 
 /-- The inverse image `k⁻¹ J` of a resolution of `F` is a resolution of `k⁻¹ F`. -/
 private theorem quasiIso_pullback_ι {F : TopCat.Sheaf AddCommGrpCat.{0} T}
@@ -2088,11 +2106,11 @@ private theorem analytification_stalks_tensor {X : Scheme.{0}} (sX : X ⟶ Spec 
         PresheafOfModules.Hom.app e.hom.val (op ((Opens.map (toSchemeHom sX)).obj V))
           (PresheafOfModules.Hom.app (analytifyModuleUnit sX
               (((Stacks.SheafOfModules.Tensor.sheafTensor X.sheaf).obj F).obj G)).val (op V)
-            (PresheafOfModules.Hom.app ((PresheafOfModules.sheafificationAdjunction
-              (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf X.sheaf).obj)).unit.app
+            (PresheafOfModules.Hom.app ((Stacks.SheafOfModules.Tensor.sheafificationAdjunction
+              X.sheaf).unit.app
               (PresheafOfModules.tensorObj (O := X.presheaf) F.val G.val)) (op V) (s ⊗ₜ t))) =
-        PresheafOfModules.Hom.app ((PresheafOfModules.sheafificationAdjunction
-            (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf (structureSheaf sX)).obj)).unit.app
+        PresheafOfModules.Hom.app ((Stacks.SheafOfModules.Tensor.sheafificationAdjunction
+            (structureSheaf sX)).unit.app
             (PresheafOfModules.tensorObj (O := (structureSheaf sX).obj)
               ((analytifyModule sX).obj F).val ((analytifyModule sX).obj G).val))
           (op ((Opens.map (toSchemeHom sX)).obj V))
@@ -2291,11 +2309,11 @@ public theorem analytification_stalks {X : Scheme.{0}} (sX : X ⟶ Spec (.of ℂ
         PresheafOfModules.Hom.app e.hom.val (op ((Opens.map (toSchemeHom sX)).obj V))
           (PresheafOfModules.Hom.app (analytifyModuleUnit sX
               (((Stacks.SheafOfModules.Tensor.sheafTensor X.sheaf).obj F).obj G)).val (op V)
-            (PresheafOfModules.Hom.app ((PresheafOfModules.sheafificationAdjunction
-              (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf X.sheaf).obj)).unit.app
+            (PresheafOfModules.Hom.app ((Stacks.SheafOfModules.Tensor.sheafificationAdjunction
+              X.sheaf).unit.app
               (PresheafOfModules.tensorObj (O := X.presheaf) F.val G.val)) (op V) (s ⊗ₜ t))) =
-        PresheafOfModules.Hom.app ((PresheafOfModules.sheafificationAdjunction
-            (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf (structureSheaf sX)).obj)).unit.app
+        PresheafOfModules.Hom.app ((Stacks.SheafOfModules.Tensor.sheafificationAdjunction
+            (structureSheaf sX)).unit.app
             (PresheafOfModules.tensorObj (O := (structureSheaf sX).obj)
               ((analytifyModule sX).obj F).val ((analytifyModule sX).obj G).val))
           (op ((Opens.map (toSchemeHom sX)).obj V))

@@ -1203,7 +1203,7 @@ private theorem isEffective_of_isRelativelyNef_neg_of_isEffective_transformDivis
   have hBV : ∀ E, BV.coeff E = B.coeff (OpenWeilRestriction.primeDivisorMap V.ι E) := by
     intro E
     rw [hBVdef, hBpres]
-    simp only [DivisorWithCoeffs.coeff_apply, Finsupp.finset_sum_apply, Finsupp.smul_apply,
+    simp only [DivisorWithCoeffs.coeff_apply, Finsupp.finsetSum_apply, Finsupp.smul_apply,
       smul_eq_mul]
     refine Finset.sum_congr rfl fun j _ => ?_
     have := coeff_pullback_ι V (hL j) (hBj j) E
@@ -1605,9 +1605,10 @@ private theorem intersectionNumber_pos_of_hasRelativelyAmpleMultiple {X W : Sche
   obtain ⟨m, hm, L, hLc, hL, hamp⟩ := hD
   rw [QDivisor.intersectionNumber_eq_of_smul ℂ sX C.ι C.dim_le D hDq hm L hLc hL]
   haveI := hLc.isInvertibleModule_divisorialSheaf
-  have := MMP.Threefold.Resolution.degreeOn_pos_of_isRelativelyAmple_of_isContractedBy
-    g _ hamp C hC
-  exact div_pos (Int.cast_pos.mpr this) (Nat.cast_pos.mpr hm)
+  have : 0 < L.degreeOn ℂ sX C.ι C.dim_le hLc :=
+    MMP.Threefold.Resolution.degreeOn_pos_of_isRelativelyAmple_of_isContractedBy
+      g _ hamp C hC
+  positivity
 
 /-- A `ℚ`-divisor with a `g`-ample multiple is `v`-nef for every `v` whose contracted curves are
 contracted by `g`. -/
@@ -2058,7 +2059,8 @@ private theorem exists_isCanonicalDivisor {K : Type u} [Field K] [PerfectField K
   have hKS : KS.restrictOpen T = KT := by
     ext W
     rw [MMP.Mori.DivisorWithCoeffs.coeff_restrictOpen]
-    exact Finsupp.mapDomain_apply_of_injective (OpenWeilRestriction.primeDivisorMap_injective T.ι) KT W
+    exact Finsupp.mapDomain_apply_of_injective
+      (OpenWeilRestriction.primeDivisorMap_injective T.ι) KT W
   obtain ⟨e₀⟩ := nonempty_divisorialSheaf_restrictOpen_iso KS T
   set T' := MMP.Mori.smoothLocus (T.ι ≫ sS)
   obtain ⟨e₁⟩ := nonempty_restrict_relativeDifferentialForms_iso T'.ι
@@ -3018,7 +3020,7 @@ private theorem topologicalKrullDim_nonpos_of_forall_isClosed {X : Type*} [Topol
     topologicalKrullDim T ≤ 0 := by
   haveI : QuasiSober T := hT.isClosedEmbedding_subtypeVal.quasiSober
   haveI : T1Space T := ⟨fun x => by
-    have := (h x.1 x.2).preimage (continuous_subtype_val (p := (· ∈ T)))
+    have := (h x.val x.property).preimage (continuous_subtypeVal (p := (· ∈ T)))
     convert this using 1
     ext y; simp [Subtype.ext_iff]⟩
   have hsing : ∀ s : IrreducibleCloseds T, ∃ x, (s : Set T) = {x} := fun s => by

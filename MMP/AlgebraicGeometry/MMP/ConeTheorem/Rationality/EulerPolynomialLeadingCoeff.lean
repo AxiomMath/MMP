@@ -564,7 +564,7 @@ public theorem IsRationalityDatum.coeff_eulerPolynomial_of_isLogResolution {n : 
     hnY ![H', B'] A
   refine ⟨⟨P, fun h0 => ?_, hP⟩, hcoeff, hpos⟩
   have h := hcoeff P hP
-  rw [h0, MvPolynomial.coeff_zero, Finsupp.coe_zero, Pi.zero_apply, eq_comm, div_eq_zero_iff] at h
+  rw [h0, AddMonoidAlgebra.coeff_zero, Finsupp.zero_apply, eq_comm, div_eq_zero_iff] at h
   exact h.elim (fun h => hpos.ne' (by exact_mod_cast h))
     (fun h => n.factorial_ne_zero (by exact_mod_cast h))
 

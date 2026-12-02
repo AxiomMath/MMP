@@ -102,23 +102,14 @@ lemma continuous_pairPoint [NormedAddCommGroup F] [NormedSpace ℂ F] [NormedAdd
     Continuous fun z ↦ pairPoint F Q F' Q' (b z) (q z) (hq z) (q' z) (hq' z) := by
   refine (FiberBundle.Prod.isInducing_diag F (inclLeft V V' *ᵖ Q) F'
     (inclRight V V' *ᵖ Q')).continuous_iff.2 (Continuous.prodMk ?_ ?_)
-  · change Continuous[_, pullbackTopology F Q (inclLeft V V')]
-      fun z ↦ pullbackMk (inclLeft V V') (b z) (q z) (hq z)
-    rw [pullbackTopology_def]
-    refine continuous_inf_rng.2
-      ⟨continuous_induced_rng.2 (by exact hb), continuous_induced_rng.2 ?_⟩
-    have : (Pullback.lift (inclLeft V V') ∘ fun z ↦ pullbackMk (inclLeft V V') (b z) (q z) (hq z))
-        = q := funext fun z ↦ lift_pullbackMk _ _ _ _
-    rwa [this]
-  · change Continuous[_, pullbackTopology F' Q' (inclRight V V')]
-      fun z ↦ pullbackMk (inclRight V V') (b z) (q' z) (hq' z)
-    rw [pullbackTopology_def]
-    refine continuous_inf_rng.2
-      ⟨continuous_induced_rng.2 (by exact hb), continuous_induced_rng.2 ?_⟩
-    have : (Pullback.lift (inclRight V V') ∘
-        fun z ↦ pullbackMk (inclRight V V') (b z) (q' z) (hq' z)) = q' :=
-      funext fun z ↦ lift_pullbackMk _ _ _ _
-    rwa [this]
+  · change Continuous fun z ↦ pullbackMk (inclLeft V V') (b z) (q z) (hq z)
+    refine (inducing_pullbackTotalSpaceEmbedding F Q (inclLeft V V')).continuous_iff.2
+      (hb.prodMk ?_)
+    exact (continuous_congr fun z ↦ lift_pullbackMk _ (b z) (q z) (hq z)).2 hqc
+  · change Continuous fun z ↦ pullbackMk (inclRight V V') (b z) (q' z) (hq' z)
+    refine (inducing_pullbackTotalSpaceEmbedding F' Q' (inclRight V V')).continuous_iff.2
+      (hb.prodMk ?_)
+    exact (continuous_congr fun z ↦ lift_pullbackMk _ (b z) (q' z) (hq' z)).2 hqc'
 
 end PairPoint
 

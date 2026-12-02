@@ -86,7 +86,7 @@ private theorem ker_eval₂RingHom_of_basis {R A : Type*} [CommRing R] [CommRing
   refine ⟨fun a => ?_, ?_⟩
   · obtain ⟨r, rfl⟩ := hb.2 a
     refine ⟨∑ i : Fin m, C (r i) * Polynomial.X ^ (i : ℕ), ?_⟩
-    simp [eval₂_finset_sum]
+    simp
   · apply le_antisymm
     · intro P hP
       rcases subsingleton_or_nontrivial R with hR | hR
@@ -125,7 +125,7 @@ private theorem bijective_eval_sum_of_ker_eq_span {R A : Type*} [CommRing R] [Co
     exact congrArg ψ (Subsingleton.elim _ _)
   set q : R[X] := Polynomial.X ^ m - C f
   have hqmon : q.Monic := monic_X_pow_sub_C f hm.ne'
-  have hqm : q.natDegree = m := natDegree_X_pow_sub_C
+  have hqm : q.natDegree = m := natDegree_X_pow_sub_C f
   have hdeg : ∀ d : Fin m → R,
       (∑ i : Fin m, C (d i) * Polynomial.X ^ (i : ℕ)).degree < q.degree := fun d => by
     rw [degree_eq_natDegree hqmon.ne_zero, hqm]
@@ -138,7 +138,7 @@ private theorem bijective_eval_sum_of_ker_eq_span {R A : Type*} [CommRing R] [Co
     have h0 := sub_eq_zero.mp (((modByMonic_eq_self_iff hqmon).2 hlt).symm.trans
       ((modByMonic_eq_zero_iff_dvd hqmon).2 hdvd))
     funext j
-    simpa [finset_sum_coeff, coeff_C_mul, coeff_X_pow, Fin.val_inj] using congrArg (coeff · j) h0
+    simpa [finsetSum_coeff, coeff_C_mul, coeff_X_pow, Fin.val_inj] using congrArg (·.coeff j) h0
   · obtain ⟨P, rfl⟩ := hψ g
     have hR : P %ₘ q = ∑ i : Fin m, C ((P %ₘ q).coeff i) * Polynomial.X ^ (i : ℕ) := by
       have hlt : (P %ₘ q).natDegree < m := hqm ▸ natDegree_modByMonic_lt P hqmon (by
@@ -790,7 +790,7 @@ private theorem tau_basis (hm : 0 < m) (U : X.Opens) (t : N.val.obj (op U))
       (Scheme.Hom.naturality (cyclicCoverToBase N m σ) (homOfLE h).op) (r i))
   · obtain ⟨hs, hk⟩ := eval₂_of_isAffineOpen N m σ U t ht u hu f hf ⟨V, hV⟩ hVU
     have key := bijective_eval_sum_of_ker_eq_span hm _ _ hs hk
-    simp only [Polynomial.coe_eval₂RingHom, Polynomial.eval₂_finset_sum, Polynomial.eval₂_mul,
+    simp only [Polynomial.coe_eval₂RingHom, Polynomial.eval₂_finsetSum, Polynomial.eval₂_mul,
       Polynomial.eval₂_C, Polynomial.eval₂_X_pow] at key
     exact key
 
@@ -1922,7 +1922,7 @@ private theorem coeff_sum_single_apply {Y : Scheme.{u}} {ι : Type*} {R : Type*}
     MMP.Mori.DivisorWithCoeffs.coeff (∑ j ∈ s, Finsupp.single (F j) (c j)) (F i) =
       if i ∈ s then c i else 0 := by
   change (∑ j ∈ s, Finsupp.single (F j) (c j)) (F i) = _
-  rw [Finsupp.finset_sum_apply]
+  rw [Finsupp.finsetSum_apply]
   split_ifs with hi
   · rw [Finset.sum_eq_single i (fun j _ hji => Finsupp.single_eq_of_ne (hF.ne hji.symm))
       (fun h => absurd hi h), Finsupp.single_eq_same]
@@ -1945,7 +1945,7 @@ private theorem coeff_tieBreakerBoundary_eq_zero_or {Y : Scheme.{u}} {s : ℕ}
   · push Not at hEF
     refine .inl ?_
     change (∑ j ∈ _, Finsupp.single (F j) _) E = 0
-    rw [Finsupp.finset_sum_apply]
+    rw [Finsupp.finsetSum_apply]
     exact Finset.sum_eq_zero fun j _ => Finsupp.single_eq_of_ne (hEF j).symm
 
 /-- In an adapted resolution, the discrepancy `a_i` along a non-exceptional `F_i` is `≤ 0`: the

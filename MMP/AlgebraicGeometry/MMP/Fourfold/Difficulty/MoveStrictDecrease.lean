@@ -3859,7 +3859,7 @@ private theorem main {T : StabilizedTail} (Q : StabilizedTail.PreparedChain T) {
           (pt v ∨ ∃ γ ∈ 𝓔, cen γ v) ∧
           ((∃ w, Q.chain.IsValuationWeight Q.scale ⟨i, none⟩ v w ∧ w ≠ 0) ∨
             ∃ w', Q.chain.IsValuationWeight Q.scale y.1 (Ψ v) w' ∧ w' ≠ 0) :=
-    ⟨_, fun _ => Iff.rfl⟩
+    ⟨Set.ofPred _, fun _ => Iff.rfl⟩
   have hFfin : F.Finite := by
     have hA := Q.finite_setOf_isCentre_singleton ⟨⟨i, none⟩, hi⟩
     have hA' := Q.finite_setOf_isCentre_singleton y

@@ -454,7 +454,7 @@ private theorem stalk_higherDerivativeIdeal_le {k : Type u} [Field k] {X : Schem
 private theorem sum_smul_derivation_apply {A₀ A : Type*} [CommRing A₀] [CommRing A]
     [Algebra A₀ A] {d : ℕ} (s : Fin d → A) (δ : Fin d → Derivation A₀ A A) (a : A) :
     (∑ i, s i • δ i) a = ∑ i, s i * δ i a := by
-  rw [← Derivation.coeFnAddMonoidHom_apply, map_sum]; simp
+  simp
 
 /-- The Euler derivation `∑ sᵢ δᵢ` takes values in the ideal `(s_1, …, s_d)`. -/
 private theorem sum_smul_derivation_mem_span {A₀ A : Type*} [CommRing A₀] [CommRing A]

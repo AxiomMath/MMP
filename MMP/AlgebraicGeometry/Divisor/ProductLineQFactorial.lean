@@ -49,7 +49,7 @@ private theorem exists_iso_affineLine (k : Type u) [Field k] :
       c.hom ≫ (𝔸(PUnit.{u + 1}; Spec (.of k)) ↘ Spec (.of k)) =
         Spec.map (CommRingCat.ofHom (Polynomial.C : k →+* Polynomial k)) := by
   let φ : MvPolynomial PUnit.{u + 1} k ≃+* Polynomial k :=
-    (MvPolynomial.pUnitAlgEquiv k).toRingEquiv
+    (MvPolynomial.uniqueAlgEquiv k PUnit.{u + 1}).toRingEquiv
   let c : Spec (.of (Polynomial k)) ⟶ 𝔸(PUnit.{u + 1}; Spec (.of k)) :=
     Spec.map (CommRingCat.ofHom φ.toRingHom) ≫ (AffineSpace.SpecIso PUnit.{u + 1} (.of k)).inv
   have : IsIso (Spec.map (CommRingCat.ofHom φ.toRingHom)) :=
@@ -407,9 +407,9 @@ private theorem eq_of_primeIdealOf_le {X : Scheme} {V : X.Opens} (hV : IsAffineO
   have hmax := IsLocalRing.eq_maximalIdeal (hprime.isMaximal hne')
   rw [← IsLocalization.AtPrime.map_eq_maximalIdeal Q (X.presheaf.stalk y)] at hmax
   have hPQ : P = Q := by
-    rw [← IsLocalization.comap_map_of_isPrime_disjoint Q.primeCompl (X.presheaf.stalk y)
+    rw [← IsLocalization.under_map_of_isPrime_disjoint Q.primeCompl (X.presheaf.stalk y)
       (I := P) inferInstance hdisj, hmax,
-      IsLocalization.comap_map_of_isPrime_disjoint Q.primeCompl (X.presheaf.stalk y)
+      IsLocalization.under_map_of_isPrime_disjoint Q.primeCompl (X.presheaf.stalk y)
       (I := Q) inferInstance (Set.disjoint_left.mpr fun _ ha ha' => ha ha')]
   have h1 := hV.fromSpec_primeIdealOf ⟨x, hx⟩
   have h2 := hV.fromSpec_primeIdealOf ⟨y, hy⟩
@@ -911,8 +911,10 @@ private theorem exists_isLocalEquation_nsmul_single_of_dominating {k : Type u} [
           sub_zero]
   obtain ⟨U', hxU', ψ, hψ⟩ := hP3 x
   refine ⟨n₀, hn₀, V ⊓ U', ⟨hxV, hxU'⟩, ψ * u ^ (n₀ : ℤ), fun E' hE' => ?_⟩
-  have h1 := hψ E' (hE'.mono fun z hz => ⟨hz.1, hz.2.2⟩)
-  have h2 := hNP E' (hE'.mono fun z hz => ⟨hz.1, hz.2.1⟩)
+  have h1 := hψ E' (hE'.mono (fun z hz => ⟨hz.1, hz.2.2⟩ :
+    E'.support ∩ ↑(V ⊓ U') ⊆ E'.support ∩ ↑U'))
+  have h2 := hNP E' (hE'.mono (fun z hz => ⟨hz.1, hz.2.1⟩ :
+    E'.support ∩ ↑(V ⊓ U') ⊆ E'.support ∩ ↑V))
   rw [DivisorWithCoeffs.coeff_sub, coeff_principalDivisor] at h2
   rw [PrimeDivisor.ord_mul, PrimeDivisor.ord_zpow, ← h1, DivisorWithCoeffs.coeff_smul,
     DivisorWithCoeffs.coeff_smul, ← h2, smul_eq_mul, smul_eq_mul, smul_eq_mul]

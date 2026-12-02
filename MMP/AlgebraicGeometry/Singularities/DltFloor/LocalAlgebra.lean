@@ -153,7 +153,7 @@ public theorem formallySmooth_stalk {k : Type} [Field k] [PerfectField k] {X : S
   have := isScalarTower_section_stalk sX U x'
   have := hU'.isLocalization_stalk x'
   set q := (hU'.primeIdealOf x').asIdeal
-  have := Algebra.isSeparableExtension_of_perfectField k q.ResidueField
+  have := Algebra.isTranscendentalSeparable_of_perfectField k q.ResidueField
   have hs : Algebra.IsSmoothAt k q :=
     (Algebra.isSmoothAt_iff_isRegularLocalRing q (X.presheaf.stalk x)).mpr hreg
   have : Algebra.EssFiniteType Γ(X, U) (X.presheaf.stalk x) := .of_isLocalization _ q.primeCompl

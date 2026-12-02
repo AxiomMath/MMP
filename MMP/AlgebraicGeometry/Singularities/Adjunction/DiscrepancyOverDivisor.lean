@@ -109,7 +109,7 @@ private theorem exists_of_mem_support_mapPrimeDivisors {X Y : Scheme.{u}} {R : T
   push Not at hne
   apply Finsupp.mem_support_iff.1 h
   rw [DivisorWithCoeffs.mapPrimeDivisors, Finsupp.liftAddHom_apply, Finsupp.sum,
-    Finsupp.finset_sum_apply]
+    Finsupp.finsetSum_apply]
   refine Finset.sum_eq_zero fun P hP => ?_
   have := hne P hP
   cases hφ : φ P with
@@ -321,7 +321,7 @@ private theorem coeff_restrict_single_eq {k : Type u} [Field k]
         Finsupp.support_single_ne_zero _ one_ne_zero, Finset.mem_singleton,
         Finset.mem_singleton] at hP'
       have hPt : P ∈ t := by rcases hP' with rfl | rfl <;> assumption
-      rw [Finsupp.mem_support_iff, Finsupp.finset_sum_apply,
+      rw [Finsupp.mem_support_iff, Finsupp.finsetSum_apply,
         Finset.sum_eq_single_of_mem P hPt fun Q _ hQP => Finsupp.single_eq_of_ne hQP.symm,
         Finsupp.single_eq_same]
       exact one_ne_zero
@@ -778,13 +778,13 @@ private theorem exists_divisorOver_isDiscrepancy {k : Type u} [Field k] [IsAlgCl
     rw [Scheme.Hom.comp_apply, hE]
   · convert hGd using 1
     have hmemt : ∀ Γ ∈ t, Γ ∈ (∑ P ∈ t, Finsupp.single P (1 : ℤ)).support := fun Γ hΓ => by
-      rw [Finsupp.mem_support_iff, Finsupp.finset_sum_apply,
+      rw [Finsupp.mem_support_iff, Finsupp.finsetSum_apply,
         Finset.sum_eq_single_of_mem Γ hΓ fun Q _ hQΓ => Finsupp.single_eq_of_ne hQΓ.symm,
         Finsupp.single_eq_same]
       exact one_ne_zero
     have hsum : (ΔY.sum fun Γ c => c * ((Γ.multiplicityAlong W).toNat : ℚ)) =
         ∑ Γ ∈ t, -a Γ * (if y ∈ Γ.support then 1 else 0) := by
-      rw [hΔY, ← Finsupp.sum_finset_sum_index (fun _ => zero_mul _) (fun _ _ _ => add_mul _ _ _)]
+      rw [hΔY, ← Finsupp.sum_finsetSum_index (fun _ => zero_mul _) (fun _ _ _ => add_mul _ _ _)]
       refine Finset.sum_congr rfl fun Γ hΓ => ?_
       rw [Finsupp.smul_single, Finsupp.sum_single_index (zero_mul _), smul_eq_mul, mul_one]
       congr 1
@@ -1669,7 +1669,7 @@ private theorem isSNCSubset_of_isSNCClosedSubset {k : Type u} [Field k] {X : Sch
         rw [hPs]
         exact hxW
     · refine isSNC_of_isSNCFamily hfam _ fun Q hQ => ?_
-      obtain ⟨E, hE, hQE⟩ := Finset.mem_biUnion.1 (Finsupp.support_finset_sum hQ)
+      obtain ⟨E, hE, hQE⟩ := Finset.mem_biUnion.1 (Finsupp.support_finsetSum hQ)
       have hQ' : Q = E := Finset.mem_singleton.1 (Finsupp.support_single_subset hQE)
       obtain ⟨W, -, rfl⟩ := Finset.mem_image.1 hE
       exact ⟨W, by rw [hQ', hP]⟩
@@ -1819,8 +1819,9 @@ theorem exists_primeDivisor_genericPoint_mem_of_isEffectiveCartierDivisor {Y : S
     AlgebraicGeometry.PrimeDivisor.genericPoint_ofCoheightOne η hcoh
   refine ⟨AlgebraicGeometry.PrimeDivisor.ofCoheightOne η hcoh, by rw [hg]; exact hηL, ?_⟩
   rw [AlgebraicGeometry.PrimeDivisor.support_eq_closure]
-  change x ∈ closure {(MMP.Mori.PrimeDivisor.genericPoint
-    (AlgebraicGeometry.PrimeDivisor.ofCoheightOne η hcoh))}
+  change x ∈ closure
+    {MMP.Mori.PrimeDivisor.genericPoint
+      (AlgebraicGeometry.PrimeDivisor.ofCoheightOne η hcoh)}
   rw [hg]
   exact specializes_iff_mem_closure.1 hηx
 

@@ -262,7 +262,7 @@ theorem IsPoincareResidue.smul_of_ord_sub_pos [IsNormal Y]
     · exact ⟨0, by rw [map_zero, hz], map_zero _⟩
     have hpos := hf.resolve_left hz
     obtain ⟨φ₀, hφ₀⟩ :=
-      (Scheme.mem_range_algebraMap_stalk_iff_zero_le_ord hcoh hz).mpr hpos.le
+      (Scheme.mem_range_algebraMap_stalk_iff_zero_le_ord hcoh).mpr hpos.le
     refine ⟨φ₀, hφ₀, ?_⟩
     by_contra hne
     have hu : IsUnit φ₀ := by
@@ -275,7 +275,7 @@ theorem IsPoincareResidue.smul_of_ord_sub_pos [IsNormal Y]
       refine ⟨u, ?_⟩
       rw [← hφ₀]
       exact eq_inv_of_mul_eq_one_right (by rw [← map_mul, hu, map_one])
-    have h1 := (Scheme.mem_range_algebraMap_stalk_iff_zero_le_ord hcoh (inv_ne_zero hz)).mp hinv
+    have h1 := (Scheme.mem_range_algebraMap_stalk_iff_zero_le_ord hcoh).mp hinv
     have h2 := MMP.Mori.ord_zpow (j (genericPoint T)) hz (-1)
     rw [zpow_neg, zpow_one] at h2
     rw [h2] at h1
@@ -321,7 +321,6 @@ theorem isPoincareResidue_tprod_ιMulti_dlog [IsNormal Y]
   set Z := y ^ a * x ^ (-b) with hZdef
   set U := x ^ c * y ^ d with hUdef
   have hZ0 : Z ≠ 0 := mul_ne_zero (zpow_ne_zero _ hy) (zpow_ne_zero _ hx)
-  have hU0 : U ≠ 0 := mul_ne_zero (zpow_ne_zero _ hx) (zpow_ne_zero _ hy)
   have hordZ : Y.ord Z η = 0 := by
     rw [hZdef, Scheme.ord_mul (zpow_ne_zero _ hy) (zpow_ne_zero _ hx), ord_zpow _ hy,
       ord_zpow _ hx, ha, hb]
@@ -332,10 +331,9 @@ theorem isPoincareResidue_tprod_ιMulti_dlog [IsNormal Y]
     rw [hUdef, Scheme.ord_mul (zpow_ne_zero _ hx) (zpow_ne_zero _ hy), ord_zpow _ hx,
       ord_zpow _ hy, ha, hb]
     linear_combination hcd
-  obtain ⟨z, hz⟩ := (Scheme.mem_range_algebraMap_stalk_iff_zero_le_ord hcoh hZ0).mpr hordZ.ge
-  obtain ⟨w, hw⟩ := (Scheme.mem_range_algebraMap_stalk_iff_zero_le_ord hcoh
-    (inv_ne_zero hZ0)).mpr hordZi.ge
-  obtain ⟨t, ht⟩ := (Scheme.mem_range_algebraMap_stalk_iff_zero_le_ord hcoh hU0).mpr
+  obtain ⟨z, hz⟩ := (Scheme.mem_range_algebraMap_stalk_iff_zero_le_ord hcoh).mpr hordZ.ge
+  obtain ⟨w, hw⟩ := (Scheme.mem_range_algebraMap_stalk_iff_zero_le_ord hcoh).mpr hordZi.ge
+  obtain ⟨t, ht⟩ := (Scheme.mem_range_algebraMap_stalk_iff_zero_le_ord hcoh (z := U)).mpr
     (by rw [hordU]; exact zero_le_one)
   have hzw : z * w = 1 := IsFractionRing.injective _ Y.functionField <| by
     rw [map_mul, hz, hw, map_one, mul_inv_cancel₀ hZ0]
@@ -348,14 +346,15 @@ theorem isPoincareResidue_tprod_ιMulti_dlog [IsNormal Y]
       ext i; fin_cases i <;> simp [ht, hz]
     rw [hv, ht, inv_smul_ιMulti_kaehlerD_zpow hx hy hcd, map_pow, hw]
     rw [MultilinearMap.map_smul_univ, Finset.prod_const, Finset.card_univ, Fintype.card_fin,
-      smul_smul, ← mul_pow, inv_mul_cancel₀ hZ0, one_pow, one_smul]
+      RingHom.id_apply, smul_smul, ← mul_pow, inv_mul_cancel₀ hZ0, one_pow, one_smul]
   · have hv : (fun i : Fin 1 => KaehlerDifferential.D k T.functionField
         ((j.stalkMap (genericPoint T)).hom (![z] i))) =
         ![KaehlerDifferential.D k T.functionField ((j.stalkMap (genericPoint T)).hom z)] := by
       ext i; fin_cases i; rfl
     rw [hv, map_pow, hzw']
     simp only [ιMulti_one_smul]
-    rw [MultilinearMap.map_smul_univ, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
+    rw [MultilinearMap.map_smul_univ, Finset.prod_const, Finset.card_univ, Fintype.card_fin,
+      RingHom.id_apply]
 
 end PoincareResidue
 
@@ -465,9 +464,10 @@ theorem exists_stalk_eq_smul_formPow_dlog {k : Type} [Field k] {X : Scheme.{0}}
     {sX : X ⟶ Spec (.of k)} [IsIntegral X] [IsLocallyNoetherian X] [IsNormal X] (p : X)
     {x y : X.presheaf.stalk p}
     (hσ : letI := stalkAlgebra sX p
-      Submodule.span (X.presheaf.stalk p) {(ιMulti (X.presheaf.stalk p) 2
-        ![KaehlerDifferential.D k (X.presheaf.stalk p) x,
-          KaehlerDifferential.D k (X.presheaf.stalk p) y])} = ⊤)
+      Submodule.span (X.presheaf.stalk p)
+        {ιMulti (X.presheaf.stalk p) 2
+          ![KaehlerDifferential.D k (X.presheaf.stalk p) x,
+            KaehlerDifferential.D k (X.presheaf.stalk p) y]} = ⊤)
     (h0 : letI := stalkAlgebra sX p
       letI := functionFieldAlgebra sX
       haveI := isScalarTower_stalk_functionField sX p
@@ -558,9 +558,10 @@ theorem ordForm_formPow_dlog_of_mem_support {k : Type} [Field k] {X : Scheme.{0}
     {sX : X ⟶ Spec (.of k)} [IsIntegral X] [IsLocallyNoetherian X] [IsNormal X] (p : X)
     {x y : X.presheaf.stalk p}
     (hσ : letI := stalkAlgebra sX p
-      Submodule.span (X.presheaf.stalk p) {(ιMulti (X.presheaf.stalk p) 2
-        ![KaehlerDifferential.D k (X.presheaf.stalk p) x,
-          KaehlerDifferential.D k (X.presheaf.stalk p) y])} = ⊤)
+      Submodule.span (X.presheaf.stalk p)
+        {ιMulti (X.presheaf.stalk p) 2
+          ![KaehlerDifferential.D k (X.presheaf.stalk p) x,
+            KaehlerDifferential.D k (X.presheaf.stalk p) y]} = ⊤)
     (h0 : letI := stalkAlgebra sX p
       letI := functionFieldAlgebra sX
       haveI := isScalarTower_stalk_functionField sX p
@@ -636,9 +637,10 @@ theorem notMem_supp_topFormDivisor_dlog_add {k : Type} [Field k] {X : Scheme.{0}
     (hx : IdealSheafData.stalk Q₁.idealSheaf p = Ideal.span {x})
     (hy : IdealSheafData.stalk Q₂.idealSheaf p = Ideal.span {y})
     (hσ : letI := stalkAlgebra sX p
-      Submodule.span (X.presheaf.stalk p) {(ιMulti (X.presheaf.stalk p) 2
-        ![KaehlerDifferential.D k (X.presheaf.stalk p) x,
-          KaehlerDifferential.D k (X.presheaf.stalk p) y])} = ⊤)
+      Submodule.span (X.presheaf.stalk p)
+        {ιMulti (X.presheaf.stalk p) 2
+          ![KaehlerDifferential.D k (X.presheaf.stalk p) x,
+            KaehlerDifferential.D k (X.presheaf.stalk p) y]} = ⊤)
     (h0 : letI := stalkAlgebra sX p
       letI := functionFieldAlgebra sX
       haveI := isScalarTower_stalk_functionField sX p
@@ -1099,9 +1101,10 @@ theorem exists_stalk_eq_smul_formPow_dlog_of_isSNC_restrict {k : Type} [Field k]
     ∃ x y : X.presheaf.stalk (U.ι p), MMP.Mori.IsRegularSystemOfParameters ![x, y] ∧
       IdealSheafData.stalk Q₁.idealSheaf (U.ι p) = Ideal.span {x} ∧
       IdealSheafData.stalk Q₂.idealSheaf (U.ι p) = Ideal.span {y} ∧
-      Submodule.span (X.presheaf.stalk (U.ι p)) {(ιMulti (X.presheaf.stalk (U.ι p)) 2
-        ![KaehlerDifferential.D k (X.presheaf.stalk (U.ι p)) x,
-          KaehlerDifferential.D k (X.presheaf.stalk (U.ι p)) y])} = ⊤ ∧
+      Submodule.span (X.presheaf.stalk (U.ι p))
+        {ιMulti (X.presheaf.stalk (U.ι p)) 2
+          ![KaehlerDifferential.D k (X.presheaf.stalk (U.ι p)) x,
+            KaehlerDifferential.D k (X.presheaf.stalk (U.ι p)) y]} = ⊤ ∧
       topFormsMap k (X.presheaf.stalk (U.ι p)) X.functionField 2
         (ιMulti (X.presheaf.stalk (U.ι p)) 2
           ![KaehlerDifferential.D k (X.presheaf.stalk (U.ι p)) x,
@@ -1626,7 +1629,7 @@ theorem exists_ord_ne_zero_of_forall_ne_algebraMap {k : Type} [Field k] [IsAlgCl
   haveI := isScalarTower_stalk_functionField sC P.genericPoint
   haveI := MMP.Flips.ResolutionInputs.finite_residueField_of_isClosed sC P.genericPoint hPc
   have hcoh : Order.coheight P.genericPoint = 1 := P.coheight_genericPoint
-  obtain ⟨b, hb⟩ := (Scheme.mem_range_algebraMap_stalk_iff_zero_le_ord hcoh hf).mpr
+  obtain ⟨b, hb⟩ := (Scheme.mem_range_algebraMap_stalk_iff_zero_le_ord hcoh).mpr
     (hcon P).ge
   obtain ⟨c, hc⟩ := (IsAlgClosed.algebraMap_bijective_of_isIntegral (k := k)
     (K := IsLocalRing.ResidueField (C.presheaf.stalk P.genericPoint))).2 (IsLocalRing.residue _ b)
@@ -1737,17 +1740,16 @@ theorem exists_isPoincareResidue_formPow_dlog_ne_zero {k : Type} [Field k] [IsAl
   have hd1 : topologicalKrullDim C = ((1 : ℕ) : WithBot ℕ∞) := by exact_mod_cast hdim
   obtain ⟨t, f, htQ, hf0, hfo, hdz⟩ :=
     exists_ιMulti_dlog_eq_smul_of_ord_ne_zero hC hdim Q hz0 (hQ ▸ he)
-  have ht0 : t ≠ 0 := by rintro rfl; simp at htQ
   have ht : C.ord t (jq (genericPoint S)) = 1 := by rwa [hQ]
   set η := ιMulti C.functionField 1 ![t⁻¹ • KaehlerDifferential.D k C.functionField t] with hη
   replace hfo : C.ord f (jq (genericPoint S)) = 0 := by rwa [hQ]
-  obtain ⟨fs, hfs⟩ := (Scheme.mem_range_algebraMap_stalk_iff_zero_le_ord hcoh hf0).mpr hfo.ge
-  obtain ⟨fi, hfi⟩ := (Scheme.mem_range_algebraMap_stalk_iff_zero_le_ord hcoh
-    (inv_ne_zero hf0)).mpr (by rw [← zpow_neg_one, ord_zpow _ hf0, hfo, mul_zero])
+  obtain ⟨fs, hfs⟩ := (Scheme.mem_range_algebraMap_stalk_iff_zero_le_ord hcoh).mpr hfo.ge
+  obtain ⟨fi, hfi⟩ := (Scheme.mem_range_algebraMap_stalk_iff_zero_le_ord hcoh (z := f⁻¹)).mpr
+    (by rw [← zpow_neg_one, ord_zpow _ hf0, hfo, mul_zero])
   have hff : fs * fi = 1 := IsFractionRing.injective _ C.functionField <| by
     rw [map_mul, hfs, hfi, map_one, mul_inv_cancel₀ hf0]
   have hfu : IsUnit fs := ⟨⟨fs, fi, hff, by rw [mul_comm, hff]⟩, rfl⟩
-  obtain ⟨ts, hts⟩ := (Scheme.mem_range_algebraMap_stalk_iff_zero_le_ord hcoh ht0).mpr
+  obtain ⟨ts, hts⟩ := (Scheme.mem_range_algebraMap_stalk_iff_zero_le_ord hcoh (z := t)).mpr
     (by rw [ht]; exact zero_le_one)
   have hpow : ∀ (c : C.functionField) (ω : ⋀[C.functionField]^1 Ω[C.functionField⁄k]),
       (formPow (c • ω) m : PluriForms k C.functionField 1 m) = c ^ m • formPow ω m := by
@@ -2194,7 +2196,7 @@ theorem isPoincareResidue_formPow_dlog_pointUnitForm {Y S : Scheme.{0}} (sY : Y 
   letI := functionFieldAlgebra sY
   letI := functionFieldAlgebra (j ≫ sY)
   -- reduce to order one
-  obtain ⟨w', hw'0, hw'1, hw'⟩ : ∃ w' : Y.functionField, w' ≠ 0 ∧
+  obtain ⟨w', -, hw'1, hw'⟩ : ∃ w' : Y.functionField, w' ≠ 0 ∧
       Y.ord w' (j (genericPoint S)) = 1 ∧
       formPow (ιMulti Y.functionField 1 ![w⁻¹ • KaehlerDifferential.D k Y.functionField w]) m =
         formPow (ιMulti Y.functionField 1 ![w'⁻¹ • KaehlerDifferential.D k Y.functionField w']) m
@@ -2206,7 +2208,7 @@ theorem isPoincareResidue_formPow_dlog_pointUnitForm {Y S : Scheme.{0}} (sY : Y 
       rw [zpow_neg, zpow_one] at this
       rw [this, h1]; norm_num
   rw [hw']
-  obtain ⟨t, ht⟩ := (Scheme.mem_range_algebraMap_stalk_iff_zero_le_ord hcoh hw'0).mpr
+  obtain ⟨t, ht⟩ := (Scheme.mem_range_algebraMap_stalk_iff_zero_le_ord hcoh (z := w')).mpr
     (by rw [hw'1]; exact zero_le_one)
   refine ⟨t, 1, Fin.elim0, by rw [ht]; exact hw'1, ?_, ?_⟩
   · rw [map_one, one_smul, ht]
@@ -2355,7 +2357,7 @@ theorem mem_maximalIdeal_of_ord_pos {Y : Scheme.{0}} [IsIntegral Y] [IsLocallyNo
     have := ord_zpow η (one_ne_zero (α := Y.functionField)) (0 : ℤ)
     simpa using this
   have h2 : 0 ≤ Y.ord (algebraMap _ Y.functionField c) η :=
-    (Scheme.mem_range_algebraMap_stalk_iff_zero_le_ord hcoh hc0).mp ⟨c, rfl⟩
+    (Scheme.mem_range_algebraMap_stalk_iff_zero_le_ord hcoh).mp ⟨c, rfl⟩
   omega
 
 /-- **Iterated residue of `g (dx/x ∧ dy/y)^{⊗m}` at a crossing.** Let `ι₁ : S₁ ⟶ Y` be a closed
@@ -2500,7 +2502,7 @@ theorem isPoincareResidue_smul_formPow_dlog_two_step {k : Type} [Field k] [CharZ
   have hc0 : algebraMap _ S₁.functionField c ≠ 0 := by
     intro h; apply hb0; rw [← hc, map_mul, h, zero_mul]
   rw [← hc, map_mul, Scheme.ord_mul hc0 hyb0', hordy]
-  have := (Scheme.mem_range_algebraMap_stalk_iff_zero_le_ord hcoh' hc0).mp ⟨c, rfl⟩
+  have := (Scheme.mem_range_algebraMap_stalk_iff_zero_le_ord hcoh').mp ⟨c, rfl⟩
   omega
 
 end TwoStep

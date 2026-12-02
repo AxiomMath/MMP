@@ -410,7 +410,7 @@ variable {D} (L : D.LocalFrobeniusSplitting)
 `O ⊆ U_x`, read at the tuple `x` in bidegree `(p, m)`: a multilinear map. -/
 def cupMultilinear (q : ℕ) {m : ℕ} (x : Fin (m + 1) → L.Chart) (p : ℤ)
     (h : p + m = (q : ℤ) + 1) (O : V.Opens) (hO : O ≤ inter L.U x) :
-    MultilinearMap Γ(V, O) (fun _ : Fin (q + 1) ↦ Γ(D.K 1, O)) Γ(D.complexZ.X p, O) :=
+    (Fin (q + 1) → Γ(D.K 1, O)) →ₘₗ[Γ(V, O)] Γ(D.complexZ.X p, O) :=
   MultilinearMap.mk' (fun θ ↦ (D.complexZ.X p).presheaf.map (homOfLE (le_inf le_rfl hO)).op
       (CechTotalCochain.cupFin D.sectionProduct q (fun i ↦ L.oneCochain O (θ i)) p m h x))
     (fun θ i a b ↦ by

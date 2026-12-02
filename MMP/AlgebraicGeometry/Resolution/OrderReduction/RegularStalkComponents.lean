@@ -3,7 +3,7 @@ module
 public import MMP.AlgebraicGeometry.Resolution.BlowupSequence
 public import MMP.AlgebraicGeometry.Divisor.Basic
 public import StacksFrontier.AlgebraicGeometry.Variety.Smooth.RegularStalk
-public import StacksFrontier.AlgebraicGeometry.Chow.FirstChernClass.PrimeDivisor
+public import StacksFrontier.AlgebraicGeometry.Divisors.WeilDivisorClass.GenericPoint
 public import StacksFrontier.AlgebraicGeometry.DivisorSum.Basic
 public import StacksFrontier.AlgebraicGeometry.Divisors.EffectiveCartierAffineLocal
 public import StacksFrontier.AlgebraicGeometry.Divisors.EffectiveCartier.CodimensionOne
@@ -656,7 +656,7 @@ theorem primeOfSpecializes_genericPoint {k : Type u} [Field k]
         (IdealSheafData.stalk D.idealSheaf x) := Ideal.mem_map_of_mem _ ha
     rw [hmap] at this
     exact this
-  have := IsLocalization.comap_map_of_isPrime_disjoint
+  have := IsLocalization.under_map_of_isPrime_disjoint
     (MMP.Intersection.primeOfSpecializes hsp).primeCompl (X.presheaf.stalk D.genericPoint) hp
     (by
       rw [Set.disjoint_left]

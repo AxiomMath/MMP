@@ -2019,8 +2019,9 @@ private theorem exists_leftInverse_pb_blowUpToBase_singleton {Y : Scheme.{0}}
     letI : (blowUp (Scheme.IdealSheafData.vanishingIdeal ⟨{y}, hy⟩)).Over (Spec (.of ℂ)) := ⟨sB⟩
     ∃ r : analyticSingularCohomology ℤ sB 2 →ₗ[ℤ] analyticSingularCohomology ℤ sY 2,
       (∀ x, r ((pb (analyticMap (blowUpToBase _) hsB) 2).hom x) = x) ∧
-      LinearMap.ker r = Submodule.span ℤ {(algebraicFirstChernClass
-        (blowUpTwist (Scheme.IdealSheafData.vanishingIdeal ⟨{y}, hy⟩) 1))} ∧
+      LinearMap.ker r = Submodule.span ℤ
+        {algebraicFirstChernClass
+          (blowUpTwist (Scheme.IdealSheafData.vanishingIdeal ⟨{y}, hy⟩) 1)} ∧
       ∀ m : ℤ, LinearMap.toSpanSingleton ℤ _ (algebraicFirstChernClass
         (blowUpTwist (Scheme.IdealSheafData.vanishingIdeal ⟨{y}, hy⟩) 1)) m = 0 → m = 0 := by
   subst hsB

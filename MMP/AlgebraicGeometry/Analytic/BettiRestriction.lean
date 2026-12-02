@@ -657,7 +657,7 @@ topological spaces with `f` proper (separated and universally closed), if `ℚ_S
 retraction, so has `ℚ_{S'} ⟶ Rf'_* ℚ_{X'}`. -/
 theorem hasUnitRetraction_constUnit_of_isPullback (f : X ⟶ S) (f' : X' ⟶ S') (g : S' ⟶ S)
     (g' : X' ⟶ X) (hcart : IsPullback g' f' f g)
-    (hf : StacksDraft.Topology.IsProperMap.{0, 0, 0} (f.hom : X → S))
+    (hf : IsSeparatedMap (f.hom : X → S) ∧ IsProperMap (f.hom : X → S))
     (h : HasUnitRetraction (TopCat.Sheaf.pushforward (ModuleCat.{0} ℚ) f) (constUnit f)) :
     HasUnitRetraction (TopCat.Sheaf.pushforward (ModuleCat.{0} ℚ) f') (constUnit f') := by
   have : IsIso (TopCat.Sheaf.pullback (ModuleCat.{0} ℚ) g).rightDerivedFunctorPlusUnith :=
@@ -747,7 +747,15 @@ section Analytic
 
 open AlgebraicGeometry ComplexPoints
 
+/-- `pushforward_additive` between spaces `TopCat.of _`. `TopCat.Sheaf` is reducible upstream, so
+in instance keys the carrier of `TopCat.of T` reduces to `T` and an instance stated for an
+arbitrary space is not found there (at `analyticSpace sX`, or `TopCat.of s` for a subset `s`). -/
+lemma pushforward_additive_topCatOf {T T' : Type} [TopologicalSpace T] [TopologicalSpace T']
+    (f : TopCat.of T ⟶ TopCat.of T') : (TopCat.Sheaf.pushforward (ModuleCat.{0} ℚ) f).Additive :=
+  pushforward_additive f
+
 attribute [local instance] pushforward_additive pushforward_preservesInjectiveObjects
+  pushforward_additive_topCatOf
 
 /-- **Restriction of the structural unit over a subset of the base.** Let `f : X ⟶ S` be a proper
 morphism of schemes of finite type over `ℂ`. If the structural unit `ℚ_{S^an} ⟶ R(f^an)_* ℚ_{X^an}`
@@ -766,7 +774,7 @@ theorem hasUnitRetraction_constUnit_restrictPreimage {X S : Scheme.{0}} {sX : X 
   intro fAn Qan fQ
   have hp := isSeparatedMap_and_isProperMap_realize f hf
   exact hasUnitRetraction_constUnit_of_isPullback _ _ _ _ (isPullback_restrictPreimage fAn Qan)
-    ⟨hp.1, hp.2.isUniversallyClosedMap⟩ h
+    hp h
 
 end Analytic
 

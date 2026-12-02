@@ -543,7 +543,7 @@ theorem dlogPow_inv {k : Type u} [Field k] {C : Scheme.{u}} (sC : C ⟶ Spec (.o
         exteriorPower.ιMulti C.functionField 1 fun _ =>
           KaehlerDifferential.D k C.functionField z) i from rfl,
     MultilinearMap.map_smul_univ, Finset.prod_const, Finset.card_univ, Fintype.card_fin,
-    hn.neg_one_pow, one_smul]
+    RingHom.id_apply, hn.neg_one_pow, one_smul]
 
 /-- `(dw/w)^{⊗1} = w⁻¹ • dw`. -/
 private theorem dlogPow_one {k : Type u} [Field k] {C : Scheme.{u}} (sC : C ⟶ Spec (.of k))

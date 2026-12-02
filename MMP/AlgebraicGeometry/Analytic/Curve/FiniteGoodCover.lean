@@ -705,7 +705,7 @@ private abbrev Piece : Type := B ⊕ (B × Fin 4) ⊕ t ⊕ Fin 4 ⊕ Unit
 private def bsec (b : ℂ) (m : Fin 4) : Set ℂ := {z | z - b ∈ cone m ∧ ‖z - b‖ < r}
 
 /-- The pieces as subsets of `ℂ`. -/
-private def piece : Piece B t → Set ℂ
+private noncomputable def piece : Piece B t → Set ℂ
   | Sum.inl b => ball (b : ℂ) r
   | Sum.inr (Sum.inl (b, m)) => bsec r b m
   | Sum.inr (Sum.inr (Sum.inl c)) => ball (c : ℂ) (r / 2)
@@ -730,7 +730,7 @@ private def IsOuter : Piece B t → Prop
   | _ => False
 
 /-- The convex set whose inversion is a piece away from `B`. -/
-private def invPiece : Piece B t → Set ℂ
+private noncomputable def invPiece : Piece B t → Set ℂ
   | Sum.inr (Sum.inr (Sum.inl c)) => (fun z : ℂ ↦ z⁻¹) '' ball (c : ℂ) (r / 2)
   | Sum.inr (Sum.inr (Sum.inr (Sum.inl m))) => cone m ∩ ball 0 R⁻¹
   | Sum.inr (Sum.inr (Sum.inr (Sum.inr _))) => ball 0 R⁻¹

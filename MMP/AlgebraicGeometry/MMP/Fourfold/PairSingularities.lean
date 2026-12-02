@@ -1789,7 +1789,7 @@ private theorem eq_sum_single_of_isReducedEffective {X : Scheme.{u}} {T : Diviso
   classical
   ext P
   rcases hT P with h | h <;>
-    simp_all [MMP.Mori.DivisorWithCoeffs.coeff_apply, Finsupp.finset_sum_apply,
+    simp_all [MMP.Mori.DivisorWithCoeffs.coeff_apply, Finsupp.finsetSum_apply,
       Finsupp.single_apply]
 
 /-- The coefficients of a reduced effective divisor, as a `ℚ`-divisor, are at most `1`. -/
@@ -2092,7 +2092,7 @@ private theorem mem_support_sum_single {X : Scheme.{u}} (S : Finset (MMP.Mori.Pr
     (G : MMP.Mori.PrimeDivisor X) :
     G ∈ (∑ E ∈ S, Finsupp.single E (1 : ℤ)).support ↔ G ∈ S := by
   classical
-  rw [Finsupp.mem_support_iff, Finsupp.finset_sum_apply]
+  rw [Finsupp.mem_support_iff, Finsupp.finsetSum_apply]
   simp [Finsupp.single_apply]
 
 /-- The local description of `∑_{E ∈ S} E` snc at a point `y`: a regular system of parameters of
@@ -2301,7 +2301,7 @@ private theorem mem_maximalIdeal_pow_of_ιMulti_eq_smul {k R K : Type*} [Field k
     refine ⟨KaehlerDifferential.D k R (uu (Fin.castLEEmb hcn j)),
       (ee (Fin.castLEEmb hcn j) : R) * uu (Fin.castLEEmb hcn j), ?_⟩
     simp only [w, if_pos hj]
-  obtain ⟨⟨η, hη⟩, -⟩ := exists_eq_pow_smul_of_mem (exteriorPower.ιMulti R n) ϖ
+  obtain ⟨⟨η, hη⟩, -⟩ := exists_eq_pow_smul_of_mem (exteriorPower.ιMulti (M := Ω[R⁄k]) R n) ϖ
     (KaehlerDifferential.D k R ϖ) T w hwT
   have hprod : exteriorPower.ιMulti R n v = ϖ ^ (∑ i, (ee i - 1)) • exteriorPower.ιMulti R n w := by
     rw [hvw, AlternatingMap.map_smul_univ, Finset.prod_pow_eq_pow_sum]

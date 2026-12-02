@@ -419,7 +419,7 @@ private theorem exists_divisor_suppIdeal_eq {Z : Scheme.{u}} [IsLocallyNoetheria
   let D : Divisor Z := ∑ E ∈ T, Finsupp.single E (1 : ℤ)
   have hDapply : ∀ E, D E = if E ∈ T then 1 else 0 := by
     intro E
-    simp only [D, Finsupp.finset_sum_apply, Finsupp.single_apply]
+    simp only [D, Finsupp.finsetSum_apply, Finsupp.single_apply]
     rw [Finset.sum_ite_eq']
   have hDsupport : D.support = T := by
     ext E

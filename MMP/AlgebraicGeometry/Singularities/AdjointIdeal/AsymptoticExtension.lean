@@ -1027,7 +1027,7 @@ private theorem sum_smul_single_eq (s : Finset (MMP.Mori.PrimeDivisor X))
     ∑ P ∈ s, c P • Divisor.toRDivisor (Finsupp.single P 1 : Divisor X) = B := by
   classical
   refine Finsupp.ext fun Q => ?_
-  rw [Finsupp.finset_sum_apply]
+  rw [Finsupp.finsetSum_apply]
   simp only [Finsupp.smul_apply, smul_eq_mul]
   have h1 : ∀ P, (Divisor.toRDivisor (Finsupp.single P (1 : ℤ) : Divisor X)) Q =
       if P = Q then 1 else 0 := by
@@ -3420,7 +3420,7 @@ private theorem isSNC_of_support_subset [IsAlgClosed k] [CharZero k]
       intro hb
       apply not_isExceptional_of_coheight_eq_one μ₀ P _ hEx
       rw [MMP.Positivity.coheight_map_of_mem_biregularLocus μ₀ hb, P.coheight_genericPoint]
-  simp [Finsupp.finset_sum_apply, Finsupp.single_apply, hPs]
+  simp [Finsupp.finsetSum_apply, Finsupp.single_apply, hPs]
 
 /-- `μ^*(m(N - D)) = m(μ^*N - μ^*D)`. -/
 private theorem toQDivisor_pullback_eq {Y₀ : Scheme.{0}} (μ₀ : Y₀ ⟶ X) [IsIntegral Y₀]
@@ -5064,7 +5064,7 @@ private theorem mem_supp_sum_single_iff {Y : Scheme.{0}} (s : Finset (MMP.Mori.P
   classical
   have hco : ∀ P, (∑ E ∈ s, Finsupp.single E (1 : ℤ) : Divisor Y).coeff P =
       if P ∈ s then 1 else 0 := fun P => by
-    rw [DivisorWithCoeffs.coeff_apply, Finsupp.finset_sum_apply]
+    rw [DivisorWithCoeffs.coeff_apply, Finsupp.finsetSum_apply]
     simp [Finsupp.single_apply]
   rw [DivisorWithCoeffs.mem_supp_iff]
   constructor
@@ -5127,7 +5127,7 @@ private theorem isLogResolution_strictTransform {k : Type} [Field k] [IsAlgClose
     first | rwa [hEE] | rwa [← hEE]
   have hTsm : MMP.Mori.IsSmoothScheme (T.idealSheaf.subschemeι ≫ μ ≫ sX) :=
     hsnc₀.1 T (by
-      rw [Finsupp.mem_support_iff, Finsupp.finset_sum_apply]
+      rw [Finsupp.mem_support_iff, Finsupp.finsetSum_apply]
       simp [Finsupp.single_apply, hT₀])
   haveI : Smooth (T.idealSheaf.subschemeι ≫ μ ≫ sX) := (MMP.Mori.isSmoothScheme_iff _).mp hTsm
   haveI : IsLocallyNoetherian T.idealSheaf.subscheme :=
@@ -5146,7 +5146,7 @@ private theorem isLogResolution_strictTransform {k : Type} [Field k] [IsAlgClose
   set R := B.restrictPrimeDivisor T with hR
   have hRsum : (∑ Q ∈ R.support, Finsupp.single Q (1 : ℤ)) = R := by
     ext Q
-    rw [DivisorWithCoeffs.coeff_apply, DivisorWithCoeffs.coeff_apply, Finsupp.finset_sum_apply]
+    rw [DivisorWithCoeffs.coeff_apply, DivisorWithCoeffs.coeff_apply, Finsupp.finsetSum_apply]
     by_cases hQ : Q ∈ R.support
     · rw [Finset.sum_eq_single_of_mem Q hQ (fun Q' _ hQ' => by
         rw [Finsupp.single_apply, if_neg hQ']), Finsupp.single_eq_same]
@@ -5156,11 +5156,11 @@ private theorem isLogResolution_strictTransform {k : Type} [Field k] [IsAlgClose
         exact if_neg (fun h : Q' = Q => hQ (h ▸ hQ'))),
         (Finsupp.notMem_support_iff.mp hQ)]
   have hBT : B.coeff T = 0 := by
-    rw [DivisorWithCoeffs.coeff_apply, hB, Finsupp.finset_sum_apply]
+    rw [DivisorWithCoeffs.coeff_apply, hB, Finsupp.finsetSum_apply]
     exact Finset.sum_eq_zero fun E hE => by
       rw [Finsupp.single_apply, if_neg (Finset.ne_of_mem_erase hE)]
   have hB0 : 0 ≤ B := fun P => by
-    rw [hB, Finsupp.finset_sum_apply]
+    rw [hB, Finsupp.finsetSum_apply]
     exact Finset.sum_nonneg fun E _ => by rw [Finsupp.single_apply]; split_ifs <;> norm_num
   have hs : μT ≫ S.idealSheaf.subschemeι ≫ sX = T.idealSheaf.subschemeι ≫ μ ≫ sX := by
     rw [← Category.assoc, hμT, Category.assoc]
@@ -5212,7 +5212,7 @@ private theorem support_sum_single {Y : Scheme.{0}} (s : Finset (MMP.Mori.PrimeD
     (∑ E ∈ s, Finsupp.single E (1 : ℤ)).support = s := by
   classical
   ext P
-  rw [Finsupp.mem_support_iff, Finsupp.finset_sum_apply]
+  rw [Finsupp.mem_support_iff, Finsupp.finsetSum_apply]
   simp only [Finsupp.single_apply, Finset.sum_ite_eq']
   split_ifs with h <;> simp [h]
 
@@ -5226,20 +5226,20 @@ private theorem coeff_restrictPrimeDivisor_sum_single {Y : Scheme.{0}} [Noetheri
   classical
   set B : Divisor Y := ∑ E ∈ s, Finsupp.single E (1 : ℤ) with hB
   have hBT : B.coeff T = 0 := by
-    rw [DivisorWithCoeffs.coeff_apply, hB, Finsupp.finset_sum_apply]
+    rw [DivisorWithCoeffs.coeff_apply, hB, Finsupp.finsetSum_apply]
     exact Finset.sum_eq_zero fun E hE => by
       rw [Finsupp.single_apply]; exact if_neg (fun h : E = T => hT (h ▸ hE))
   rw [DivisorWithCoeffs.coeff_restrictPrimeDivisor B T hBT Q, Finsupp.sum]
   have hsupp : B.support ⊆ s := fun E hE => by
     by_contra hn
     apply Finsupp.mem_support_iff.mp hE
-    rw [hB, Finsupp.finset_sum_apply]
+    rw [hB, Finsupp.finsetSum_apply]
     exact Finset.sum_eq_zero fun E' hE' => by
       rw [Finsupp.single_apply]; exact if_neg (fun h : E' = E => hn (h ▸ hE'))
   rw [Finset.sum_subset hsupp (fun E _ hE => by
     rw [Finsupp.notMem_support_iff.mp hE, smul_zero])]
   refine Finset.sum_congr rfl fun E hE => ?_
-  rw [hB, Finsupp.finset_sum_apply, Finset.sum_eq_single_of_mem E hE (fun E' _ hE' => by
+  rw [hB, Finsupp.finsetSum_apply, Finset.sum_eq_single_of_mem E hE (fun E' _ hE' => by
     rw [Finsupp.single_apply, if_neg hE']), Finsupp.single_eq_same, nsmul_eq_mul, mul_one]
 
 /-- **Transversality of an snc divisor along a component.** If `T + ∑_{E ∈ s} E` is snc on a
@@ -5259,7 +5259,7 @@ private theorem sum_intersectionLength_le_one {k : Type} [Field k] [IsAlgClosed 
   obtain ⟨-, h1⟩ := MMP.Mori.DivisorWithCoeffs.isSNC_restrictPrimeDivisor_sum_single sY T s hT hsnc
   set B : Divisor Y := ∑ E ∈ s, Finsupp.single E (1 : ℤ) with hB
   have hBT : B.coeff T = 0 := by
-    rw [DivisorWithCoeffs.coeff_apply, hB, Finsupp.finset_sum_apply]
+    rw [DivisorWithCoeffs.coeff_apply, hB, Finsupp.finsetSum_apply]
     exact Finset.sum_eq_zero fun E hE => by
       rw [Finsupp.single_apply]; exact if_neg (fun h : E = T => hT (h ▸ hE))
   have hco : (B.restrictPrimeDivisor T).coeff Q =
@@ -5268,13 +5268,13 @@ private theorem sum_intersectionLength_le_one {k : Type} [Field k] [IsAlgClosed 
     have hsupp : B.support ⊆ s := fun E hE => by
       by_contra hn
       apply Finsupp.mem_support_iff.mp hE
-      rw [hB, Finsupp.finset_sum_apply]
+      rw [hB, Finsupp.finsetSum_apply]
       exact Finset.sum_eq_zero fun E' hE' => by
         rw [Finsupp.single_apply]; exact if_neg (fun h : E' = E => hn (h ▸ hE'))
     rw [Finset.sum_subset hsupp (fun E _ hE => by
       rw [Finsupp.notMem_support_iff.mp hE, smul_zero])]
     refine Finset.sum_congr rfl fun E hE => ?_
-    rw [hB, Finsupp.finset_sum_apply, Finset.sum_eq_single_of_mem E hE (fun E' _ hE' => by
+    rw [hB, Finsupp.finsetSum_apply, Finset.sum_eq_single_of_mem E hE (fun E' _ hE' => by
       rw [Finsupp.single_apply, if_neg hE']), Finsupp.single_eq_same, nsmul_eq_mul, mul_one]
   have hle : (B.restrictPrimeDivisor T).coeff Q ≤ 1 := by
     by_cases hQ : Q ∈ (B.restrictPrimeDivisor T).support
@@ -5705,7 +5705,7 @@ private theorem adjointData_strictTransform {k : Type} [Field k] [IsAlgClosed k]
   set sΓ := Γ.support.erase T with hsΓ
   have hΓsum : Γ - Finsupp.single T 1 = ∑ P ∈ sΓ, Finsupp.single P (1 : ℤ) := by
     ext P
-    rw [DivisorWithCoeffs.coeff_apply, DivisorWithCoeffs.coeff_apply, Finsupp.finset_sum_apply]
+    rw [DivisorWithCoeffs.coeff_apply, DivisorWithCoeffs.coeff_apply, Finsupp.finsetSum_apply]
     simp only [Finsupp.coe_sub, Pi.sub_apply, Finsupp.single_apply]
     by_cases hPT : P = T
     · subst hPT
@@ -6131,7 +6131,7 @@ private theorem exists_strictTransform_setup {k : Type} [Field k] [IsAlgClosed k
     rw [AlgebraicGeometry.PrimeDivisor.support_eq_closure]; exact subset_closure rfl
   have hTsm : MMP.Mori.IsSmoothScheme (T.idealSheaf.subschemeι ≫ μ₀ ≫ sX) :=
     hsnc₀.1 T (by
-      rw [Finsupp.mem_support_iff, Finsupp.finset_sum_apply]
+      rw [Finsupp.mem_support_iff, Finsupp.finsetSum_apply]
       simp [Finsupp.single_apply, hT₀])
   haveI : Smooth (T.idealSheaf.subschemeι ≫ μ₀ ≫ sX) := (MMP.Mori.isSmoothScheme_iff _).mp hTsm
   haveI : IsLocallyNoetherian T.idealSheaf.subscheme :=
@@ -8299,7 +8299,7 @@ private theorem sum_smul_single_eq (s : Finset (MMP.Mori.PrimeDivisor X))
     ∑ P ∈ s, c P • Divisor.toRDivisor (Finsupp.single P 1 : Divisor X) = B := by
   classical
   refine Finsupp.ext fun Q => ?_
-  rw [Finsupp.finset_sum_apply]
+  rw [Finsupp.finsetSum_apply]
   simp only [Finsupp.smul_apply, smul_eq_mul]
   have h1 : ∀ P, (Divisor.toRDivisor (Finsupp.single P (1 : ℤ) : Divisor X)) Q =
       if P = Q then 1 else 0 := by
@@ -8904,10 +8904,10 @@ private theorem ord_algebraMap_eq_toNat_ord [IsIntegral X] [IsLocallyNoetherian 
     rwa [map_ne_zero_iff _ (IsFractionRing.injective _ _)]
   rw [Scheme.ord_eq_iff hx hne]
   change Ring.ordFrac _ _ = _
-  rw [Ring.ordFrac_eq_ord _ hc]
+  rw [Ring.ordFrac_eq_ord _]
   have hnz : c ∈ nonZeroDivisors _ := mem_nonZeroDivisors_of_ne_zero hc
   rw [Ring.ordMonoidWithZeroHom_eq_coe _ hnz (n := (Ring.ord _ c).toNat)
-    (ENat.coe_toNat (Ring.ord_ne_top hnz)).symm]
+    (ENat.natCast_toNat (Ring.ord_ne_top hnz)).symm]
 
 private theorem algebraMap_stalkSpecializes [IsIntegral X] {x x' : X} (h : x' ⤳ x)
     (c : X.presheaf.stalk x) :
@@ -9105,10 +9105,10 @@ private theorem exists_notMem_sq_forall_sub_mul_notMem {R : Type*} [CommRing R]
     intro h0
     apply hβ0
     funext j
-    have := congrArg (fun p => p.coeff (Finsupp.single j 1)) h0
+    have := MvPolynomial.ext_iff.mp h0 (Finsupp.single j 1)
     rw [hℓ, MvPolynomial.coeff_sum] at this
-    simp only [MvPolynomial.coeff_C_mul, MvPolynomial.coeff_X', AddMonoidAlgebra.coeff_zero,
-      Finsupp.coe_zero, Pi.zero_apply] at this
+    simp only [MvPolynomial.coeff_C_mul, MvPolynomial.coeff_X, AddMonoidAlgebra.coeff_zero,
+      Finsupp.zero_apply] at this
     rw [Finset.sum_eq_single j] at this
     · simpa using this
     · intro j' _ hj'
@@ -11387,7 +11387,7 @@ private theorem sum_smul_single_eq (s : Finset (MMP.Mori.PrimeDivisor X))
     ∑ P ∈ s, c P • Divisor.toRDivisor (Finsupp.single P 1 : Divisor X) = B := by
   classical
   refine Finsupp.ext fun Q => ?_
-  rw [Finsupp.finset_sum_apply]
+  rw [Finsupp.finsetSum_apply]
   simp only [Finsupp.smul_apply, smul_eq_mul]
   have h1 : ∀ P, (Divisor.toRDivisor (Finsupp.single P (1 : ℤ) : Divisor X)) Q =
       if P = Q then 1 else 0 := by
@@ -12947,7 +12947,7 @@ private theorem ord_algebraMap_nonneg {Y : Scheme.{u}} [IsIntegral Y] [IsLocally
   have : Ring.KrullDimLE 1 (Y.presheaf.stalk P.genericPoint) := krullDimLE_of_coheight_le hx.le
   have hb0 : b ≠ 0 := by rintro hb; simp [hb] at ha
   change _ ≤ Ring.ordFrac (Y.presheaf.stalk P.genericPoint) _
-  rw [Ring.ordFrac_eq_ord _ hb0]
+  rw [Ring.ordFrac_eq_ord _]
   have hnz : b ∈ nonZeroDivisors (Y.presheaf.stalk P.genericPoint) :=
     mem_nonZeroDivisors_of_ne_zero hb0
   obtain ⟨n, hn⟩ := ENat.ne_top_iff_exists.mp (Ring.ord_ne_top hnz)
@@ -12967,7 +12967,7 @@ private theorem ord_algebraMap_eq_zero_of_isUnit {Y : Scheme.{u}} [IsIntegral Y]
   have h2 : algebraMap (Y.presheaf.stalk y) Y.functionField ((w⁻¹ : (Y.presheaf.stalk y)ˣ) :
       Y.presheaf.stalk y) ≠ 0 := (w⁻¹.isUnit.map _).ne_zero
   have h3 := Scheme.ord_mul (x := P.genericPoint) h1 h2
-  rw [← map_mul, Units.mul_inv, map_one, Scheme.ord_one] at h3
+  rw [← map_mul, Units.mul_inv, map_one, Scheme.ord_one, Pi.zero_apply] at h3
   have := ord_algebraMap_nonneg P hP _ h1
   have := ord_algebraMap_nonneg P hP _ h2
   omega
@@ -13541,7 +13541,7 @@ private theorem coeff_sum_single_one {Y : Scheme.{u}} (s : Finset (MMP.Mori.Prim
     (P : MMP.Mori.PrimeDivisor Y) :
     (∑ E ∈ s, Finsupp.single E (1 : ℤ) : Divisor Y).coeff P = if P ∈ s then 1 else 0 := by
   classical
-  rw [DivisorWithCoeffs.coeff_apply, Finsupp.finset_sum_apply]
+  rw [DivisorWithCoeffs.coeff_apply, Finsupp.finsetSum_apply]
   simp [Finsupp.single_apply]
 
 /-- **The model of a general member of a series.** Let `μ : Y ⟶ X` be a log resolution of `Δ`
@@ -16216,7 +16216,7 @@ private theorem ord_algebraMap_nonneg {Y : Scheme.{u}} [IsIntegral Y] [IsLocally
   have : Ring.KrullDimLE 1 (Y.presheaf.stalk P.genericPoint) := krullDimLE_of_coheight_le hx.le
   have hb0 : b ≠ 0 := by rintro hb; simp [hb] at ha
   change _ ≤ Ring.ordFrac (Y.presheaf.stalk P.genericPoint) _
-  rw [Ring.ordFrac_eq_ord _ hb0]
+  rw [Ring.ordFrac_eq_ord _]
   have hnz : b ∈ nonZeroDivisors (Y.presheaf.stalk P.genericPoint) :=
     mem_nonZeroDivisors_of_ne_zero hb0
   obtain ⟨n, hn⟩ := ENat.ne_top_iff_exists.mp (Ring.ord_ne_top hnz)
@@ -16236,7 +16236,7 @@ private theorem ord_algebraMap_eq_zero_of_isUnit {Y : Scheme.{u}} [IsIntegral Y]
   have h2 : algebraMap (Y.presheaf.stalk y) Y.functionField ((w⁻¹ : (Y.presheaf.stalk y)ˣ) :
       Y.presheaf.stalk y) ≠ 0 := (w⁻¹.isUnit.map _).ne_zero
   have h3 := Scheme.ord_mul (x := P.genericPoint) h1 h2
-  rw [← map_mul, Units.mul_inv, map_one, Scheme.ord_one] at h3
+  rw [← map_mul, Units.mul_inv, map_one, Scheme.ord_one, Pi.zero_apply] at h3
   have := ord_algebraMap_nonneg P hP _ h1
   have := ord_algebraMap_nonneg P hP _ h2
   omega
@@ -19425,7 +19425,7 @@ private theorem isSNC_of_support_subset [IsAlgClosed k] [CharZero k]
       intro hb
       apply not_isExceptional_of_coheight_eq_one μ₀ P _ hEx
       rw [MMP.Positivity.coheight_map_of_mem_biregularLocus μ₀ hb, P.coheight_genericPoint]
-  simp [Finsupp.finset_sum_apply, Finsupp.single_apply, hPs]
+  simp [Finsupp.finsetSum_apply, Finsupp.single_apply, hPs]
 
 /-- `μ^*(m(N - D)) = m(μ^*N - μ^*D)`. -/
 private theorem toQDivisor_pullback_eq {Y₀ : Scheme.{0}} (μ₀ : Y₀ ⟶ X) [IsIntegral Y₀]
@@ -22514,7 +22514,7 @@ private theorem isSNC_of_support_subset [IsAlgClosed k] [CharZero k]
       intro hb
       apply not_isExceptional_of_coheight_eq_one μ₀ P _ hEx
       rw [MMP.Positivity.coheight_map_of_mem_biregularLocus μ₀ hb, P.coheight_genericPoint]
-  simp [Finsupp.finset_sum_apply, Finsupp.single_apply, hPs]
+  simp [Finsupp.finsetSum_apply, Finsupp.single_apply, hPs]
 
 /-- `μ^*(m(N - D)) = m(μ^*N - μ^*D)`. -/
 private theorem toQDivisor_pullback_eq {Y₀ : Scheme.{0}} (μ₀ : Y₀ ⟶ X) [IsIntegral Y₀]
@@ -24307,7 +24307,8 @@ private theorem subset_of_forall_globalSections [CompactSpace W] {G : Divisor W}
   have heW₁ : e ∈ MMP.Intersection.multiplierIdealSections (𝟙 W) G (V₀ ⊓ U) :=
     ⟨fun h => absurd ((preimage_eq_bot_iff (𝟙 W) _).1 h) hW₁, fun P hP => by
       rw [MMP.Mori.PrimeDivisor.valuationOver_apply, MMP.Mori.functionFieldMap_id_apply]
-      exact (he P (hP.mono (Set.inter_subset_inter_right _ fun _ hy => hy.1))).le⟩
+      obtain ⟨y, hyP, hy⟩ := hP
+      exact (he P ⟨y, hyP, hy.1⟩).le⟩
   have hh : e * j ∈ Submodule.span ℤ
       (MMP.Intersection.multiplierIdealSections (𝟙 W) G (V₀ ⊓ U) * I (V₀ ⊓ U)) :=
     Submodule.subset_span ⟨e, heW₁, j, hIres U _ inf_le_right hW₁ hj, rfl⟩
@@ -24407,7 +24408,7 @@ private theorem asy_res (h : IsAsymptoticAdjointIdeal sX f Δ D V b c J) :
   rw [hJpeq] at hg' ⊢
   have hne : W' ⊓ W ≠ ⊥ := (TopologicalSpace.Opens.ne_bot_iff_nonempty _).mpr ⟨x, hxW', hx⟩
   exact ⟨fun h => absurd ((preimage_eq_bot_iff μ _).1 h) hne,
-    fun P hP => hg'.2 P (hP.mono (Set.inter_subset_inter_right _ fun _ hy => hy.1))⟩
+    fun P ⟨y, hyP, hy⟩ => hg'.2 P ⟨y, hyP, hy.1⟩⟩
 
 /-- The sections of an asymptotic adjoint ideal over the empty open are `0`. -/
 private theorem asy_bot (h : IsAsymptoticAdjointIdeal sX f Δ D V b c J) :
@@ -25354,7 +25355,7 @@ private theorem sum_smul_single_eq (s : Finset (MMP.Mori.PrimeDivisor X))
     ∑ P ∈ s, c P • Divisor.toRDivisor (Finsupp.single P 1 : Divisor X) = B := by
   classical
   refine Finsupp.ext fun Q => ?_
-  rw [Finsupp.finset_sum_apply]
+  rw [Finsupp.finsetSum_apply]
   simp only [Finsupp.smul_apply, smul_eq_mul]
   have h1 : ∀ P, (Divisor.toRDivisor (Finsupp.single P (1 : ℤ) : Divisor X)) Q =
       if P = Q then 1 else 0 := by
@@ -26166,7 +26167,7 @@ private theorem asy_completeSeries_succ_subset [IsAlgClosed k] [CharZero k] {Z :
     · change (1 : X.functionField) ∈ sectionsIn _
       intro P
       simp
-    · simp [ord_one']
+    · simp [Scheme.ord_one]
   · have hN : 0 < m * b' := Nat.mul_pos hm hb'
     have h1 := seriesSet_subset_nsmul sX hN (hLc.zsmul p)
       (V := (completeSeries (((m + 1 : ℕ) : ℤ) • L) p : Set X.functionField))
@@ -26491,7 +26492,7 @@ private theorem coheight_le_spanRank_ideal {X : Scheme.{0}} [IsLocallyNoetherian
     rw [← hx] at hηy
     have hxy : x ⤳ y := hW.fromSpec.isOpenEmbedding.isInducing.specializes_iff.mp hηy
     exact (PrimeSpectrum.le_iff_specializes x y).mpr hxy
-  have hle := Ideal.height_le_spanRank_toENat_of_mem_minimal_primes _ _ hmin
+  have hle := Ideal.height_le_spanRank_toENat_of_mem_minimalPrimes _ _ hmin
   rwa [idealHeight_eq_coheight _ x,
     show Order.coheight (α := Spec Γ(X, W.1)) x = Order.coheight η from
       (coheight_eq_of_isOpenImmersion (x := x) hW.fromSpec).symm.trans (congrArg _ hx)] at hle
@@ -26704,7 +26705,7 @@ private theorem isSNCSubset_of_le {k : Type} [Field k] {X : Scheme.{0}}
       · rw [← coe_primeIrr, ← hWE']; exact hxW'
   · refine hsnc.of_support_subset ?_
     intro E hE
-    rw [Finsupp.mem_support_iff, Finsupp.finset_sum_apply] at hE ⊢
+    rw [Finsupp.mem_support_iff, Finsupp.finsetSum_apply] at hE ⊢
     simp only [Finsupp.single_apply] at hE ⊢
     rw [Finset.sum_ite_eq'] at hE ⊢
     split_ifs at hE with h1
@@ -26902,7 +26903,7 @@ private theorem ord_algebraMap_nonneg {Y : Scheme.{0}} [IsIntegral Y] [IsLocally
   have : Ring.KrullDimLE 1 (Y.presheaf.stalk P.genericPoint) := krullDimLE_of_coheight_le hx.le
   have hb0 : b ≠ 0 := by rintro hb; simp [hb] at ha
   change _ ≤ Ring.ordFrac (Y.presheaf.stalk P.genericPoint) _
-  rw [Ring.ordFrac_eq_ord _ hb0]
+  rw [Ring.ordFrac_eq_ord _]
   have hnz : b ∈ nonZeroDivisors (Y.presheaf.stalk P.genericPoint) :=
     mem_nonZeroDivisors_of_ne_zero hb0
   obtain ⟨n, hn⟩ := ENat.ne_top_iff_exists.mp (Ring.ord_ne_top hnz)
@@ -26922,7 +26923,7 @@ private theorem ord_algebraMap_eq_zero_of_isUnit {Y : Scheme.{0}} [IsIntegral Y]
   have h2 : algebraMap (Y.presheaf.stalk y) Y.functionField ((w⁻¹ : (Y.presheaf.stalk y)ˣ) :
       Y.presheaf.stalk y) ≠ 0 := (w⁻¹.isUnit.map _).ne_zero
   have h3 := Scheme.ord_mul (x := P.genericPoint) h1 h2
-  rw [← map_mul, Units.mul_inv, map_one, Scheme.ord_one] at h3
+  rw [← map_mul, Units.mul_inv, map_one, Scheme.ord_one, Pi.zero_apply] at h3
   have := ord_algebraMap_nonneg P hP _ h1
   have := ord_algebraMap_nonneg P hP _ h2
   omega
@@ -27772,7 +27773,7 @@ private theorem isNonvanishingAt_zero_one (x : X) : IsNonvanishingAt (0 : Diviso
   have h1 : ffDiv (1 : X.functionField) one_ne_zero = 0 := by
     ext E
     change (ffDiv (1 : X.functionField) _).coeff E = (0 : Divisor X).coeff E
-    rw [coeff_principalDivisor_mk0, ord_one', DivisorWithCoeffs.coeff_zero]
+    rw [coeff_principalDivisor_mk0, Scheme.ord_one, Pi.zero_apply, DivisorWithCoeffs.coeff_zero]
   refine ⟨one_ne_zero, mem_sectionsIn_of_coeff_nonneg one_ne_zero fun P => ?_, ?_⟩
   · rw [h1, add_zero]; exact le_rfl
   · rw [h1, add_zero, DivisorWithCoeffs.supp_zero]; exact fun h => h
@@ -29085,10 +29086,10 @@ private theorem exists_isAsymptoticAdjointIdeal {k : Type} [Field k] [IsAlgClose
         (fun S hS hSB => hns S hS ((hSB.trans (baseLocusIn_mul_subset f hV b q))))
         (c := c / ((b * q : ℕ) : ℚ)) (div_nonneg hc.le (Nat.cast_nonneg _))
       exact ⟨J, fun _ _ => ⟨Y, μ, hJ⟩⟩
-    · exact ⟨fun _ _ => False, fun h1 h2 => absurd ⟨h1, h2⟩ hp⟩
+    · exact ⟨fun _ => ∅, fun h1 h2 => absurd ⟨h1, h2⟩ hp⟩
   choose Jp hJp using H
-  refine ⟨fun U g => (U = ⊥ → g = 0) ∧ ∀ x ∈ U, ∃ W' : W.Opens, x ∈ W' ∧ W' ≤ U ∧
-      ∃ p : ℕ, 0 < p ∧ b ∣ p ∧ g ∈ Jp p W', hf, inferInstance, hW, hsm, hΔ, hD, hV, hb, hVb,
+  refine ⟨fun U => {g | (U = ⊥ → g = 0) ∧ ∀ x ∈ U, ∃ W' : W.Opens, x ∈ W' ∧ W' ≤ U ∧
+      ∃ p : ℕ, 0 < p ∧ b ∣ p ∧ g ∈ Jp p W'}, hf, inferInstance, hW, hsm, hΔ, hD, hV, hb, hVb,
     hns, hc, Jp, fun p h1 h2 => hJp p h1 h2, fun U g => Iff.rfl⟩
 
 end AsymptoticExistence
@@ -29232,7 +29233,7 @@ private theorem isReducedSNC_restrictPrimeDivisor_sub_single (hX : IsNormalVarie
   set D := (Δ - Finsupp.single S 1).support with hD
   have heq : Δ - Finsupp.single S 1 = ∑ E ∈ D, Finsupp.single E (1 : ℤ) := by
     refine Finsupp.ext fun E => ?_
-    rw [Finsupp.finset_sum_apply]
+    rw [Finsupp.finsetSum_apply]
     simp only [Finsupp.single_apply, Finset.sum_ite_eq, hD, Finsupp.mem_support_iff]
     rcases hred.1 E with h | h
     · change (Δ - Finsupp.single S 1 : Divisor X) E = 0 at h
@@ -29475,7 +29476,7 @@ private theorem hasRelativelyAmpleMultiple_dle_sub {X Z : Scheme.{0}} [IsIntegra
       ).HasRelativelyAmpleMultiple f := by
   set Bs : Divisor X := ∑ s ∈ Finset.range t, bdry S B c (s + 1) with hBs
   have hBsE : ∀ E, Bs E = ∑ s ∈ Finset.range t, bdry S B c (s + 1) E := fun E => by
-    rw [hBs, Finsupp.finset_sum_apply]
+    rw [hBs, Finsupp.finsetSum_apply]
   have hsingle0 : ∀ E, (0 : ℤ) ≤ (Finsupp.single S (1 : ℤ) : Divisor X) E :=
     Finsupp.single_nonneg.2 zero_le_one
   have hΞ0 : (0 : Divisor X) ≤ Bs - Finsupp.single S 1 := by
@@ -30403,7 +30404,8 @@ private theorem subset_of_forall_globalSections [CompactSpace W] {G : Divisor W}
   have heW₁ : e ∈ MMP.Intersection.multiplierIdealSections (𝟙 W) G (V₀ ⊓ U) :=
     ⟨fun h => absurd ((preimage_eq_bot_iff (𝟙 W) _).1 h) hW₁, fun P hP => by
       rw [MMP.Mori.PrimeDivisor.valuationOver_apply, MMP.Mori.functionFieldMap_id_apply]
-      exact (he P (hP.mono (Set.inter_subset_inter_right _ fun _ hy => hy.1))).le⟩
+      obtain ⟨y, hyP, hy⟩ := hP
+      exact (he P ⟨y, hyP, hy.1⟩).le⟩
   have hh : e * j ∈ Submodule.span ℤ
       (MMP.Intersection.multiplierIdealSections (𝟙 W) G (V₀ ⊓ U) * I (V₀ ⊓ U)) :=
     Submodule.subset_span ⟨e, heW₁, j, hIres U _ inf_le_right hW₁ hj, rfl⟩
@@ -30503,7 +30505,7 @@ private theorem asy_res (h : IsAsymptoticAdjointIdeal sX f Δ D V b c J) :
   rw [hJpeq] at hg' ⊢
   have hne : W' ⊓ W ≠ ⊥ := (TopologicalSpace.Opens.ne_bot_iff_nonempty _).mpr ⟨x, hxW', hx⟩
   exact ⟨fun h => absurd ((preimage_eq_bot_iff μ _).1 h) hne,
-    fun P hP => hg'.2 P (hP.mono (Set.inter_subset_inter_right _ fun _ hy => hy.1))⟩
+    fun P ⟨y, hyP, hy⟩ => hg'.2 P ⟨y, hyP, hy.1⟩⟩
 
 /-- The sections of an asymptotic adjoint ideal over the empty open are `0`. -/
 private theorem asy_bot (h : IsAsymptoticAdjointIdeal sX f Δ D V b c J) :
@@ -31789,7 +31791,7 @@ private theorem sum_smul_single_eq (s : Finset (MMP.Mori.PrimeDivisor X))
     ∑ P ∈ s, c P • Divisor.toRDivisor (Finsupp.single P 1 : Divisor X) = B := by
   classical
   refine Finsupp.ext fun Q => ?_
-  rw [Finsupp.finset_sum_apply]
+  rw [Finsupp.finsetSum_apply]
   simp only [Finsupp.smul_apply, smul_eq_mul]
   have h1 : ∀ P, (Divisor.toRDivisor (Finsupp.single P (1 : ℤ) : Divisor X)) Q =
       if P = Q then 1 else 0 := by
@@ -32960,7 +32962,7 @@ private theorem asy_completeSeries_succ_subset [IsAlgClosed k] [CharZero k] {Z :
     · change (1 : X.functionField) ∈ sectionsIn _
       intro P
       simp
-    · simp [ord_one']
+    · simp [Scheme.ord_one]
   · have hN : 0 < m * b' := Nat.mul_pos hm hb'
     have h1 := seriesSet_subset_nsmul sX hN (hLc.zsmul p)
       (V := (completeSeries (((m + 1 : ℕ) : ℤ) • L) p : Set X.functionField))
@@ -33285,7 +33287,7 @@ private theorem coheight_le_spanRank_ideal {X : Scheme.{0}} [IsLocallyNoetherian
     rw [← hx] at hηy
     have hxy : x ⤳ y := hW.fromSpec.isOpenEmbedding.isInducing.specializes_iff.mp hηy
     exact (PrimeSpectrum.le_iff_specializes x y).mpr hxy
-  have hle := Ideal.height_le_spanRank_toENat_of_mem_minimal_primes _ _ hmin
+  have hle := Ideal.height_le_spanRank_toENat_of_mem_minimalPrimes _ _ hmin
   rwa [idealHeight_eq_coheight _ x,
     show Order.coheight (α := Spec Γ(X, W.1)) x = Order.coheight η from
       (coheight_eq_of_isOpenImmersion (x := x) hW.fromSpec).symm.trans (congrArg _ hx)] at hle
@@ -33498,7 +33500,7 @@ private theorem isSNCSubset_of_le {k : Type} [Field k] {X : Scheme.{0}}
       · rw [← coe_primeIrr, ← hWE']; exact hxW'
   · refine hsnc.of_support_subset ?_
     intro E hE
-    rw [Finsupp.mem_support_iff, Finsupp.finset_sum_apply] at hE ⊢
+    rw [Finsupp.mem_support_iff, Finsupp.finsetSum_apply] at hE ⊢
     simp only [Finsupp.single_apply] at hE ⊢
     rw [Finset.sum_ite_eq'] at hE ⊢
     split_ifs at hE with h1
@@ -33783,7 +33785,7 @@ private theorem ord_algebraMap_nonneg {Y : Scheme.{0}} [IsIntegral Y] [IsLocally
   have : Ring.KrullDimLE 1 (Y.presheaf.stalk P.genericPoint) := krullDimLE_of_coheight_le hx.le
   have hb0 : b ≠ 0 := by rintro hb; simp [hb] at ha
   change _ ≤ Ring.ordFrac (Y.presheaf.stalk P.genericPoint) _
-  rw [Ring.ordFrac_eq_ord _ hb0]
+  rw [Ring.ordFrac_eq_ord _]
   have hnz : b ∈ nonZeroDivisors (Y.presheaf.stalk P.genericPoint) :=
     mem_nonZeroDivisors_of_ne_zero hb0
   obtain ⟨n, hn⟩ := ENat.ne_top_iff_exists.mp (Ring.ord_ne_top hnz)
@@ -33803,7 +33805,7 @@ private theorem ord_algebraMap_eq_zero_of_isUnit {Y : Scheme.{0}} [IsIntegral Y]
   have h2 : algebraMap (Y.presheaf.stalk y) Y.functionField ((w⁻¹ : (Y.presheaf.stalk y)ˣ) :
       Y.presheaf.stalk y) ≠ 0 := (w⁻¹.isUnit.map _).ne_zero
   have h3 := Scheme.ord_mul (x := P.genericPoint) h1 h2
-  rw [← map_mul, Units.mul_inv, map_one, Scheme.ord_one] at h3
+  rw [← map_mul, Units.mul_inv, map_one, Scheme.ord_one, Pi.zero_apply] at h3
   have := ord_algebraMap_nonneg P hP _ h1
   have := ord_algebraMap_nonneg P hP _ h2
   omega
@@ -34377,7 +34379,7 @@ private theorem coeff_sum_single_one {Y : Scheme.{0}} (s : Finset (MMP.Mori.Prim
     (P : MMP.Mori.PrimeDivisor Y) :
     (∑ E ∈ s, Finsupp.single E (1 : ℤ) : Divisor Y).coeff P = if P ∈ s then 1 else 0 := by
   classical
-  rw [DivisorWithCoeffs.coeff_apply, Finsupp.finset_sum_apply]
+  rw [DivisorWithCoeffs.coeff_apply, Finsupp.finsetSum_apply]
   simp [Finsupp.single_apply]
 
 /-- **A general member misses a point that one member misses.** If `x` lies off the divisor of
@@ -35164,7 +35166,8 @@ private theorem isNonvanishingAt_zero_one (x : X) : IsNonvanishingAt (0 : Diviso
   have h1 : ffDiv (1 : X.functionField) one_ne_zero = 0 := by
     ext E
     change (ffDiv (1 : X.functionField) _).coeff E = (0 : Divisor X).coeff E
-    rw [MMP.Mori.coeff_principalDivisor_mk0, ord_one', DivisorWithCoeffs.coeff_zero]
+    rw [MMP.Mori.coeff_principalDivisor_mk0, Scheme.ord_one, Pi.zero_apply,
+      DivisorWithCoeffs.coeff_zero]
   refine ⟨one_ne_zero, mem_sectionsIn_of_coeff_nonneg one_ne_zero fun P => ?_, ?_⟩
   · rw [h1, add_zero]; exact le_rfl
   · rw [h1, add_zero, DivisorWithCoeffs.supp_zero]; exact fun h => h
@@ -36650,10 +36653,10 @@ private theorem exists_isAsymptoticAdjointIdeal {k : Type} [Field k] [IsAlgClose
         (fun S hS hSB => hns S hS ((hSB.trans (baseLocusIn_mul_subset f hV b q))))
         (c := c / ((b * q : ℕ) : ℚ)) (div_nonneg hc.le (Nat.cast_nonneg _))
       exact ⟨J, fun _ _ => ⟨Y, μ, hJ⟩⟩
-    · exact ⟨fun _ _ => False, fun h1 h2 => absurd ⟨h1, h2⟩ hp⟩
+    · exact ⟨fun _ => ∅, fun h1 h2 => absurd ⟨h1, h2⟩ hp⟩
   choose Jp hJp using H
-  refine ⟨fun U g => (U = ⊥ → g = 0) ∧ ∀ x ∈ U, ∃ W' : W.Opens, x ∈ W' ∧ W' ≤ U ∧
-      ∃ p : ℕ, 0 < p ∧ b ∣ p ∧ g ∈ Jp p W', hf, inferInstance, hW, hsm, hΔ, hD, hV, hb, hVb,
+  refine ⟨fun U => {g | (U = ⊥ → g = 0) ∧ ∀ x ∈ U, ∃ W' : W.Opens, x ∈ W' ∧ W' ≤ U ∧
+      ∃ p : ℕ, 0 < p ∧ b ∣ p ∧ g ∈ Jp p W'}, hf, inferInstance, hW, hsm, hΔ, hD, hV, hb, hVb,
     hns, hc, Jp, fun p h1 h2 => hJp p h1 h2, fun U g => Iff.rfl⟩
 
 end AsymptoticExistence
@@ -38367,7 +38370,7 @@ private theorem containsNoStratum_baseLocus_clipped {k : Type} [Field k] {X Y : 
       rw [hcoef, hordξ P hξP] at hP
       have hlt : Γl.coeff P < Hl.coeff P := by
         by_contra h
-        push_neg at h
+        push Not at h
         apply hP
         rw [min_eq_right h, hHc]
         ring
@@ -38375,7 +38378,7 @@ private theorem containsNoStratum_baseLocus_clipped {k : Type} [Field k] {X Y : 
       have hPs : P ∈ s := by
         refine hs P (Or.inr ?_)
         by_contra h
-        push_neg at h
+        push Not at h
         have := hΓ0 P
         rw [hHc, h.1, h.2] at hlt
         omega
@@ -38510,7 +38513,7 @@ private theorem restrictPrimeDivisor_sum' {X : Scheme.{0}} [NoetherianSpace X] {
   | empty => simpa using restrictPrimeDivisor_zero' (R := R) S
   | insert a s ha ih =>
     have hs : (∑ i ∈ s, D i).coeff S = 0 := by
-      rw [DivisorWithCoeffs.coeff_apply, Finsupp.finset_sum_apply]
+      rw [DivisorWithCoeffs.coeff_apply, Finsupp.finsetSum_apply]
       exact Finset.sum_eq_zero fun i hi => hD i (Finset.mem_insert_of_mem hi)
     rw [Finset.sum_insert ha, Finset.sum_insert ha,
       restrictPrimeDivisor_add' S (hD a (Finset.mem_insert_self a s)) hs,
@@ -39747,7 +39750,7 @@ private theorem isSNC_single_add_clippedBoundary_of_resolution {Y : Scheme.{0}} 
       omega
     have hPs : P ∈ s := mem_of_support_subset_iUnion P (by rw [hs]; exact hsub P hΓ)
     have : DivisorWithCoeffs.coeff (∑ E ∈ s, Finsupp.single E (1 : ℤ) : Divisor Y) P = 1 := by
-      rw [DivisorWithCoeffs.coeff_apply, Finsupp.finset_sum_apply]
+      rw [DivisorWithCoeffs.coeff_apply, Finsupp.finsetSum_apply]
       simp [Finsupp.single_apply, hPs]
     rw [Finsupp.mem_support_iff]
     rw [← DivisorWithCoeffs.coeff_apply, this]
@@ -40009,7 +40012,7 @@ private theorem exists_isPullback_restrictPrimeDivisor_discrepancy_of_resolution
     refine Finsupp.ext fun P => ?_
     have hsumc : (∑ E ∈ Ex, e E • (Finsupp.single E (1 : ℚ) : QDivisor Y)) P =
         if P ∈ Ex then e P else 0 := by
-      rw [Finsupp.finset_sum_apply]
+      rw [Finsupp.finsetSum_apply]
       simp [Finsupp.single_apply]
     rw [hsumc, Finsupp.sub_apply]
     have h1 := hDYc P
@@ -40044,7 +40047,7 @@ private theorem exists_isPullback_restrictPrimeDivisor_discrepancy_of_resolution
       DivisorWithCoeffs.coeff_sub, Divisor.coeff_toQDivisor, Divisor.coeff_toQDivisor] at h
     rw [haGdef]
     simp only
-    rw [← sub_eq_iff_eq_add', h, DivisorWithCoeffs.coeff_apply, Finsupp.finset_sum_apply]
+    rw [← sub_eq_iff_eq_add', h, DivisorWithCoeffs.coeff_apply, Finsupp.finsetSum_apply]
     refine Finset.sum_congr rfl fun E hE => ?_
     rw [restrictPrimeDivisor_smul' T (hsingleT E hE), ← DivisorWithCoeffs.coeff_apply,
       DivisorWithCoeffs.coeff_smul, smul_eq_mul]
@@ -40055,7 +40058,7 @@ private theorem exists_isPullback_restrictPrimeDivisor_discrepancy_of_resolution
     rw [h0] at h
     convert h using 1
     rw [haGdef]
-    simp only [DivisorWithCoeffs.coeff_apply, Finsupp.neg_apply, Finsupp.finset_sum_apply,
+    simp only [DivisorWithCoeffs.coeff_apply, Finsupp.neg_apply, Finsupp.finsetSum_apply,
       Finsupp.smul_apply, smul_eq_mul, neg_neg]
   exact ⟨DY, hBY, hDYpb, hDYT, aG, hresid, hdiscG⟩
 

@@ -744,11 +744,14 @@ private theorem exists_isCoherent_analytify_iso_projectiveSpace
         (𝒪ℙ[N, b]))
   let ψ₀ : SheafOfModules.free σ₂.I ⟶ FT.obj (kernel q₁) :=
     σ₂.π ≫ (tensAnBraid (projToSpecCoeff ℂ N) (kernel q₁) _).hom
-  haveI : Epi ψ₀ := @epi_comp _ _ _ _ _ σ₂.π inferInstance _
+  have hψ₀ : Epi ψ₀ := @epi_comp _ _ _ _ _ σ₂.π inferInstance _
     (@IsIso.epi_of_iso _ _ _ _ _ (Iso.isIso_hom _))
   let ψ := ψ₀ ≫ FT.map (kernel.ι q₁)
+  -- `cokernelEpiComp` now takes its category from `FT.map (kernel.ι q₁)`, whose instance is not
+  -- reducibly the one of `ψ₀`, so `Epi ψ₀` is passed explicitly.
   have cψ : cokernel ψ ≅ FT.obj S :=
-    cokernelEpiComp ψ₀ (FT.map (kernel.ι q₁)) ≪≫ (PreservesCokernel.iso FT (kernel.ι q₁)).symm ≪≫
+    @cokernelEpiComp _ _ _ _ _ _ (FT.map (kernel.ι q₁)) ψ₀ _ hψ₀ ≪≫
+      (PreservesCokernel.iso FT (kernel.ι q₁)).symm ≪≫
       FT.mapIso ((cokernelIsCokernel (kernel.ι q₁)).coconePointUniqueUpToIso
         (Abelian.epiIsCokernelOfKernel (KernelFork.ofι (kernel.ι q₁) (kernel.condition q₁))
           (kernelIsKernel q₁)))
@@ -780,8 +783,9 @@ private theorem exists_isCoherent_analytify_iso_projectiveSpace
   have cG'' : (analytifyModule (projToSpecCoeff ℂ N)).obj (cokernel ψa) ≅
       FT.obj S :=
     PreservesCokernel.iso (analytifyModule (projToSpecCoeff ℂ N)) ψa ≪≫
-      cokernelIsoOfEq he ≪≫ cokernelEpiComp e.hom ψ' ≪≫
-        @cokernelCompIsIso _ _ _ _ _ _ ψ tE₂.inv _ (Iso.isIso_inv tE₂) ≪≫ cψ
+      cokernelIsoOfEq he ≪≫
+        @cokernelEpiComp _ _ _ _ _ _ ψ' e.hom _ (@IsIso.epi_of_iso _ _ _ _ _ (Iso.isIso_hom e)) ≪≫
+        @cokernelCompIsIso _ _ _ _ _ _ tE₂.inv ψ (Iso.isIso_inv tE₂) _ ≪≫ cψ
   -- untwisting
   obtain ⟨Ib, hIb, -, ⟨eb⟩⟩ := exists_analytify_tensAn_inverse
     (projToSpecCoeff ℂ N)

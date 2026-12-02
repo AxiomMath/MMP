@@ -32,8 +32,15 @@ open MMP.Analytic MMP.Analytic.Analytification MMP.Analytic.ComplexPoints
 namespace MMP.JacobianLogarithm
 
 attribute [local instance] hasExt_of_enoughInjectives
-attribute [local implicit_reducible] TopCat.Sheaf
 attribute [local instance] CategoryTheory.Hom.group
+
+-- Every `HasWeakSheafify` or `WEqualsLocallyBijective` query for abelian sheaves on the opens of
+-- `C^an` (the units sheaf, its Čech and derived cohomology) goes through Mathlib's plus
+-- construction, which is slow and builds large instance terms; the Stacks project's diagonal
+-- shortcut theorems answer them directly.
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
 
 section FamilyLogarithm
 
@@ -196,7 +203,7 @@ theorem isOpen_and_continuousOn_pair_basicOpen {A : C.Opens} {V : J.Opens}
       ContinuousOn (fun xt : ComplexPoints f × ComplexPoints sJ =>
         ∑ l, evalE A (p l) xt.1 * evalE V (q l) xt.2) S₀ := by
     intro m p q
-    refine continuousOn_finset_sum _ fun l _ => ContinuousOn.mul ?_ ?_
+    refine continuousOn_finsetSum _ fun l _ => ContinuousOn.mul ?_ ?_
     · exact (continuousOn_evalE A (p l)).comp continuous_fst.continuousOn fun xt h => h.1
     · exact (continuousOn_evalE V (q l)).comp continuous_snd.continuousOn fun xt h => h.2
   have hSeq : S = S₀ ∩ (fun xt : ComplexPoints f × ComplexPoints sJ =>
@@ -792,7 +799,6 @@ theorem sliceClass_eq_cech {n₀ : ℕ} [ChartedSpace (EuclideanSpace ℂ (Fin n
     (Stacks.SheafOfModules.generatorRestrict M inf_le_right (ε (ρ (i 1))))
   simp only [pullTransUnit, Units.coe_map, ε']
   erw [e1, e2, e3]
-  erw [Units.coe_map, Units.coe_map]
   erw [theta_res Θ hle]
   erw [hΘ]
   have hr := realize_sliceAt f sJ y x.1
@@ -834,7 +840,7 @@ theorem contMDiffOn_sliceIntegral [LocallyOfFiniteType sJ]
   have hGc : ContinuousOn (Function.uncurry fun (x : ComplexPoints f) (s : ℝ) =>
       ∑ i, (w - p) i * evalE _ (hf i) (pair x (φc.symm (p + s • (w - p)))))
       ((Wa : Set (ComplexPoints f)) ×ˢ Set.Icc 0 1) := by
-    refine continuousOn_finset_sum _ fun i _ => continuousOn_const.mul ?_
+    refine continuousOn_finsetSum _ fun i _ => continuousOn_const.mul ?_
     obtain ⟨-, hcj⟩ := isOpen_and_continuousOn_pair_basicOpen f sJ hA hV G (hf i)
     have hmap : ContinuousOn (fun q : ComplexPoints f × ℝ =>
         (q.1, φc.symm (p + q.2 • (w - p)))) ((Wa : Set (ComplexPoints f)) ×ˢ Set.Icc 0 1) :=
@@ -851,7 +857,7 @@ theorem contMDiffOn_sliceIntegral [LocallyOfFiniteType sJ]
       (fun x => ∑ i, (w - p) i * evalE _ (hf i) (pair x (φc.symm (p + s • (w - p)))))
       (Wa : Set (ComplexPoints f)) := by
     intro s hs
-    refine contMDiffOn_finset_sum fun i _ => contMDiffOn_const.mul ?_
+    refine contMDiffOn_finsetSum fun i _ => contMDiffOn_const.mul ?_
     exact (contMDiffOn_evalE_pair f sJ Θ hΘ _ (hf i) _).mono
       fun x hx => hmem x hx _ (hγ s hs)
   exact contMDiffOn_const.mul (Ana.contMDiffOn_intervalIntegral Wa.isOpen hGc hGd)
@@ -1061,6 +1067,19 @@ theorem intervalIntegral_sub_add_eq_zero {F₁ F₂ F₃ : ℝ → ℂ}
   rw [Set.uIcc_of_le zero_le_one] at hs
   exact h s hs
 
+omit [LocallyOfFiniteType f] in
+/-- The inverse of `Stacks.Thickenings.sheafCohomologyOneExtEquiv` at `space f`, on `Sheaf.H F 1` as
+this file elaborates it. The two spellings of `Sheaf.H F 1` differ in their `HasSheafify` and
+`HasExt` arguments; the Stacks project's `HasSheafify` argument is Mathlib's plus construction, a
+large term, which every rewrite in a goal that carries it traverses. -/
+private theorem addCommGroupIsoToAddEquiv_sheafCohomologyOneExtEquiv_symm_apply
+    (F : Sheaf (Opens.grothendieckTopology (space f)) AddCommGrpCat.{0}) (z : Sheaf.H F 1) :
+    (Iso.addCommGroupIsoToAddEquiv (Stacks.Thickenings.sheafCohomologyOneExtEquiv (space f) F)).symm
+        z =
+      Iso.inv (Y := AddCommGrpCat.of (Sheaf.H F 1))
+        (Stacks.Thickenings.sheafCohomologyOneExtEquiv (space f) F) z :=
+  rfl
+
 /-- **Logarithms of the family of slice classes.** Near `e₀`, in étale coordinates `c`, the slice
 class at `y` is the image under `e` of `φ (L (c y))` for a `C¹` map `L` on an open `Ω ∋ c e₀`. -/
 theorem exists_etaleCoordinateChart_sliceClass_eq [IsProper f] [SmoothOfRelativeDimension 1 f]
@@ -1098,6 +1117,21 @@ theorem exists_etaleCoordinateChart_sliceClass_eq [IsProper f] [SmoothOfRelative
             (space f) (Stacks.Cohomology.Generators.unitsSheaf (analytification f)))).symm
             (Sheaf.H.map e 1 (φ (L (c.toOpenPartialHomeomorph y)))) := by
   classical
+  -- The conclusion with the target of the comparison isomorphism in this file's spelling
+  -- (`addCommGroupIsoToAddEquiv_sheafCohomologyOneExtEquiv_symm_apply`): the Stacks project's
+  -- spelling carries Mathlib's large `HasSheafify` term, which every later step would traverse.
+  suffices H : ∃ (c : EtaleCoordinateChart sJ n) (L : (Fin n → ℂ) → (Fin n → ℂ))
+      (Ω : Set (Fin n → ℂ)), IsOpen Ω ∧ ContDiffOn ℂ 1 L Ω ∧ e₀ ∈ c.W ∧
+        c.toOpenPartialHomeomorph e₀ ∈ Ω ∧ ∀ y ∈ c.W, c.toOpenPartialHomeomorph y ∈ Ω →
+          sliceClass f sJ M hM y =
+            Iso.inv (Y := AddCommGrpCat.of
+                (Sheaf.H (Stacks.Cohomology.Generators.unitsSheaf (analytification f)) 1))
+              (Stacks.Thickenings.sheafCohomologyOneExtEquiv (space f)
+                (Stacks.Cohomology.Generators.unitsSheaf (analytification f)))
+              (Sheaf.H.map e 1 (φ (L (c.toOpenPartialHomeomorph y)))) by
+    exact H.imp fun c => Exists.imp fun L => Exists.imp fun Ω h =>
+      ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.1, fun y hy hyΩ => (h.2.2.2.2 y hy hyΩ).trans
+        (addCommGroupIsoToAddEquiv_sheafCohomologyOneExtEquiv_symm_apply f _ _).symm⟩
   haveI : Smooth f := SmoothOfRelativeDimension.smooth 1 f
   haveI : Smooth sJ := SmoothOfRelativeDimension.smooth n sJ
   haveI : IsReduced (pullback f sJ) := isReduced_of_smooth (prodHom f sJ)
@@ -1105,7 +1139,7 @@ theorem exists_etaleCoordinateChart_sliceClass_eq [IsProper f] [SmoothOfRelative
   letI := cs
   obtain ⟨V, hV, z, hz, W₀, hW₀, hW₀o, he₀W, hemb⟩ := exists_affine_etaleChart sJ (n := n) e₀
   let c : EtaleCoordinateChart sJ n := ⟨V, z, hz, W₀, hW₀, hW₀o, ⟨e₀, he₀W⟩, hemb⟩
-  set φc := c.toOpenPartialHomeomorph
+  let φc := c.toOpenPartialHomeomorph
   obtain ⟨r, A, hA, hA2, hAcov⟩ := exists_affine_cover_fin f
   choose s F hF hε using fun c' => exists_standardCover_generators (pullback f sJ) M hM
     (isAffineOpen_box (f := f) (sJ := sJ) (hA c') hV)
@@ -1115,7 +1149,7 @@ theorem exists_etaleCoordinateChart_sliceClass_eq [IsProper f] [SmoothOfRelative
     exists_logDeriv_decomposition hV z hz A hA hA2 F hF M ε
   obtain ⟨Ai, W, ρ, B, hBo, he₀B, hcov, hWρ⟩ :=
     exists_tube f sJ A hA hAcov hV F hF e₀ (hW₀ he₀W)
-  set p := φc e₀
+  let p := φc e₀
   have hsrc : φc.source = W₀ := c.source_toOpenPartialHomeomorph
   have he₀src : e₀ ∈ φc.source := hsrc ▸ he₀W
   have hpT : p ∈ φc.target := φc.map_source he₀src
@@ -1123,7 +1157,7 @@ theorem exists_etaleCoordinateChart_sliceClass_eq [IsProper f] [SmoothOfRelative
   obtain ⟨δ, hδ, hball⟩ : ∃ δ > 0, Metric.ball p δ ⊆ φc.target ∩ φc.symm ⁻¹' B := by
     have ho : IsOpen (φc.target ∩ φc.symm ⁻¹' B) := φc.isOpen_inter_preimage_symm hBo
     exact Metric.isOpen_iff.1 ho p ⟨hpT, by rwa [Set.mem_preimage, hpe]⟩
-  set Ω := Metric.ball p δ
+  let Ω := Metric.ball p δ
   have hΩT : ∀ w ∈ Ω, w ∈ φc.target := fun w hw => (hball hw).1
   have hΩB : ∀ w ∈ Ω, φc.symm w ∈ B := fun w hw => (hball hw).2
   have hΩW : ∀ w ∈ Ω, φc.symm w ∈ c.W := fun w hw => by
@@ -1172,8 +1206,10 @@ theorem exists_etaleCoordinateChart_sliceClass_eq [IsProper f] [SmoothOfRelative
       (fun k v hv => ?_) (fun k => k.1)
     exact (hGRa k v ⟨hΩT v hv, hW₀ (hΩW v hv)⟩).differentiableAt.differentiableWithinAt
   · intro y hy hyΩ
-    set w := φc y
-    have hyw : φc.symm w = y := φc.left_inv (hsrc ▸ hy)
+    -- `generalize` abstracts `φc y` in the goal and `hyΩ` only: `set` would also traverse every
+    -- hypothesis of the large context.
+    generalize hw : φc y = w at hyΩ ⊢
+    have hyw : φc.symm w = y := hw ▸ φc.left_inv (hsrc ▸ hy)
     have hPc : ∀ (kk : K) (σ : Fin 2 → Ai) (x : CechCochains.inter W σ),
         Θ.hom.hom.app (op _) (Pc kk σ) x =
           if (ρ (σ 0)).1 = kk.2.1 ∧ (ρ (σ 1)).1 = kk.2.2.1 then
@@ -1190,7 +1226,7 @@ theorem exists_etaleCoordinateChart_sliceClass_eq [IsProper f] [SmoothOfRelative
       ∑ l, evalE (A (ρ a).1 ⊓ A (ρ b).1) (P i (ρ a).1 (ρ b).1 l) x *
         GR ⟨i, (ρ a).1, (ρ b).1, l⟩ v
     have hSc : ∀ a b x i, ContinuousOn (S a b x i) Ω := fun a b x i =>
-      continuousOn_finset_sum _ fun l _ => continuousOn_const.mul
+      continuousOn_finsetSum _ fun l _ => continuousOn_const.mul
         ((hGRa _).continuousOn.mono fun v hv => ⟨hΩT v hv, hW₀ (hΩW v hv)⟩)
     have hlv : ∀ (σ : Fin 2 → Ai) (x : CechCochains.inter W σ),
         Θ.hom.hom.app (op _) (lamCochain f m Pc (bvec w) σ) x =
@@ -1265,7 +1301,7 @@ theorem exists_etaleCoordinateChart_sliceClass_eq [IsProper f] [SmoothOfRelative
         (convex_ball p δ).add_smul_sub_mem hpΩ hyΩ hs
       have hint : ∀ a b, IntervalIntegrable (fun s : ℝ => ∑ i, (w - p) i *
           S a b x.1 i (p + s • (w - p))) MeasureTheory.volume 0 1 := fun a b =>
-        (continuousOn_finset_sum _ fun i _ => continuousOn_const.mul ((hSc a b x.1 i).comp
+        (continuousOn_finsetSum _ fun i _ => continuousOn_const.mul ((hSc a b x.val i).comp
           (Continuous.continuousOn (by fun_prop)) fun s hs => hγ s hs)).intervalIntegrable_of_Icc
           zero_le_one
       have hsum : (∫ s in (0 : ℝ)..1, ∑ i, (w - p) i * S (τ 1) (τ 2) x.1 i (p + s • (w - p))) -
@@ -1410,12 +1446,16 @@ theorem exists_etaleCoordinateChart_sliceClass_eq [IsProper f] [SmoothOfRelative
     have hnat2 := sheafCohomologyOneExtEquiv_naturality (space f) e
       (Stacks.Cohomology.CechOne.cechH1ToRightDerivedSections (space f) ⊤ W hcov (anO f)
         (CechCochains.cls W _ ⟨_, hlam⟩))
-    rw [← hyw, hzcls w hyΩ, hcls, map_add, ← hzcls p hpΩ, hpe, he₀]
-    erw [zero_add]
-    rw [hℓ (bvec w) hlam, ← hnat2, ← hnat]
-    exact ((Iso.addCommGroupIsoToAddEquiv (Stacks.Thickenings.sheafCohomologyOneExtEquiv
-      (space f) (Stacks.Cohomology.Generators.unitsSheaf (analytification f)))).symm_apply_apply
-      _).symm
+    -- The left-hand side is computed first, apart from the comparison isomorphism on the right.
+    have hL : sliceClass f sJ M hM y =
+        Stacks.Cohomology.CechOne.cechH1ToRightDerivedSections (analytification f : RingedSpace) ⊤
+          W hcov (Stacks.Cohomology.Generators.unitsSheaf (analytification f))
+          (CechCochains.cls W _ zlam) := by
+      rw [← hyw, hzcls w hyΩ, hcls, AddMonoidHom.map_add, ← hzcls p hpΩ, hpe, he₀]
+      exact zero_add _
+    rw [hL, hℓ (bvec w) hlam, ← hnat2, ← hnat]
+    exact (Iso.hom_inv_id_apply (Stacks.Thickenings.sheafCohomologyOneExtEquiv (space f)
+      (Stacks.Cohomology.Generators.unitsSheaf (analytification f))) _).symm
 
 end Final
 

@@ -1038,8 +1038,8 @@ theorem contDiffAt_chart_comp_lift [SmoothOfRelativeDimension 1 (X ↘ Spec (.of
     have hxV : x.2 ∈ V := by
       change a * (κ (γ x.2) - κ P) ∈ Complex.slitPlane
       rw [inv_mul_cancel₀ hγx]; exact Complex.one_mem_slitPlane
-    obtain ⟨R, hR, hRγ⟩ := exists_contDiffOn_pow_eq_sub (γ := fun y ↦ κ (γ y)) (s₀ := κ P) hn ha
-      ((κ.contDiff.restrict_scalars ℝ).comp hγ).contDiffOn fun y hy ↦ hy
+    obtain ⟨R, hR, hRγ⟩ := exists_contDiffOn_pow_eq_sub (γ := fun y ↦ κ (γ y)) (s₀ := κ P) (V := V)
+      hn ha ((κ.contDiff.restrict_scalars ℝ).comp hγ).contDiffOn fun y hy ↦ hy
     have hR0 : ∀ y ∈ V, R y ≠ 0 := fun y hy h ↦ by
       have := hRγ y hy
       rw [h, zero_pow hn.ne'] at this

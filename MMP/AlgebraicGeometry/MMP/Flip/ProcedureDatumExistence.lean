@@ -204,8 +204,8 @@ variable {X Y : Scheme.{0}}
 private theorem source_ι_comp_eq_of_toRationalMap_eq [IsReduced Y]
     [IsSeparated (X ↘ ⊤_ Scheme)] (f : Y ⟶ X) (e : Y.PartialIso X)
     (he : e.toRationalMap = f.toRationalMap) : e.source.ι ≫ f = e.iso.hom ≫ e.target.ι :=
-  ((Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)).mp
-    (Scheme.PartialMap.toRationalMap_eq_iff.mp he)).symm
+  ((Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (Y ↘ ⊤_ Scheme) (X ↘ ⊤_ Scheme)
+    (Limits.terminal.hom_ext _ _)).mp (Scheme.PartialMap.toRationalMap_eq_iff.mp he)).symm
 
 private theorem apply_hom_eq_of_isInverse [IsReduced Y] [IsReduced X]
     [IsSeparated (X ↘ ⊤_ Scheme)] (f : Y ⟶ X) (e : Y.PartialIso X)
@@ -215,7 +215,8 @@ private theorem apply_hom_eq_of_isInverse [IsReduced Y] [IsReduced X]
   have h1 : (g'.compHom f).toRationalMap = (Scheme.PartialMap.id X).toRationalMap := by
     rw [Scheme.RationalMap.compHom_toRationalMap, hg', ← Scheme.RationalMap.compHom_toRationalMap,
       Scheme.PartialMap.toRationalMap_eq_iff,
-      Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)]
+      Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (X ↘ ⊤_ Scheme) (X ↘ ⊤_ Scheme)
+        (Limits.terminal.hom_ext _ _)]
     change e.iso.inv ≫ e.source.ι ≫ f = e.target.ι ≫ 𝟙 X
     rw [source_ι_comp_eq_of_toRationalMap_eq f e he, Iso.inv_hom_id_assoc, Category.comp_id]
   have h2 := MMP.Positivity.PartialMap.hom_apply_eq_of_toRationalMap_eq
@@ -258,7 +259,7 @@ private theorem exists_of_mapPrimeDivisors_apply_ne_zero {R : Type*} [AddCommMon
   by_contra! hne
   apply h
   conv_lhs => rw [← Finsupp.sum_single D]
-  rw [Finsupp.sum, map_sum, Finsupp.finset_sum_apply]
+  rw [Finsupp.sum, map_sum, Finsupp.finsetSum_apply]
   refine Finset.sum_eq_zero fun E hE => ?_
   rw [DivisorWithCoeffs.mapPrimeDivisors_single]
   rcases hφ : φ E with _ | Q
@@ -842,7 +843,8 @@ theorem nonempty_procedureDatum {k : Type} [Field k] [IsAlgClosed k] [CharZero k
   set S : Set Z := (fun Q : MMP.Mori.PrimeDivisor X => f Q.genericPoint) ''
     {Q | D Q ≠ 0 ∧ D Q < 1}
   have hSfin : S.Finite :=
-    (D.support.finite_toSet.subset fun Q hQ => Finsupp.mem_support_iff.mpr hQ.1).image _
+    (D.support.finite_toSet.subset fun Q (hQ : Q ∈ {Q | D Q ≠ 0 ∧ D Q < 1}) =>
+      Finsupp.mem_support_iff.mpr hQ.1).image _
   have hST : Disjoint S T₀ := by
     rw [Set.disjoint_left]
     rintro _ ⟨Q, ⟨hQ0, hQ1⟩, rfl⟩ h

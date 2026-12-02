@@ -2232,7 +2232,7 @@ private noncomputable def levelDivisor {W : Scheme.{0}} (D : RDivisor W) (c : �
 private theorem levelDivisor_apply {W : Scheme.{0}} (D : RDivisor W) {c : ℝ} (hc : c ≠ 0)
     (P : MMP.Mori.PrimeDivisor W) : levelDivisor D c P = if D P = c then 1 else 0 := by
   classical
-  rw [levelDivisor, Finsupp.finset_sum_apply]
+  rw [levelDivisor, Finsupp.finsetSum_apply]
   simp only [Finsupp.single_apply]
   rw [Finset.sum_ite_eq']
   simp only [Finset.mem_filter, Finsupp.mem_support_iff]

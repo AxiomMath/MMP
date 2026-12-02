@@ -115,12 +115,12 @@ theorem exists_germToFunctionField_eq_iff_forall_zero_le_ord [IsIntegral X]
   constructor
   · rintro ⟨r, rfl⟩ P hP
     rw [← Scheme.mem_range_algebraMap_stalk_iff_zero_le_ord
-      (AlgebraicGeometry.PrimeDivisor.coheight_genericPoint P) hφ]
+      (AlgebraicGeometry.PrimeDivisor.coheight_genericPoint P)]
     exact ⟨_, Scheme.algebraMap_germ_eq_germToFunctionField (X := X)
       (genericPoint_mem_of_support_inter_nonempty P hP) r⟩
   · intro h
     refine exists_germToFunctionField_eq_of_forall_mem_range_stalk V fun x hx => ?_
-    refine Scheme.mem_range_algebraMap_stalk_of_forall_zero_le_ord x hφ fun y hy hyx => ?_
+    refine Scheme.mem_range_algebraMap_stalk_of_forall_zero_le_ord x fun y hy hyx => ?_
     simpa using h (AlgebraicGeometry.PrimeDivisor.ofCoheightOne y hy)
       (support_inter_nonempty_of_genericPoint_mem _ (by simpa using hyx.mem_open V.isOpen hx))
 

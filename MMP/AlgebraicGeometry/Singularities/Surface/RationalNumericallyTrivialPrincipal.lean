@@ -670,7 +670,7 @@ private theorem exists_isGermExceptionalCurve_mem_or (hf : IsGermResolution sX P
       TopologicalSpace.NoetherianSpace.exists_finite_set_isClosed_irreducible hFc
     set G := ⋃₀ {W ∈ Z | y ∉ W} with hG
     have hGc : IsClosed G :=
-      (hZf.subset fun W hW => hW.1).isClosed_sUnion fun W hW => hZc W hW.1
+      (hZf.subset (Set.sep_subset _ _)).isClosed_sUnion fun W hW => hZc W hW.1
     have hyG : y ∉ G := by
       rintro ⟨W, ⟨-, hyW⟩, hyW'⟩
       exact hyW hyW'

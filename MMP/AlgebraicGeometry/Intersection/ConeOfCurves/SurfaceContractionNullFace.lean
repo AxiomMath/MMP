@@ -159,7 +159,7 @@ private theorem faceOfNefForm_hull_eq {V : Type*} [AddCommGroup V] [Module ℝ V
       exact Submodule.zero_mem _
     · exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨(g i).2, h⟩)
   · intro hz
-    refine ⟨Submodule.span_mono (fun g hg => hg.1) hz, ?_⟩
+    refine ⟨Submodule.span_mono (Set.sep_subset G _) hz, ?_⟩
     induction hz using Submodule.span_induction with
     | mem x hx => exact hx.2
     | zero => exact map_zero ℓ
@@ -287,9 +287,10 @@ private noncomputable def oneZeroScheme {D : Divisor S} (hD0 : 0 ≤ D) (hD : D.
 private theorem stalk_oneZeroScheme {D : Divisor S} (hD0 : 0 ≤ D) (hD : D.IsCartier) {U : S.Opens}
     {ψ : (RationalFunctions S)ˣ} (hψ : D.IsLocalEquation U ψ) (W : S.affineOpens)
     (hWU : W.1 ≤ U) (x : S) (hx : x ∈ W.1) :
-    IdealSheafData.stalk (oneZeroScheme hD0 hD) x = Ideal.span {((S.presheaf.germ W.1 x hx).hom
-      (trivEquiv (hψ.mono hWU) (D.divisorialSheaf.presheaf.map (homOfLE le_top).op
-        ((Divisor.divisorialSheafOneSection hD0).eval (op ⊤)))))} := by
+    IdealSheafData.stalk (oneZeroScheme hD0 hD) x = Ideal.span
+      {(S.presheaf.germ W.val x hx).hom
+        (trivEquiv (hψ.mono hWU) (D.divisorialSheaf.presheaf.map (homOfLE le_top).op
+          ((Divisor.divisorialSheafOneSection hD0).eval (op ⊤))))} := by
   haveI := isInvertible_divisorialSheaf hD
   exact Stacks.Divisors.stalk_zeroScheme_eq_span_germ D.divisorialSheaf _ W
     (trivEquiv (hψ.mono hWU)) _ rfl x hx
@@ -918,7 +919,7 @@ private theorem sum_mul_degreeOn_neg {ι : Type*} [Fintype ι] {P : ι → MMP.M
   set R : Divisor S := (N : ℤ) • W - ∑ i, W (P i) • D i
   have hRc : R.IsCartier := (hWc.zsmul _).sub hsumc
   have hR : ∀ E, R E = if ∃ i, P i = E then 0 else N * W E := fun E => by
-    simp only [R, D, Finsupp.sub_apply, Finsupp.smul_apply, Finsupp.finset_sum_apply,
+    simp only [R, D, Finsupp.sub_apply, Finsupp.smul_apply, Finsupp.finsetSum_apply,
       Finsupp.single_apply, smul_eq_mul]
     split_ifs with h
     · obtain ⟨i, rfl⟩ := h

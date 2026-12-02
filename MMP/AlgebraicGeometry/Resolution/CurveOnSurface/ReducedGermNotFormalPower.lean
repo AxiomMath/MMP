@@ -177,8 +177,8 @@ private theorem formallySmooth_of_isRegularLocalRing (hreg : IsRegularLocalRing 
     exact Iff.rfl
   rw [hM] at hloc
   have : IsLocalization.AtPrime R q := hloc
-  have : Algebra.IsSeparableExtension k q.ResidueField :=
-    Algebra.isSeparableExtension_of_perfectField _ _
+  have : Algebra.IsTranscendentalSeparable k q.ResidueField :=
+    Algebra.isTranscendentalSeparable_of_perfectField _ _
   have : Algebra.FormallySmooth k (Localization.AtPrime q) :=
     (Algebra.isSmoothAt_iff_isRegularLocalRing q R).2 hreg
   exact Algebra.FormallySmooth.of_equiv

@@ -813,7 +813,7 @@ private theorem inverseTransformDivisor_apply {Y : Scheme.{u}} {Y' : Scheme.{u}}
     inverseTransformDivisor h a P =
       ∑ E ∈ a.support, if inverseTransformPrimeDivisor h E = some P then a E else 0 := by
   conv_lhs => rw [← Finsupp.sum_single a]
-  rw [Finsupp.sum, map_sum, Finsupp.finset_sum_apply]
+  rw [Finsupp.sum, map_sum, Finsupp.finsetSum_apply]
   refine Finset.sum_congr rfl fun E _ => ?_
   rw [inverseTransformDivisor_single]
   cases inverseTransformPrimeDivisor h E with
@@ -1614,7 +1614,7 @@ public theorem IsNumericalPullbackSolution.exists_isNumericalPullbackSolution_co
   let d : QDivisor Y' := ∑ F ∈ hfin.toFinset, Finsupp.single F (q F)
   have hd : ∀ P, d P = if IsExceptionalCurve h P.idealSheaf then q P else 0 := by
     intro P
-    simp only [d, Finsupp.finset_sum_apply, Finsupp.single_apply]
+    simp only [d, Finsupp.finsetSum_apply, Finsupp.single_apply]
     rw [Finset.sum_ite_eq']
     simp
   have haE := ha.2.2.1

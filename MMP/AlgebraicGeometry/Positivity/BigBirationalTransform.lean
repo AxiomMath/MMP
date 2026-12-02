@@ -603,7 +603,7 @@ private theorem exists_growth_sectionsFinrank {k : Type u} [Field k] {X₀ : Sch
   have hlow : ∀ᶠ n : ℕ in Filter.atTop, -(a / 2) * (n : ℚ) ^ d ≤ P.eval (n : ℚ) := by
     have hdeg : P.degree < (Polynomial.X ^ d : Polynomial ℚ).degree := by
       rwa [Polynomial.degree_X_pow]
-    have h := (Polynomial.div_tendsto_atTop_zero_of_degree_lt P (Polynomial.X ^ d) hdeg).comp
+    have h := (Polynomial.div_tendsto_atTop_zero_of_degree_lt hdeg).comp
       tendsto_natCast_atTop_atTop
     have h2 := h.eventually (lt_mem_nhds (show -(a / 2) < 0 by linarith))
     filter_upwards [h2, Filter.eventually_ge_atTop 1] with n hn hn1
@@ -1039,7 +1039,8 @@ private theorem hom_comp_eq_of_isOver {X Y S : Scheme.{u}} [IsReduced X]
     g.hom ≫ πY = g.domain.ι ≫ πX := by
   have h : (g.compHom πY).toRationalMap = πX.toPartialMap.toRationalMap := by
     rwa [Scheme.RationalMap.compHom_toRationalMap]
-  exact (Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)).mp
+  exact (Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (X ↘ ⊤_ Scheme)
+    (S ↘ ⊤_ Scheme) (Limits.terminal.hom_ext _ _)).mp
     (Scheme.PartialMap.toRationalMap_eq_iff.mp h)
 
 /-- **The birational contraction at a non-exceptional divisor.** If the transform of a prime
@@ -1094,7 +1095,7 @@ private theorem transfer_at_primeDivisor {X Y S : Scheme.{u}} [IsIntegral X]
   have : IsDominant (b ≫ e.iso.hom ≫ e.target.ι) :=
     MMP.Positivity.DivisorOver.isDominant_of_isOpenImmersion _
   have hcomp : a ≫ g.hom = b ≫ e.iso.hom ≫ e.target.ι := by
-    have h2 := (Scheme.PartialMap.equiv_iff_of_isSeparated (S := ⊤_ Scheme)
+    have h2 := (Scheme.PartialMap.equiv_iff_of_isSeparated (X ↘ ⊤_ Scheme) (Y ↘ ⊤_ Scheme)
       (f := g) (g := e.toPartialMap)).mp
       (Scheme.PartialMap.toRationalMap_eq_iff.mp hg)
     simp only [Scheme.PartialMap.restrict_hom, Scheme.PartialIso.toPartialMap_hom] at h2
@@ -1236,7 +1237,7 @@ private theorem exists_transfer {k : Type u} [Field k] {X₀ X : Scheme.{u}}
     have : IsDominant (b' ≫ e.iso.inv ≫ e.source.ι) :=
       MMP.Positivity.DivisorOver.isDominant_of_isOpenImmersion _
     have hcomp : a' ≫ g.hom = b' ≫ e.iso.inv ≫ e.source.ι := by
-      have h2 := (Scheme.PartialMap.equiv_iff_of_isSeparated (S := ⊤_ Scheme)
+      have h2 := (Scheme.PartialMap.equiv_iff_of_isSeparated (X ↘ ⊤_ Scheme) (X₀ ↘ ⊤_ Scheme)
         (f := g) (g := e.symm.toPartialMap)).mp
         (Scheme.PartialMap.toRationalMap_eq_iff.mp (hg.trans he'.symm))
       simp only [Scheme.PartialMap.restrict_hom, Scheme.PartialIso.toPartialMap_hom,
@@ -1363,7 +1364,7 @@ private theorem exists_transform_sections {k : Type u} [Field k] {X₀ X : Schem
       right
       have htF0 : t (F f) ≠ 0 := fun h => hF0 (t.injective (h.trans (map_zero t).symm))
       have hvpos : 0 < Q.divisorialValuation (t (F f)) := by
-        rw [zero_lt_iff]; exact (map_ne_zero _).mpr htF0
+        rw [pos_iff_ne_zero]; exact (map_ne_zero _).mpr htF0
       rw [valuation_symm_toFunctionField, WithZero.exp_zero, one_le_inv₀ hvpos]
       have hdom : Q.genericPoint ∈ ψ.domain :=
         MMP.Flips.RationalMap.mem_domain_of_coheight_le_one sX sX₀ ψ hψk Q.coheight_genericPoint.le
@@ -1383,7 +1384,7 @@ private theorem exists_transform_sections {k : Type u} [Field k] {X₀ X : Schem
       · exact absurd ((toFunctionField X₀ Γ.component).symm.injective
           (h0.trans (map_zero _).symm)) hF0
       · have hvpos' : 0 < Γ.divisorialValuation (F f) := by
-          rw [zero_lt_iff]; exact (map_ne_zero _).mpr hF0
+          rw [pos_iff_ne_zero]; exact (map_ne_zero _).mpr hF0
         rw [hΓ0, neg_zero, valuation_symm_toFunctionField, WithZero.exp_zero,
           one_le_inv₀ hvpos', Γ.divisorialValuation_eq_exp_neg_ord hF0, ← WithZero.exp_zero,
           WithZero.exp_le_exp] at hle
@@ -1972,8 +1973,7 @@ private theorem injective_baseChange_of_smul_eq_zero {R K M N : Type*} [CommRing
     rw [hkill (pre 1) 1 (by rw [hpre, map_one]) y, one_smul]
   have hsurjM : ∀ z : K ⊗[R] M, ∃ x, z = 1 ⊗ₜ x := by
     intro z
-    induction z using TensorProduct.induction_on with
-    | zero => exact ⟨0, by rw [TensorProduct.tmul_zero]⟩
+    induction z using TensorProduct.inductionOn with
     | tmul c x =>
       refine ⟨pre c • x, ?_⟩
       rw [← TensorProduct.smul_tmul, Algebra.smul_def, mul_one, hpre]

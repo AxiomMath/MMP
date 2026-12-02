@@ -124,8 +124,8 @@ instance isReduced_nodalCurveRing : _root_.IsReduced (NodalCurveRing k) := by
   rw [← Ideal.isRadical_iff_quotient_reduced]
   rintro f ⟨n, hn⟩
   rw [Ideal.mem_span_singleton] at hn ⊢
-  have h0 : Prime (MvPolynomial.X 0 : MvPolynomial (Fin 2) k) := MvPolynomial.X_prime
-  have h1 : Prime (MvPolynomial.X 1 : MvPolynomial (Fin 2) k) := MvPolynomial.X_prime
+  have h0 : Prime (MvPolynomial.X 0 : MvPolynomial (Fin 2) k) := MvPolynomial.prime_X
+  have h1 : Prime (MvPolynomial.X 1 : MvPolynomial (Fin 2) k) := MvPolynomial.prime_X
   obtain ⟨g, rfl⟩ := h0.dvd_of_dvd_pow (dvd_trans (dvd_mul_right _ _) hn)
   have hq : MvPolynomial.X 1 ∣ MvPolynomial.X 0 * g :=
     h1.dvd_of_dvd_pow (dvd_trans (dvd_mul_left _ _) hn)
@@ -146,15 +146,15 @@ theorem ringKrullDim_quotient_span_X (j : Fin 2) :
   · have h := ringKrullDim_quotient_succ_le_of_nonZeroDivisor
       (R := MvPolynomial (Fin 2) k) (r := MvPolynomial.X j)
       (mem_nonZeroDivisors_of_ne_zero (MvPolynomial.X_ne_zero j))
-    rw [MvPolynomial.ringKrullDim_of_isNoetherianRing, ringKrullDim_eq_zero_of_field,
-      ENat.card_eq_coe_fintype_card, Fintype.card_fin, zero_add] at h
+    rw [MvPolynomial.ringKrullDim_of_isNoetherianRing_of_finite, ringKrullDim_eq_zero_of_field,
+      Nat.card_eq_fintype_card, Fintype.card_fin, zero_add] at h
     generalize ringKrullDim (MvPolynomial (Fin 2) k ⧸
       Ideal.span {(MvPolynomial.X j : MvPolynomial (Fin 2) k)}) = d at h ⊢
     exact ENat.WithBot.add_le_add_one_right_iff.mp (by rwa [one_add_one_eq_two])
   · rw [ringKrullDim_quotient, Order.one_le_krullDim_iff]
     have hm : (RingHom.ker (MvPolynomial.eval (0 : Fin 2 → k))).IsPrime := RingHom.ker_isPrime _
     have hj : (Ideal.span {(MvPolynomial.X j : MvPolynomial (Fin 2) k)}).IsPrime :=
-      (Ideal.span_singleton_prime (MvPolynomial.X_ne_zero j)).mpr MvPolynomial.X_prime
+      (Ideal.span_singleton_prime (MvPolynomial.X_ne_zero j)).mpr MvPolynomial.prime_X
     have hle : Ideal.span {(MvPolynomial.X j : MvPolynomial (Fin 2) k)} ≤
         RingHom.ker (MvPolynomial.eval (0 : Fin 2 → k)) := by
       rw [Ideal.span_le, Set.singleton_subset_iff]
@@ -178,7 +178,7 @@ abbrev nodalBranchIdeal (j : Fin 2) : Ideal (NodalCurveRing k) :=
 /-- The branch ideals `(x)` and `(y)` of `k[x, y]/(xy)` are prime. -/
 theorem isPrime_nodalBranchIdeal (j : Fin 2) : (nodalBranchIdeal k j).IsPrime := by
   have : (Ideal.span {(MvPolynomial.X j : MvPolynomial (Fin 2) k)}).IsPrime :=
-    (Ideal.span_singleton_prime (MvPolynomial.X_ne_zero j)).mpr MvPolynomial.X_prime
+    (Ideal.span_singleton_prime (MvPolynomial.X_ne_zero j)).mpr MvPolynomial.prime_X
   refine Ideal.map_isPrime_of_surjective Ideal.Quotient.mk_surjective ?_
   rw [Ideal.mk_ker, Ideal.span_le, Set.singleton_subset_iff, SetLike.mem_coe,
     Ideal.mem_span_singleton]
@@ -313,8 +313,7 @@ theorem sub_nodalBranchSection_mem (j : Fin 2) (r : NodalCurveRing k) :
     simp [nodalBranchSection, nodalBranchMap]
   | add p q hp hq =>
     have := Ideal.add_mem _ hp hq
-    rw [RingHom.map_add, RingHom.map_add, RingHom.map_add, add_sub_add_comm]
-    exact this
+    rwa [RingHom.map_add, RingHom.map_add, RingHom.map_add, add_sub_add_comm]
   | mul_X p n hp =>
     by_cases hn : n = j
     · subst hn
@@ -345,11 +344,12 @@ theorem algebraMap_away_eq_zero_of_mem (j : Fin 2) {r : NodalCurveRing k}
   have hu := IsLocalization.Away.algebraMap_isUnit (S := Localization.Away
     (Ideal.Quotient.mk _ (MvPolynomial.X j) : NodalCurveRing k))
     (Ideal.Quotient.mk _ (MvPolynomial.X j) : NodalCurveRing k)
-  refine Submodule.span_induction ?_ (by simp) (fun a b _ _ ha hb => by rw [RingHom.map_add, ha, hb, add_zero])
-    (fun a b _ hb => by simp [hb]) hr
+  refine Submodule.span_induction ?_ (RingHom.map_zero _)
+    (fun a b _ _ ha hb => by rw [RingHom.map_add, ha, hb, add_zero])
+    (fun a b _ hb => by rw [smul_eq_mul, RingHom.map_mul, hb, mul_zero]) hr
   rintro _ ⟨l, hl, rfl⟩
   apply hu.mul_left_cancel
-  rw [← map_mul, mk_X_mul_mk_X_eq_zero_of_ne k hl, map_zero, mul_zero]
+  rw [← RingHom.map_mul, mk_X_mul_mk_X_eq_zero_of_ne k hl, RingHom.map_zero, mul_zero]
 
 /-- Via `t ↦ x_j`, the localization of `k[x, y]/(xy)` at `x_j` is the localization `k[t, t⁻¹]` of
 `k[t]` at `t`. -/
@@ -743,8 +743,8 @@ theorem ringKrullDim_nodalCurveRing_le_one : ringKrullDim (NodalCurveRing k) ≤
     (R := MvPolynomial (Fin 2) k) (r := MvPolynomial.X 0 * MvPolynomial.X 1)
     (mem_nonZeroDivisors_of_ne_zero
       (mul_ne_zero (MvPolynomial.X_ne_zero _) (MvPolynomial.X_ne_zero _)))
-  rw [MvPolynomial.ringKrullDim_of_isNoetherianRing, ringKrullDim_eq_zero_of_field,
-    ENat.card_eq_coe_fintype_card, Fintype.card_fin, zero_add] at h
+  rw [MvPolynomial.ringKrullDim_of_isNoetherianRing_of_finite, ringKrullDim_eq_zero_of_field,
+    Nat.card_eq_fintype_card, Fintype.card_fin, zero_add] at h
   change ringKrullDim (NodalCurveRing k) + 1 ≤ 2 at h
   generalize ringKrullDim (NodalCurveRing k) = d at h ⊢
   exact ENat.WithBot.add_le_add_one_right_iff.mp (by rwa [one_add_one_eq_two])

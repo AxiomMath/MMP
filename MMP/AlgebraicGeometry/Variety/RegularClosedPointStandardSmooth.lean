@@ -62,7 +62,7 @@ theorem exists_submersivePresentation_away_of_isRegularLocalRing (m : Ideal S) [
     exact hg (‹m.IsMaximal›.isPrime.mem_of_pow_mem k hk)
   set m' : Ideal Sg := m.map (algebraMap S Sg)
   have hm'c : m'.comap (algebraMap S Sg) = m :=
-    IsLocalization.comap_map_of_isPrime_disjoint (Submonoid.powers g) Sg inferInstance hdisj
+    IsLocalization.under_map_of_isPrime_disjoint (Submonoid.powers g) Sg inferInstance hdisj
   have : IsJacobsonRing S := isJacobsonRing_of_finiteType (A := K)
   have hm' : m'.IsMaximal := by
     rw [IsLocalization.isMaximal_iff_isMaximal_disjoint Sg g m', Ideal.under, hm'c]

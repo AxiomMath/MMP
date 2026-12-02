@@ -347,10 +347,7 @@ private theorem exists_isLocalEquation_of_isRelativelyFreeCartier {Y Z : Scheme.
   have : Nonempty U2 := ⟨⟨x, hxU2⟩⟩
   have hle := (MMP.Intersection.mem_lineBundleSections_iff_forall_zero_le_ord_add hnegEB U2
     (inv_ne_zero hφ) τ hτgerm).1 hτmem
-  have hordinv : ∀ y : Y, Scheme.ord φ⁻¹ y = -Scheme.ord φ y := fun y => by
-    have h := Scheme.ord_mul (x := y) hφ (inv_ne_zero hφ)
-    rw [mul_inv_cancel₀ hφ, Scheme.ord_one] at h
-    omega
+  have hordinv : ∀ y : Y, Scheme.ord φ⁻¹ y = -Scheme.ord φ y := fun y => Scheme.ord_inv y φ
   -- the unit `ψ` of `K(Y)`
   let ψ : (RationalFunctions Y)ˣ :=
     ⟨toRationalFunctions φ, toRationalFunctions φ⁻¹,

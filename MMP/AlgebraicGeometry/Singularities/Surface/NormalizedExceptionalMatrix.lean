@@ -391,8 +391,8 @@ private theorem pullbackRationalPluriForms_ne_zero {k : Type u} [Field k] [Perfe
 private theorem source_ι_comp_eq_of_toRationalMap_eq {X Y : Scheme.{u}} [IsReduced Y]
     [IsSeparated (X ↘ ⊤_ Scheme)] (f : Y ⟶ X) (e : Y.PartialIso X)
     (he : e.toRationalMap = f.toRationalMap) : e.source.ι ≫ f = e.iso.hom ≫ e.target.ι :=
-  ((Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)).mp
-    (Scheme.PartialMap.toRationalMap_eq_iff.mp he)).symm
+  ((Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (Y ↘ ⊤_ Scheme) (X ↘ ⊤_ Scheme)
+    (Limits.terminal.hom_ext _ _)).mp (Scheme.PartialMap.toRationalMap_eq_iff.mp he)).symm
 
 /-- A partial map representing the inverse of the rational map of `f` is a right inverse of `f`
 on its domain. -/
@@ -404,7 +404,8 @@ private theorem apply_hom_eq_of_isInverse {X Y : Scheme.{u}} [IsReduced Y] [IsRe
   have h1 : (g'.compHom f).toRationalMap = (Scheme.PartialMap.id X).toRationalMap := by
     rw [Scheme.RationalMap.compHom_toRationalMap, hg', ← Scheme.RationalMap.compHom_toRationalMap,
       Scheme.PartialMap.toRationalMap_eq_iff,
-      Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)]
+      Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (X ↘ ⊤_ Scheme) (X ↘ ⊤_ Scheme)
+        (Limits.terminal.hom_ext _ _)]
     change e.iso.inv ≫ e.source.ι ≫ f = e.target.ι ≫ 𝟙 X
     rw [source_ι_comp_eq_of_toRationalMap_eq f e he, Iso.inv_hom_id_assoc, Category.comp_id]
   have h2 := MMP.Positivity.PartialMap.hom_apply_eq_of_toRationalMap_eq
@@ -703,19 +704,19 @@ private theorem isIntersectionNumber_canonical_add_single [PerfectField k]
   subst hI
   intro _ hdim h
   convert h using 1
-  · haveI := hpr
-    haveI := Stacks.AlgebraicGeometry.CurveEulerBridge.isCoherent_unit k
-      (E.idealSheaf.subschemeι ≫ sY)
-    have he := eulerCharacteristic_eq_sub k (E.idealSheaf.subschemeι ≫ sY) hdim
-      (SheafOfModules.unit E.idealSheaf.subscheme.ringCatSheaf)
-    have he' : ((eulerCharacteristic k (E.idealSheaf.subschemeι ≫ sY)
-        (SheafOfModules.unit E.idealSheaf.subscheme.ringCatSheaf) : ℤ) : ℚ) =
-        (Module.finrank k (cohomologyOverField k (E.idealSheaf.subschemeι ≫ sY)
-          (SheafOfModules.unit E.idealSheaf.subscheme.ringCatSheaf) 0) : ℚ) -
-        Module.finrank k (cohomologyOverField k (E.idealSheaf.subschemeι ≫ sY)
-          (SheafOfModules.unit E.idealSheaf.subscheme.ringCatSheaf) 1) := by
-      exact_mod_cast he
-    linear_combination 2 * he'
+  have := hpr
+  have := Stacks.AlgebraicGeometry.CurveEulerBridge.isCoherent_unit k
+    (E.idealSheaf.subschemeι ≫ sY)
+  have he := eulerCharacteristic_eq_sub k (E.idealSheaf.subschemeι ≫ sY) hdim
+    (SheafOfModules.unit E.idealSheaf.subscheme.ringCatSheaf)
+  have he' : ((eulerCharacteristic k (E.idealSheaf.subschemeι ≫ sY)
+      (SheafOfModules.unit E.idealSheaf.subscheme.ringCatSheaf) : ℤ) : ℚ) =
+      (Module.finrank k (cohomologyOverField k (E.idealSheaf.subschemeι ≫ sY)
+        (SheafOfModules.unit E.idealSheaf.subscheme.ringCatSheaf) 0) : ℚ) -
+      Module.finrank k (cohomologyOverField k (E.idealSheaf.subschemeι ≫ sY)
+        (SheafOfModules.unit E.idealSheaf.subscheme.ringCatSheaf) 1) := by
+    exact_mod_cast he
+  linear_combination 2 * he'
 
 end Adjunction
 
@@ -802,7 +803,7 @@ private theorem sum_mul_intersectionNumber_eq {k : Type u} [Field k] [CharZero k
       (Divisor.toRDivisor (divisorOfForm ω) + QDivisor.toRDivisor B) := by
     refine ⟨m, r, Cc, hCcart, Finsupp.ext fun Γ => ?_⟩
     have h := hdec Γ
-    simp only [Finsupp.add_apply, Finsupp.coe_finset_sum, Finset.sum_apply,
+    simp only [Finsupp.add_apply, Finsupp.coe_finsetSum, Finset.sum_apply,
       Finsupp.smul_apply, smul_eq_mul]
     rw [show (Divisor.toRDivisor (divisorOfForm ω)) Γ = ((Γ.ordForm ω : ℤ) : ℝ) by
       rw [← coeff_divisorOfForm ω Γ]; rfl]
@@ -818,7 +819,7 @@ private theorem sum_mul_intersectionNumber_eq {k : Type u} [Field k] [CharZero k
     refine MMP.Threefold.Bridges.IsLogDiscrepancy.unique (hα i)
       ⟨hSn, inferInstance, ω, hω0, ⟨K₀, hK₀, hK₀ω⟩, m', r', L, L', hLc, fun Γ => ?_, hLpb, ?_⟩
     · have h := congrArg (fun F : RDivisor S => F Γ) hLdec
-      simp only [Finsupp.add_apply, Finsupp.coe_finset_sum, Finset.sum_apply,
+      simp only [Finsupp.add_apply, Finsupp.coe_finsetSum, Finset.sum_apply,
         Finsupp.smul_apply, smul_eq_mul] at h
       rwa [← coeff_divisorOfForm ω Γ]
     · change _ = 1 + ((E i).ordForm (pullbackRationalPluriForms sS f ω) : ℝ) - _
@@ -831,7 +832,7 @@ private theorem sum_mul_intersectionNumber_eq {k : Type u} [Field k] [CharZero k
   have hRi : ∀ i, R (E i) = α i - 1 := by
     intro i
     have h := congrArg (fun F : RDivisor Y => F (E i)) heq
-    simp only [Finsupp.add_apply, Finsupp.coe_finset_sum, Finset.sum_apply,
+    simp only [Finsupp.add_apply, Finsupp.coe_finsetSum, Finset.sum_apply,
       Finsupp.smul_apply, smul_eq_mul] at h
     have h1 : (QDivisor.toRDivisor (inverseTransformDivisor f B)) (E i) = 0 := by
       change ((inverseTransformDivisor f B (E i) : ℚ) : ℝ) = 0
@@ -889,7 +890,7 @@ private theorem sum_mul_intersectionNumber_eq {k : Type u} [Field k] [CharZero k
       intro P hP
       by_contra hPEx
       apply hP
-      rw [hR, Finsupp.finset_sum_apply]
+      rw [hR, Finsupp.finsetSum_apply]
       exact Finset.sum_eq_zero fun E' hE' =>
         Finsupp.single_eq_of_ne' (fun h => hPEx (h ▸ hE'))
     rw [hℓ, Finsupp.linearCombination_apply, Finsupp.sum]
@@ -2332,7 +2333,7 @@ private theorem isEffective_of_isRelativelyNef_neg_of_isEffective_transformDivis
   have hBV : ∀ E, BV.coeff E = B.coeff (OpenWeilRestriction.primeDivisorMap V.ι E) := by
     intro E
     rw [hBVdef, hBpres]
-    simp only [DivisorWithCoeffs.coeff_apply, Finsupp.finset_sum_apply, Finsupp.smul_apply,
+    simp only [DivisorWithCoeffs.coeff_apply, Finsupp.finsetSum_apply, Finsupp.smul_apply,
       smul_eq_mul]
     refine Finset.sum_congr rfl fun j _ => ?_
     have := coeff_pullback_ι V (hL j) (hBj j) E
@@ -3152,7 +3153,8 @@ private theorem exists_isCanonicalDivisor {K : Type u} [Field K] [PerfectField K
   have hKS : KS.restrictOpen T = KT := by
     ext W
     rw [MMP.Mori.DivisorWithCoeffs.coeff_restrictOpen]
-    exact Finsupp.mapDomain_apply_of_injective (OpenWeilRestriction.primeDivisorMap_injective T.ι) KT W
+    exact Finsupp.mapDomain_apply_of_injective (OpenWeilRestriction.primeDivisorMap_injective T.ι)
+      KT W
   obtain ⟨e₀⟩ := nonempty_divisorialSheaf_restrictOpen_iso KS T
   set T' := MMP.Mori.smoothLocus (T.ι ≫ sS)
   obtain ⟨e₁⟩ := nonempty_restrict_relativeDifferentialForms_iso T'.ι

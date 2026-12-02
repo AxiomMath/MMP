@@ -95,7 +95,7 @@ theorem isLabel_of_inverseTransformPrimeDivisor_eq_some {Γ : MMP.Mori.PrimeDivi
 /-- A terminal chain has finitely many labels: they are strict transforms of the finitely many
 components of `B_0`, or among the finitely many `E_{0,s}`, `s ∈ I_∞`. -/
 theorem finite_label : Finite C.Label := by
-  refine Set.Finite.to_subtype ((((T.B 0).support.finite_toSet.biUnion
+  refine Set.Finite.to_subtype (s := {S | C.IsLabel S}) ((((T.B 0).support.finite_toSet.biUnion
     (t := fun Γ => {S | inverseTransformPrimeDivisor (C.junction 0).p Γ = some S})
     fun Γ _ => Set.Subsingleton.finite fun S hS S' hS' =>
       Option.some_injective _ (hS.symm.trans hS')).union

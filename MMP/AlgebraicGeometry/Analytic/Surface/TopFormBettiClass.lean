@@ -2345,6 +2345,10 @@ private theorem formsAlgEquiv_res_pullback (q : ℕ) (W : X.affineOpens)
 
 end AlgebraicPullback
 
+attribute [local instance] MMP.Analytic.additive_pullback_analyticMap
+  MMP.Analytic.preservesFiniteLimits_pullback_analyticMap
+  MMP.Analytic.preservesFiniteColimits_pullback_analyticMap
+
 /-! ### The class of a two-form -/
 
 section ExtClass
@@ -2714,11 +2718,11 @@ private noncomputable def det2Alt {A M : Type*} [CommRing A] [AddCommGroup M] [M
     intro _ m i a x
     fin_cases i
     · simp only [Fin.zero_eta, Fin.isValue, Function.update_self, ne_eq, zero_ne_one,
-        not_false_eq_true, Function.update_of_ne, map_smul]
+        map_smul, RingHom.id_apply]
       rw [hA' a, det2_smul_left, hA a (det2 _ _)]
       simp [Function.update_apply]
     · simp only [Fin.mk_one, Fin.isValue, Function.update_self, ne_eq, one_ne_zero,
-        not_false_eq_true, Function.update_of_ne, map_smul]
+        map_smul, RingHom.id_apply]
       rw [hA' a, det2_smul_right, hA a (det2 _ _)]
       simp [Function.update_apply]
   map_eq_zero_of_eq' := by
@@ -3891,7 +3895,7 @@ private theorem eq_zero_of_eq_d_of_holomorphic [CompactSpace (ComplexPoints sZ)]
   have h2 : ∀ i, ∫ v, dens sZ β α (e i) (ρ i) v =
       ∑ j, ∫ v, (cutR sZ (e i) (ρ j) v : ℂ) * dens sZ β α (e i) (ρ i) v := by
     intro i
-    rw [← integral_finset_sum _ fun j _ ↦ integrable_cut_mul_dens sZ hα (hsm i) (hsm j) (he i)
+    rw [← integral_finsetSum _ fun j _ ↦ integrable_cut_mul_dens sZ hα (hsm i) (hsm j) (he i)
       (hβa _ (he i)) (Or.inl (hρ i))]
     congr 1
     funext v
@@ -3907,7 +3911,7 @@ private theorem eq_zero_of_eq_d_of_holomorphic [CompactSpace (ComplexPoints sZ)]
   -- (4) the derivatives of the partition of unity sum to zero
   have h4 : ∀ j, ∑ i, ∫ v, (cutR sZ (e j) (ρ j) v : ℂ) * dens sZ β α (e j) (ρ i) v = 0 := by
     intro j
-    rw [← integral_finset_sum _ fun i _ ↦ integrable_cut_mul_dens sZ hα (hsm i) (hsm j) (he j)
+    rw [← integral_finsetSum _ fun i _ ↦ integrable_cut_mul_dens sZ hα (hsm i) (hsm j) (he j)
       (hβa _ (he j)) (Or.inr (hρ j))]
     refine (integral_congr_ae (Filter.Eventually.of_forall fun v ↦ ?_)).trans
       (integral_zero 𝔼 ℂ)

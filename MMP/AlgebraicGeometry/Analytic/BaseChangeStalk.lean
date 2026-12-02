@@ -162,6 +162,12 @@ noncomputable def stalkHomologyIso
   let g : TopCat.of PUnit.{1} ⟶ Y := TopCat.ofHom ⟨fun _ => y, continuous_const⟩
   let σ := TopCat.Sheaf.forget C (TopCat.of PUnit.{1}) ⋙
     TopCat.Presheaf.stalkFunctor C PUnit.unit
+  haveI := (TopCat.Sheaf.pullbackPushforwardAdjunction C g).isLeftAdjoint
+  haveI : (TopCat.Sheaf.forget C (TopCat.of PUnit.{1})).Additive :=
+    TopCat.Sheaf.instAdditivePresheafForget
+  haveI : σ.IsLeftAdjoint := instIsLeftAdjointSheafCompPresheafForgetStalkFunctor _
+  haveI : PreservesFiniteLimits σ :=
+    TopCat.Sheaf.instPreservesFiniteLimitsCompPresheafForgetStalkFunctor _
   asIso (Stacks.Topology.ambientStalkHom g _ PUnit.unit) ≪≫
     σ.mapIso (homologyIsoOfExact (TopCat.Sheaf.pullback C g) q L ≪≫
       (DerivedCategory.Plus.homologyFunctor _ q).mapIso β) ≪≫
@@ -196,6 +202,12 @@ theorem stalkHomologyIso_hom_naturality
   let g : TopCat.of PUnit.{1} ⟶ Y := TopCat.ofHom ⟨fun _ => y, continuous_const⟩
   let σ := TopCat.Sheaf.forget C (TopCat.of PUnit.{1}) ⋙
     TopCat.Presheaf.stalkFunctor C PUnit.unit
+  have := (TopCat.Sheaf.pullbackPushforwardAdjunction C g).isLeftAdjoint
+  have : (TopCat.Sheaf.forget C (TopCat.of PUnit.{1})).Additive :=
+    TopCat.Sheaf.instAdditivePresheafForget
+  have : σ.IsLeftAdjoint := instIsLeftAdjointSheafCompPresheafForgetStalkFunctor _
+  have : PreservesFiniteLimits σ :=
+    TopCat.Sheaf.instPreservesFiniteLimitsCompPresheafForgetStalkFunctor _
   have n1 := ambientStalkHom_naturality g ((DerivedCategory.Plus.homologyFunctor _ q).map φ)
     PUnit.unit
   have n2 := homologyIsoOfExact_hom_naturality (TopCat.Sheaf.pullback C g) q φ

@@ -528,7 +528,7 @@ public theorem IsDecreasedBoundary.le_of_isValuationLogDiscrepancy {T : Stabiliz
     obtain ⟨s', hs', hs'a⟩ := hb' s
     exact_mod_cast Comparison.le_of_isTransportedValuation hs' (hb s) hs'a
   have hG : 0 ≤ G := fun P => by
-    rw [hGdef, Finsupp.finset_sum_apply]
+    rw [hGdef, Finsupp.finsetSum_apply]
     refine Finset.sum_nonneg fun s _ => ?_
     rw [Finsupp.single_apply]
     split_ifs
@@ -1725,7 +1725,7 @@ private theorem coeff_Θ_E {i : ℕ}
     (hΘ : J.Θ = inverseTransformDivisor J.p (T.B i) + ∑ s : I, Finsupp.single (J.E s) (1 - a s))
     (s : I) : J.Θ.coeff (J.E s) = 1 - a s := by
   classical
-  rw [hΘ, DivisorWithCoeffs.coeff, Finsupp.add_apply, Finsupp.finset_sum_apply,
+  rw [hΘ, DivisorWithCoeffs.coeff, Finsupp.add_apply, Finsupp.finsetSum_apply,
     inverseTransformDivisor_apply_E_eq_zero J s, zero_add,
     Finset.sum_eq_single s (fun t _ hts => Finsupp.single_eq_of_ne
       (J.injective.ne hts.symm)) (by simp)]

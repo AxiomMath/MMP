@@ -551,7 +551,7 @@ private theorem mem_smoothLocus_of_isField_stalk {T S : Scheme.{u}} (g : T ⟶ S
   · let _ : Algebra (S.residueField s) ((g.fiber s).residueField (g.asFiber t)) :=
       ((Scheme.ΓSpecIso (S.residueField s)).inv ≫
         (g.fiberToSpecResidueField s).appTop ≫ (g.fiber s).Γevaluation (g.asFiber t)).hom.toAlgebra
-    exact Algebra.isSeparableExtension_of_perfectField _ _
+    exact Algebra.isTranscendentalSeparable_of_perfectField _ _
 
 private theorem exists_isOpen_mem_subset_of_isConstructible' {T : Type*} [TopologicalSpace T]
     {E : Set T} (hE : IsConstructible E) {gp : T}
@@ -1455,7 +1455,7 @@ private theorem isOpen_of_mem_irreducibleComponents_of_smooth.{u} {k : Type u} [
     rintro ⟨C', ⟨hC', hne⟩, hxC'⟩ hx
     exact hne (eq_of_mem_irreducibleComponents_of_isDomain_stalk hdom hC' hC hxC' hx)
   rw [← isClosed_compl_iff, this]
-  exact (hfin.subset fun _ h => h.1).isClosed_biUnion fun C' h =>
+  exact (hfin.subset (Set.sep_subset _ _)).isClosed_biUnion fun C' h =>
     isClosed_of_mem_irreducibleComponents C' h.1
 
 /-- A scheme smooth over a field is reduced: its local rings are regular, hence domains. -/
@@ -1549,7 +1549,7 @@ private theorem isEffectiveCartierDivisor_comap_of_surjective.{u} {X Y : Scheme.
   obtain ⟨y', rfl⟩ := g.surjective x
   have hne' : ((V : Y.Opens) ⊓ g ⁻¹ᵁ (X.basicOpen t) : Set Y).Nonempty :=
     (IrreducibleSpace.isIrreducible_univ Y).2 _ _ V.isOpen (g ⁻¹ᵁ (X.basicOpen t)).isOpen
-      ⟨y, trivial, hyV⟩ ⟨y', trivial, hx⟩ |>.mono fun _ h => h.2
+      ⟨y, trivial, hyV⟩ ⟨y', trivial, hx⟩ |>.mono fun _ (h : _ ∈ Set.univ ∩ _) => h.2
   obtain ⟨z, hz⟩ := hne'
   have : z ∈ ((V ⊓ g ⁻¹ᵁ X.basicOpen t : Y.Opens) : Set Y) := hz
   rw [← hb] at this
@@ -1630,8 +1630,6 @@ section HyperplaneForms
 universe v
 
 attribute [local instance] MvPolynomial.gradedAlgebra ProjectiveSpectrum.isPrime
-attribute [local instance_reducible] ProjectiveSpectrum.top
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
 open AlgebraicGeometry.ProjectiveSpectrum.Proj Stacks.AlgebraicGeometry.ProjStalkGlobalSections
 
@@ -2369,8 +2367,9 @@ private noncomputable abbrev powZero (m : ℕ) (j : ι) : (ProjSpace k ι).Ideal
 private theorem powZero_ideal (m : ℕ) (i j : ι) :
     (powZero (k := k) m j).ideal ⟨Proj.basicOpen _ (MvPolynomial.X i),
         Proj.isAffineOpen_basicOpen _ _ (X_mem_one' i) one_pos⟩ =
-      Ideal.span {(chartFraction (MvPolynomial.homogeneousSubmodule ι k) (X_mem_one' i) m
-        ⟨_, X_pow_mem m j⟩)} :=
+      Ideal.span
+        {chartFraction (MvPolynomial.homogeneousSubmodule ι k) (X_mem_one' i) m
+          ⟨_, X_pow_mem m j⟩} :=
   zeroScheme_degreeSection_ideal_basicOpen _ (X_mem_one' i) one_pos m _
 
 /-- `{xⱼᵐ = 0}` is an effective Cartier divisor. -/
@@ -2396,8 +2395,9 @@ private theorem formZero_comap_powerMap (m : ℕ) (hm : 0 < m) (j : ι) :
   have h1 : (formZero k ι ⟨MvPolynomial.X j, X_mem_one' j⟩).ideal
       ⟨Proj.basicOpen _ (MvPolynomial.X i),
         Proj.isAffineOpen_basicOpen _ _ (X_mem_one' i) one_pos⟩ =
-      Ideal.span {(chartFraction (MvPolynomial.homogeneousSubmodule ι k) (X_mem_one' i) 1
-        ⟨MvPolynomial.X j, X_mem_one' j⟩)} :=
+      Ideal.span
+        {chartFraction (MvPolynomial.homogeneousSubmodule ι k) (X_mem_one' i) 1
+          ⟨MvPolynomial.X j, X_mem_one' j⟩} :=
     zeroScheme_degreeSection_ideal_basicOpen _ (X_mem_one' i) one_pos 1 _
   rw [Stacks.IdealSheaf.ideal_comap_eq_span _ (powerMap k m) _ _
     (powerMap_preimage_basicOpen m hm i).ge h1, powZero_ideal]
@@ -2561,9 +2561,8 @@ private theorem ringKrullDim_atPrime_eq_of_ker_eq_span [IsNoetherianRing R] (hm 
     have hle : J.comap (Ideal.Quotient.mk I) ≤ Q := hcomap ▸ Ideal.comap_mono hJQ
     have heq : J.comap (Ideal.Quotient.mk I) = Q := by
       by_contra hne
-      have hlt := Ideal.IntegralClosure.comap_lt_comap (R := R) (lt_of_le_of_ne hle hne)
-      simp only [Ideal.under_def] at hlt
-      rw [hQ] at hlt
+      have hlt := Ideal.IsIntegral.under_lt_under (R := R) (lt_of_le_of_ne hle hne)
+      rw [← Ideal.over_def Q P] at hlt
       refine hlt.not_ge ?_
       intro r hr
       change Ideal.Quotient.mk I (algebraMap R B r) ∈ J
@@ -2597,7 +2596,7 @@ private theorem isRegularSystemOfParameters_update [IsNoetherianRing R] (hm : 0 
   have hfP : f ∈ P := by
     have h : algebraMap R (Localization.AtPrime P) f ∈ maximalIdeal _ :=
       hf ▸ Ideal.mul_mem_left _ _ (hmaxP c)
-    exact (Localization.AtPrime.comap_maximalIdeal (I := P)).le (Ideal.mem_comap.2 h)
+    exact (Localization.AtPrime.under_maximalIdeal (I := P)).le (Ideal.mem_comap.2 h)
   have htQ : t ∈ Q := ‹Q.IsPrime›.mem_of_pow_mem m (by
     rw [pow_eq_algebraMap_of_ker_eq_span φ hker, ← Ideal.mem_comap, hQ]; exact hfP)
   have hzc' : z' c = algebraMap B _ t := by simp [z']
@@ -2925,8 +2924,8 @@ private theorem exists_rootRing_insert_presentation (hj : j ∉ s) :
     letI := (rootRingIncl (m := m) (f := f) j hj).toRingHom.toAlgebra
     ∃ φ : Polynomial (RootRing C m f s) →ₐ[RootRing C m f s] RootRing C m f (insert j s),
       Function.Surjective φ ∧ φ Polynomial.X = rootVar (insert j s) j ∧
-      RingHom.ker φ = Ideal.span {(Polynomial.X ^ m -
-        Polynomial.C (algebraMap C (RootRing C m f s) (f j)))} := by
+      RingHom.ker φ = Ideal.span
+        {Polynomial.X ^ m - Polynomial.C (algebraMap C (RootRing C m f s) (f j))} := by
   letI := (rootRingIncl (m := m) (f := f) j hj).toRingHom.toAlgebra
   set ι := rootRingIncl (m := m) (f := f) j hj
   have hι : ∀ b, algebraMap (RootRing C m f s) (RootRing C m f (insert j s)) b = ι b := fun _ => rfl
@@ -3842,7 +3841,7 @@ private theorem exists_linearIndependent_isSNCFamily [IsAlgClosed k] [CharZero k
       (Stacks.Divisors.zeroScheme X L (systemSection s (b i.down))).comap (j c)
     obtain ⟨b', hb'W, hb'⟩ := exists_not_mem_isSNCFamily_option (Λ := ULift.{u} (Fin t)) s hs Z j
       G hsnc _ hW
-    refine ⟨Fin.snoc b b', linearIndependent_fin_snoc.mpr ⟨hb, hb'W⟩, fun c => ?_⟩
+    refine ⟨Fin.snoc b b', linearIndependent_finSnoc.mpr ⟨hb, hb'W⟩, fun c => ?_⟩
     let e : ULift.{u} (Fin (t + 1)) → Option (ULift.{u} (Fin t)) :=
       fun i => (finSuccEquivLast i.down).map ULift.up
     have he : Function.Injective e := fun i i' h =>

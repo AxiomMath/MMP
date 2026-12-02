@@ -105,12 +105,12 @@ private theorem isSNC_tieBreakerBoundary {k : Type} [Field k]
     (h : IsStripAdaptedResolution sX n K Δ a H p q f F aj pj rj) (r : Fin s → ℚ) (j₀ : Fin s)
     (c : ℚ) : (tieBreakerBoundary F r aj pj j₀ c).IsSNC (f ≫ sX) := by
   refine h.isSNC.of_support_subset fun E hE => ?_
-  rw [tieBreakerBoundary, Finsupp.mem_support_iff, Finsupp.finset_sum_apply] at hE
+  rw [tieBreakerBoundary, Finsupp.mem_support_iff, Finsupp.finsetSum_apply] at hE
   obtain ⟨j, -, hj⟩ := Finset.exists_ne_zero_of_sum_ne_zero hE
   obtain rfl : F j = E := by
     by_contra hne
     exact hj (Finsupp.single_eq_of_ne' hne)
-  rw [Finsupp.mem_support_iff, Finsupp.finset_sum_apply, Finset.sum_eq_single j
+  rw [Finsupp.mem_support_iff, Finsupp.finsetSum_apply, Finset.sum_eq_single j
     (fun b _ hb => Finsupp.single_eq_of_ne' (h.injective.ne hb)) (by simp)]
   simp
 
@@ -538,7 +538,7 @@ public theorem _root_.MMP.Mori.IsRationalityDatum.exists_eq_div_of_isNefThreshol
   haveI : IsSmoothVariety k (f ≫ sX) := { toSmooth := inferInstance }
   haveI : IsProper f := h.isLogResolution.isProper
   have hFmem : F j₀ ∈ (∑ j, Finsupp.single (F j) (1 : ℤ)).support := by
-    rw [Finsupp.mem_support_iff, Finsupp.finset_sum_apply]
+    rw [Finsupp.mem_support_iff, Finsupp.finsetSum_apply]
     simp [Finsupp.single_apply, h.injective.eq_iff]
   have hsmF : IsSmoothScheme (ι ≫ f ≫ sX) := h.isSNC.1 (F j₀) hFmem
   haveI : IsIntegral (F j₀).idealSheaf.subscheme := (F j₀).integral

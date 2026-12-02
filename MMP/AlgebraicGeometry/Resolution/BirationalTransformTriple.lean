@@ -155,7 +155,7 @@ theorem exists_specializes_of_mem_closure_diff {A B : Set Y} (hA : IsClosed A) (
   obtain ⟨hfin, hcov⟩ := Aux.finite_and_cover_componentsOf hA
   set C := ⋃₀ {W | W ∈ componentsOf A ∧ ¬ W ⊆ B}
   have hC : IsClosed C :=
-    (hfin.subset fun W hW => hW.1).isClosed_sUnion fun W hW =>
+    Set.Finite.isClosed_sUnion (hfin.subset fun W hW => hW.1) fun W hW =>
       Aux.isClosed_of_mem_componentsOf hA hW.1
   have hsub : A \ B ⊆ C := by
     rintro a ⟨haA, haB⟩
@@ -714,7 +714,7 @@ theorem isClosed_biUnion_componentsOf [NoetherianSpace X] {Z : Set X} (hZ : IsCl
     ext y
     simp only [Set.mem_iUnion, Set.mem_ofPred_eq, exists_prop, and_assoc]
   rw [h]
-  exact (hfin.subset fun W hW => hW.1).isClosed_biUnion fun W hW =>
+  exact Set.Finite.isClosed_biUnion (hfin.subset fun W hW => hW.1) fun W hW =>
     Aux.isClosed_of_mem_componentsOf hZ hW.1
 
 /-- In a Noetherian space, the union of the codimension `≥ 2` components of a closed set is
@@ -1203,7 +1203,7 @@ theorem exists_mem_apply_eq_of_mem_closure {Y : Scheme.{u}} {f : Y ⟶ X} {U : X
     rw [hb'y]
     exact specializes_iff_mem_closure.2 hyη
   have hsp' := (((f ⁻¹ᵁ U).ι ≫ f).isOpenEmbedding.isInducing.specializes_iff.1 hsp).map
-    continuous_subtype_val
+    continuous_subtypeVal
   refine ⟨b'.1, ?_, b'.2, hb'y⟩
   rw [← hgen.def]
   exact specializes_iff_mem_closure.1 hsp'
@@ -1251,13 +1251,13 @@ theorem exists_topologicalKrullDim_eq_of_mem_irreducibleComponents_blowUp
   let F : ↥(C ∩ (O : Set (blowUp Z))) → ↥(D ∩ (U : Set X)) := fun b =>
     ⟨π b.1, hmapD b.1 b.2.1, b.2.2⟩
   have hFc : Continuous F :=
-    (π.continuous.comp continuous_subtype_val).subtype_mk _
+    (π.continuous.comp continuous_subtypeVal).subtype_mk _
   refine IsHomeomorph.topologicalKrullDim_eq F
     (isHomeomorph_iff_isEmbedding_surjective.2 ⟨?_, ?_⟩)
-  · refine Topology.IsEmbedding.of_comp hFc continuous_subtype_val ?_
+  · refine Topology.IsEmbedding.of_comp hFc continuous_subtypeVal ?_
     let g : ↥(C ∩ (O : Set (blowUp Z))) → O := fun b => ⟨b.1, b.2.2⟩
     have hg : Topology.IsEmbedding g :=
-      Topology.IsEmbedding.of_comp (continuous_subtype_val.subtype_mk _) continuous_subtype_val
+      Topology.IsEmbedding.of_comp (continuous_subtypeVal.subtype_mk _) continuous_subtypeVal
         Topology.IsEmbedding.subtypeVal
     exact he.isEmbedding.comp hg
   · rintro ⟨y, hyD, hyU⟩

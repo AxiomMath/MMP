@@ -15,6 +15,14 @@ Weierstrass case of Oka's coherence theorem: division, preparation at moving cen
 relations and their finite generation.
 -/
 
+-- Sheaves of modules over the opens of `T` and over their slices `Over V` need `HasWeakSheafify`
+-- and `WEqualsLocallyBijective` for `AddCommGrpCat`; through Mathlib's plus construction each such
+-- search is slow and builds large instance terms, which every `rw` traverses again.
+-- The Stacks project's diagonal shortcut theorems answer them directly.
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public section
 
 open CategoryTheory Limits Opposite AlgebraicGeometry MMP.Analytic
@@ -982,7 +990,9 @@ lemma kernel_ι_resGen_freeHomEquiv_symm_app (κ : H.I →
           (∑ k, toOver Y (d k) • freeElt (R := A.over Z.left) k (op Y))) =
       ∑ l, (∑ k, toOver Y (d k) * toOver Y (res Y.hom.le (relCoef s Z H k l))) •
         freeElt (R := A.over Z.left) l (op Y) := by
-  rw [freeHomEquiv_symm_app_sum, map_sum, ← sum_smul_sum_smul]
+  rw [freeHomEquiv_symm_app_sum, map_sum]
+  -- not `rw [← sum_smul_sum_smul]`, which tries every sum of the goal (about 97k heartbeats)
+  refine Eq.trans ?_ (sum_smul_sum_smul _ _ _)
   refine Finset.sum_congr rfl fun k _ => ?_
   rw [map_smul, topSection_apply]
   refine congrArg (toOver Y (d k) • ·) ?_
@@ -2039,9 +2049,9 @@ theorem polyHom_injective (z : E' × ℂ) : Function.Injective (polyHom z) := by
     refine h3.mono fun y hy => ?_
     have hP := polynomial_eq_zero_of_eventually_eval_eq_zero
       (P := ∑ k ∈ Finset.range N, C (β k y) * Polynomial.X ^ k)
-      (c := z.2) (hy.mono fun w hw => by simpa [eval_finset_sum] using hw)
+      (c := z.2) (hy.mono fun w hw => by simpa [eval_finsetSum] using hw)
     have := congrArg (fun P => P.coeff m) hP
-    simpa [finset_sum_coeff, coeff_C_mul_X_pow, hm] using this
+    simpa [finsetSum_coeff, coeff_C_mul_X_pow, hm] using this
   refine Polynomial.ext fun m => ?_
   rw [coeff_zero]
   by_cases hm : m < N
@@ -2300,7 +2310,7 @@ lemma coeff_coeffPoly {W' : Set (Fin k → ℂ)} (hW' : IsOpen W') (d : ℕ)
     (c : ℕ → (Fin k → ℂ) → ℂ) (hc : ∀ m, DifferentiableOn ℂ (c m) W')
     (hcd : ∀ m, d < m → c m = 0) {y : Fin k → ℂ} (hy : y ∈ W') (m : ℕ) :
     (coeffPoly hW' d c hc hy).coeff m = germOn hW' (hc m) hy := by
-  rw [coeffPoly, finset_sum_coeff]
+  rw [coeffPoly, finsetSum_coeff]
   simp only [coeff_C_mul_X_pow]
   rw [Finset.sum_ite_eq]
   split_ifs with h
@@ -2368,10 +2378,10 @@ theorem polyRelations_span_at {p d d0 : ℕ} {W' : Set (Fin k → ℂ)} (hW' : I
       have h2 : ∀ᶠ w in 𝓝 z.2,
           (∑ m ∈ Finset.range (d + 1), C (c i0 m z.1) * Polynomial.X ^ m).eval w = 0 := by
         filter_upwards [htz.eventually h1] with w hw
-        simpa [Pf, eval_finset_sum] using hw
+        simpa [Pf, eval_finsetSum] using hw
       have h3 :=
         congrArg (fun P => P.coeff d0) (polynomial_eq_zero_of_eventually_eval_eq_zero h2)
-      simp only [finset_sum_coeff, coeff_C_mul_X_pow, Finset.sum_ite_eq', Finset.sum_ite_eq,
+      simp only [finsetSum_coeff, coeff_C_mul_X_pow, Finset.sum_ite_eq,
         Finset.mem_range, coeff_zero] at h3
       rw [if_pos (by omega), hm1] at h3
       exact one_ne_zero h3
@@ -2430,9 +2440,9 @@ lemma coeff_sum_mul {R0 : Type} [CommRing R0] {p N d : ℕ} (A : Fin p → Fin N
         (∑ m ∈ Finset.range (d + 1), C (B i m) * Polynomial.X ^ m)).coeff k =
       ∑ i, ∑ j : Fin N, A i j * (if (j : ℕ) ≤ k then
         (∑ m ∈ Finset.range (d + 1), C (B i m) * Polynomial.X ^ m).coeff (k - j) else 0) := by
-  rw [finset_sum_coeff]
+  rw [finsetSum_coeff]
   refine Finset.sum_congr rfl fun i _ => ?_
-  rw [Finset.sum_mul, finset_sum_coeff]
+  rw [Finset.sum_mul, finsetSum_coeff]
   refine Finset.sum_congr rfl fun j _ => ?_
   rw [mul_assoc, coeff_C_mul, coeff_X_pow_mul']
 
@@ -2440,7 +2450,7 @@ lemma coeff_sum_mul {R0 : Type} [CommRing R0] {p N d : ℕ} (A : Fin p → Fin N
 lemma coeff_sum_C_mul_X_pow_range {R0 : Type} [CommRing R0] {d : ℕ} (B : ℕ → R0)
     (hB : ∀ m, d < m → B m = 0) (m : ℕ) :
     (∑ m ∈ Finset.range (d + 1), C (B m) * Polynomial.X ^ m).coeff m = B m := by
-  rw [finset_sum_coeff]
+  rw [finsetSum_coeff]
   simp only [coeff_C_mul_X_pow, Finset.sum_ite_eq, Finset.mem_range]
   split_ifs with h
   · rfl
@@ -2503,11 +2513,11 @@ theorem polyRelations_generatedNear {p d d0 : ℕ}
   have hW : IsOpen (W'' ×ˢ (Set.univ : Set ℂ)) := hW''o.prod isOpen_univ
   have hPd : ∀ i j, DifferentiableOn ℂ (P i j) (W'' ×ˢ Set.univ) := fun i j => by
     refine DifferentiableOn.fun_sum fun m _ => ?_
-    exact (((hc i m).mono hW''W').comp differentiableOn_fst (fun q hq => hq.1)).mul
+    exact (((hc i m).mono hW''W').comp differentiableOn_fst Set.mapsTo_fst_prod).mul
       (differentiableOn_snd.pow _)
   have hRd : ∀ l i, DifferentiableOn ℂ (R l i) (W'' ×ˢ Set.univ) := fun l i => by
     refine DifferentiableOn.fun_sum fun j _ => ?_
-    exact ((hρd l _).comp differentiableOn_fst (fun q hq => hq.1)).mul
+    exact ((hρd l _).comp differentiableOn_fst Set.mapsTo_fst_prod).mul
       (differentiableOn_snd.pow _)
   have hsum : ∀ {M : Type} [AddCommMonoid M] (f : Fin (p * N) → M),
       ∑ ij, f ij = ∑ i, ∑ j : Fin N, f (eq.symm (i, j)) := by
@@ -2527,7 +2537,7 @@ theorem polyRelations_generatedNear {p d d0 : ℕ}
       refine Eq.trans (Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_) this
       split_ifs <;> simp
     have := congrArg (Polynomial.eval q.2) hpoly
-    simpa [eval_finset_sum, R, P] using this
+    simpa [eval_finsetSum, R, P] using this
   · -- germs of relations are spanned by the germs of the generators
     have hy1 : y.1 ∈ W' := hW''W' hy.1
     have hGP : ∀ i, germOn hW (hPd i 0) hy = polyHom y (coeffPoly hW' d (c i) (hc i) hy1) :=

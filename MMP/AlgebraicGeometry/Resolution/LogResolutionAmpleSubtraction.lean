@@ -206,7 +206,7 @@ private lemma isSNCSubset_of_le {X : Scheme.{u}} {sX : X ⟶ Spec (.of k)} {S C 
         exact hxW'
   · refine hsnc.of_support_subset ?_
     intro E hE
-    rw [Finsupp.mem_support_iff, Finsupp.finset_sum_apply] at hE ⊢
+    rw [Finsupp.mem_support_iff, Finsupp.finsetSum_apply] at hE ⊢
     simp only [Finsupp.single_apply] at hE ⊢
     rw [Finset.sum_ite_eq'] at hE ⊢
     split_ifs at hE with h1
@@ -487,7 +487,7 @@ private theorem coheight_le_spanRank_ideal {X : Scheme.{u}} [IsLocallyNoetherian
     rw [← hx] at hηy
     have hxy : x ⤳ y := hW.fromSpec.isOpenEmbedding.isInducing.specializes_iff.mp hηy
     exact (PrimeSpectrum.le_iff_specializes x y).mpr hxy
-  have hle := Ideal.height_le_spanRank_toENat_of_mem_minimal_primes _ _ hmin
+  have hle := Ideal.height_le_spanRank_toENat_of_mem_minimalPrimes _ _ hmin
   rwa [idealHeight_eq_coheight _ x,
     show Order.coheight (α := Spec Γ(X, W.1)) x = Order.coheight η from
       (coheight_eq_of_isOpenImmersion (x := x) hW.fromSpec).symm.trans (congrArg _ hx)] at hle
@@ -844,7 +844,7 @@ private theorem exists_divisor_eq_divisorIdeal {k : Type u} [Field k] {Y : Schem
   set D : Divisor Y := ∑ E ∈ s, Finsupp.single E ((multAt J E.genericPoint).toNat : ℤ) with hD
   have hDE : ∀ E, D E = if E ∈ s then ((multAt J E.genericPoint).toNat : ℤ) else 0 := by
     intro E
-    rw [hD, Finsupp.finset_sum_apply]
+    rw [hD, Finsupp.finsetSum_apply]
     simp only [Finsupp.single_apply]
     rw [Finset.sum_ite_eq']
   have hsupp : ∀ E : AlgebraicGeometry.PrimeDivisor Y, multAt J E.genericPoint ≠ 0 →
@@ -902,7 +902,7 @@ private theorem isEffectiveCartierDivisor_comap_of_surjective {X Y : Scheme.{u}}
   obtain ⟨y', rfl⟩ := g.surjective x
   have hne' : ((V : Y.Opens) ⊓ g ⁻¹ᵁ (X.basicOpen t) : Set Y).Nonempty :=
     (IrreducibleSpace.isIrreducible_univ Y).2 _ _ V.isOpen (g ⁻¹ᵁ (X.basicOpen t)).isOpen
-      ⟨y, trivial, hyV⟩ ⟨y', trivial, hx⟩ |>.mono fun _ h => h.2
+      ⟨y, trivial, hyV⟩ ⟨y', trivial, hx⟩ |>.mono Set.inter_subset_right
   obtain ⟨z, hz⟩ := hne'
   have : z ∈ ((V ⊓ g ⁻¹ᵁ X.basicOpen t : Y.Opens) : Set Y) := hz
   rw [← hb] at this
@@ -1635,10 +1635,10 @@ private theorem exists_rDivisor_le_supp {Y : Scheme.{0}} {sY : Y ⟶ Spec (.of k
   · exact ⟨Divisor.toRDivisor e, bot_le, by rw [Divisor.supp_toRDivisor]⟩
   set R : Divisor Y := ∑ E ∈ s, Finsupp.single E (1 : ℤ) with hR
   have hR1 : ∀ E ∈ s, R E = 1 := fun E hE => by
-    rw [hR, Finsupp.finset_sum_apply]
+    rw [hR, Finsupp.finsetSum_apply]
     simp [Finsupp.single_apply, hE]
   have hR0 : 0 ≤ R := fun E => by
-    rw [hR, Finsupp.finset_sum_apply]
+    rw [hR, Finsupp.finsetSum_apply]
     exact Finset.sum_nonneg fun F _ => by
       rw [Finsupp.single_apply]; split_ifs <;> simp
   refine ⟨Divisor.toRDivisor (e + R), ?_, ?_⟩

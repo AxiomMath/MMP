@@ -51,18 +51,6 @@ open AlgebraicGeometry CategoryTheory IsLocalRing MMP.Resolution.Kr1c
 
 namespace MMP.Resolution
 
--- The structure projections of `Stacks.Models.RegularModelSituation` are global instances whose
--- conclusions match every goal and send instance search through `Submodule ?R ?R`.
-attribute [-instance] Stacks.Models.RegularModelSituation.commRingR
-  Stacks.Models.RegularModelSituation.isDomainR
-  Stacks.Models.RegularModelSituation.isDiscreteValuationRingR
-  Stacks.Models.RegularModelSituation.fieldK Stacks.Models.RegularModelSituation.algebraRK
-  Stacks.Models.RegularModelSituation.isFractionRingRK Stacks.Models.RegularModelSituation.fieldk
-  Stacks.Models.RegularModelSituation.algebraRk Stacks.Models.RegularModelSituation.isCurve
-  Stacks.Models.RegularModelSituation.smooth Stacks.Models.RegularModelSituation.flat
-  Stacks.Models.RegularModelSituation.locallyOfFiniteType
-  Stacks.Models.RegularModelSituation.quasiCompact
-
 /-! ### Preliminaries -/
 
 /-- The multiplicity of a nonzero element of a Noetherian local ring is finite (Krull's
@@ -169,7 +157,7 @@ private theorem exists_isOpen_forall_mem_support_eq {X : Scheme.{u}} [IsNoetheri
     rw [← hη.def, hp.closure_eq]
   set Ps' := {t ∈ Ps | p ∉ t}
   have hcl : IsClosed (⋃₀ Ps') :=
-    (hPfin.subset fun t ht => ht.1).isClosed_sUnion fun t ht => hPcl t ht.1
+    (hPfin.subset (Set.sep_subset _ _)).isClosed_sUnion fun t ht => hPcl t ht.1
   have hsub : Z \ {p} ⊆ ⋃₀ Ps' := by
     rintro z ⟨hzZ, hzp⟩
     have hzT : z ∈ ⋃₀ Ps := hP ▸ subset_closure ⟨hzZ, hzp⟩

@@ -2604,7 +2604,7 @@ private theorem mem_closure_iff_of_subset_of_inter_subset {T : Type*} [Topologic
     y ∈ closure A ↔ y ∈ closure B := by
   refine ⟨fun h => closure_mono hAB h, fun h => ?_⟩
   have : y ∈ closure (O ∩ B) := hO.inter_closure ⟨hy, h⟩
-  exact closure_mono (fun t ht => hBA ⟨ht.2, ht.1⟩) this
+  exact closure_mono (fun t (ht : t ∈ O ∩ B) => hBA ⟨ht.2, ht.1⟩) this
 
 end Coordinates
 

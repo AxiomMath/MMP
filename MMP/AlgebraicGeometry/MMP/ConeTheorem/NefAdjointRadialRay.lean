@@ -132,7 +132,7 @@ private theorem continuous_relForm {m : ℕ} (r : Fin m → ℝ) (L : Fin m → 
     (hL : ∀ j, (L j).IsCartier) : Continuous (relForm sY f r L hL) := by
   rw [show ⇑(relForm sY f r L hL) = fun z => ∑ j, r j * relDeg sY f (L j) (hL j) z from
     funext fun z => by simp [relForm, LinearMap.sum_apply]]
-  refine continuous_finset_sum _ fun j _ => continuous_const.mul ?_
+  refine continuous_finsetSum _ fun j _ => continuous_const.mul ?_
   haveI := (hL j).isInvertibleModule_divisorialSheaf
   exact RelativeNumericalCurveClasses.continuous_degree sY f _
 

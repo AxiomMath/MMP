@@ -121,7 +121,8 @@ def halfAxisCompl (n : ℕ) (ε : ℝ) : Set (Fin (n + 1) → ℝ) :=
 
 /-- `halfAxisCompl n ε` is open. -/
 lemma isOpen_halfAxisCompl (n : ℕ) (ε : ℝ) : IsOpen (halfAxisCompl n ε) := by
-  refine IsOpen.union ?_ ?_
+  refine IsOpen.union (s₁ := {x : Fin (n + 1) → ℝ | Fin.init x ≠ 0})
+    (s₂ := {x | 0 < ε * x (Fin.last n)}) ?_ ?_
   · exact (isClosed_eq (continuous_id.finInit) continuous_const).isOpen_compl
   · exact isOpen_lt continuous_const (continuous_const.mul (continuous_apply _))
 

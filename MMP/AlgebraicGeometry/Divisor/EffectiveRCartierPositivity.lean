@@ -246,9 +246,9 @@ private theorem int_nonneg {m : ℕ} {L : Fin m → Divisor X} (hLc : ∀ j, (L 
   obtain ⟨hc, hB, hp⟩ := isPullback_sum hLc hL' n Finset.univ
   have key := MMP.Fourfold.coeff_nonneg_of_isPullback_of_isEffectiveOn (V := ⊤) hc
     (fun P _ => by
-      simpa [DivisorWithCoeffs.coeff_apply, Finsupp.finset_sum_apply] using hn P) hp E
+      simpa [DivisorWithCoeffs.coeff_apply, Finsupp.finsetSum_apply] using hn P) hp E
     (by simpa using E.support_nonempty)
-  simpa [DivisorWithCoeffs.coeff_apply, Finsupp.finset_sum_apply] using key
+  simpa [DivisorWithCoeffs.coeff_apply, Finsupp.finsetSum_apply] using key
 
 end Pullback
 
@@ -273,7 +273,7 @@ public theorem IsMultiplicityAlong.nonneg {k : Type u} [Field k] {X : Scheme.{u}
     exact hP (Finset.mem_biUnion.mpr ⟨j, Finset.mem_univ _, Finsupp.mem_support_iff.mpr h⟩)
   have hGc : ∀ P, G.coeff P = ∑ j, r j * ((L j).coeff P : ℝ) := fun P => by
     rw [hGeq]
-    simp only [DivisorWithCoeffs.coeff_apply, Finsupp.finset_sum_apply, Finsupp.smul_apply,
+    simp only [DivisorWithCoeffs.coeff_apply, Finsupp.finsetSum_apply, Finsupp.smul_apply,
       smul_eq_mul]
     rfl
   have hZ : ∀ n : Fin m → ℤ, (∀ P : T, 0 ≤ ∑ j, n j * (L j).coeff P.1) →
@@ -391,7 +391,7 @@ private lemma exists_isCartier_supp_eq_of_rat {W : Scheme.{u}} [IsLocallyNoether
   obtain ⟨N, hN, n, hn⟩ := exists_pos_nat_mul_eq_intCast q
   let E : Divisor W := ∑ j, n j • L j
   have hEP : ∀ P, ((E P : ℤ) : ℚ) = N * ∑ j, q j * (L j P) := fun P => by
-    simp only [E, Finsupp.finset_sum_apply, Finsupp.smul_apply, smul_eq_mul, Int.cast_sum,
+    simp only [E, Finsupp.finsetSum_apply, Finsupp.smul_apply, smul_eq_mul, Int.cast_sum,
       Int.cast_mul, Finset.mul_sum, ← hn, mul_assoc]
   have hNq : (0 : ℚ) < N := by exact_mod_cast hN
   have hE : ∀ P, (P ∈ Δ.support → 0 < E P) ∧ (P ∉ Δ.support → E P = 0) := fun P =>
@@ -449,7 +449,7 @@ private lemma sum_mul_nonneg_and_pos_of_rat (k : Type u) [Field k] {W : Scheme.{
     ext P
     have h := congrArg (fun z : ℚ => (z : ℝ)) (hEP P)
     simp only [Rat.cast_intCast, Rat.cast_mul, Rat.cast_sum, Rat.cast_natCast] at h
-    simp only [DivisorWithCoeffs.coeff_apply, Finsupp.finset_sum_apply, Finsupp.smul_apply,
+    simp only [DivisorWithCoeffs.coeff_apply, Finsupp.finsetSum_apply, Finsupp.smul_apply,
       smul_eq_mul] at h ⊢
     change ((E P : ℤ) : ℝ) = ∑ j, (N : ℝ) * q j * ((L j P : ℤ) : ℝ)
     rw [h, Finset.mul_sum]
@@ -474,7 +474,7 @@ private lemma apply_eq_sum_of_eq_sum {W : Scheme.{u}} [IsLocallyNoetherian W] [I
     {Δ : RDivisor W} {m : ℕ} {r : Fin m → ℝ} {L : Fin m → Divisor W}
     (h : Δ = ∑ j, r j • Divisor.toRDivisor (L j)) : ∀ P, Δ P = ∑ j, r j * (L j P) := fun P => by
   rw [h]
-  simp only [Finsupp.finset_sum_apply, Finsupp.smul_apply, smul_eq_mul]
+  simp only [Finsupp.finsetSum_apply, Finsupp.smul_apply, smul_eq_mul]
   rfl
 
 /-- Rational vectors `q` close to the coefficient vector `r` of an effective presentation

@@ -1532,7 +1532,7 @@ private theorem coeff_aeval_X_one {F : MvPolynomial (Fin 2) κ} {m : ℕ} (hF : 
     (i : ℕ) : (MvPolynomial.aeval ![(Polynomial.X : Polynomial κ), 1] F).coeff i =
       if i ≤ m then (MvPolynomial.aeval ![(1 : Polynomial κ), Polynomial.X] F).coeff (m - i)
       else 0 := by
-  rw [aeval_eq_sum, aeval_eq_sum, finset_sum_coeff, finset_sum_coeff]
+  rw [aeval_eq_sum, aeval_eq_sum, finsetSum_coeff, finsetSum_coeff]
   split_ifs with hi
   · refine Finset.sum_congr rfl fun d hd => ?_
     have h := add_eq_of_mem_support hF hd
@@ -1550,7 +1550,7 @@ private theorem coeff_aeval_X_one {F : MvPolynomial (Fin 2) κ} {m : ℕ} (hF : 
 private theorem coeff_aeval_one_X_eq_zero {F : MvPolynomial (Fin 2) κ} {m : ℕ}
     (hF : F.IsHomogeneous m) {j : ℕ} (hj : m < j) :
     (MvPolynomial.aeval ![(1 : Polynomial κ), Polynomial.X] F).coeff j = 0 := by
-  rw [aeval_eq_sum, finset_sum_coeff]
+  rw [aeval_eq_sum, finsetSum_coeff]
   refine Finset.sum_eq_zero fun d hd => ?_
   have h := add_eq_of_mem_support hF hd
   simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one, one_pow,
@@ -1909,7 +1909,7 @@ private theorem aeval_one_X_ne_zero {K : Type*} [CommRing K] {F : MvPolynomial (
   rw [F.as_sum, map_sum] at h
   simp only [MvPolynomial.aeval_monomial, Polynomial.algebraMap_eq, hprod] at h
   have h2 := congrArg (fun P : Polynomial K => P.coeff (d 1)) h
-  simp only [Polynomial.finset_sum_coeff, Polynomial.coeff_C_mul_X_pow, Polynomial.coeff_zero] at h2
+  simp only [Polynomial.finsetSum_coeff, Polynomial.coeff_C_mul_X_pow, Polynomial.coeff_zero] at h2
   rw [Finset.sum_eq_single d] at h2
   · simpa using h2
   · intro v hv hvd
@@ -2914,9 +2914,10 @@ private theorem residueDegree_mul_multAt_le_finrank_stalk
       IdealSheafData.stalk (birationalTransform p hp C)
         ((birationalTransform p hp C ⊔ exceptionalIdeal
           (Scheme.IdealSheafData.vanishingIdeal ⟨{p}, hp⟩)).subschemeι z) ⊔
-        Ideal.span {(((blowUp (Scheme.IdealSheafData.vanishingIdeal ⟨{p}, hp⟩)).presheaf.germ _ _
-          hqW).hom ((blowUpChartMap (Scheme.IdealSheafData.vanishingIdeal ⟨{p}, hp⟩) ⟨V, hV⟩
-            a).hom (a : Γ(S, V))))} := by
+        Ideal.span
+          {((blowUp (Scheme.IdealSheafData.vanishingIdeal ⟨{p}, hp⟩)).presheaf.germ _ _
+            hqW).hom ((blowUpChartMap (Scheme.IdealSheafData.vanishingIdeal ⟨{p}, hp⟩) ⟨V, hV⟩
+              a).hom (a : Γ(S, V)))} := by
     rw [← IdealSheafData.stalk_ker_of_isClosedImmersion, Scheme.IdealSheafData.ker_subschemeι,
       IdealSheafData.stalk_eq_map_germ _ _ _ hqW, IdealSheafData.stalk_eq_map_germ _ _ _ hqW,
       Scheme.IdealSheafData.ideal_sup, Pi.sup_apply, Ideal.map_sup,
@@ -2958,7 +2959,7 @@ private theorem residueDegree_mul_multAt_le_finrank_stalk
         (Scheme.IdealSheafData.vanishingIdeal ⟨{p}, hp⟩)).subscheme.presheaf.stalk z))
   rw [hrk]
   change _ ≤ ((Module.finrank _ _ : ℕ) : ℕ∞)
-  rw [hfinT, Nat.cast_mul, ENat.coe_toNat hfl, mul_comm (Module.length _ _)]
+  rw [hfinT, Nat.cast_mul, ENat.natCast_toNat hfl, mul_comm (Module.length _ _)]
   exact mul_le_mul_right hmult _
 
 /-- **Kollár, Lemma 1.40(2), weighted form.** Let `S` be a Noetherian scheme, `p ∈ S` a closed

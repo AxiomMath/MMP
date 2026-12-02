@@ -411,7 +411,7 @@ private theorem inverseTransformDivisor_apply {Y Y' : Scheme.{u}} (h : Y' ⟶ Y)
     inverseTransformDivisor h a P =
       ∑ E ∈ a.support, if inverseTransformPrimeDivisor h E = some P then a E else 0 := by
   conv_lhs => rw [← Finsupp.sum_single a]
-  rw [Finsupp.sum, map_sum, Finsupp.finset_sum_apply]
+  rw [Finsupp.sum, map_sum, Finsupp.finsetSum_apply]
   refine Finset.sum_congr rfl fun E _ => ?_
   rw [inverseTransformDivisor_single]
   cases inverseTransformPrimeDivisor h E with

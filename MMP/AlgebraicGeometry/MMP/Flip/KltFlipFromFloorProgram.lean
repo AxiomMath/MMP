@@ -2353,7 +2353,7 @@ private theorem continuous_curveForm_relativeToAbsolute {V Y : Scheme.{0}} [Comp
     rfl
   simp only [QDivisor.curveForm, Finsupp.sum, LinearMap.sum_apply, LinearMap.smul_apply,
     smul_eq_mul]
-  apply continuous_finset_sum
+  apply continuous_finsetSum
   intro E _
   have := (Divisor.mem_cartierSubgroup.mp E.2).isInvertibleModule_divisorialSheaf
   simp only [hdeg]

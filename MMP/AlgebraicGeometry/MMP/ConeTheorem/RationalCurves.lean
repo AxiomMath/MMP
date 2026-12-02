@@ -49,7 +49,7 @@ private theorem curveForm_nonneg_of_isNef {k : Type} [Field k] {X : Scheme.{0}}
   have hcont : Continuous (MMP.Fourfold.QDivisor.curveForm sX D h) := by
     unfold MMP.Fourfold.QDivisor.curveForm Finsupp.sum
     rw [LinearMap.coe_sum, Finset.sum_fn]
-    refine continuous_finset_sum _ fun E _ => ?_
+    refine continuous_finsetSum _ fun E _ => ?_
     haveI := (Divisor.mem_cartierSubgroup.mp E.2).isInvertibleModule_divisorialSheaf
     exact (NumericalCurveClasses.continuous_degree sX _).const_smul _
   intro z hz
@@ -198,8 +198,7 @@ public theorem exists_countable_isRationalCurve_closedConeOfCurves_eq {k : Type}
       (by exact_mod_cast hm) hCart
   set ψ := LinearEquiv.ofBijective _ hbij
   have hψK : ∀ w, realOfRatForm _ D.form w = κ (ψ w) := fun w => by
-    induction w using TensorProduct.induction_on with
-    | zero => simp
+    induction w using TensorProduct.inductionOn with
     | tmul r z =>
       simp [ψ, realOfRatForm_tmul, LinearEquiv.ofBijective_apply, LinearMap.liftBaseChange_tmul,
         hDform, κ]

@@ -90,7 +90,7 @@ theorem hasStrictFDerivAt_add_comp {g : E' → E} {z₀ : E'} (hg : ContDiffAt �
       (z₀, w₀) := by
   have h1 : HasStrictFDerivAt (fun p : E' × F ↦ g p.1)
       ((fderiv ℂ g z₀).comp (ContinuousLinearMap.fst ℂ E' F)) (z₀, w₀) :=
-    (hg.hasStrictFDerivAt one_ne_zero).comp (z₀, w₀) (hasStrictFDerivAt_fst)
+    (hg.hasStrictFDerivAt_fderiv one_ne_zero).comp (z₀, w₀) (hasStrictFDerivAt_fst)
   have h2 : HasStrictFDerivAt (fun p : E' × F ↦ K p.2)
       (K.comp (ContinuousLinearMap.snd ℂ E' F)) (z₀, w₀) :=
     K.hasStrictFDerivAt.comp (z₀, w₀) hasStrictFDerivAt_snd

@@ -1143,7 +1143,7 @@ private theorem exists_hasLift {k : Type} [Field k] [IsAlgClosed k] [CharZero k]
   set F : Divisor Y := ∑ P : S, Finsupp.single (T P) (1 : ℤ) with hF_def
   have hFcoeff : ∀ E, F.coeff E = if ∃ P, T P = E then 1 else 0 := fun E => by
     change (∑ P : S, Finsupp.single (T P) (1 : ℤ)) E = _
-    rw [Finsupp.finset_sum_apply]
+    rw [Finsupp.finsetSum_apply]
     split_ifs with hE
     · obtain ⟨P₀, rfl⟩ := hE
       rw [Finset.sum_eq_single P₀ (fun P _ hP => Finsupp.single_eq_of_ne
@@ -1213,7 +1213,7 @@ private theorem exists_hasLift {k : Type} [Field k] [IsAlgClosed k] [CharZero k]
           (MMP.Flips.primeDivisor_genericPoint_mem_support P)
         rw [QDivisor.coeff_toRDivisor]
         exact_mod_cast hc ▸ hΘE)
-    rw [Finsupp.mem_support_iff, Finsupp.finset_sum_apply,
+    rw [Finsupp.mem_support_iff, Finsupp.finsetSum_apply,
       Finset.sum_eq_single E (fun b _ hb => Finsupp.single_eq_of_ne hb.symm)
         (fun h => absurd hES h), Finsupp.single_eq_same]
     exact one_ne_zero

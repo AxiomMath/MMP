@@ -1110,7 +1110,7 @@ private theorem isPullback_single_component (hD : DivisorWithCoeffs.IsSNC f D)
       Finsupp.single (curveOn hD E τ.1 τ.2.1) (1 : ℤ)) P =
       ∑ τ : {τ : DoubleSurface D // τ.fst = E ∧ τ.snd = F},
         if curveOn hD E τ.1 τ.2.1 = P then 1 else 0 := by
-    rw [DivisorWithCoeffs.coeff_apply, Finsupp.finset_sum_apply]
+    rw [DivisorWithCoeffs.coeff_apply, Finsupp.finsetSum_apply]
     exact Finset.sum_congr rfl fun τ _ => Finsupp.single_apply
   rw [hcoeff]
   have hyE : E.idealSheaf.subschemeι P.genericPoint ∈ E.support := by
@@ -1366,7 +1366,7 @@ private theorem surfaceCoefficientDivisor_eq_sum (hD : DivisorWithCoeffs.IsSNC f
   rw [coeff_surfaceCoefficientDivisor, surfaceCoefficientCoeff,
     finsum_subtype_eq_finsum_cond]
   simp_rw [finsum_eq_if]
-  rw [finsum_eq_sum_of_fintype, DivisorWithCoeffs.coeff_apply, Finsupp.finset_sum_apply]
+  rw [finsum_eq_sum_of_fintype, DivisorWithCoeffs.coeff_apply, Finsupp.finsetSum_apply]
   refine Finset.sum_congr rfl fun τ _ => ?_
   rw [Finsupp.smul_apply, smul_eq_mul]
   change _ = a τ * ((curveDivisor hD E τ P : ℤ) : ℚ)

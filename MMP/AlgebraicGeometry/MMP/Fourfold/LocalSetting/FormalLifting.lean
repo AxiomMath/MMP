@@ -53,7 +53,7 @@ private theorem isZero_rightDerived_three {Y : Scheme.{u}} [NoetherianSpace Y]
   have h : IsZero (Hgroup Y.ringCatSheaf ⊤ 3 F) := by
     rw [Stacks.Cohomology.ModuleComparison.isZero_schemeHgroupTop_iff_subsingleton_sheafH]
     exact Stacks.CohomologyVanishing.subsingleton_sheafCohomology_of_noetherianSpace_of_dim_le
-      (d := 2) (by exact_mod_cast hdim) (by norm_num) _
+      (X := Y) (d := 2) (p := 3) (by exact_mod_cast hdim) (by norm_num) _
   exact Stacks.Cohomology.Affine.isZero_rightDerived_evaluation_of_isZero_Hgroup
     Y.ringCatSheaf ⊤ 3 F h
 

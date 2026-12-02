@@ -69,7 +69,7 @@ noncomputable def polyRootBound (F : (MvPolynomial σ ℝ)[X]) (c : ℝ) (a : σ
 theorem continuous_polyRootBound (F : (MvPolynomial σ ℝ)[X]) (c : ℝ) :
     Continuous (polyRootBound F c) := by
   unfold polyRootBound
-  exact continuous_const.add (continuous_finset_sum _ fun i _ ↦
+  exact continuous_const.add (continuous_finsetSum _ fun i _ ↦
     ((MvPolynomial.continuous_eval _).abs).div_const _)
 
 /-- Specialising a polynomial with constant leading coefficient `c ≠ 0` keeps its degree and
@@ -92,17 +92,17 @@ theorem abs_lt_polyRootBound {F : (MvPolynomial σ ℝ)[X]} {c : ℝ} (hc : c �
   obtain ⟨hdeg, hlc⟩ := natDegree_specAt_of_leadingCoeff hc hF a
   have hp : specAt a F ≠ 0 := fun h ↦ hc (by rw [← hlc, h, leadingCoeff_zero])
   have h := IsRoot.norm_lt_cauchyBound hp ht
-  rw [← NNReal.coe_lt_coe, coe_nnnorm, Real.norm_eq_abs] at h
+  rw [← NNReal.coe_lt_coe, coe_nnNorm, Real.norm_eq_abs] at h
   refine h.trans_le ?_
   rw [cauchyBound, hdeg, hlc, polyRootBound, NNReal.coe_add, NNReal.coe_one, add_comm,
-    NNReal.coe_div, coe_nnnorm, Real.norm_eq_abs]
+    NNReal.coe_div, coe_nnNorm, Real.norm_eq_abs]
   have hsup : (((Finset.range F.natDegree).sup fun i ↦ ‖(specAt a F).coeff i‖₊ : NNReal) : ℝ) ≤
       ∑ i ∈ Finset.range F.natDegree, |MvPolynomial.eval a (F.coeff i)| := by
     have h0 : 0 ≤ ∑ i ∈ Finset.range F.natDegree, |MvPolynomial.eval a (F.coeff i)| :=
       Finset.sum_nonneg fun _ _ ↦ abs_nonneg _
     refine (NNReal.coe_le_coe.2 (Finset.sup_le (f := fun i ↦ ‖(specAt a F).coeff i‖₊)
       (a := Real.toNNReal _) fun i hi ↦ ?_)).trans (Real.coe_toNNReal _ h0).le
-    rw [Real.le_toNNReal_iff_coe_le h0, coe_nnnorm, Real.norm_eq_abs]
+    rw [Real.le_toNNReal_iff_coe_le h0, coe_nnNorm, Real.norm_eq_abs]
     have : (specAt a F).coeff i = MvPolynomial.eval a (F.coeff i) := by simp
     rw [this]
     exact Finset.single_le_sum (f := fun i ↦ |MvPolynomial.eval a (F.coeff i)|)

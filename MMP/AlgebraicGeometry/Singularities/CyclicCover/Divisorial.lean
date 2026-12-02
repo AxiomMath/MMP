@@ -257,7 +257,7 @@ theorem coeff_reduce_monomial {U : X.Opens} (k n : ℕ)
       if k % m = n then a * phiOn φ U ^ (k / m) else 0 := by
   funext Z
   rw [coeff_apply, reduce_apply, Polynomial.map_monomial, modByMonicHom_mk_monomial,
-    coeff_monomial]
+    coeff_monomial_apply]
   split_ifs <;> rfl
 
 /-- For `k < m`, the coefficient of `tⁿ` of `a tᵏ` is `a` if `k = n`, and `0` otherwise. -/
@@ -299,7 +299,8 @@ theorem coeff_structureMap_mul {U : X.Opens} (r : Γ(X, U)) (x : (ambient m φ).
   rw [coeff_apply, rationalFunctions_smul_apply]
   change (AdjoinRoot.modByMonicHom (poly_monic m φ Z.1)
       (AdjoinRoot.of _ (X.presheaf.germ U _ Z.2 r) * x Z)).coeff n = _
-  rw [← AdjoinRoot.algebraMap_eq, ← Algebra.smul_def, map_smul, coeff_smul, smul_eq_mul]
+  rw [← AdjoinRoot.algebraMap_eq, ← Algebra.smul_def, map_smul,
+    AddMonoidAlgebra.coeff_smul_apply, smul_eq_mul]
   rfl
 
 omit [NeZero m] in
@@ -394,7 +395,7 @@ theorem sum_monomial_coeff_mem {U : X.Opens} {x : (ambient m φ).obj (op U)}
   fun k => by
     rw [finsetSum_coeff]
     refine Submodule.sum_mem _ fun n _ => ?_
-    rw [coeff_monomial]
+    rw [coeff_monomial_apply]
     split_ifs with h
     · subst h
       exact hx n

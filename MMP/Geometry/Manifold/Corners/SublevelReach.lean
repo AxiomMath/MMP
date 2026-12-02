@@ -78,7 +78,7 @@ theorem exists_straightening_of_contDiffAt {f : E → ℝ} {u₀ : E} (hf : Cont
     contDiffAt_id.add ((hf.sub ℓ.contDiff.contDiffAt).smul contDiffAt_const)
   have hΨs : HasStrictFDerivAt Ψ
       ((ContinuousLinearEquiv.refl ℝ E : E ≃L[ℝ] E) : E →L[ℝ] E) u₀ := by
-    have := hΨc.hasStrictFDerivAt (by norm_num)
+    have := hΨc.hasStrictFDerivAt_fderiv (by norm_num)
     rwa [hΨd.fderiv] at this
   set P := hΨs.toOpenPartialHomeomorph Ψ
   have hPc : ⇑P = Ψ := hΨs.toOpenPartialHomeomorph_coe
@@ -412,7 +412,8 @@ theorem exists_homotopyEquiv_inclusion_image_sublevel [CompactSpace M] [ProperSp
     (hinj : ∀ x, Injective (mfderiv I 𝓘(ℝ, F) e x)) (hρ : ContMDiff I 𝓘(ℝ) 2 ρ)
     {δ₁ δ₂ : ℝ} (hband : RegularBand I e ρ δ₁ δ₂) (h₁₂ : δ₁ ≤ δ₂) :
     ∃ e' : (e '' {p | ρ p ≤ δ₁}) ≃ₕ (e '' {p | ρ p ≤ δ₂}),
-      e'.toFun = ContinuousMap.inclusion (image_mono fun p (hp : ρ p ≤ δ₁) ↦ hp.trans h₁₂) := by
+      e'.toFun = ContinuousMap.inclusion
+        (image_mono (ofPred_subset_ofPred.2 fun p (hp : ρ p ≤ δ₁) ↦ hp.trans h₁₂)) := by
   set Aδ : ℝ → Set F := fun δ ↦ e '' {p | ρ p ≤ δ}
   have hmono : ∀ {δ δ'}, δ ≤ δ' → Aδ δ ⊆ Aδ δ' := fun h ↦
     image_mono fun p (hp : ρ p ≤ _) ↦ hp.trans h

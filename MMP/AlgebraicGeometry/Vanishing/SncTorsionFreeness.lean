@@ -592,13 +592,15 @@ private theorem rightDerived_map_app_eq {A B : Type*} [Category* A] [Category* B
     (σ : End (𝟭 B)) (h : ∀ N, G.map (τ.asHom.app N) = σ.asHom.app (G.obj N)) (n : ℕ) (M : A) :
     (G.rightDerived n).map (τ.asHom.app M) = σ.asHom.app ((G.rightDerived n).obj M) := by
   let P : InjectiveResolution M := injectiveResolution M
-  have hι : P.ι ≫ endComplexOf τ P.cocomplex = (CochainComplex.single₀ _).map (τ.asHom.app M) ≫ P.ι := by
+  have hι : P.ι ≫ endComplexOf τ P.cocomplex =
+      (CochainComplex.single₀ _).map (τ.asHom.app M) ≫ P.ι := by
     apply (CochainComplex.fromSingle₀Equiv _ _).injective
     apply Subtype.ext
     simp only [CochainComplex.fromSingle₀Equiv_apply_coe, HomologicalComplex.comp_f,
       endComplexOf_f, CochainComplex.single₀_map_f_zero]
     exact τ.asHom.naturality (P.ι.f 0)
-  rw [Functor.rightDerived_map_eq G n (τ.asHom.app M) (P := P) (Q := P) (endComplexOf τ P.cocomplex) hι]
+  rw [Functor.rightDerived_map_eq G n (τ.asHom.app M) (P := P) (Q := P)
+    (endComplexOf τ P.cocomplex) hι]
   have hG : (G.mapHomologicalComplex (ComplexShape.up ℕ)).map (endComplexOf τ P.cocomplex) =
       endComplexOf σ ((G.mapHomologicalComplex (ComplexShape.up ℕ)).obj P.cocomplex) :=
     HomologicalComplex.hom_ext _ _ fun k => h (P.cocomplex.X k)
@@ -606,7 +608,8 @@ private theorem rightDerived_map_app_eq {A B : Type*} [Category* A] [Category* B
   change _ ≫ HomologicalComplex.homologyMap _ n ≫ _ = _
   rw [homologyMap_endComplexOf]
   have hn : (P.isoRightDerivedObj G n).hom ≫ σ.asHom.app _ =
-      σ.asHom.app _ ≫ (P.isoRightDerivedObj G n).hom := σ.asHom.naturality (P.isoRightDerivedObj G n).hom
+      σ.asHom.app _ ≫ (P.isoRightDerivedObj G n).hom :=
+    σ.asHom.naturality (P.isoRightDerivedObj G n).hom
   erw [← Category.assoc, hn, Category.assoc, Iso.hom_inv_id, Category.comp_id]
   rfl
 
@@ -619,7 +622,8 @@ private theorem pushforward_map_smulEnd {X V : Scheme.{0}} (g : V ⟶ X) (b : X.
     (Scheme.Modules.pushforward g).map ((Scheme.smulEnd V (g.appTop b)).asHom.app N) =
       (Scheme.smulEnd X b).asHom.app ((Scheme.Modules.pushforward g).obj N) := by
   ext W s
-  change ((V.smulEnd _).asHom.app N).val.app (op (g ⁻¹ᵁ W)) s = ((X.smulEnd b).asHom.app _).val.app (op W) s
+  change ((V.smulEnd _).asHom.app N).val.app (op (g ⁻¹ᵁ W)) s =
+    ((X.smulEnd b).asHom.app _).val.app (op W) s
   simp only [Scheme.smulEnd]
   erw [Stacks.SheafOfModules.terminalSectionToEnd_apply, Stacks.SheafOfModules.terminalSectionToEnd_apply]
   have key : (ConcreteCategory.hom (V.presheaf.map (homOfLE (le_top : g ⁻¹ᵁ W ≤ ⊤)).op))
@@ -1676,7 +1680,8 @@ private theorem false_of_mono_smulEnd {X : Scheme.{0}} (G : X.Modules) {x : X}
       have hfac : (homOfLE hV0W).op = i1.op ≫ (homOfLE hV0).op := rfl
       rw [hfac, Functor.map_comp, CategoryTheory.comp_apply, h2, map_zero]
     refine Eq.trans ?_ hr
-    change ((Scheme.smulEnd U.toScheme (U.topIso.inv a)).asHom.app (G.restrict U.ι)).val.app (op V0) σ = _
+    change ((Scheme.smulEnd U.toScheme (U.topIso.inv a)).asHom.app (G.restrict U.ι)).val.app
+      (op V0) σ = _
     simp only [Scheme.smulEnd]
     erw [Stacks.SheafOfModules.terminalSectionToEnd_apply]
     have e2 : ∀ r : Γ(U.toScheme, V0), r • (show Γ(G.restrict U.ι, V0) from σ) =
@@ -1753,8 +1758,9 @@ private theorem restrict_map_eq_smulEnd {V : Scheme.{0}} [IsLocallyNoetherian V]
   have hW : ∀ r : Γ(U'.toScheme, W), r • (show Γ((D₁.divisorialSheaf).restrict U'.ι, W) from h) =
       ((U'.ι.appIso W).inv r) • (show D₁.divisorialSubmodule (U'.ι ''ᵁ W) from h) := fun r => rfl
   have hs : Scheme.Modules.Hom.app (show (D₁.divisorialSheaf).restrict U'.ι ⟶
-      (D₁.divisorialSheaf).restrict U'.ι from (Scheme.smulEnd U'.toScheme (U'.topIso.inv g)).asHom.app
-      ((D₁.divisorialSheaf).restrict U'.ι)) W h =
+      (D₁.divisorialSheaf).restrict U'.ι from
+        (Scheme.smulEnd U'.toScheme (U'.topIso.inv g)).asHom.app
+          ((D₁.divisorialSheaf).restrict U'.ι)) W h =
       (V.presheaf.map (homOfLE (U'.ι_image_le W)).op g) •
         (show D₁.divisorialSubmodule (U'.ι ''ᵁ W) from h) := by
     change ((Scheme.smulEnd U'.toScheme (U'.topIso.inv g)).asHom.app
@@ -1836,7 +1842,8 @@ private theorem Model.not_mono_rightDerived_map_inclusion (m : Model X sX) (q : 
         R.obj ((Scheme.Modules.restrictFunctor V'.ι).obj F) :=
       (Scheme.smulEnd U.toScheme (U.topIso.inv s)).asHom.app _
     haveI : Mono φR := hS
-    have hn : e.hom ≫ φG = φR ≫ e.hom := (Scheme.smulEnd U.toScheme (U.topIso.inv s)).asHom.naturality e.hom
+    have hn : e.hom ≫ φG = φR ≫ e.hom :=
+      (Scheme.smulEnd U.toScheme (U.topIso.inv s)).asHom.naturality e.hom
     have h1 : Mono (e.hom ≫ φG) := by rw [hn]; infer_instance
     have h2 : Mono (e.inv ≫ e.hom ≫ φG) := inferInstance
     rw [Iso.inv_hom_id_assoc] at h2
@@ -1913,8 +1920,9 @@ private theorem Model.not_mono_rightDerived_map_inclusion (m : Model X sX) (q : 
       (Scheme.smulEnd U.toScheme (U.topIso.inv s))
       (fun N => pushforward_map_smulEnd (m.f ∣_ U) (U.topIso.inv s) N) q
       ((Scheme.Modules.restrictFunctor V'.ι).obj F)
-    have hm3 : Mono (R.map ((Scheme.smulEnd V'.toScheme ((m.f ∣_ U).appTop (U.topIso.inv s))).asHom.app
-        ((Scheme.Modules.restrictFunctor V'.ι).obj F))) := hm2
+    have hm3 : Mono (R.map
+        ((Scheme.smulEnd V'.toScheme ((m.f ∣_ U).appTop (U.topIso.inv s))).asHom.app
+          ((Scheme.Modules.restrictFunctor V'.ι).obj F))) := hm2
     rw [hC] at hm3
     exact hm3
   · -- `f⁻¹ U` is empty
@@ -2228,7 +2236,7 @@ private theorem Model.exists_step_blowUp (m : Model X sX)
     rw [h, h0, Int.floor_zero]
   have hSNC : DivisorWithCoeffs.IsSNC m.sV (∑ j, Finsupp.single (S j) (1 : ℤ)) := by
     refine m.hB.of_support_subset fun P hP => ?_
-    obtain ⟨j, -, hj⟩ := Finset.mem_biUnion.1 (Finsupp.support_finset_sum hP)
+    obtain ⟨j, -, hj⟩ := Finset.mem_biUnion.1 (Finsupp.support_finsetSum hP)
     rw [Finset.mem_singleton.1 (Finsupp.support_single_subset hj)]
     exact j.2
   let J' : Finset {P : MMP.Mori.PrimeDivisor m.V // P ∈ m.B.support} :=
@@ -2311,7 +2319,7 @@ private theorem Model.exists_step_blowUp (m : Model X sX)
     have heq : (⟨I.support, hirr, I.support.isClosed⟩ : TopologicalSpace.IrreducibleCloseds m.V) =
         TopologicalSpace.IrreducibleCloseds.closureSingleton ξ := by
       ext1; change (I.support : Set m.V) = closure {ξ}; rw [hIsupp, hξ.def]
-    rw [heq, Stacks.Divisors.PrimeDivisor.codimension_closureSingleton] at hc
+    rw [heq, ← AlgebraicGeometry.coheight_eq_codimension_closureSingleton] at hc
     exact hc.symm
   -- the generic points of prime divisors are off `T`
   have hgenT : ∀ G : MMP.Mori.PrimeDivisor m.V, G.genericPoint ∉ T := by
@@ -2403,7 +2411,7 @@ private theorem Model.exists_step_blowUp (m : Model X sX)
   let Bs : QDivisor (blowUp I) := ∑ j, m.B (S j) • Finsupp.single (S' j) (1 : ℚ)
   have hBsapp : ∀ H, Bs.coeff H = ∑ j, m.B (S j) * if S' j = H then 1 else 0 := by
     intro H
-    simp only [Bs, DivisorWithCoeffs.coeff_apply, Finsupp.finset_sum_apply, Finsupp.smul_apply,
+    simp only [Bs, DivisorWithCoeffs.coeff_apply, Finsupp.finsetSum_apply, Finsupp.smul_apply,
       Finsupp.single_apply, smul_eq_mul]
   have hBs : ∀ H, H ≠ E₂ → Bs.coeff H = m.B.coeff (dn H) := by
     intro H hH
@@ -2476,7 +2484,7 @@ private theorem Model.exists_step_blowUp (m : Model X sX)
         rw [Finsupp.mem_support_iff] at hH ⊢
         have hsum : ((Finsupp.single E₂ (1 : ℤ) + ∑ j, Finsupp.single (S' j) (1 : ℤ)) H) =
             (if E₂ = H then 1 else 0) + ∑ j, if S' j = H then 1 else 0 := by
-          simp [Finsupp.finset_sum_apply, Finsupp.single_apply]
+          simp [Finsupp.single_apply]
         rw [hsum]
         by_cases hHE : H = E₂
         · subst hHE
@@ -2573,7 +2581,7 @@ private theorem Model.exists_step_blowUp (m : Model X sX)
     have hJsupp : J'' ⊆ (Finsupp.single E₂ (1 : ℤ) + ∑ j, Finsupp.single (S' j) (1 : ℤ)).support := by
       intro H hH
       have hH' := hflS H (hJ'' hH)
-      rw [Finsupp.mem_support_iff, Finsupp.add_apply, Finsupp.finset_sum_apply,
+      rw [Finsupp.mem_support_iff, Finsupp.add_apply, Finsupp.finsetSum_apply,
         Finsupp.single_apply, if_neg (Ne.symm (hflr H (hJ'' hH)).1)]
       rw [Finset.sum_eq_single ⟨dn H, hflB _ (hflr H (hJ'' hH)).2⟩
         (fun j _ hj => by rw [Finsupp.single_apply, if_neg (fun h => hj (hS'inj (h.trans hH')))])
@@ -2639,11 +2647,11 @@ private theorem Model.exists_step_blowUp (m : Model X sX)
           rw [hη'.def, hScl.closure_eq]
         change MMP.Mori.closedsCodimension (TopologicalSpace.Closeds.closure S'') = _ at hcod
         rw [hcl, MMP.Mori.closedsCodimension_coe,
-          Stacks.Divisors.PrimeDivisor.codimension_closureSingleton, hJ3card] at hcod
+          ← AlgebraicGeometry.coheight_eq_codimension_closureSingleton, hJ3card] at hcod
         rw [hcod]
         norm_cast
     have hEsupp' : E₂ ∈ (Finsupp.single E₂ (1 : ℤ) + ∑ j, Finsupp.single (S' j) (1 : ℤ)).support := by
-      rw [Finsupp.mem_support_iff, Finsupp.add_apply, Finsupp.finset_sum_apply,
+      rw [Finsupp.mem_support_iff, Finsupp.add_apply, Finsupp.finsetSum_apply,
         Finsupp.single_apply, if_pos rfl,
         Finset.sum_eq_zero fun j _ => by rw [Finsupp.single_apply, if_neg (hS'E j)]]
       norm_num
@@ -2989,7 +2997,7 @@ public theorem exists_isSNCStratum_closure_eq_image_of_isAssociatedPoint_rightDe
   set Δ : Set X := ⋃ S ∈ {S : Set V | MMP.Fourfold.IsSNCStratum B.roundDown S ∧
     f.base '' S ⊆ closure {x} ∧ x ∉ f.base '' S}, f.base '' S with hΔ
   have hΔc : IsClosed Δ :=
-    (m.finite_strata.subset fun S hS => hS.1).isClosed_biUnion fun S hS =>
+    Set.Finite.isClosed_biUnion (m.finite_strata.subset fun S hS => hS.1) fun S hS =>
       m.isClosed_image_stratum hS.1
   have hxΔ : x ∉ Δ := by
     simp only [hΔ, Set.mem_iUnion, not_exists]

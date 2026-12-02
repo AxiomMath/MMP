@@ -325,9 +325,8 @@ attribute [local instance] monoidalModules symmetricModules monoidalPreadditiveM
   monoidalClosedModules hasTensorModules monoidalComplexes
   modulePullback_preservesAntidiagonalCoproducts abelianModulesSheafTensor liftMonoidal
 
-attribute [local implicit_reducible] TopCat.Sheaf structureSheafRing
-  StacksDraft.KFlat.modulePullback CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf Stacks.SheafOfModules.Tensor.ringSheaf
+attribute [local implicit_reducible] structureSheafRing StacksDraft.KFlat.modulePullback
+  Stacks.SheafOfModules.Tensor.ringSheaf
 
 variable {X Y : RingedSpace.{u, u}} (f : X ⟶ Y)
   [HasSheafify (Opens.grothendieckTopology X.carrier) AddCommGrpCat.{u}]

@@ -290,13 +290,13 @@ theorem exists_glue (hS : IsClosed S) (hT : IsClosed T) (hST : Disjoint S T)
   -- supports of the boundaries
   have hdXK : IsSupportedIn R M (L ∩ K) (((borelMooreChainComplex R M Y).d (q + 1) q).hom XK) := by
     refine isSupportedIn_of_restrictChainMap A (hXK.mono hKA).d_of ?_
-    rw [hom_f_d_apply, hXKr]
+    rw [hom_f_d_apply, hXKr, Set.preimage_inter]
     refine IsSupportedIn.inter ?_ hxK.d_of
     rw [hdxK]
     exact hxL.d_of.neg
   have hdYL : IsSupportedIn R M (L ∩ K) (((borelMooreChainComplex R M Y).d (q + 1) q).hom YL) := by
     refine isSupportedIn_of_restrictChainMap B (hYL.mono hLB).d_of ?_
-    rw [hom_f_d_apply, hYLr]
+    rw [hom_f_d_apply, hYLr, Set.preimage_inter]
     refine IsSupportedIn.inter hyL.d_of ?_
     rw [hdyL]
     exact hyK.d_of.neg

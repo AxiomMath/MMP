@@ -358,8 +358,9 @@ private theorem mem_pow_idealOfVars_of_isBigO (f : MvPolynomial (Fin d) ℂ) (n 
     push Not at hne
     obtain ⟨x, hx, hcx⟩ := hne
     refine ⟨x.degree, hx, fun h0 => hcx ?_⟩
-    have := MvPolynomial.ext_iff.mp h0 x
-    rwa [coeff_homogeneousComponent, if_pos rfl, AddMonoidAlgebra.coeff_zero, Finsupp.zero_apply] at this
+    have := congrArg (fun q ↦ q.coeff x) h0
+    rwa [coeff_homogeneousComponent, ite_eq_left rfl, AddMonoidAlgebra.coeff_zero,
+      Finsupp.zero_apply] at this
   set k := Nat.find hex with hkdef
   obtain ⟨hkn, hk0⟩ := Nat.find_spec hex
   have hmin : ∀ j < k, homogeneousComponent j f = 0 := fun j hj => by
@@ -368,13 +369,13 @@ private theorem mem_pow_idealOfVars_of_isBigO (f : MvPolynomial (Fin d) ℂ) (n 
   have hr : f - homogeneousComponent k f ∈ idealOfVars (Fin d) ℂ ^ (k + 1) := by
     rw [mem_pow_idealOfVars_iff']
     intro y hy
-    rw [coeff_sub, coeff_homogeneousComponent]
+    rw [AddMonoidAlgebra.coeff_sub_apply, coeff_homogeneousComponent]
     by_cases hyk : y.degree = k
     · rw [if_pos hyk, sub_self]
     · rw [if_neg hyk, sub_zero]
       have hlt : y.degree < k := by omega
-      have := MvPolynomial.ext_iff.mp (hmin _ hlt) y
-      rwa [coeff_homogeneousComponent, if_pos rfl, AddMonoidAlgebra.coeff_zero,
+      have := congrArg (fun q ↦ q.coeff y) (hmin _ hlt)
+      rwa [coeff_homogeneousComponent, ite_eq_left rfl, AddMonoidAlgebra.coeff_zero,
         Finsupp.zero_apply] at this
   have hrO := pow_idealOfVars_le d (k + 1) hr
   obtain ⟨u, hu⟩ : ∃ u, eval u (homogeneousComponent k f) ≠ 0 := by
@@ -1202,7 +1203,8 @@ public theorem surjective_fundamentalGroupMap_realize_ι_of_dense {V : Scheme.{0
   obtain ⟨ℓ', hℓ'⟩ := exists_path_map_eq hemb.isEmbedding ℓ (hrange ▸ hℓS)
   refine ⟨FundamentalGroup.fromPath (Path.Homotopic.Quotient.mk ℓ'), ?_⟩
   change FundamentalGroup.fromPath (Path.Homotopic.Quotient.mk (ℓ'.map _)) = g
-  rw [hℓ', (Path.Homotopic.Quotient.eq.2 hℓγ).trans hγ]
+  rw [hℓ']
+  exact CategoryTheory.End.ext ((Path.Homotopic.Quotient.eq.2 hℓγ).trans hγ)
 
 end FundamentalGroup
 

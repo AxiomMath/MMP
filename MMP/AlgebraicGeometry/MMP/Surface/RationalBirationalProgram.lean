@@ -300,7 +300,8 @@ private theorem relativeToAbsolute_mem_coneOfCurves {z : RelativeNumericalCurveC
 private theorem relativeToAbsolute_mem_closedConeOfCurves
     {z : RelativeNumericalCurveClasses sX π} (hz : z ∈ relativeClosedConeOfCurves sX π) :
     relativeToAbsolute sX π z ∈ closedConeOfCurves sX :=
-  closure_mono (Set.image_subset_iff.2 fun _ hw => relativeToAbsolute_mem_coneOfCurves hw)
+  closure_mono (Set.image_subset_iff.2 fun _ hw =>
+      Set.mem_preimage.2 (relativeToAbsolute_mem_coneOfCurves hw))
     (image_closure_subset_closure_image continuous_relativeToAbsolute ⟨z, hz, rfl⟩)
 
 /-- The natural map `N₁(X/S) → N₁(X)` is injective. -/

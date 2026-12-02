@@ -136,7 +136,7 @@ public theorem IsStripTieBreaker.exists_nontrivial_cohomologyOverField_restrict
   haveI : IsSmoothVariety k (f ≫ sX) := { toSmooth := inferInstance }
   haveI : IsProper f := h.isLogResolution.isProper
   have hFmem : F j₀ ∈ (∑ j, Finsupp.single (F j) (1 : ℤ)).support := by
-    rw [Finsupp.mem_support_iff, Finsupp.finset_sum_apply]
+    rw [Finsupp.mem_support_iff, Finsupp.finsetSum_apply]
     classical simp [Finsupp.single_apply, h.injective.eq_iff]
   have hsmF : IsSmoothScheme (ι ≫ f ≫ sX) := h.isSNC.1 (F j₀) hFmem
   haveI : IsIntegral (F j₀).idealSheaf.subscheme := (F j₀).integral

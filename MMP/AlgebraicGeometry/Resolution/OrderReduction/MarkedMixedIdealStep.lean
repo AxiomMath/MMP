@@ -229,7 +229,7 @@ private theorem exists_primeDivisor_stalk_eq_span {k : Type u} [Field k]
   refine ⟨D, hx, ?_⟩
   rw [← primeOfSpecializes_genericPoint sX h D hx]
   letI := (X.presheaf.stalkSpecializes hsp).hom.toAlgebra
-  exact IsLocalization.AtPrime.comap_maximalIdeal (X.presheaf.stalk D.genericPoint)
+  exact IsLocalization.AtPrime.under_maximalIdeal (X.presheaf.stalk D.genericPoint)
     (Ideal.span {p})
 
 /-- **Inclusions into a locally principal ideal are detected in codimension one.** On a smooth

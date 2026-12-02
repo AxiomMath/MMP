@@ -338,7 +338,7 @@ end Forget
 isomorphism for `f` proper: after the forgetful functor it is the abelian base change morphism,
 up to the invertible comparisons of inverse images. -/
 private theorem isIso_moduleSheafBaseChange_of_properMap (hcart : IsPullback g' f' f g)
-    (hf : StacksDraft.Topology.IsProperMap.{u, u, u} (f.hom : X → Y))
+    (hf : IsSeparatedMap (f.hom : X → Y) ∧ IsProperMap (f.hom : X → Y))
     (R : Type u) [Ring R] [Algebra ℚ R] :
     IsIso (Stacks.Cohomology.BaseChange.mate
       (TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat.{u} R) g)
@@ -369,7 +369,7 @@ private theorem isZero_of_isZero_map {C D : Type*} [Category C] [HasZeroMorphism
 sheaf of `R`-modules vanish for `f` proper. -/
 private theorem rightAcyclic_pushforward_pullback_of_injective_module
     (hcart : IsPullback g' f' f g)
-    (hf : StacksDraft.Topology.IsProperMap.{u, u, u} (f.hom : X → Y))
+    (hf : IsSeparatedMap (f.hom : X → Y) ∧ IsProperMap (f.hom : X → Y))
     (R : Type u) [Ring R] [Algebra ℚ R]
     (I : TopCat.Sheaf (ModuleCat.{u} R) X) (hI : Injective I) :
     letI : (TopCat.Sheaf.pushforward (ModuleCat.{u} R) f').Additive :=
@@ -554,7 +554,9 @@ private theorem isIso_homEquiv_symm_comparison
         HomologicalComplex.homologyMap ((NatTrans.mapHomologicalComplex τ _).app K.cocomplex) q =
         HomologicalComplex.homologyMap b q := by
       simp only [b, α, Functor.map_comp, HomologicalComplex.homologyMap_comp, Category.assoc]
-    exact comp_comp_hom_inv_comp_eq_of_comp_eq _ _ _ _ _ _ _ _ (Iso.inv_hom_id _) hb
+    rw [← hb]
+    simp only [Category.assoc]
+    rfl
   rw [hθ]
   -- the transpose `β : L I ⟶ K` of `α`
   let β : (L.mapHomologicalComplex _).obj I.cocomplex ⟶ K.cocomplex :=
@@ -739,9 +741,9 @@ private theorem isPullback_prod :
 
 /-- A compact Hausdorff space maps properly to the point. -/
 private theorem isProperMap_toPUnit [CompactSpace F] [T2Space F] :
-    StacksDraft.Topology.IsProperMap.{0, 0, 0} (TopCat.isTerminalPUnit.from F).hom :=
-  ⟨T2Space.isSeparatedMap _,
-    ((TopCat.isTerminalPUnit.from F).hom.continuous.isProperMap).isUniversallyClosedMap⟩
+    IsSeparatedMap (TopCat.isTerminalPUnit.from F).hom ∧
+      IsProperMap (TopCat.isTerminalPUnit.from F).hom :=
+  ⟨T2Space.isSeparatedMap _, (TopCat.isTerminalPUnit.from F).hom.continuous.isProperMap⟩
 
 /-- The comparison `Γ(F, G)_{D'} ⟶ p_* pr_F⁻¹ G` of sheaves on `D'`, transpose of the pullback
 `Γ(F, G) ⟶ Γ(F × D', pr_F⁻¹ G)` of sections. -/

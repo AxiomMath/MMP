@@ -1335,15 +1335,47 @@ section Assembly
 variable {S : TopCat.{0}} {L : TopCat.Sheaf (ModuleCat.{0} ℚ) S}
 
 variable (L) in
+/-- `Gs (j_! j^* L)` for a functor `Gs`; `hcV` is the case `Gs = hcF S 2`. -/
+private abbrev hcVG (Gs : TopCat.Sheaf (ModuleCat.{0} ℚ) S ⥤ ModuleCat.{0} ℚ) (V : Opens S) :
+    ModuleCat.{0} ℚ :=
+  Gs.obj ((extV V).obj ((resV V).obj L))
+
+variable (L) in
+/-- The sum of the maps induced under `Gs` by the counits `j_! j^* L ⟶ L`; `sigmaMap` is the case
+`Gs = hcF S 2`. -/
+private abbrev sigmaMapG (Gs : TopCat.Sheaf (ModuleCat.{0} ℚ) S ⥤ ModuleCat.{0} ℚ) {κ : Type}
+    [Fintype κ] (U : κ → Opens S) :
+    (∀ i, (hcVG L Gs (U i)).carrier) →ₗ[ℚ] (Gs.obj L).carrier :=
+  ∑ i : κ, (Gs.map ((adjV (U i)).counit.app L)).hom ∘ₗ
+    LinearMap.proj (R := ℚ) (φ := fun i => (hcVG L Gs (U i)).carrier) i
+
+variable (L) in
+/-- The Mayer–Vietoris differential induced under `Gs`; `dMap` is the case `Gs = hcF S 2`. -/
+private abbrev dMapG (Gs : TopCat.Sheaf (ModuleCat.{0} ℚ) S ⥤ ModuleCat.{0} ℚ) {κ : Type}
+    [Fintype κ] [LinearOrder κ] (U : κ → Opens S)
+    (m₁ : ∀ p : {p : κ × κ // p.1 < p.2},
+      (extV (U p.val.1 ⊓ U p.val.2)).obj ((resV (U p.val.1 ⊓ U p.val.2)).obj L) ⟶
+        (extV (U p.val.1)).obj ((resV (U p.val.1)).obj L))
+    (m₂ : ∀ p : {p : κ × κ // p.1 < p.2},
+      (extV (U p.val.1 ⊓ U p.val.2)).obj ((resV (U p.val.1 ⊓ U p.val.2)).obj L) ⟶
+        (extV (U p.val.2)).obj ((resV (U p.val.2)).obj L)) :
+    (∀ p : {p : κ × κ // p.1 < p.2}, (hcVG L Gs (U p.val.1 ⊓ U p.val.2)).carrier) →ₗ[ℚ]
+      (∀ i, (hcVG L Gs (U i)).carrier) :=
+  ∑ p : {p : κ × κ // p.1 < p.2},
+    (LinearMap.single ℚ (fun i => (hcVG L Gs (U i)).carrier) p.val.1 ∘ₗ (Gs.map (m₁ p)).hom -
+      LinearMap.single ℚ (fun i => (hcVG L Gs (U i)).carrier) p.val.2 ∘ₗ (Gs.map (m₂ p)).hom) ∘ₗ
+      LinearMap.proj (R := ℚ) (φ := fun p : {p : κ × κ // p.1 < p.2} =>
+        (hcVG L Gs (U p.val.1 ⊓ U p.val.2)).carrier) p
+
+variable (L) in
 /-- `H²_c(V, L) = H²_c(S, j_! j^* L)`. -/
-private abbrev hcV (V : Opens S) : ModuleCat.{0} ℚ := (hcF S 2).obj ((extV V).obj ((resV V).obj L))
+private abbrev hcV (V : Opens S) : ModuleCat.{0} ℚ := hcVG L (hcF S 2) V
 
 variable (L) in
 /-- The sum of the extension maps `⨁_i H²_c(U_i, L) ⟶ H²_c(S, L)`. -/
 private abbrev sigmaMap {κ : Type} [Fintype κ] (U : κ → Opens S) :
     (∀ i, (hcV L (U i)).carrier) →ₗ[ℚ] ((hcF S 2).obj L).carrier :=
-  ∑ i : κ, ((hcF S 2).map ((adjV (U i)).counit.app L)).hom ∘ₗ
-    LinearMap.proj (R := ℚ) (φ := fun i => (hcV L (U i)).carrier) i
+  sigmaMapG L (hcF S 2) U
 
 variable (L) in
 /-- The Mayer–Vietoris differential `⨁_{i<j} H²_c(U_i ∩ U_j, L) ⟶ ⨁_i H²_c(U_i, L)`. -/
@@ -1356,11 +1388,7 @@ private abbrev dMap {κ : Type} [Fintype κ] [LinearOrder κ] (U : κ → Opens 
         (extV (U p.1.2)).obj ((resV (U p.1.2)).obj L)) :
     (∀ p : {p : κ × κ // p.1 < p.2}, (hcV L (U p.1.1 ⊓ U p.1.2)).carrier) →ₗ[ℚ]
       (∀ i, (hcV L (U i)).carrier) :=
-  ∑ p : {p : κ × κ // p.1 < p.2},
-    (LinearMap.single ℚ (fun i => (hcV L (U i)).carrier) p.1.1 ∘ₗ ((hcF S 2).map (m₁ p)).hom -
-      LinearMap.single ℚ (fun i => (hcV L (U i)).carrier) p.1.2 ∘ₗ ((hcF S 2).map (m₂ p)).hom) ∘ₗ
-      LinearMap.proj (R := ℚ) (φ := fun p : {p : κ × κ // p.1 < p.2} =>
-        (hcV L (U p.1.1 ⊓ U p.1.2)).carrier) p
+  dMapG L (hcF S 2) U m₁ m₂
 
 private theorem dMap_single {κ : Type} [Fintype κ] [LinearOrder κ] (U : κ → Opens S)
     (m₁ : ∀ p : {p : κ × κ // p.1 < p.2},
@@ -1635,6 +1663,83 @@ private theorem nonempty_linearEquiv_of_goodCover [PathConnectedSpace S]
     · haveI := hzero (U i) (Set.not_nonempty_iff_eq_empty.1 hne)
       rw [Subsingleton.elim (z i) 0, map_zero, map_zero, Pi.single_zero, map_zero]
 
+-- The functors `Hc` of the statements used below were elaborated with StacksDraft's
+-- `AlgebraicGeometry.hasSheafify_moduleCat`. Here the StacksDraft instances erased below win the
+-- `HasSheafify` search and would give a second spelling of them (without this line `trace_of_eq`
+-- takes 190,535 heartbeats instead of 43,047, `goodCover_of_eq` 624,279 instead of 62,206). It can
+-- go once the stacks project keeps one global `HasSheafify` instance for `ModuleCat`.
+attribute [-instance] Stacks.ConstantSheaf.hasSheafify_moduleCat
+  Stacks.ConstantSheaf.hasSheafify_moduleCat_of_univLE in
+/-- The comparison isomorphisms of `MMP.Fourfold.compactSupportCohomology_extendByZero` and the
+traces of `MMP.Fourfold.compactSupportCohomology_orientedPlane_trace`, for a family `G` equal to
+the functors `Hc` of these statements. Taking `G` as a variable keeps the derived functors folded
+when `nonempty_linearEquiv_of_goodCover` is applied with `G = hcF`. The functor family in `hG` is
+elaborated against its type, as the `let Hc` of the statements is, so that both carry the
+`Ring ℚ` instance `DivisionRing.toRing` (elaborated without the ascription, the `CommRing ℚ` of
+`compactSupportSectionsFunctor` would give `CommRing.toRing`) and `rw [← hG]` matches them
+syntactically. -/
+private theorem trace_of_eq (H : Type*) [NormedAddCommGroup H] [NormedSpace ℝ H]
+    [FiniteDimensional ℝ H] (hH : Module.finrank ℝ H = 2) (S : TopCat.{0}) [T2Space S]
+    [ChartedSpace H S] (hS : MMP.IsOrientedAtlas H S)
+    (G : ∀ (Y : TopCat.{0}) (_ : ℤ), TopCat.Sheaf (ModuleCat.{0} ℚ) Y ⥤ ModuleCat.{0} ℚ)
+    (hG : G = ((fun Y q => DerivedCategory.Plus.singleFunctor _ 0 ⋙
+      (compactSupportSectionsFunctor ℚ (X := Y)).rightDerivedFunctorPlus ⋙
+      DerivedCategory.Plus.homologyFunctor _ q) :
+        ∀ (Y : TopCat.{0}) (_ : ℤ), TopCat.Sheaf (ModuleCat.{0} ℚ) Y ⥤ ModuleCat.{0} ℚ)) :
+    ∃ (ι : ∀ U : Opens S, G ((Opens.toTopCat S).obj U) 2 ≅ extV U ⋙ G S 2)
+      (tr : ∀ V : Opens S, Nonempty (V ≃ₜ EuclideanSpace ℝ (Fin 2)) →
+        (constFG S ⋙ resV V ⋙ G _ 2 ≅ (ModuleCat.isFG.{0} ℚ).ι)),
+      ∀ (V' V : Opens S) (_ : V' ≤ V) (hV' : Nonempty (V' ≃ₜ EuclideanSpace ℝ (Fin 2)))
+        (hV : Nonempty (V ≃ₜ EuclideanSpace ℝ (Fin 2))) (E : FGModuleCat.{0} ℚ)
+        (m : (extV V').obj ((resV V').obj ((constFG S).obj E)) ⟶
+          (extV V).obj ((resV V).obj ((constFG S).obj E))),
+        m ≫ (adjV V).counit.app ((constFG S).obj E) = (adjV V').counit.app ((constFG S).obj E) →
+          (ι V').hom.app _ ≫ (G S 2).map m ≫ (ι V).inv.app _ ≫ (tr V hV).hom.app E =
+            (tr V' hV').hom.app E := by
+  have : LocallyCompactSpace S := ChartedSpace.locallyCompactSpace H S
+  obtain ⟨-, -, ιq, -⟩ := compactSupportCohomology_extendByZero ℚ S
+  obtain ⟨ι⟩ : Nonempty (∀ U : Opens S, G ((Opens.toTopCat S).obj U) 2 ≅ extV U ⋙ G S 2) := by
+    rw [hG]
+    exact ⟨fun U => ιq U 2⟩
+  have h := (compactSupportCohomology_orientedPlane_trace H hH S hS).2
+  rw [← hG] at h
+  obtain ⟨tr, htr⟩ := h ι
+  exact ⟨ι, tr, htr⟩
+
+-- As for `trace_of_eq`.
+attribute [-instance] Stacks.ConstantSheaf.hasSheafify_moduleCat
+  Stacks.ConstantSheaf.hasSheafify_moduleCat_of_univLE in
+/-- `MMP.Fourfold.compactSupportCohomology_two_of_goodCover` in the spelling of
+`nonempty_linearEquiv_of_goodCover`, for a family `G` equal to the functors `Hc` of that
+statement. -/
+private theorem goodCover_of_eq (H : Type*) [NormedAddCommGroup H] [NormedSpace ℝ H]
+    [FiniteDimensional ℝ H] (hH : Module.finrank ℝ H = 2) (S : TopCat.{0}) [T2Space S]
+    [ChartedSpace H S] (hS : MMP.IsOrientedAtlas H S) {κ : Type} [Fintype κ] [LinearOrder κ]
+    (U : κ → Opens S) (hU : ⨆ i, U i = ⊤)
+    (hgood : ∀ I : Finset κ, I.Nonempty → (⋂ i ∈ I, (U i : Set S)).Nonempty →
+      Nonempty ((⋂ i ∈ I, (U i : Set S)) ≃ₜ EuclideanSpace ℝ (Fin 2)))
+    (L : TopCat.Sheaf (ModuleCat.{0} ℚ) S) (hL : IsLocalSystem L)
+    (G : ℤ → (TopCat.Sheaf (ModuleCat.{0} ℚ) S ⥤ ModuleCat.{0} ℚ))
+    (hG : G = ((fun q => DerivedCategory.Plus.singleFunctor _ 0 ⋙
+      (compactSupportSectionsFunctor ℚ (X := S)).rightDerivedFunctorPlus ⋙
+      DerivedCategory.Plus.homologyFunctor _ q) :
+        ℤ → (TopCat.Sheaf (ModuleCat.{0} ℚ) S ⥤ ModuleCat.{0} ℚ)))
+    (m₁ : ∀ p : {p : κ × κ // p.1 < p.2},
+      (extV (U p.val.1 ⊓ U p.val.2)).obj ((resV (U p.val.1 ⊓ U p.val.2)).obj L) ⟶
+        (extV (U p.val.1)).obj ((resV (U p.val.1)).obj L))
+    (m₂ : ∀ p : {p : κ × κ // p.1 < p.2},
+      (extV (U p.val.1 ⊓ U p.val.2)).obj ((resV (U p.val.1 ⊓ U p.val.2)).obj L) ⟶
+        (extV (U p.val.2)).obj ((resV (U p.val.2)).obj L))
+    (hm₁ : ∀ p, m₁ p ≫ (adjV (U p.val.1)).counit.app L =
+      (adjV (U p.val.1 ⊓ U p.val.2)).counit.app L)
+    (hm₂ : ∀ p, m₂ p ≫ (adjV (U p.val.2)).counit.app L =
+      (adjV (U p.val.1 ⊓ U p.val.2)).counit.app L) :
+    LinearMap.range (dMapG L (G 2) U m₁ m₂) = LinearMap.ker (sigmaMapG L (G 2) U) ∧
+      Function.Surjective (sigmaMapG L (G 2) U) := by
+  have h := (compactSupportCohomology_two_of_goodCover H hH S hS U hU hgood L hL).2
+  rw [← hG] at h
+  exact h m₁ m₂ hm₁ hm₂
+
 end Assembly
 
 /-! ### The complex curve -/
@@ -1806,7 +1911,7 @@ public theorem nonempty_compactSupportCohomology_two_linearEquiv_coinvariants
   have hd2 : ∀ i j, ((U' i ⊓ U' j : Opens (analyticSpace sT)) : Set (analyticSpace sT)).Nonempty →
       Nonempty ((U' i ⊓ U' j : Opens (analyticSpace sT)) ≃ₜ EuclideanSpace ℝ (Fin 2)) :=
     fun i j => hdisc {i, j} (Finset.insert_nonempty _ _) (by ext; simp)
-  obtain ⟨hOE1, hOE2, ιq, -, -, -, -⟩ :=
+  obtain ⟨hOE1, hOE2, -⟩ :=
     MMP.Fourfold.compactSupportCohomology_extendByZero ℚ (analyticSpace sT)
   have hη : ∀ (V : Opens (analyticSpace sT)) G, IsIso ((adjV V).unit.app G) :=
     fun V G => (hOE1 V).2.1 G
@@ -1823,20 +1928,15 @@ public theorem nonempty_compactSupportCohomology_two_linearEquiv_coinvariants
     have : x ∈ (V : Set (analyticSpace sT)) := hx
     rw [hV] at this
     exact this
-  let ι : ∀ V : Opens (analyticSpace sT),
-      hcF ((Opens.toTopCat (analyticSpace sT)).obj V) 2 ≅ extV V ⋙ hcF (analyticSpace sT) 2 :=
-    fun V => ιq V 2
-  obtain ⟨-, hPT⟩ := MMP.Fourfold.compactSupportCohomology_orientedPlane_trace
-    (EuclideanSpace ℂ (Fin 1)) finrank_euclideanSpace_complex_one (analyticSpace sT) hS
-  obtain ⟨tr, htr⟩ := hPT ι
-  obtain ⟨-, hGC⟩ := MMP.Fourfold.compactSupportCohomology_two_of_goodCover
-    (EuclideanSpace ℂ (Fin 1)) finrank_euclideanSpace_complex_one (analyticSpace sT) hS U' hU'
-      hgood' L hL
+  obtain ⟨ι, tr, htr⟩ := trace_of_eq (EuclideanSpace ℂ (Fin 1))
+    finrank_euclideanSpace_complex_one (analyticSpace sT) hS hcF rfl
   choose m₁ hm₁ using fun p : {p : κ × κ // p.1 < p.2} =>
     hm L (U' p.1.1 ⊓ U' p.1.2) (U' p.1.1) inf_le_left
   choose m₂ hm₂ using fun p : {p : κ × κ // p.1 < p.2} =>
     hm L (U' p.1.1 ⊓ U' p.1.2) (U' p.1.2) inf_le_right
-  obtain ⟨hexact, hsurj⟩ := hGC m₁ m₂ hm₁ hm₂
+  obtain ⟨hexact, hsurj⟩ := goodCover_of_eq (EuclideanSpace ℂ (Fin 1))
+    finrank_euclideanSpace_complex_one (analyticSpace sT) hS U' hU' hgood' L hL
+    (hcF (analyticSpace sT)) rfl m₁ m₂ hm₁ hm₂
   exact nonempty_linearEquiv_of_goodCover hL (Transport.ofIsLocalSystem hL)
     (finite_stalk_of_isLocalSystem hL) ι tr htr hη hm U' hcov hd1 hd2 hzero m₁ m₂ hm₁ hm₂
     hexact hsurj t

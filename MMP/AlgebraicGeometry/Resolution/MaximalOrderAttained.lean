@@ -1171,7 +1171,7 @@ private theorem support_sum_single {X : Scheme.{u}} (D : Finset (MMP.Mori.PrimeD
     (∑ E ∈ D, Finsupp.single E (1 : ℤ) : MMP.Mori.Divisor X).support = D := by
   classical
   ext E
-  simp [Finsupp.finset_sum_apply, Finsupp.single_apply]
+  simp [Finsupp.finsetSum_apply, Finsupp.single_apply]
 
 /-- An irreducible component of a closed subset of pure codimension one is the closure of a
 point of coheight one. -/

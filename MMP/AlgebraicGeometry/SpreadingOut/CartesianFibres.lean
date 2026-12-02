@@ -170,7 +170,7 @@ private lemma coeff_sum_single {X : Scheme.{u}} {m : ℕ} (P : Fin m → Mori.Pr
     (∑ l, Finsupp.single (P l) (q l) : Mori.QDivisor X).coeff E =
       ∑ l, if P l = E then q l else 0 := by
   change (∑ l, Finsupp.single (P l) (q l)) E = _
-  rw [Finsupp.finset_sum_apply]
+  rw [Finsupp.finsetSum_apply]
   exact Finset.sum_congr rfl fun l _ => Finsupp.single_apply
 
 /-- Two finite sums of multiples of prime divisors with the same coefficients, along index

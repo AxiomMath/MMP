@@ -372,7 +372,8 @@ private theorem smooth_part {k A : Type u} [Field k] [PerfectField k] [CommRing 
   have hqp : (p.map (Ideal.Quotient.mk I)).IsPrime :=
     Ideal.map_isPrime_of_surjective Ideal.Quotient.mk_surjective (by simpa using hIp)
   have := Stacks.isLocalization_quotient_atPrime_of_mem_iff g₀ hpq
-  have := Algebra.isSeparableExtension_of_perfectField k (p.map (Ideal.Quotient.mk I)).ResidueField
+  have :=
+    Algebra.isTranscendentalSeparable_of_perfectField k (p.map (Ideal.Quotient.mk I)).ResidueField
   have hsm : Algebra.IsSmoothAt k (p.map (Ideal.Quotient.mk I)) :=
     (Algebra.isSmoothAt_iff_isRegularLocalRing (k := k) _
       (Localization.AtPrime p ⧸ (Ideal.span {g₀}).map (algebraMap A (Localization.AtPrime p)))).mpr
@@ -1232,10 +1233,11 @@ private theorem mem_idealOfVars_sq_of_aeval_mem_ker_sq
     intro x hx
     rcases hdeg x hx with rfl | ⟨j, rfl⟩
     · have h0 : p.coeff 0 = 0 := (constantCoeff_eq p).symm.trans hp0
-      simp [q, coeff_sum, coeff_X', h0]
-    · simp only [q, coeff_sub, coeff_sum, coeff_smul, coeff_X', smul_eq_mul, mul_ite, mul_one,
-        mul_zero, Finsupp.single_left_inj one_ne_zero, Finset.sum_ite_eq', Finset.mem_univ,
-        if_true, c, sub_self]
+      simp [q,
+        coeff_X, h0]
+    · simp only [q, AddMonoidAlgebra.coeff_sub_apply, coeff_sum, AddMonoidAlgebra.coeff_smul_apply,
+        coeff_X, smul_eq_mul, mul_ite, mul_one, mul_zero, Finsupp.single_left_inj one_ne_zero,
+        Finset.sum_ite_eq', Finset.mem_univ, ite_true, c, sub_self]
   have hlin : aeval t (∑ i, c i • (X i : MvPolynomial ι R)) ∈ I ^ 2 := by
     have hq2 : aeval t q ∈ I ^ 2 :=
       MvPolynomial.map_aeval_pow_idealOfVars_le I t hti 2 (Ideal.mem_map_of_mem _ hq)
@@ -1330,7 +1332,7 @@ private theorem exists_algHom_quotient_pow_idealOfVars [Algebra.FormallySmooth R
       DoubleQuot.quotQuotEquivQuotOfLE_symm_mk p hle
     have hε : ∀ i, h' (t i) - Ideal.Quotient.mk _ (X i) ∈ K := by
       intro i
-      rw [← Ideal.Quotient.eq_zero_iff_mem, RingHom.map_sub (Ideal.Quotient.mk K), hh', hht i, hδ, sub_self]
+      rw [← Ideal.Quotient.eq_zero_iff_mem, RingHom.map_sub, hh', hht i, hδ, sub_self]
     have hmkK : Function.Surjective (Ideal.Quotient.mkₐ R (idealOfVars ι R ^ (n + 2 + 1))) :=
       Ideal.Quotient.mkₐ_surjective R _
     choose ε hεJ hεmk using fun i => (Ideal.mem_map_iff_of_surjective _ hmkK).mp (hε i)
@@ -1372,7 +1374,7 @@ private theorem exists_algHom_quotient_pow_idealOfVars [Algebra.FormallySmooth R
     · obtain ⟨p, hpJ, hp⟩ := (Ideal.mem_map_iff_of_surjective _
         Ideal.Quotient.mk_surjective).mp (hhI s hs)
       have hdiff : h' s - Ideal.Quotient.mk _ p ∈ K := by
-        rw [← Ideal.Quotient.eq_zero_iff_mem, RingHom.map_sub (Ideal.Quotient.mk K), hh', ← hp, hδ, sub_self]
+        rw [← Ideal.Quotient.eq_zero_iff_mem, RingHom.map_sub, hh', ← hp, hδ, sub_self]
       have hKJ : K ≤ (idealOfVars ι R).map
           (Ideal.Quotient.mkₐ R (idealOfVars ι R ^ (n + 2 + 1))) :=
         Ideal.map_mono (Ideal.pow_le_self (by omega))
@@ -2622,7 +2624,7 @@ private theorem pa_inv_sub_of_far {K : Set ℂ} {m ζ : ℂ} {ρ : ℝ} (hρ0 : 
     (by have := norm_sub_norm_le (ζ - m) (z - m); linarith [hK z hz])
   rw [show ζ - m - (z - m) = ζ - z by ring] at key
   convert key using 2
-  simp [Polynomial.eval_finset_sum, div_eq_inv_mul]
+  simp [Polynomial.eval_finsetSum, div_eq_inv_mul]
 
 /-- On a compact convex set, every Cauchy kernel with pole off the set is uniformly
 approximable by polynomials. -/
@@ -3164,10 +3166,10 @@ private theorem exists_sum_inv_sub_approx :
     ((hgi y hyW).indicator (hQm i)).mul_const _
   have hsum : ∑ i ∈ Finset.range N, (∫ ζ, (Q i).indicator φ ζ * f (Fin.cons ζ y)) *
       (x i - z₀)⁻¹ = ∫ ζ, ∑ i ∈ Finset.range N, (Q i).indicator (g y) ζ * (x i - z₀)⁻¹ := by
-    rw [integral_finset_sum _ fun i _ => hint2 i]
+    rw [integral_finsetSum _ fun i _ => hint2 i]
     refine Finset.sum_congr rfl fun i _ => ?_
     rw [hind i, integral_mul_const]
-  rw [hrep z₀ hz₀ y hy, hsum, ← integral_sub hint1 (integrable_finset_sum _ fun i _ => hint2 i)]
+  rw [hrep z₀ hz₀ y hy, hsum, ← integral_sub hint1 (integrable_finsetSum _ fun i _ => hint2 i)]
   have hpt : ∀ ζ, ‖g y ζ * (ζ - z₀)⁻¹ -
       ∑ i ∈ Finset.range N, (Q i).indicator (g y) ζ * (x i - z₀)⁻¹‖ ≤
       T.indicator (fun _ => |Cφ| * |Cf| * (η / d ^ 2)) ζ := by

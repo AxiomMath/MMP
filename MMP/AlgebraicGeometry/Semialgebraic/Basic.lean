@@ -161,7 +161,9 @@ theorem eval_polynomialMap (φ : τ → MvPolynomial σ R) (x : σ → R) (p : M
   induction p using MvPolynomial.induction_on with
   | C c => simp
   | add f g hf hg => simp [hf, hg]
-  | mul_X f i hf => simp [hf]
+  | mul_X f i hf =>
+    simp only [map_mul, eval_X, hf]
+    exact congrArg (_ * ·) (congrArg (eval x) (aeval_X φ i)).symm
 
 /-- **Preimages under polynomial maps.** The preimage of a semialgebraic set under a polynomial
 map is semialgebraic. -/

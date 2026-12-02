@@ -426,8 +426,8 @@ open MMP.Mori hiding IsLogResolution exceptionalSet
 private theorem source_ι_comp_eq_of_toRationalMap_eq {X Y : Scheme.{0}} [IsReduced Y]
     [IsSeparated (X ↘ ⊤_ Scheme)] (f : Y ⟶ X) (e : Y.PartialIso X)
     (he : e.toRationalMap = f.toRationalMap) : e.source.ι ≫ f = e.iso.hom ≫ e.target.ι :=
-  ((Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)).mp
-    (Scheme.PartialMap.toRationalMap_eq_iff.mp he)).symm
+  ((Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (Y ↘ ⊤_ Scheme) (X ↘ ⊤_ Scheme)
+    (Limits.terminal.hom_ext _ _)).mp (Scheme.PartialMap.toRationalMap_eq_iff.mp he)).symm
 
 /-- A partial map representing the inverse of the rational map of `f` is a right inverse of `f`
 on its domain. -/
@@ -439,7 +439,8 @@ private theorem apply_hom_eq_of_isInverse {X Y : Scheme.{0}} [IsReduced Y] [IsRe
   have h1 : (g'.compHom f).toRationalMap = (Scheme.PartialMap.id X).toRationalMap := by
     rw [Scheme.RationalMap.compHom_toRationalMap, hg', ← Scheme.RationalMap.compHom_toRationalMap,
       Scheme.PartialMap.toRationalMap_eq_iff,
-      Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)]
+      Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (X ↘ ⊤_ Scheme) (X ↘ ⊤_ Scheme)
+        (Limits.terminal.hom_ext _ _)]
     change e.iso.inv ≫ e.source.ι ≫ f = e.target.ι ≫ 𝟙 X
     rw [source_ι_comp_eq_of_toRationalMap_eq f e he, Iso.inv_hom_id_assoc, Category.comp_id]
   have h2 := MMP.Positivity.PartialMap.hom_apply_eq_of_toRationalMap_eq
@@ -971,7 +972,7 @@ private theorem support_sum_single {Y : Scheme.{0}} (s : Finset (MMP.Mori.PrimeD
     (∑ E ∈ s, Finsupp.single E (1 : ℤ)).support = s := by
   classical
   ext P
-  simp [Finsupp.mem_support_iff, Finsupp.finset_sum_apply, Finsupp.single_apply]
+  simp [Finsupp.mem_support_iff, Finsupp.finsetSum_apply, Finsupp.single_apply]
 
 /-- A divisor supported on an snc divisor `S` of a smooth scheme is snc. -/
 private theorem isSNC_of_genericPoint_mem {k : Type} [Field k] {Y : Scheme.{0}}

@@ -251,7 +251,7 @@ theorem map_val_cup_eq_map_sectionBarPairHom
     (relativeSingularCohomology.map R (ModuleCat.of R R)
         (TopCat.ofHom (⟨Subtype.val, continuous_subtype_val⟩ :
           C(↥(D.nbhd ∩ D'.nbhd), UnderlyingSpace ℂ Y)))
-        (compl_subset_preimage_compl (inter_subset_inter subset_rfl subset_rfl))
+        (compl_subset_preimage_compl Set.preimage_inter.subset)
         ((2 * d : ℕ) + (2 * e : ℕ))).hom (cup R _ hX hW _ _ u u') =
       (relativeSingularCohomology.map R (ModuleCat.of R R) (D.sectionBarPairHom D')
         (compl_subset_preimage_compl (inter_subset_inter
@@ -330,7 +330,7 @@ theorem excisionRestrict_congrIndex_cup_eq {X' : Scheme.{0}} [X'.Over (Spec (.of
   change (relativeSingularCohomology.map R _ (TopCat.ofHom (⟨Subtype.val, continuous_subtype_val⟩ :
     C(↥(D.nbhd ∩ D'.nbhd), UnderlyingSpace ℂ Y))) (fun _ hx ↦ hx) _).hom _ = _
   rw [map_congrIndex _ (congrArg compl (range_map_comp_eq_inter_of_isPullback sq).symm) hT _
-    (compl_subset_preimage_compl (inter_subset_inter subset_rfl subset_rfl)) (fun _ hx ↦ hx),
+    (compl_subset_preimage_compl Set.preimage_inter.subset) (fun _ hx ↦ hx),
     map_val_cup_eq_map_sectionBarPairHom D D' R hX hW u u' uQ uQ' hu hu']
   simp only [cohomologyWithSupports.pullback]
   rw [map_congrIndex (prodFstHom _ _ _ _) rfl rfl _ (fun _ hx ↦ hx) (fun _ hx ↦ hx),

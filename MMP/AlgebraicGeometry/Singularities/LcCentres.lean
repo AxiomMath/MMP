@@ -195,7 +195,7 @@ private theorem coe_supp_sum_single {Y : Scheme.{0}} (T : Finset (MMP.Mori.Prime
   classical
   ext y
   rw [SetLike.mem_coe, DivisorWithCoeffs.mem_supp_iff]
-  simp only [Set.mem_iUnion, DivisorWithCoeffs.coeff_apply, Finsupp.finset_sum_apply,
+  simp only [Set.mem_iUnion, DivisorWithCoeffs.coeff_apply, Finsupp.finsetSum_apply,
     Finsupp.single_apply, Finset.sum_ite_eq', exists_prop]
   constructor
   · rintro ⟨E, hE, hy⟩
@@ -804,7 +804,7 @@ private theorem support_sum_single {Y : Scheme.{0}} (T : Finset (MMP.Mori.PrimeD
     (∑ P ∈ T, Finsupp.single P (1 : ℤ) : Divisor Y).support = T := by
   classical
   ext P
-  simp [Finsupp.mem_support_iff, Finsupp.finset_sum_apply, Finsupp.single_apply]
+  simp [Finsupp.mem_support_iff, Finsupp.finsetSum_apply, Finsupp.single_apply]
 
 /-- **The intersection of two lc centres**, on a model where `g_* 𝒪_T = 𝒪_{C₁ ∪ C₂}`: every point
 of `C₁ ∩ C₂` lies on an lc centre contained in `C₁ ∩ C₂`. -/
@@ -1004,13 +1004,13 @@ private theorem isNormal_of_isIso_app
   have hFl : MMP.Flips.IsSNCDivisor (g ≫ sX) (∑ E ∈ sbig, Finsupp.single E (1 : ℤ)) := by
     refine ⟨fun E => ?_, hsnc.1, fun p _ => hsnc.2 p⟩
     rw [DivisorWithCoeffs.coeff_apply]
-    simp only [Finsupp.finset_sum_apply, Finsupp.single_apply, Finset.sum_ite_eq']
+    simp only [Finsupp.finsetSum_apply, Finsupp.single_apply, Finset.sum_ite_eq']
     split_ifs <;> simp
   have hsncD : MMP.Intersection.IsSNCDivisor (g ≫ sX) (∑ P ∈ T, Finsupp.single P (1 : ℤ) :
       Divisor R) :=
     MMP.Flips.IsSNCDivisor.isSNCDivisor_of_support_subset hFl (fun E => by
       rw [DivisorWithCoeffs.coeff_apply]
-      simp only [Finsupp.finset_sum_apply, Finsupp.single_apply, Finset.sum_ite_eq']
+      simp only [Finsupp.finsetSum_apply, Finsupp.single_apply, Finset.sum_ite_eq']
       split_ifs <;> simp) (by rw [hDsupp, support_sum_single]; exact hTs)
   haveI : LocallyOfFiniteType (g ≫ sX) := hR.1.toLocallyOfFiniteType
   haveI : LocallyOfFinitePresentation (g ≫ sX) :=

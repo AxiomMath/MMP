@@ -87,8 +87,8 @@ noncomputable def restrictTensorMulPresheaf {D D' D'' : Divisor X} (h : D + D' �
 noncomputable def restrictTensorMul {D D' D'' : Divisor X} (h : D + D' ≤ D'') :
     ((Stacks.SheafOfModules.Tensor.sheafTensor W.toScheme.toRingedSpace.sheaf).obj
       (restrictSheaf W D)).obj (restrictSheaf W D') ⟶ restrictSheaf W D'' :=
-  ((PresheafOfModules.sheafificationAdjunction (𝟙 _)).homEquiv _ _).symm (restrictTensorMulPresheaf
-      W h)
+  ((Stacks.SheafOfModules.Tensor.sheafificationAdjunction W.toScheme.toRingedSpace.sheaf).homEquiv
+      _ _).symm (restrictTensorMulPresheaf W h)
 
 /-- Multiplication by a section `σ` of `𝒪(A)` over `ι(⊤)`, from `𝒪(D)|_W` to `𝒪(D')|_W`. -/
 noncomputable def restrictMulSection {A D D' : Divisor X} (h : A + D ≤ D')
@@ -110,15 +110,15 @@ noncomputable def restrictMulSection {A D D' : Divisor X} (h : A + D ≤ D')
 theorem restrictTensorMul_unit {D D' D'' : Divisor X} (h : D + D' ≤ D'') (V : W.toScheme.Opensᵒᵖ)
     (φ : (restrictSheaf W D).val.obj V) (ψ : (restrictSheaf W D').val.obj V) :
     PresheafOfModules.Hom.app (restrictTensorMul W h).val V
-      (PresheafOfModules.Hom.app ((PresheafOfModules.sheafificationAdjunction
-        (𝟙 W.toScheme.ringCatSheaf.obj)).unit.app
+      (PresheafOfModules.Hom.app ((Stacks.SheafOfModules.Tensor.sheafificationAdjunction
+        W.toScheme.toRingedSpace.sheaf).unit.app
         (PresheafOfModules.tensorObj (O := W.toScheme.presheaf) (restrictSheaf W D).val
           (restrictSheaf W D').val)) V (φ ⊗ₜ ψ)) =
       (Submodule.inclusion (Divisor.divisorialSubmodule_mono h _)
         (Divisor.divisorialMul (W.ι ''ᵁ V.unop) φ ψ) : D''.divisorialSubmodule (W.ι ''ᵁ V.unop)) :=
   PresheafOfModules.hom_congr_apply'
-    (PresheafOfModules.sheafificationAdjunction_unit_comp_homEquiv_symm
-      (𝟙 W.toScheme.ringCatSheaf.obj) (restrictTensorMulPresheaf W h)) V (φ ⊗ₜ ψ)
+    (Stacks.SheafOfModules.Tensor.sheafificationAdjunction_unit_comp_homEquiv_symm
+      (R := W.toScheme.toRingedSpace.sheaf) (restrictTensorMulPresheaf W h)) V (φ ⊗ₜ ψ)
 
 /-- Multiplication by `σ` commutes with the multiplication maps. -/
 theorem restrictMulSection_restrictTensorMul {A D D' E E' L : Divisor X} (hσ : A + D ≤ E) (h1 : D +
@@ -127,7 +127,7 @@ theorem restrictMulSection_restrictTensorMul {A D D' E E' L : Divisor X} (hσ : 
     ((Stacks.SheafOfModules.Tensor.sheafTensor W.toScheme.toRingedSpace.sheaf).map
         (restrictMulSection W hσ σ)).app (restrictSheaf W L) ≫ restrictTensorMul W h2 =
             restrictTensorMul W h1 ≫ restrictMulSection W h3 σ := by
-  change (PresheafOfModules.sheafification (𝟙 W.toScheme.ringCatSheaf.obj)).map
+  change (Stacks.SheafOfModules.Tensor.sheafification W.toScheme.toRingedSpace.sheaf).map
       (PresheafOfModules.tensorHom (O := W.toScheme.presheaf) (restrictMulSection W hσ σ).val
         (𝟙 (restrictSheaf W L).val)) ≫ restrictTensorMul W h2 = restrictTensorMul W h1 ≫
             restrictMulSection W h3 σ
@@ -136,10 +136,11 @@ theorem restrictMulSection_restrictTensorMul {A D D' E E' L : Divisor X} (hσ : 
       restrictTensorMulPresheaf W h1 ≫ (SheafOfModules.forget _ ⋙ PresheafOfModules.restrictScalars
         (𝟙 W.toScheme.ringCatSheaf.obj)).map (restrictMulSection W h3 σ) :=
     PresheafOfModules.tensorObj_hom_ext fun V x y => Subtype.ext (funext fun _ => mul_assoc _ _ _)
-  exact ((PresheafOfModules.sheafificationAdjunction _).homEquiv_naturality_left_symm _
-      _).symm.trans
+  exact ((Stacks.SheafOfModules.Tensor.sheafificationAdjunction
+      W.toScheme.toRingedSpace.sheaf).homEquiv_naturality_left_symm _ _).symm.trans
     ((congrArg _ key).trans
-      ((PresheafOfModules.sheafificationAdjunction _).homEquiv_naturality_right_symm _ _))
+      ((Stacks.SheafOfModules.Tensor.sheafificationAdjunction
+        W.toScheme.toRingedSpace.sheaf).homEquiv_naturality_right_symm _ _))
 
 omit [IsLocallyNoetherian X] [IsNormal X] in
 /-- The image of `V ⊓ ι⁻¹ U₀` lies in `U₀`. -/
@@ -174,8 +175,8 @@ theorem epi_restrictTensorMul {D D' : Divisor X} (hD : D.IsCartier) :
         (s'.2 E (hV E h))).mono (le_of_eq (by
           rw [DivisorWithCoeffs.coeff_add, hψ E (hU E h)]; ring))⟩
   refine ⟨V', inf_le_left, ⟨PresheafOfModules.Hom.app
-    ((PresheafOfModules.sheafificationAdjunction
-      (𝟙 W.toScheme.ringCatSheaf.obj)).unit.app
+    ((Stacks.SheafOfModules.Tensor.sheafificationAdjunction
+      W.toScheme.toRingedSpace.sheaf).unit.app
       (PresheafOfModules.tensorObj (O := W.toScheme.presheaf) (restrictSheaf W D).val
         (restrictSheaf W D').val)) (op V')
       ((a : (restrictSheaf W D).val.obj (op V')) ⊗ₜ (b : (restrictSheaf W D').val.obj (op V'))),

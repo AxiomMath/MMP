@@ -530,8 +530,9 @@ omit [CompactSpace Xm] [IsLocallyNoetherian Xm] [IsNormal Xm] [CompactSpace Xp]
 `dim W⁻`. -/
 private theorem topologicalKrullDim_fibre_le_minus {z : Z} (hz : z ∈ badLocusBase fm fp) :
     topologicalKrullDim (fm ⁻¹' {z}) ≤ topologicalKrullDim (badLocusMinus fm fp : Set Xm) :=
-  (Topology.IsEmbedding.inclusion (fun x (hx : fm x = z) =>
-    show fm x ∈ badLocusBase fm fp from hx ▸ hz)).isInducing.topologicalKrullDim_le
+  (Topology.IsEmbedding.inclusion (s := fm ⁻¹' {z}) (t := badLocusMinus fm fp)
+    (fun x (hx : fm x = z) =>
+      show fm x ∈ badLocusBase fm fp from hx ▸ hz)).isInducing.topologicalKrullDim_le
 
 omit [CompactSpace Xm] [IsLocallyNoetherian Xm] [IsNormal Xm] [CompactSpace Xp]
   [IsLocallyNoetherian Xp] [IsNormal Xp] in
@@ -539,8 +540,9 @@ omit [CompactSpace Xm] [IsLocallyNoetherian Xm] [IsNormal Xm] [CompactSpace Xp]
 `dim W⁺`. -/
 private theorem topologicalKrullDim_fibre_le_plus {z : Z} (hz : z ∈ badLocusBase fm fp) :
     topologicalKrullDim (fp ⁻¹' {z}) ≤ topologicalKrullDim (badLocusPlus fm fp : Set Xp) :=
-  (Topology.IsEmbedding.inclusion (fun x (hx : fp x = z) =>
-    show fp x ∈ badLocusBase fm fp from hx ▸ hz)).isInducing.topologicalKrullDim_le
+  (Topology.IsEmbedding.inclusion (s := fp ⁻¹' {z}) (t := badLocusPlus fm fp)
+    (fun x (hx : fp x = z) =>
+      show fp x ∈ badLocusBase fm fp from hx ▸ hz)).isInducing.topologicalKrullDim_le
 
 /-- **The negative bad locus is not finite.** In a threefold step diagram with `Σ ≠ ∅`,
 `dim W⁻ > 0`: otherwise `f⁻` is an isomorphism, `D⁺` is the pull-back of `D⁻` along
@@ -3019,7 +3021,7 @@ private theorem le_of_isValuationLogDiscrepancy_sub_sum_single {k : Type} [Field
     refine DivisorWithCoeffs.ext' fun P => ?_
     rw [QDivisor.coeff_toRDivisor, DivisorWithCoeffs.coeff_sub, DivisorWithCoeffs.coeff_sub,
       QDivisor.coeff_toRDivisor]
-    simp only [DivisorWithCoeffs.coeff_apply, Finsupp.finset_sum_apply, Rat.cast_sub,
+    simp only [DivisorWithCoeffs.coeff_apply, Finsupp.finsetSum_apply, Rat.cast_sub,
       Rat.cast_sum]
     congr 1
     refine Finset.sum_congr rfl fun s _ => ?_
@@ -3154,7 +3156,7 @@ private theorem coeff_Θ (J : CrepantJunction sX B I) {a : I → ℚ}
     (F : MMP.Mori.PrimeDivisor J.Y) :
     J.Θ.coeff F = (inverseTransformDivisor J.p B).coeff F +
       ∑ s : I, (Finsupp.single (J.E s) (1 - a s) : QDivisor J.Y) F := by
-  rw [hΘ, DivisorWithCoeffs.coeff, Finsupp.add_apply, Finsupp.finset_sum_apply]
+  rw [hΘ, DivisorWithCoeffs.coeff, Finsupp.add_apply, Finsupp.finsetSum_apply]
   rfl
 
 /-- The coefficient of `Θ` along `E_s` is `1 - a(s; X, B)`. -/

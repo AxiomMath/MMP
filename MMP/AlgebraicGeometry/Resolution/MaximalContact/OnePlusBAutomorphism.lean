@@ -104,7 +104,7 @@ open MvPowerSeries
 variable {K : Type*} [Field K] {n : ℕ}
 
 private theorem order_pderiv {N : ℕ} {F : MvPowerSeries (Fin n) K} (i : Fin n)
-    (hF : ((N + 1 : ℕ) : ℕ∞) ≤ F.order) : (N : ℕ∞) ≤ (pderiv (R := K) i F).order := by
+    (hF : ((N + 1 : ℕ) : ℕ∞) ≤ F.order) : (N : ℕ∞) ≤ (pderiv i F).order := by
   refine nat_le_order fun d hd => ?_
   rw [coeff_pderiv, coeff_of_lt_order, zero_mul]
   refine lt_of_lt_of_le ?_ hF
@@ -176,7 +176,7 @@ private theorem natDegree_taylorPoly_le (e : Fin n → MvPowerSeries (Fin n) K)
 private noncomputable def tau (e : Fin n → MvPowerSeries (Fin n) K) :
     ℕ → MvPowerSeries (Fin n) K → MvPowerSeries (Fin n) K
   | 0, F => F
-  | m + 1, F => ∑ i, e i * tau e m (pderiv (R := K) i F)
+  | m + 1, F => ∑ i, e i * tau e m (pderiv i F)
 
 private theorem tau_eval (e : Fin n → MvPowerSeries (Fin n) K) (m : ℕ) :
     ∀ F : MvPolynomial (Fin n) K,
@@ -191,7 +191,7 @@ private theorem tau_eval (e : Fin n → MvPowerSeries (Fin n) K) (m : ℕ) :
   | succ m ih =>
     intro F
     rw [Function.iterate_succ_apply, derivative_taylorPoly, Polynomial.iterate_derivative_sum,
-      Polynomial.eval_finset_sum]
+      Polynomial.eval_finsetSum]
     simp only [tau, Polynomial.iterate_derivative_C_mul, Polynomial.eval_mul, Polynomial.eval_C,
       ih, pderiv_coe]
 
@@ -239,7 +239,7 @@ private theorem tau_order (e : Fin n → MvPowerSeries (Fin n) K) (he : ∀ i, 1
     cases N with
     | zero => simp
     | succ N =>
-      have : ((N + 1 : ℕ) : ℕ∞) ≤ (∑ i, e i * tau e m (pderiv (R := K) i F)).order := by
+      have : ((N + 1 : ℕ) : ℕ∞) ≤ (∑ i, e i * tau e m (pderiv i F)).order := by
         refine le_order_sum _ _ fun i _ => le_trans ?_ le_order_mul
         calc ((N + 1 : ℕ) : ℕ∞) = 1 + N := by push_cast; ring
           _ ≤ _ := add_le_add (he i) (ih N _ (order_pderiv i h))
@@ -247,7 +247,7 @@ private theorem tau_order (e : Fin n → MvPowerSeries (Fin n) K) (he : ∀ i, 1
 
 private theorem tau_mem (e : Fin n → MvPowerSeries (Fin n) K)
     (J : ℕ → Ideal (MvPowerSeries (Fin n) K))
-    (hJ : ∀ j i F, F ∈ J j → pderiv (R := K) i F ∈ J (j + 1)) (m : ℕ) :
+    (hJ : ∀ j i F, F ∈ J j → pderiv i F ∈ J (j + 1)) (m : ℕ) :
     ∀ (j : ℕ) (F : MvPowerSeries (Fin n) K), F ∈ J j →
       tau e m F ∈ Ideal.span (Set.range e) ^ m * J (j + m) := by
   induction m with
@@ -255,32 +255,32 @@ private theorem tau_mem (e : Fin n → MvPowerSeries (Fin n) K)
   | succ m ih =>
     intro j F hF
     refine Ideal.sum_mem _ fun i _ => ?_
-    have h2 : e i * tau e m (pderiv (R := K) i F) ∈
+    have h2 : e i * tau e m (pderiv i F) ∈
         Ideal.span (Set.range e) * (Ideal.span (Set.range e) ^ m * J (j + 1 + m)) :=
       Ideal.mul_mem_mul (Ideal.subset_span ⟨i, rfl⟩) (ih (j + 1) _ (hJ j i F hF))
     rwa [← mul_assoc, ← pow_succ', show j + 1 + m = j + (m + 1) by omega] at h2
 
 private theorem euler_sum [CharZero K] (F : MvPowerSeries (Fin n) K) (hF : (1 : ℕ∞) ≤ F.order) :
     ∃ H : MvPowerSeries (Fin n) K, (∀ N : ℕ, ((N + 1 : ℕ) : ℕ∞) ≤ F.order →
-        ((N + 1 : ℕ) : ℕ∞) ≤ H.order) ∧ F = ∑ i, MvPowerSeries.X i * pderiv (R := K) i H := by
+        ((N + 1 : ℕ) : ℕ∞) ≤ H.order) ∧ F = ∑ i, MvPowerSeries.X i * pderiv i H := by
   let H : MvPowerSeries (Fin n) K := fun d => coeff d F * (((Finsupp.degree d : ℕ) : K))⁻¹
   have hH : ∀ d, coeff d H = coeff d F * (((Finsupp.degree d : ℕ) : K))⁻¹ := fun d => rfl
   refine ⟨H, fun N hN => nat_le_order fun d hd => ?_, ?_⟩
   · rw [hH, coeff_of_lt_order (lt_of_lt_of_le (by exact_mod_cast hd) hN), zero_mul]
   · ext d
     rw [map_sum]
-    have key : ∀ i, coeff d (MvPowerSeries.X i * pderiv (R := K) i H) = coeff d H * (d i : K) := by
+    have key : ∀ i, coeff d (MvPowerSeries.X i * pderiv i H) = coeff d H * (d i : K) := by
       intro i
       rw [MvPowerSeries.X, coeff_monomial_mul]
       by_cases hi : Finsupp.single i 1 ≤ d
-      · rw [if_pos hi, one_mul, coeff_pderiv, tsub_add_cancel_of_le hi]
+      · rw [ite_eq_left hi, one_mul, coeff_pderiv, tsub_add_cancel_of_le hi]
         have h1 : 1 ≤ d i := by simpa using (Finsupp.single_le_iff.mp hi)
         congr 1
         have : (d - Finsupp.single i 1 : Fin n →₀ ℕ) i + 1 = d i := by
           simp only [Finsupp.tsub_apply, Finsupp.single_eq_same]
           omega
         exact_mod_cast this
-      · rw [if_neg hi]
+      · rw [ite_eq_right hi]
         have : d i = 0 := by
           by_contra h
           exact hi (Finsupp.single_le_iff.mpr (Nat.one_le_iff_ne_zero.mpr h))
@@ -316,8 +316,8 @@ private theorem mem_of_forall_mem_sup_pow (I : Ideal (MvPowerSeries (Fin n) K))
       f ∈ I ⊔ Ideal.span (Set.range (MvPowerSeries.X : Fin n → MvPowerSeries (Fin n) K)) ^ N) :
     f ∈ I := by
   set m := Ideal.span (Set.range (MvPowerSeries.X : Fin n → MvPowerSeries (Fin n) K)) with hm
-  have hle : m ≤ Ideal.jacobson ⊥ := by
-    rw [IsLocalRing.jacobson_eq_maximalIdeal _ bot_ne_top, hm, Ideal.span_le]
+  have hle : m ≤ Ring.jacobson (MvPowerSeries (Fin n) K) := by
+    rw [IsLocalRing.ringJacobson_eq_maximalIdeal, hm, Ideal.span_le]
     rintro _ ⟨i, rfl⟩
     rw [SetLike.mem_coe, IsLocalRing.mem_maximalIdeal, mem_nonunits_iff,
       MvPowerSeries.isUnit_iff_constantCoeff]
@@ -387,7 +387,7 @@ private theorem le_order_subst_sub_sum_tau [CharZero K] {g : Fin n → MvPowerSe
 private theorem subst_mem_of_pow_mul_le [CharZero K] {g : Fin n → MvPowerSeries (Fin n) K}
     (hg : ∀ i, constantCoeff (g i) = 0) (I : Ideal (MvPowerSeries (Fin n) K))
     (J : ℕ → Ideal (MvPowerSeries (Fin n) K))
-    (hJ : ∀ j i F, F ∈ J j → pderiv (R := K) i F ∈ J (j + 1))
+    (hJ : ∀ j i F, F ∈ J j → pderiv i F ∈ J (j + 1))
     (hE : ∀ m, Ideal.span (Set.range fun i =>
       g i - (MvPowerSeries.X i : MvPowerSeries (Fin n) K)) ^ m * J m ≤ I)
     {F : MvPowerSeries (Fin n) K} (hF : F ∈ J 0) : subst g F ∈ I := by
@@ -449,7 +449,7 @@ theorem image_subst_eq_of_pow_mul_higherDerivativeIdealOfRing_le {k K : Type*} [
     MvPowerSeries.coe_substAlgHom hS
   have hJ : ∀ (j : ℕ) (i : Fin n) (F : MvPowerSeries (Fin n) K),
       F ∈ higherDerivativeIdealOfRing k I j →
-        MvPowerSeries.pderiv (R := K) i F ∈ higherDerivativeIdealOfRing k I (j + 1) := by
+        MvPowerSeries.pderiv i F ∈ higherDerivativeIdealOfRing k I (j + 1) := by
     intro j i F hF
     rw [higherDerivativeIdealOfRing_succ]
     exact Ideal.subset_span ⟨(MvPowerSeries.pderiv (R := K) i).restrictScalars k, F, hF, rfl⟩

@@ -442,7 +442,7 @@ private theorem exists_eq_div_of_isLogDiscrepancy {k : Type u} [Field k] [CharZe
       (Divisor.toRDivisor (divisorOfForm ω) + QDivisor.toRDivisor B) := by
     refine ⟨m, r, Cc, hCcart, Finsupp.ext fun Γ => ?_⟩
     have h := hdec Γ
-    simp only [Finsupp.add_apply, Finsupp.coe_finset_sum, Finset.sum_apply,
+    simp only [Finsupp.add_apply, Finsupp.coe_finsetSum, Finset.sum_apply,
       Finsupp.smul_apply, smul_eq_mul]
     rw [show (Divisor.toRDivisor (divisorOfForm ω)) Γ = ((Γ.ordForm ω : ℤ) : ℝ) by
       rw [← coeff_divisorOfForm ω Γ]; rfl]
@@ -454,7 +454,7 @@ private theorem exists_eq_div_of_isLogDiscrepancy {k : Type u} [Field k] [CharZe
   have hLdec' : ∀ Γ : MMP.Mori.PrimeDivisor S, (Γ.ordForm ω : ℝ) + (QDivisor.toRDivisor B).coeff Γ =
       ∑ l, r' l * (L l).coeff Γ := fun Γ => by
     have h := congrArg (fun F : RDivisor S => F Γ) hLdec
-    simp only [Finsupp.add_apply, Finsupp.coe_finset_sum, Finset.sum_apply,
+    simp only [Finsupp.add_apply, Finsupp.coe_finsetSum, Finset.sum_apply,
       Finsupp.smul_apply, smul_eq_mul] at h
     rw [← coeff_divisorOfForm ω Γ]
     exact h
@@ -516,11 +516,11 @@ private theorem exists_eq_div_of_isLogDiscrepancy {k : Type u} [Field k] [CharZe
       ring
     · -- `P` is not exceptional: the coefficient is that of the strict transform of `B`
       have hRP : R P = 0 := by
-        rw [hR, Finsupp.finset_sum_apply]
+        rw [hR, Finsupp.finsetSum_apply]
         exact Finset.sum_eq_zero fun E' hE' =>
           Finsupp.single_eq_of_ne' (fun h => hPEx (h ▸ hE'))
       have h := congrArg (fun F : RDivisor Y => F P) heq
-      simp only [Finsupp.add_apply, Finsupp.coe_finset_sum, Finset.sum_apply,
+      simp only [Finsupp.add_apply, Finsupp.coe_finsetSum, Finset.sum_apply,
         Finsupp.smul_apply, smul_eq_mul, hRP, add_zero] at h
       obtain ⟨n, hn⟩ := exists_int_mul_mapPrimeDivisors
         (RationalMap.IsBirational.inverse hf).transformPrimeDivisor (q : ℝ)

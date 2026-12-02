@@ -114,7 +114,7 @@ private theorem HasNestedDeformation.exists_homotopicRel_retraction {Y : Type*}
       simpa only [mem_preimage, hu] using hNW y hy u⟩
   have hcont : Continuous fun p : I × N ↦ H p.2.1 p.1 := by
     refine hHc.comp_continuous (f := fun p : I × N ↦ ((p.2 : Y), p.1))
-      ((continuous_subtype_val.comp continuous_snd).prodMk continuous_fst)
+      ((continuous_subtypeVal.comp continuous_snd).prodMk continuous_fst)
       fun p ↦ ⟨hNN₀ _ p.2.2, mem_univ _⟩
   refine ⟨N, hNo, fun y hy ↦ by simpa [hH0 y (hNN₀ y hy)] using hNW y hy 0, hDN,
     ⟨fun y ↦ ⟨H y.1 1, hH1 _ (hNN₀ _ y.2)⟩, ?_⟩, ⟨?_⟩⟩
@@ -237,7 +237,7 @@ private theorem hasNestedDeformation_supportPolyhedron (Q : Set κ → Prop)
       intro hya
       apply ha
       simp [faceDeformation, faceRetraction, hya]
-  have hwt_cont : Continuous (faceWeight V) := continuous_finset_sum _ fun b _ ↦ continuous_apply b
+  have hwt_cont : Continuous (faceWeight V) := continuous_finsetSum _ fun b _ ↦ continuous_apply b
   have hwtD : ∀ y ∈ D, faceWeight V (y : κ → ℝ) = 1 := by
     intro y hy
     rw [faceWeight, ← y.2.2.1]
@@ -254,7 +254,7 @@ private theorem hasNestedDeformation_supportPolyhedron (Q : Set κ → Prop)
   have hH : ∀ y : supportPolyhedron Q, ∀ hy : 0 < faceWeight V y, ∀ t,
       H y t = ⟨faceDeformation V y t, hmem y hy t⟩ :=
     fun y hy t ↦ dif_pos hy
-  refine ⟨N₀, H, (isOpen_lt continuous_const (hwt_cont.comp continuous_subtype_val)),
+  refine ⟨N₀, H, (isOpen_lt continuous_const (hwt_cont.comp continuous_subtypeVal)),
     fun y hy ↦ by simp [N₀, hwtD y hy], ?_, fun y hy ↦ ?_, fun y hy ↦ ?_, fun y hy t ↦ ?_,
     fun y hy t ↦ ?_, fun y hy s t ↦ ?_⟩
   · rw [Topology.IsInducing.subtypeVal.continuousOn_iff]
@@ -262,18 +262,18 @@ private theorem hasNestedDeformation_supportPolyhedron (Q : Set κ → Prop)
         faceDeformation V (p.1 : κ → ℝ) p.2) (N₀ ×ˢ univ) := by
       have hw : ContinuousOn (fun p : supportPolyhedron Q × I ↦
           (faceWeight V (p.1 : κ → ℝ))⁻¹) (N₀ ×ˢ univ) :=
-        ((hwt_cont.comp (continuous_subtype_val.comp continuous_fst)).continuousOn).inv₀
+        ((hwt_cont.comp (continuous_subtypeVal.comp continuous_fst)).continuousOn).inv₀
           fun p hp ↦ (show 0 < faceWeight V (p.1 : κ → ℝ) from hp.1).ne'
       have hi : Continuous (fun p : supportPolyhedron Q × I ↦
           fun b ↦ if b ∈ V then (p.1 : κ → ℝ) b else 0) := by
         refine continuous_pi fun b ↦ ?_
         split_ifs
-        · exact (continuous_apply b).comp (continuous_subtype_val.comp continuous_fst)
+        · exact (continuous_apply b).comp (continuous_subtypeVal.comp continuous_fst)
         · exact continuous_const
       have ht : Continuous (fun p : supportPolyhedron Q × I ↦ (p.2 : ℝ)) :=
-        continuous_subtype_val.comp continuous_snd
+        continuous_subtypeVal.comp continuous_snd
       exact ((continuous_const.sub ht).smul
-        (continuous_subtype_val.comp continuous_fst)).continuousOn.add
+        (continuous_subtypeVal.comp continuous_fst)).continuousOn.add
         (ht.continuousOn.smul (hw.smul hi.continuousOn))
     refine hc.congr fun p hp ↦ ?_
     simp only [Function.comp_apply, hH p.1 hp.1]
@@ -402,7 +402,7 @@ private theorem hasNestedDeformation_of_isSemialgebraic {ω : Type} [Fintype ω]
     exact (Set.toFinite _).isCompact_biUnion fun c _ ↦
       (Finset.finite_toSet _).isCompact_convexHull ℝ
   have hcont : Continuous fun y : supportPolyhedron Q ↦ (⟨g y, hgS y y.2⟩ : S) :=
-    (hT'.continuousOn.comp_continuous continuous_subtype_val
+    (hT'.continuousOn.comp_continuous continuous_subtypeVal
       fun y ↦ hpoly ▸ y.2).subtype_mk _
   have hbij : Function.Bijective fun y : supportPolyhedron Q ↦ (⟨g y, hgS y y.2⟩ : S) := by
     refine ⟨fun y y' hyy ↦ Subtype.ext (hT'.injOn (hpoly ▸ y.2) (hpoly ▸ y'.2)

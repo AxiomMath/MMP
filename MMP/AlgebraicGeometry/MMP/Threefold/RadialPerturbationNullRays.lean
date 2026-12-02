@@ -289,7 +289,7 @@ private theorem relSum_eq {S : Scheme.{0}} (g : X ⟶ S) {n : ℕ} (c : Fin n �
 private theorem continuous_absForm_comp {S : Scheme.{0}} (g : X ⟶ S) {n : ℕ} (c : Fin n → ℝ)
     (M : Fin n → Divisor X) (hM : ∀ i, (M i).IsCartier) :
     Continuous (absForm sX c M hM ∘ₗ relativeToAbsolute sX g) := by
-  refine (continuous_finset_sum _ fun i _ => ?_).congr (relSum_eq g c M hM)
+  refine (continuous_finsetSum _ fun i _ => ?_).congr (relSum_eq g c M hM)
   have := (hM i).isInvertibleModule_divisorialSheaf
   exact continuous_const.mul (RelativeNumericalCurveClasses.continuous_degree sX g _)
 
@@ -313,7 +313,7 @@ private theorem exists_cartierPresentation (hQ : IsQFactorial sX) (D : RDivisor 
   refine ⟨D.support.card, fun j => D (p j) / m (p j),
     fun j => ((m (p j) : ℕ) : ℤ) • Finsupp.single (p j) 1, fun j => hmC _, ?_⟩
   ext P
-  simp only [DivisorWithCoeffs.coeff_apply, Finsupp.coe_finset_sum, Finset.sum_apply,
+  simp only [DivisorWithCoeffs.coeff_apply, Finsupp.coe_finsetSum, Finset.sum_apply,
     Finsupp.smul_apply, smul_eq_mul]
   let F : MMP.Mori.PrimeDivisor X → ℝ := fun Q => if Q = P then D Q else 0
   have hF : ∀ j, D (p j) / m (p j) * ((Divisor.toRDivisor
@@ -2242,7 +2242,7 @@ private theorem absForm_cycle_eq_zero_of_isInSmallestRationalAffineHull {X : Sch
       ∑ j, G (p j) / mP (p j) * d (p j) := by
     intro G
     show (∑ j, Finsupp.single (p j) ((d (p j) : ℚ) / mP (p j))).sum _ = _
-    rw [← Finsupp.sum_finset_sum_index (fun _ => by simp) (fun _ _ _ => by push_cast; ring)]
+    rw [← Finsupp.sum_finsetSum_index (fun _ => by simp) (fun _ _ _ => by push_cast; ring)]
     refine Finset.sum_congr rfl fun j _ => ?_
     rw [Finsupp.sum_single_index (by simp)]
     push_cast
@@ -2924,7 +2924,7 @@ private theorem step_rest {X S Z X' : Scheme.{0}} [IsIntegral X] [CompactSpace X
         refine DivisorWithCoeffs.ext' fun P' => ?_
         have := congrArg (fun D : RDivisor X => D.coeff (φ P')) ν.eq_sum
         simp only [hcoef]
-        simp only [DivisorWithCoeffs.coeff_apply, Finsupp.coe_finset_sum, Finset.sum_apply,
+        simp only [DivisorWithCoeffs.coeff_apply, Finsupp.coe_finsetSum, Finset.sum_apply,
           Finsupp.smul_apply, smul_eq_mul] at this ⊢
         rw [this]
         refine Finset.sum_congr rfl fun i _ => ?_

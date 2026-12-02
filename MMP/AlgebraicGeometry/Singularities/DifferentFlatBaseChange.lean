@@ -3039,7 +3039,7 @@ private theorem mem_coeffSubalgebra {p : L[X]} :
 
 private theorem monomial_mem_coeffSubalgebra {m : ℕ} {x : L} (hx : x ∈ W m) :
     monomial m x ∈ coeffSubalgebra W h1 hmul := fun i => by
-  rw [coeff_monomial]; split_ifs with h
+  rw [coeff_monomial_apply]; split_ifs with h
   · exact h ▸ hx
   · exact Submodule.zero_mem _
 
@@ -3050,11 +3050,11 @@ private def coeffGrade (m : ℕ) : Submodule A (coeffSubalgebra W h1 hmul) where
   zero_mem' i _ := by simp
   smul_mem' a p hp i hi := by
     change ((a • p : coeffSubalgebra W h1 hmul) : L[X]).coeff i = 0
-    rw [Subalgebra.coe_smul, coeff_smul, hp i hi, smul_zero]
+    rw [Subalgebra.coe_smul, AddMonoidAlgebra.coeff_smul_apply, hp i hi, smul_zero]
 
 private theorem coe_eq_monomial_of_mem_coeffGrade {m : ℕ} {p : coeffSubalgebra W h1 hmul}
     (hp : p ∈ coeffGrade W h1 hmul m) : (p : L[X]) = monomial m ((p : L[X]).coeff m) := by
-  ext i; rw [coeff_monomial]; split_ifs with h
+  ext i; rw [coeff_monomial_apply]; split_ifs with h
   · rw [h]
   · exact hp i (Ne.symm h)
 
@@ -3066,7 +3066,7 @@ private theorem gradedMonoid_coeffGrade : SetLike.GradedMonoid (coeffGrade W h1 
     change ((p : L[X]) * q).coeff i = 0
     rw [coe_eq_monomial_of_mem_coeffGrade W h1 hmul hp,
       coe_eq_monomial_of_mem_coeffGrade W h1 hmul hq, monomial_mul_monomial,
-      coeff_monomial, if_neg (Ne.symm hi)]
+      coeff_monomial_apply, ite_eq_right (Ne.symm hi)]
 
 private theorem coeff_coeLinearMap_coeffGrade
     (x : DirectSum ℕ fun m => coeffGrade W h1 hmul m) (i : ℕ) :
@@ -3114,8 +3114,8 @@ private theorem coe_decompose_coeffGrade (p : coeffSubalgebra W h1 hmul) (n : �
       monomial n ((p : L[X]).coeff n) := by
   rw [coe_eq_monomial_of_mem_coeffGrade W h1 hmul (DirectSum.decompose _ p n).2,
     ← coeff_coeLinearMap_coeffGrade W h1 hmul]
-  congr 3
-  exact congrArg Subtype.val (DirectSum.Decomposition.left_inv (ℳ := coeffGrade W h1 hmul) p)
+  congr 4
+  exact DirectSum.Decomposition.left_inv (ℳ := coeffGrade W h1 hmul) p
 
 private theorem mem_veroneseSubalgebra_coeffGrade_iff {N : ℕ} {p : coeffSubalgebra W h1 hmul} :
     p ∈ veroneseSubalgebra (coeffGrade W h1 hmul) N ↔ ∀ n, ¬ N ∣ n → (p : L[X]).coeff n = 0 := by
@@ -3321,7 +3321,7 @@ private theorem fg_coeffSubalgebra_veroneseFamily
   have hmon : ∀ {m : ℕ} {x : RationalFunctions S}, x ∈
       divisorialSections (m • K + DivisorWithCoeffs.roundDown ((m : ℚ) • Θ)) →
       Polynomial.monomial m x ∈ P := fun {m x} hx => (hmemP _).mpr fun i => by
-    rw [Polynomial.coeff_monomial]; split_ifs with h
+    rw [Polynomial.coeff_monomial_apply]; split_ifs with h
     · exact h ▸ hx
     · exact zero_mem _
   have hmulW : ∀ m n : ℕ, ∀ x ∈

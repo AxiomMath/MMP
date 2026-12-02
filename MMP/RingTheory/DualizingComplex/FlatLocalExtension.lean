@@ -2491,8 +2491,14 @@ public theorem exists_fg_subalgebra_model_of_finCategory
   obtain ⟨md, hinv, htriv⟩ := exists_moduleStageData d π M (isLimitSpecCone k₀ K)
     fun e => have := hM e; isFinitePresentation_of_isCoherent (M e)
   obtain ⟨ms⟩ := exists_mapStageData md μ (isLimitSpecCone k₀ K)
-  -- the stages from which on the identities, isomorphisms and open immersions are kept
-  obtain ⟨b₁, bb₁, hu⟩ := ms.exists_unit_cocycle (isLimitSpecCone k₀ K) hμid hμcomp
+  -- the stages from which on the identities, isomorphisms and open immersions are kept; the
+  -- statement spells the bases `Spec K` and `Spec R`, the stage data `(specCone k₀ K).pt` and
+  -- `(specDiagram k₀ K).obj m.left`, and the identifications of pullbacks along equal morphisms
+  -- pass between the two spellings in their sealed form `pullbackCongrApp`
+  obtain ⟨b₁, bb₁, hu⟩ := ms.exists_unit_cocycle_pullbackCongrApp (isLimitSpecCone k₀ K)
+    (fun e _ => (hμid e).trans (congrArg (fun t => _ ≫ t) (pullbackCongrApp_def _ _).symm))
+    (fun φ ψ _ => (hμcomp φ ψ).trans
+      (congrArg (fun t => _ ≫ _ ≫ _ ≫ t) (pullbackCongrApp_def _ _).symm))
   obtain ⟨b₂, bb₂, hiso⟩ := ms.exists_isIso (isLimitSpecCone k₀ K)
   obtain ⟨b₃, bb₃, hopen⟩ := d.exists_isOpenImmersion (isLimitSpecCone k₀ K)
   obtain ⟨m₀, ⟨t₁⟩, ⟨t₂⟩, ⟨t₃⟩⟩ : ∃ (m₀ : Over d.i₀), Nonempty (m₀ ⟶ b₁) ∧
@@ -2513,7 +2519,7 @@ public theorem exists_fg_subalgebra_model_of_finCategory
     fun φ hφ => (hme φ).1 hφ, fun φ hφ => (hme φ).2 hφ,
     fun e h => md.isInvertibleModule_module (x ≫ ms.ba) (hinv e h),
     fun e h => md.nonempty_iso_unit_module (x ≫ ms.ba) (htriv e h),
-    fun φ => ms.modelHom_descent x φ⟩
+    fun φ => ?_⟩
   · exact (congrArg (ι j ≫ ·)
       (projectiveSpaceOverMap_snd n ((specCone k₀ K).π.app m.left)).symm).trans
         ((Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _) (h3 j).symm).trans
@@ -2522,12 +2528,18 @@ public theorem exists_fg_subalgebra_model_of_finCategory
     exact hopen (bm ≫ t₃) g hg
   · have hue := (hu (bm ≫ t₁)).1 e
     rw [Subsingleton.elim ((bm ≫ t₁) ≫ bb₁) x] at hue
-    exact ms.modelHom_id x e hue _
+    -- the conjunct with its last factor sealed, the form in which the model satisfies it
+    refine Eq.trans ?_ (congrArg (fun t => _ ≫ t) (pullbackCongrApp_def _ _))
+    exact ms.modelHom_id_pullbackCongrApp x e hue _
   · have huc := (hu (bm ≫ t₁)).2 φ ψ
     rw [Subsingleton.elim ((bm ≫ t₁) ≫ bb₁) x] at huc
-    exact ms.modelHom_comp x φ ψ huc _
+    refine Eq.trans ?_ (congrArg (fun t => _ ≫ _ ≫ _ ≫ t) (pullbackCongrApp_def _ _))
+    exact ms.modelHom_comp_pullbackCongrApp x φ ψ huc _
   · rw [Subsingleton.elim x ((bm ≫ t₂) ≫ bb₂)]
     exact hiso (bm ≫ t₂) φ hφ
+  · refine Eq.trans
+      (congrArg (fun t => _ ≫ _ ≫ _ ≫ t ≫ _ ≫ _) (pullbackCongrApp_symm _ _).symm) ?_
+    exact ms.modelHom_descent_pullbackCongrApp x φ
 
 end MMP
 

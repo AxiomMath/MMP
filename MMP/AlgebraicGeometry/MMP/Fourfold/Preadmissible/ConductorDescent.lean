@@ -450,7 +450,7 @@ private theorem exists_strictTransform {k : Type} [Field k] {X Y : Scheme.{0}}
         WithZero.exp_le_exp] at h1
       omega
     rw [hordall, ← hPx, ← hgen] at hv
-    obtain ⟨a, ha⟩ := (Scheme.mem_range_algebraMap_stalk_iff_zero_le_ord hz hf0).mpr hv
+    obtain ⟨a, ha⟩ := (Scheme.mem_range_algebraMap_stalk_iff_zero_le_ord hz).mpr hv
     refine ⟨a, IsFractionRing.injective _ Y.functionField ?_⟩
     rw [hcomm, ha, hf]
 
@@ -2063,9 +2063,7 @@ private theorem ordForm_formPow_ιMulti_D_nonneg {k : Type} [Field k] {X : Schem
   unfold PrimeDivisor.ordForm
   rw [e1]
   refine ordAt_formPow_topFormsMap_nonneg (fun a => ?_) _ m
-  by_cases ha : algebraMap _ X.functionField a = 0
-  · rw [ha, Scheme.ord_zero]; exact le_of_eq rfl
-  exact (Scheme.mem_range_algebraMap_stalk_iff_zero_le_ord P.coheight_genericPoint ha).mp ⟨a, rfl⟩
+  exact (Scheme.mem_range_algebraMap_stalk_iff_zero_le_ord P.coheight_genericPoint).mp ⟨a, rfl⟩
 
 /-- **A pole of full order along a divisor of a curve has a nonzero residue.** If a rational
 `m`-canonical form `τ ≠ 0` on a normal curve has order `-m` along `P`, its Poincaré residue at
@@ -2122,7 +2120,7 @@ theorem isPoincareResidue_ne_zero_of_ordForm_eq {k : Type} [Field k] [PerfectFie
   have h2 : 0 ≤ P.ordForm (sX := sY) (d := 1) (m := m) (formPow ω m) :=
     ordForm_formPow_ιMulti_D_nonneg P (fun _ => t') m
   have hgnn : 0 ≤ Y.ord (algebraMap _ Y.functionField g) (j (genericPoint S)) :=
-    (Scheme.mem_range_algebraMap_stalk_iff_zero_le_ord hy1 hg0).mp ⟨g, rfl⟩
+    (Scheme.mem_range_algebraMap_stalk_iff_zero_le_ord hy1).mp ⟨g, rfl⟩
   rw [inv_pow, ← zpow_natCast, ← zpow_neg, Scheme.ord_mul hg0 (zpow_ne_zero _ ht0),
     ord_zpow _ ht0, ← hP, ht]
     at h1
@@ -2131,7 +2129,7 @@ theorem isPoincareResidue_ne_zero_of_ordForm_eq {k : Type} [Field k] [PerfectFie
   -- `g` is a unit of the local ring
   have hgi : (algebraMap _ Y.functionField g)⁻¹ ∈
       (algebraMap (Y.presheaf.stalk (j (genericPoint S))) Y.functionField).range := by
-    refine (Scheme.mem_range_algebraMap_stalk_iff_zero_le_ord hy1 (inv_ne_zero hg0)).mpr ?_
+    refine (Scheme.mem_range_algebraMap_stalk_iff_zero_le_ord hy1).mpr ?_
     have := ord_zpow (j (genericPoint S)) hg0 (-1)
     rw [zpow_neg, zpow_one] at this
     rw [this, hg1, mul_zero]
@@ -2470,12 +2468,8 @@ private theorem isPoincareResidue_pullback_of_isLogResiduePresentation {k : Type
   set ψ := ((N.X i).presheaf.stalkSpecializes hsp).hom
   have hψ : ∀ b, algebraMap _ (N.X i).functionField (ψ b) =
       algebraMap _ (N.X i).functionField b := fun b => Mori.algebraMap_stalkSpecializes hsp b
-  have hz0 : z ≠ 0 := by
-    rintro rfl
-    rw [Scheme.ord_zero] at hz1
-    exact zero_ne_one hz1
   obtain ⟨z1, hz1'⟩ := (Scheme.mem_range_algebraMap_stalk_iff_zero_le_ord
-    P.coheight_genericPoint hz0).mpr (by rw [hz1]; exact zero_le_one)
+    P.coheight_genericPoint).mpr (by rw [hz1]; exact zero_le_one)
   have key := isPoincareResidue_pullback_of_presentation p j hX hY hb hord (ψ z1) (ψ hh)
     (by rw [hψ, hz1', hq]; exact hz1) (fun l => ψ (pull (a l))) τ (by
       rw [hτ]
@@ -3787,7 +3781,7 @@ private theorem exists_descendsOn_of_forall_mem_maximalIdeal {k : Type} [Field k
     refine ⟨∏ i : I, (p i).map (T.presheaf.germ W₀ Q hQW₀).hom,
       Polynomial.monic_prod_of_monic _ _ fun i _ => (hpm i).map _, ?_⟩
     funext j
-    rw [Polynomial.eval₂_finset_prod, Finset.prod_apply]
+    rw [Polynomial.eval₂_finsetProd, Finset.prod_apply]
     refine Finset.prod_eq_zero (Finset.mem_univ j) ?_
     have := hne₀ j
     have e := Polynomial.hom_eval₂ ((p j).map (T.presheaf.germ W₀ Q hQW₀).hom)
@@ -3930,8 +3924,8 @@ private theorem exists_descendsOn_of_forall_mem_maximalIdeal {k : Type} [Field k
       exact RingHom.ext fun c => Subtype.ext ((hκ W₀ hQW₀ c j).symm.trans (hπ _).symm)
     have hcomapQ : q.comap ((N.n j.1).app W₀).hom = (hW₀.primeIdealOf ⟨Q, hQW₀⟩).asIdeal := by
       change Ideal.comap ((N.n j.1).app W₀).hom (Ideal.comap θS P'') = _
-      rw [Ideal.comap_comap, hcomp, ← Ideal.comap_comap, ← Ideal.comap_comap, ← Ideal.under_def _ P'', hP'', hPm,
-        hW₀.primeIdealOf_eq_map_closedPoint]
+      rw [Ideal.comap_comap, hcomp, ← Ideal.comap_comap, ← Ideal.comap_comap,
+        ← Ideal.under_def C P'', hP'', hPm, hW₀.primeIdealOf_eq_map_closedPoint]
       rfl
     have hνy : (N.n j.1).base y = Q := by
       have h1 := IsAffineOpen.comap_primeIdealOf_appLE (f := N.n j.1) (x := y) W₀ hW₀

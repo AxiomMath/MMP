@@ -199,7 +199,7 @@ lemma mapDomain_pathSimplex_fst (n p q : ℕ) (σ : Simp X (p + 1)) (τ : Simp Y
     Finsupp.mapDomain (pathSimplex n σ τ)
         (∑ k ∈ Finset.range (p + 1 + 1), (-1 : ℤ) ^ k • lmap (cofaceFst k) (lowerFst n (p + 1) q)) =
       ∑ k : Fin (p + 2), (-1 : ℤ) ^ (k : ℕ) • crossSimplex n ((TopCat.toSSet.obj X).δ k σ) τ := by
-  rw [lowerFst_succ, Finsupp.mapDomain_finset_sum]
+  rw [lowerFst_succ, Finsupp.mapDomain_finsetSum]
   simp_rw [Finsupp.mapDomain_smul]
   rw [← Fin.sum_univ_eq_sum_range (fun k ↦ (-1 : ℤ) ^ k •
     Finsupp.mapDomain (pathSimplex n σ τ) (lmap (cofaceFst k) (shuffleSum n p q))) (p + 2)]
@@ -211,7 +211,7 @@ lemma mapDomain_pathSimplex_snd (n p q : ℕ) (σ : Simp X p) (τ : Simp Y (q + 
     Finsupp.mapDomain (pathSimplex n σ τ)
         (∑ l ∈ Finset.range (q + 1 + 1), (-1 : ℤ) ^ l • lmap (cofaceSnd l) (lowerSnd n p (q + 1))) =
       ∑ l : Fin (q + 2), (-1 : ℤ) ^ (l : ℕ) • crossSimplex n σ ((TopCat.toSSet.obj Y).δ l τ) := by
-  rw [lowerSnd_succ, Finsupp.mapDomain_finset_sum]
+  rw [lowerSnd_succ, Finsupp.mapDomain_finsetSum]
   simp_rw [Finsupp.mapDomain_smul]
   rw [← Fin.sum_univ_eq_sum_range (fun l ↦ (-1 : ℤ) ^ l •
     Finsupp.mapDomain (pathSimplex n σ τ) (lmap (cofaceSnd l) (shuffleSum n p q))) (q + 2)]

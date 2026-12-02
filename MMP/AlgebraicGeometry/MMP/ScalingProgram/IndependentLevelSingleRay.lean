@@ -320,7 +320,7 @@ private theorem eq_sum_smul_single (D : RDivisor X) :
     D = ∑ P ∈ D.support, D P • Divisor.toRDivisor (Finsupp.single P (1 : ℤ)) := by
   classical
   refine Finsupp.ext fun E => ?_
-  rw [Finsupp.finset_sum_apply]
+  rw [Finsupp.finsetSum_apply]
   simp only [Finsupp.smul_apply, toRDivisor_apply, Finsupp.single_apply, smul_eq_mul]
   rw [Finset.sum_eq_single E]
   · simp
@@ -800,7 +800,7 @@ private theorem exists_isKltPair_neg_of_isRealKltPair (hX : MMP.Mori.IsProjectiv
     rw [Finset.sum_comm]
     conv_lhs => rw [hBsum]
     refine Finset.sum_congr rfl fun i _ => ?_
-    rw [← Finsupp.single_finset_sum, hδi i]
+    rw [← Finsupp.single_finsetSum, hδi i]
   have hval : HasVal sX (logCanonicalDivisor K B) v (∑ y ∈ V', w y * a y) := by
     rw [hid]
     exact HasVal.finsetSum _ fun y _ => (ha y).smul (w y)
@@ -853,7 +853,7 @@ private theorem isQCartier_of_isQFactorial {X : Scheme.{0}} [IsIntegral X]
   classical
   have hD : D = ∑ P ∈ D.support, D P • Divisor.toQDivisor (Finsupp.single P (1 : ℤ)) := by
     refine Finsupp.ext fun E => ?_
-    rw [Finsupp.finset_sum_apply]
+    rw [Finsupp.finsetSum_apply]
     simp only [Finsupp.smul_apply, smul_eq_mul]
     rw [Finset.sum_eq_single E]
     · simp [Divisor.toQDivisor, DivisorWithCoeffs.mapCoeffsAddMonoidHom]
@@ -1006,7 +1006,7 @@ private theorem hasRelativelyAmpleMultiple_of_isRelativelyAmple {D : QDivisor X}
   have hDP : ∀ P, (D P : ℝ) = ∑ k, s k * ((A k P : ℤ) : ℝ) := by
     intro P
     have := congrArg (fun G : RDivisor X => G P) heq
-    simp only [Finsupp.finset_sum_apply, Finsupp.smul_apply, smul_eq_mul] at this
+    simp only [Finsupp.finsetSum_apply, Finsupp.smul_apply, smul_eq_mul] at this
     exact this
   have hsN : s ∈ N := by
     refine ⟨fun f hf => ?_, fun f hf => ?_⟩
@@ -1069,7 +1069,7 @@ private theorem hasRelativelyAmpleMultiple_of_isRelativelyAmple {D : QDivisor X}
       isRelativelyAmpleCartier_nsmul (hA k) (n k) (hn1 k)
   refine ⟨Nn, hNn0, L, hLamp.1, ?_, isRelativelyAmple_of_isRelativelyAmpleCartier hLamp⟩
   refine Finsupp.ext fun P => ?_
-  rw [hLdef, map_sum, Finsupp.finset_sum_apply]
+  rw [hLdef, map_sum, Finsupp.finsetSum_apply]
   simp only [map_nsmul, Finsupp.smul_apply, Divisor.coeff_toQDivisor, zsmul_eq_mul, nsmul_eq_mul]
   change ∑ k, (n k : ℚ) * ((A k P : ℤ) : ℚ) = ((Nn : ℤ) : ℚ) * D P
   rw [hDq P, Finset.mul_sum]
@@ -1409,7 +1409,7 @@ private theorem isRealKltPair_flip (hK : ∃ n : ℕ, K.IsCanonicalDivisor sX n)
   have hRC : RDivisor.IsRCartier (Divisor.toRDivisor K' + B') := by
     refine ⟨M, s, A, fun j => (hA j).1, fun Γ => ?_⟩
     have := congrArg (fun D : RDivisor X' => D Γ) hKB'
-    simp only [logCanonicalDivisor, Finsupp.add_apply, Finsupp.finset_sum_apply,
+    simp only [logCanonicalDivisor, Finsupp.add_apply, Finsupp.finsetSum_apply,
       Finsupp.smul_apply, smul_eq_mul, toRDivisor_apply] at this
     simpa [DivisorWithCoeffs.coeff_apply, toRDivisor_apply] using this
   refine ⟨hX'v, fun P => ?_, ⟨n', K', hK', hRC⟩, hpos⟩

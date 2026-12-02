@@ -110,7 +110,7 @@ theorem exists_homeomorph_prod_of_isOpenEmbedding_family_of_forall_mem_iff
   choose O hOo hOeq using hO
   -- the fibre `E_b` is compact, so finitely many members of the cover meet it
   have hEbc : IsCompact (E ∩ G ⁻¹' {b}) := by
-    have := (hG.isCompact_preimage (isCompact_singleton (x := b))).image continuous_subtype_val
+    have := (hG.isCompact_preimage (isCompact_singleton (x := b))).image continuous_subtypeVal
     convert this using 1
     ext z
     constructor
@@ -123,7 +123,7 @@ theorem exists_homeomorph_prod_of_isOpenEmbedding_family_of_forall_mem_iff
   -- the part of `E` off these members has closed image missing `b`
   have hRo : IsOpen (⋃ i ∈ T, Set.range (ρ i)) := isOpen_biUnion fun i _ ↦ (hρ i).isOpen_range
   let C : Set E := {z | (z : Zs) ∉ ⋃ i ∈ T, Set.range (ρ i)}
-  have hCc : IsClosed C := (hRo.preimage continuous_subtype_val).isClosed_compl
+  have hCc : IsClosed C := (hRo.preimage continuous_subtypeVal).isClosed_compl
   have hbC : b ∉ E.domRestrict G '' C := by
     rintro ⟨z, hzC, hzb⟩
     exact hzC (hT ⟨z.2, hzb⟩)
@@ -138,7 +138,7 @@ theorem exists_homeomorph_prod_of_isOpenEmbedding_family_of_forall_mem_iff
   let P := Σ i : T, Ubi i.1
   let inc : ∀ i : T, Δ → Δi i.1 := fun i ↦ Set.inclusion (hΔsub i.1 i.2)
   have hinc : ∀ i : T, IsOpenEmbedding (inc i) := fun i ↦
-    IsOpenEmbedding.inclusion _ (hΔo.preimage continuous_subtype_val)
+    IsOpenEmbedding.inclusion _ (hΔo.preimage continuous_subtypeVal)
   let σ : (Σ i : T, Ubi i.1 × Δ) → Zs := fun q ↦
     ρ q.1.1 (Φi q.1.1 (q.2.1, inc q.1 q.2.2))
   have hσp : ∀ i : T, IsOpenEmbedding fun a : Ubi i.1 × Δ ↦ σ ⟨i, a⟩ := fun i ↦
@@ -334,7 +334,8 @@ theorem exists_homeomorph_prod_of_isSNC_of_isProperMap
           · rintro ⟨d', hd', hed⟩ hed'
             exact Set.disjoint_left.1 (hdisj hd') hed hed'
         rw [this]
-        exact (isOpen_biUnion fun d' _ ↦ (hρ d').isOpen_range).preimage continuous_subtype_val
+        exact (isOpen_iUnion fun d' ↦ isOpen_iUnion fun _ ↦ (hρ d').isOpen_range).preimage
+          continuous_subtypeVal
       have H := (hprop.comp hcl.isProperMap).comp (Homeomorph.setCongr hDE).isProperMap
       convert H using 1
       funext y
@@ -446,7 +447,7 @@ theorem mem_pointsOver_carrier_iff_of_homeomorph {b : UnderlyingSpace ℂ Y}
   · -- the path `s ↦ Φ (z, s)` stays in `S(ℂ) = S'(ℂ) ⊔ (S \ S')(ℂ)`
     let φ : Δ → UnderlyingSpace ℂ Z := fun s ↦ (Φ (z, s) : UnderlyingSpace ℂ Z)
     have hφ : Continuous φ :=
-      continuous_subtype_val.comp (Φ.continuous.comp (Continuous.prodMk_right z))
+      continuous_subtypeVal.comp (Φ.continuous.comp (Continuous.prodMk_right z))
     have : PreconnectedSpace Δ := Subtype.preconnectedSpace hΔ
     have hrange : Set.range φ ⊆ pointsOver σ.carrier ∪ pointsOver (S \ σ.carrier) := by
       rintro _ ⟨s, rfl⟩
@@ -517,8 +518,8 @@ theorem exists_homeomorph_prod_of_isClopen_sheet {G : X → Bs} (hGc : Continuou
   -- a small preconnected disk `Δ'` around `bB`
   have hN₁ : Δ₁ ∩ Subtype.val '' (β '' (Subtype.val ⁻¹' N : Set sheet)) ∈ 𝓝 bB := by
     refine Filter.inter_mem (hΔ₁.mem_nhds hbΔ₁) ?_
-    refine hBo.isOpenMap_subtype_val.image_mem_nhds (x := β ⟨b, hb⟩) ?_
-    exact β.isOpenMap.image_mem_nhds (continuous_subtype_val.continuousAt.preimage_mem_nhds hN)
+    refine hBo.isOpenMap_subtypeVal.image_mem_nhds (x := β ⟨b, hb⟩) ?_
+    exact β.isOpenMap.image_mem_nhds (continuous_subtypeVal.continuousAt.preimage_mem_nhds hN)
   obtain ⟨Δ', hΔ'N, hΔ'o, hΔ'c, hbΔ'⟩ := hloc _ hN₁
   have hΔ'B : Δ' ⊆ Bo := fun t ht ↦ by
     obtain ⟨-, ⟨u, -, rfl⟩⟩ := hΔ'N ht; exact u.2
@@ -538,7 +539,7 @@ theorem exists_homeomorph_prod_of_isClopen_sheet {G : X → Bs} (hGc : Continuou
   have hbΔ : b ∈ Δ := (hmemΔ b hb).2 hbΔ'
   have hΔopen : ∃ O, IsOpen O ∧ Δ = O ∩ sheet := by
     obtain ⟨O, hO, hOeq⟩ := isOpen_induced_iff.1
-      ((hΔ'o.preimage continuous_subtype_val).preimage β.continuous)
+      ((hΔ'o.preimage continuous_subtypeVal).preimage β.continuous)
     refine ⟨O, hO, ?_⟩
     ext y
     refine ⟨fun hy ↦ ⟨?_, hΔs hy⟩, fun ⟨hyO, hys⟩ ↦ ?_⟩
@@ -559,8 +560,8 @@ theorem exists_homeomorph_prod_of_isClopen_sheet {G : X → Bs} (hGc : Continuou
         refine ⟨⟨β y', hy'⟩, ?_⟩
         simp
     rw [← hrange]
-    exact isPreconnected_range (continuous_subtype_val.comp
-      (β.symm.continuous.comp (continuous_subtype_val.subtype_mk _)))
+    exact isPreconnected_range (continuous_subtypeVal.comp
+      (β.symm.continuous.comp (continuous_subtypeVal.subtype_mk _)))
   -- constancy of the sheet condition along the slices
   have hconst : ∀ u : Ub, (u : X) ∈ Eset → ∀ (t : Δ₁) (ht : (t : Bs) ∈ Δ'),
       (Rz (ι (Φ₁ (u, t))) ∈ sheet ↔ Rz (ι u) ∈ sheet) := by
@@ -571,9 +572,9 @@ theorem exists_homeomorph_prod_of_isClopen_sheet {G : X → Bs} (hGc : Continuou
         change G (Φ₁ (u, ⟨s, hΔ'₁ s.2⟩)) ∈ Bo
         rw [hΦg]; exact hΔ'B s.2⟩
     have hφ : Continuous φ := by
-      refine Continuous.subtype_mk (continuous_subtype_val.comp (Φ₁.continuous.comp ?_)) _
+      refine Continuous.subtype_mk (continuous_subtypeVal.comp (Φ₁.continuous.comp ?_)) _
       exact Continuous.prodMk_right u |>.comp
-        (continuous_subtype_val.subtype_mk _) |>.congr fun _ ↦ rfl
+        (continuous_subtypeVal.subtype_mk _) |>.congr fun _ ↦ rfl
     have h := isClopen_iff.1 (hcl.preimage hφ)
     have hb' : (φ ⟨bB, hbΔ'⟩ : X) = u := hΦb u
     have ht' : (φ ⟨t, ht⟩ : X) = Φ₁ (u, t) := rfl
@@ -602,19 +603,19 @@ theorem exists_homeomorph_prod_of_isClopen_sheet {G : X → Bs} (hGc : Continuou
       Continuous f := fun f h ↦ hι.continuous_iff.2 h
   have hκc : Continuous κ :=
     Continuous.subtype_mk (hιc (fun z ↦ (κ z : X)) (by
-      convert (continuous_subtype_val : Continuous fun z : ↥(Fs ∩ Rz ⁻¹' {b}) ↦ (z : Zs))
+      convert (continuous_subtypeVal : Continuous fun z : ↥(Fs ∩ Rz ⁻¹' {b}) ↦ (z : Zs))
         using 1
       funext z; exact hκ z)) _
   have hκe : IsEmbedding κ := by
-    refine IsEmbedding.of_comp hκc (hι.continuous.comp continuous_subtype_val) ?_
+    refine IsEmbedding.of_comp hκc (hι.continuous.comp continuous_subtypeVal) ?_
     convert IsEmbedding.subtypeVal (p := fun z ↦ z ∈ Fs ∩ Rz ⁻¹' {b}) using 1
     funext z; exact hκ z
   -- the base map `τ : Δ → Δ₁`
   let τ : Δ → Δ₁ := fun t ↦ ⟨β ⟨t, hΔs t.2⟩, hΔ'₁ ((hmemΔ _ _).1 t.2)⟩
-  have hτc : Continuous τ := Continuous.subtype_mk (continuous_subtype_val.comp
-    (β.continuous.comp (continuous_subtype_val.subtype_mk _))) _
+  have hτc : Continuous τ := Continuous.subtype_mk (continuous_subtypeVal.comp
+    (β.continuous.comp (continuous_subtypeVal.subtype_mk _))) _
   have hτe : IsEmbedding τ := by
-    refine IsEmbedding.of_comp hτc continuous_subtype_val ?_
+    refine IsEmbedding.of_comp hτc continuous_subtypeVal ?_
     have : (Subtype.val ∘ τ) = Subtype.val ∘ β ∘ Set.inclusion hΔs := rfl
     rw [this]
     exact IsEmbedding.subtypeVal.comp (β.isEmbedding.comp
@@ -880,7 +881,7 @@ theorem ExceptionalAlgebraicChart.isProperMap [IsProper r] {T : IrreducibleClose
     rw [hDom, Set.mem_preimage, mem_range_realize_iff_of_isClosedImmersion]
     exact hmemC _
   have hJE : ∀ w, J w ∈ Dom ↔ w ∈ Etr := fun w ↦ by
-    rw [hDom', hEtr, Set.mem_setOf_eq, ← hsupp, Set.mem_preimage]
+    rw [hDom', hEtr, Set.mem_ofPred_eq (x := w), ← hsupp, Set.mem_preimage]
     change (r ⁻¹ᵁ X).ι (j (toScheme w)) ∈ _ ↔ _
     rw [← Scheme.Hom.comp_apply, Scheme.homOfLE_ι]
   have hrJ : Set.range (J ∘ Subtype.val : Etr → ComplexPoints (f ≫ sX)) = Dom := by
@@ -1009,7 +1010,7 @@ theorem nonempty_exceptionalChart_of_algebraicChart [IsProper r] {T : Irreducibl
       right_inv := fun u ↦ by
         change (H (H.symm (u, i₀))).1 = u
         rw [H.apply_symm_apply]
-      continuous_toFun := (continuous_fst.comp H.continuous).comp continuous_subtype_val
+      continuous_toFun := (continuous_fst.comp H.continuous).comp continuous_subtypeVal
       continuous_invFun :=
         (H.symm.continuous.comp (continuous_id.prodMk continuous_const)).subtype_mk fun u ↦ by
           change (H (H.symm (u, i₀))).2 = i₀
@@ -1023,7 +1024,7 @@ theorem nonempty_exceptionalChart_of_algebraicChart [IsProper r] {T : Irreducibl
     congrArg Subtype.val (e.apply_symm_apply z)
   have hsheetO : ∃ O, IsOpen O ∧ Set.range γ' = O ∩ pointsOver (K := ℂ) ((U₀ : Set Y) ∩ T) := by
     have hP'' : IsOpen (Subtype.val '' P' : Set (ComplexPoints sC)) :=
-      hpre.isOpenMap_subtype_val _ hP'cl.isOpen
+      hpre.isOpenMap_subtypeVal _ hP'cl.isOpen
     obtain ⟨O₁, hO₁, hO₁eq⟩ := hγ.isInducing.isOpen_iff.1 hP''
     have hXo : IsOpen (pointsOver (K := ℂ) (X : Set Y)) := by
       convert isOpen_setOf_le_preimage (K := ℂ) X using 1
@@ -1095,7 +1096,7 @@ theorem nonempty_exceptionalChart_of_algebraicChart [IsProper r] {T : Irreducibl
       refine hiCe.isEmbedding.continuous_iff.2 ?_
       have : (realize (sX := sC) (sY := sX) iC rfl ∘ fun w : Etr ↦ c w) =
           realize ρ hρs ∘ Subtype.val := funext fun w ↦ hc w w.2.1
-      rw [this]; exact (continuous_realize _ _).comp continuous_subtype_val
+      rw [this]; exact (continuous_realize _ _).comp continuous_subtypeVal
     convert hP'cl.preimage hκc using 1
     ext w
     change mapFun r (ι w.1) ∈ Set.range γ' ↔ κ w ∈ P'
@@ -1309,8 +1310,8 @@ private theorem exists_finite_etale_coordinate_algebra {A : Type} [CommRing A] [
     haveI : Module.Finite (MvPolynomial (Fin s) ℂ) A := hfin
     have h1 := (ringKrullDim_eq_of_injective_isIntegral (algebraMap (MvPolynomial (Fin s) ℂ) A)
       hinj Algebra.IsIntegral.isIntegral).symm
-    rw [hA, MvPolynomial.ringKrullDim_of_isNoetherianRing, ringKrullDim_eq_zero_of_field,
-      ENat.card_eq_coe_fintype_card, Fintype.card_fin, zero_add] at h1
+    rw [hA, MvPolynomial.ringKrullDim_of_isNoetherianRing_of_finite, ringKrullDim_eq_zero_of_field,
+      Nat.card_eq_fintype_card, Fintype.card_fin, zero_add] at h1
     exact_mod_cast h1.symm
   subst hs
   set R := MvPolynomial (Fin 1) ℂ
@@ -1848,7 +1849,7 @@ theorem exists_open_forall_nonempty_exceptionalAlgebraicChart
     isSNC := by
       refine (DivisorWithCoeffs.isSNC_iff_of_support_eq ?_).1 hWF
       ext E
-      simp only [Finsupp.mem_support_iff, Finsupp.finset_sum_apply, Finsupp.single_apply,
+      simp only [Finsupp.mem_support_iff, Finsupp.finsetSum_apply, Finsupp.single_apply,
         Finset.sum_ite_eq', ne_eq]
       split_ifs with h <;> simp [h]
     smooth_strata := by

@@ -1281,7 +1281,7 @@ private theorem exists_relCoboundaries_of_localPairing_eq_zero {n : ℕ} (z : Cy
     refine (mk_eq_zero_iff_exists _).2 ⟨ofFinsupp d, ?_⟩
     rw [d_ofFinsupp, hd, hcf]
   have hφ0 : (Submodule.Quotient.mk ⟨φ.1, hφabs⟩ : relCohomology ℚ (∅ : Set Y) (k + 1)) = 0 :=
-    (hD.1 (k + 1) j h1).1 (hcap0.trans (by simp; rfl))
+    (hD.1 (k + 1) j h1).1 (hcap0.trans (by simp))
   obtain ⟨θ, hθ⟩ := (mk_eq_zero_iff_succ _).1 hφ0
   -- `θ ∩ z + (-1)^j d` is a cycle
   have hdθ : ((BM ℚ Y).d (j + 1) j).hom (capChain ℚ k (j + 1) (k + j + 1) (by omega) θ z.1) =
@@ -1340,7 +1340,7 @@ private theorem exists_relCoboundaries_of_localPairing_eq_zero {n : ℕ} (z : Cy
     abel
   have hα0 : (Submodule.Quotient.mk (subCocycle ℚ (U' : Set Y) (θ - ζ.1) hα) :
       relCohomology ℚ (∅ : Set (TopCat.of U')) k) = 0 :=
-    ((hDU U').1 k (j + 1) (by omega)).1 (hcap.trans (by simp; rfl))
+    ((hDU U').1 k (j + 1) (by omega)).1 (hcap.trans (by simp))
   refine ⟨K', hK', hKK', ?_⟩
   rcases k with _ | m
   · rw [mk_subCocycle_eq_zero_iff_zero] at hα0
@@ -1770,7 +1770,7 @@ private theorem exists_eval_eq_localPairing_capChain [LocallyCompactSpace Y] {n 
     exact (mk_eq_zero_iff_exists _).2 ⟨0, by rw [map_zero]; exact hrc.symm⟩
   have hζ0 : (Submodule.Quotient.mk (pullCoc ℚ (inclHom U₁) ζ) :
       relCohomology ℚ (∅ : Set (TopCat.of U₁)) i) = 0 :=
-    ((hDU U₁).1 i j hij).1 (hcapU.trans (by simp; rfl))
+    ((hDU U₁).1 i j hij).1 (hcapU.trans (by simp))
   have hζδ : coboundary ℚ i ζ.1 ∈ vanishing ℚ (i + 1) (U₁ : Set Y) := by
     rw [LinearMap.mem_ker.1 ζ.2.2]; exact zero_mem _
   have hpull : pullCoc ℚ (inclHom U₁) ζ = subCocycle ℚ (U₁ : Set Y) ζ.1 hζδ := rfl

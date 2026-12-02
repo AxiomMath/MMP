@@ -142,7 +142,8 @@ private theorem apply_hom_of_isOver (hover : g.compHom fp = f.toRationalMap)
     fp (g'.hom x) = f x.1 := by
   have h : (g'.compHom fp).toRationalMap = f.toRationalMap := by
     rw [Scheme.RationalMap.compHom_toRationalMap, hg', hover]
-  have h2 := (Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)).mp
+  have h2 := (Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (X ↘ ⊤_ Scheme)
+    (Z ↘ ⊤_ Scheme) (Limits.terminal.hom_ext _ _)).mp
     (Scheme.PartialMap.toRationalMap_eq_iff.mp h)
   change (g'.compHom fp).hom x = _
   rw [h2]

@@ -58,7 +58,7 @@ characteristic zero into `ℂ`.
 universe u
 
 open Set
-open scoped Cardinal
+open scoped Cardinal Pointwise
 
 namespace MMP.Resolution.Bridges
 

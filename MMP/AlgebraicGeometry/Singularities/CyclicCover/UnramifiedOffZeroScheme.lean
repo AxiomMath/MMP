@@ -1091,7 +1091,8 @@ private theorem app_cyclicCoverGenerator_eq_zero {T : Scheme.{u}} (k : T ⟶ sym
     (fun z hz => Opens.mem_iSup.mpr ⟨⟨z, hz⟩, hzO z hz⟩) _ _ fun z => ?_
   refine Eq.trans ?_ (map_zero _).symm
   refine Eq.trans ?_ (hV z.1 z.2)
-  rw [← cyclicCoverGenerator_restrict M m τ (hVW z.1 z.2) u, ← CommRingCat.comp_apply,
+  rw [← cyclicCoverGenerator_restrict M m τ (hVW z.val z.property) u,
+    ← CommRingCat.comp_apply ((symSpec M).presheaf.map _),
     Scheme.Hom.map_appLE]
   rfl
 

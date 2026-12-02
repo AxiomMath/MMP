@@ -381,7 +381,7 @@ private lemma loop_lift_of_surjective {X₂ X : Type*} [TopologicalSpace X₂] [
   have h2 : FundamentalGroup.fromPath (Path.Homotopic.Quotient.mk γ'') = g :=
     congrArg FundamentalGroup.fromPath hγ''
   rw [h2, hg] at this
-  exact Path.Homotopic.Quotient.eq.1 (congrArg CategoryTheory.End.asHom this)
+  exact Path.Homotopic.Quotient.eq.1 (congrArg FundamentalGroup.toPath this)
 
 end Topology
 

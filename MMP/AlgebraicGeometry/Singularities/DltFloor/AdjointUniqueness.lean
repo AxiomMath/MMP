@@ -741,7 +741,8 @@ private theorem residue_eq_of_isAdjointGeneratorOn {T : Scheme.{0}} {sT : T ⟶ 
         P₀.genericPoint hP₀V' ((N.n k₀).app V' (a' c)))) with hvdef
   have hv : LinearIndependent ((N.X k₀).residueField P₀.genericPoint) v := by
     by_contra hli
-    exact hda' ((exteriorPower.ιMulti _ _).map_linearDependent v hli)
+    exact hda' ((exteriorPower.ιMulti (M := Ω[(N.X k₀).residueField P₀.genericPoint⁄k])
+      ((N.X k₀).residueField P₀.genericPoint) e).map_linearDependent v hli)
   have hφ : ∀ b : Fin e, ∃ φ : Module.Dual ((N.X k₀).residueField P₀.genericPoint)
       Ω[(N.X k₀).residueField P₀.genericPoint⁄k], ∀ c, φ (v c) = if c = b then 1 else 0 := by
     intro b

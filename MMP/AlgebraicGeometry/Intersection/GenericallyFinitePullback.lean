@@ -119,7 +119,8 @@ public theorem sheafIntersectionNumber_pullback_eq_finrank_mul
   obtain ⟨P, hPdeg, hP⟩ := exists_eulerPolynomial k (g ≫ f) n hd'.le
     (fun j => (Scheme.Modules.pullback g).obj (L j))
   obtain ⟨Q, hQdeg, hQ⟩ := exists_eulerPolynomial k f n hd.le L
-  have hc := congrArg (fun q => AddMonoidAlgebra.coeff q (Finsupp.equivFunOnFinite.symm fun _ => 1))
+  have hc := congrArg
+    (fun p : MvPolynomial (Fin n) ℚ => p.coeff (Finsupp.equivFunOnFinite.symm fun _ => 1))
     (homogeneousComponent_eulerPolynomial_pullback_eq_finrank_smul k f g n hd hd' L P Q hP hQ)
   simp [MvPolynomial.coeff_homogeneousComponent, Finsupp.degree_eq_sum] at hc
   apply Int.cast_injective (α := ℚ)

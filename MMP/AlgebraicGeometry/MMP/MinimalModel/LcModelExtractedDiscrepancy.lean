@@ -233,7 +233,8 @@ private theorem comp_eq_of_toRationalMap_eq {A X Y : Scheme.{u}} [IsIntegral A] 
       Scheme.RationalMap.fromFunctionField_toRationalMap,
       specMap_functionFieldMap_fromFunctionField a g p hcomm,
       MMP.Flips.RationalMap.fromFunctionField_hom]
-  exact ((Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)).mp
+  exact ((Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (A ↘ ⊤_ Scheme)
+    (Y ↘ ⊤_ Scheme) (Limits.terminal.hom_ext _ _)).mp
     (Scheme.PartialMap.toRationalMap_eq_iff.mp h1)).symm
 
 private theorem surjective_of_comp {R S T : CommRingCat.{u}} {f : R ⟶ S} {g : S ⟶ T}

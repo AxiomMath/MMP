@@ -1213,9 +1213,9 @@ private theorem exists_primeDivisor_of_valuationSubring
       (ENat.one_le_iff_ne_zero.mpr fun h0 => hyη (eq_genericPoint_of_coheight_eq_zero h0))
   set P := AlgebraicGeometry.PrimeDivisor.ofCoheightOne y hc1
   have hPg : P.genericPoint = y := AlgebraicGeometry.PrimeDivisor.genericPoint_ofCoheightOne y hc1
-  refine ⟨P, (congrArg (fun z => r z) hPg).trans hv, fun x hx0 => ?_⟩
+  refine ⟨P, (congrArg (fun z => r z) hPg).trans hv, fun x _ => ?_⟩
   change x ∈ R ↔ 0 ≤ Y.ord x (P : AlgebraicGeometry.PrimeDivisor Y).genericPoint
-  rw [hPg, ← Scheme.mem_range_algebraMap_stalk_iff_zero_le_ord hc1 hx0]
+  rw [hPg, ← Scheme.mem_range_algebraMap_stalk_iff_zero_le_ord hc1]
   haveI := Stacks.AlgebraicGeometry.UnitsNormalProper.isDiscreteValuationRing_stalk hc1
   let f : Y.presheaf.stalk y →+* R :=
     (algebraMap (Y.presheaf.stalk y) Y.functionField).codRestrict R hyR
@@ -1402,11 +1402,8 @@ private theorem zero_le_ordForm_formPow_ιMulti {k : Type} [Field k] [PerfectFie
     rw [hmap, formPow_smul, pow_one, formCoeff, ← topFormsBasis_apply
       (A := X.presheaf.stalk Γ.genericPoint) hσ h0 (), repr_smul_formPow]
   rw [hc]
-  rcases eq_or_ne (algebraMap (X.presheaf.stalk Γ.genericPoint) X.functionField a) 0 with h | h
-  · rw [h]
-    simp [Scheme.ord_zero]
-  · exact (Scheme.mem_range_algebraMap_stalk_iff_zero_le_ord
-      (AlgebraicGeometry.PrimeDivisor.coheight_genericPoint Γ) h).mp ⟨a, rfl⟩
+  exact (Scheme.mem_range_algebraMap_stalk_iff_zero_le_ord
+    (AlgebraicGeometry.PrimeDivisor.coheight_genericPoint Γ)).mp ⟨a, rfl⟩
 
 /-- **Pull-backs vanish along dominating prime divisors.** If `q : U ⟶ V` is dominant and
 `P` is a prime divisor of `U` with `q(η_P) = η_V`, the pull-back of a Cartier divisor of `V` has
@@ -1898,11 +1895,9 @@ private theorem exists_ordForm_add_eq_of_isPoincareResidue
     Γ.ordForm_smul_of_topologicalKrullDim_eq hdS hgS0 hρ₁0
   -- the orders along `P`
   have hgP : 0 ≤ U.ord gU P.genericPoint := by
-    rcases eq_or_ne gU 0 with h | h
-    · exact absurd h hgU0
-    · rw [← hjT]
-      exact (Scheme.mem_range_algebraMap_stalk_iff_zero_le_ord
-        (hjT ▸ AlgebraicGeometry.PrimeDivisor.coheight_genericPoint P) h).mp ⟨g, rfl⟩
+    rw [← hjT]
+    exact (Scheme.mem_range_algebraMap_stalk_iff_zero_le_ord
+      (hjT ▸ AlgebraicGeometry.PrimeDivisor.coheight_genericPoint P)).mp ⟨g, rfl⟩
   have hτ₁P : -1 ≤ P.ordForm τ₁ := by
     have ht0 : algebraMap _ U.functionField t ≠ 0 := by
       intro h0
@@ -2896,7 +2891,7 @@ private theorem exists_floor_coordinate_and_form {Y V : Scheme.{0}}
   set D : Divisor Y := ∑ Q ∈ H, Finsupp.single Q (1 : ℤ) with hDdef
   have hDQ : ∀ Q, D Q = if Q ∈ H then 1 else 0 := by
     intro Q
-    rw [hDdef, Finsupp.finset_sum_apply]
+    rw [hDdef, Finsupp.finsetSum_apply]
     simp only [Finsupp.single_apply]
     rw [Finset.sum_ite_eq']
   have hdegD : degL D = 2 := by
@@ -3364,7 +3359,7 @@ private theorem finrank_adjoin_floorCoordinate_le_two {Y V : Scheme.{0}}
     set D : Divisor Y := ∑ Q ∈ H, Finsupp.single Q (1 : ℤ) with hDdef
     have hDQ : ∀ Q, D Q = if Q ∈ H then 1 else 0 := by
       intro Q
-      rw [hDdef, Finsupp.finset_sum_apply]
+      rw [hDdef, Finsupp.finsetSum_apply]
       simp only [Finsupp.single_apply]
       rw [Finset.sum_ite_eq']
     have hdegD : degL D = 2 := by
@@ -3426,8 +3421,8 @@ private theorem finrank_adjoin_floorCoordinate_le_two {Y V : Scheme.{0}}
         have h := congrArg Subtype.val (hcoef ai.2)
         by_contra hne
         exact htr ⟨_, hne, h⟩
-      have h := congrArg (fun f => Polynomial.coeff f (ai.1 : ℕ)) hpoly
-      simp only [Polynomial.finset_sum_coeff, Polynomial.coeff_C_mul_X_pow,
+      have h := congrArg (fun f : Polynomial V.functionField => f.coeff (ai.1 : ℕ)) hpoly
+      simp only [Polynomial.finsetSum_coeff, Polynomial.coeff_C_mul_X_pow,
         Polynomial.coeff_zero] at h
       rw [Finset.sum_eq_single ai.1 (fun b _ hb => if_neg (fun h' => hb (Fin.ext h'.symm)))
         (fun h' => absurd (Finset.mem_univ _) h'), if_pos rfl] at h
@@ -3930,9 +3925,8 @@ private theorem stalkMap_eq_zero_of_one_le_ord {U S : Scheme.{0}} [IsIntegral U]
     exact zero_ne_one ht₀
   by_cases hs0 : algebraMap _ U.functionField s = 0
   · rw [show s = 0 from hinj (hs0.trans (map_zero _).symm), map_zero]
-  have hq0 : algebraMap _ U.functionField s * (algebraMap _ U.functionField t₀)⁻¹ ≠ 0 :=
-    mul_ne_zero hs0 (inv_ne_zero ht0)
-  obtain ⟨s', hs'⟩ := (Scheme.mem_range_algebraMap_stalk_iff_zero_le_ord hco hq0).mpr (by
+  obtain ⟨s', hs'⟩ := (Scheme.mem_range_algebraMap_stalk_iff_zero_le_ord hco
+    (z := algebraMap _ U.functionField s * (algebraMap _ U.functionField t₀)⁻¹)).mpr (by
     rw [Scheme.ord_mul hs0 (inv_ne_zero ht0), ← zpow_neg_one, MMP.Mori.ord_zpow _ ht0, ht₀]
     have := hs hs0
     omega)
@@ -4150,9 +4144,9 @@ private theorem isPoincareResidue_floor_of_eq_smul {Y V : Scheme.{0}}
   have hψx : U.ord (ψ x⁻¹) (j (genericPoint S)) = 1 := by
     rw [hordp, ← zpow_neg_one, MMP.Mori.ord_zpow _ hx0, hxQ]
     norm_num
-  have hψx0 : ψ x⁻¹ ≠ 0 := (map_ne_zero ψ).mpr (inv_ne_zero hx0)
   obtain ⟨tU, htU⟩ :=
-    (Scheme.mem_range_algebraMap_stalk_iff_zero_le_ord hco hψx0).mpr (by rw [hψx]; norm_num)
+    (Scheme.mem_range_algebraMap_stalk_iff_zero_le_ord hco (z := ψ x⁻¹)).mpr
+      (by rw [hψx]; norm_num)
   have hψx' : U.ord (algebraMap _ U.functionField tU) (j (genericPoint S)) = 1 := by
     rw [htU]
     exact hψx
@@ -4281,7 +4275,7 @@ private theorem isPoincareResidue_floor_of_eq_smul {Y V : Scheme.{0}}
     have := hτ₁ord
     rw [hτh] at this
     omega
-  obtain ⟨hs, hhs⟩ := (Scheme.mem_range_algebraMap_stalk_iff_zero_le_ord hco hh0).mpr hh_nonneg
+  obtain ⟨hs, hhs⟩ := (Scheme.mem_range_algebraMap_stalk_iff_zero_le_ord hco).mpr hh_nonneg
   have hres_h :
       IsPoincareResidue (p ≫ sY) j 2 1 τ₁ ((j.stalkMap (genericPoint S)).hom hs • ρσ) := by
     have := MMP.CyclicChartDifferent.Aux.IsPoincareResidue.algebraMap_smul hresσ hs
@@ -4318,8 +4312,8 @@ private theorem isPoincareResidue_floor_of_eq_smul {Y V : Scheme.{0}}
     hιU1', mul_zero, add_zero, ← hjT, hordp, Scheme.ord_mul hG0 hx0, hxQ] at htr
   have hGQ : Y.ord G Q.genericPoint = 0 := by omega
   have hψG : U.ord (ψ G) (j (genericPoint S)) = 0 := by rw [hordp, hGQ]
-  obtain ⟨gG, hgG⟩ := (Scheme.mem_range_algebraMap_stalk_iff_zero_le_ord hco
-    ((map_ne_zero ψ).mpr hG0)).mpr hψG.ge
+  obtain ⟨gG, hgG⟩ := (Scheme.mem_range_algebraMap_stalk_iff_zero_le_ord hco).mpr
+    hψG.ge
   -- `Ḡ² = c̄₀` on the branch
   have hG2 : Y.ord (G ^ 2) Q.genericPoint = 0 := by
     rw [pow_two, Scheme.ord_mul hG0 hG0, hGQ, add_zero]

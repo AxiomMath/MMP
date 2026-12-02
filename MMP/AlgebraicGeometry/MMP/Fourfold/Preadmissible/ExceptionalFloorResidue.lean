@@ -1931,7 +1931,7 @@ private theorem adjoin_eq_top_of_isExceptional
       omega
     have hinv : (algebraMap _ (X i).functionField ψ)⁻¹ ∈
         (algebraMap ((X i).presheaf.stalk (ι (genericPoint T))) (X i).functionField).range := by
-      refine (Scheme.mem_range_algebraMap_stalk_iff_zero_le_ord hcohP (inv_ne_zero h0)).mpr ?_
+      refine (Scheme.mem_range_algebraMap_stalk_iff_zero_le_ord hcohP).mpr ?_
       have := MMP.Mori.ord_zpow (ι (genericPoint T)) h0 (-1)
       rw [zpow_neg, zpow_one] at this
       rw [this, ho]; norm_num
@@ -1991,7 +1991,7 @@ private theorem adjoin_eq_top_of_isExceptional
     by_cases h0 : algebraMap _ (X i).functionField φ = 0
     · rw [h0, map_zero]; exact zero_le'
     rw [hvP φ h0, ← WithZero.exp_zero, WithZero.exp_le_exp]
-    have := (Scheme.mem_range_algebraMap_stalk_iff_zero_le_ord hcohP h0).mp ⟨φ, rfl⟩
+    have := (Scheme.mem_range_algebraMap_stalk_iff_zero_le_ord hcohP).mp ⟨φ, rfl⟩
     omega
   rcases hφle.lt_or_eq with hlt | heq
   · have : (ι.stalkMap (genericPoint T)).hom φ = 0 := by

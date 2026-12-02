@@ -261,7 +261,7 @@ private theorem ord_algebraMap_stalk {X : Scheme.{0}} [IsIntegral X] [IsLocallyN
   haveI : Ring.KrullDimLE 1 (X.presheaf.stalk η) := krullDimLE_of_coheight_le hη.le
   rw [Scheme.ord_eq_ordHom_of_coheight_eq_one hη]
   simp only [Scheme.ordHom]
-  rw [Ring.ordFrac_eq_ord _ hr]
+  rw [Ring.ordFrac_eq_ord _]
   have hnz : r ∈ nonZeroDivisors (X.presheaf.stalk η) := mem_nonZeroDivisors_of_ne_zero hr
   simp only [Ring.ordMonoidWithZeroHom, MonoidWithZeroHom.coe_mk, ZeroHom.coe_mk, if_pos hnz]
   rw [← ENat.coe_toNat (Ring.ord_ne_top hnz)]
@@ -1260,8 +1260,8 @@ private theorem isOver_of_compHom_eq {A B S : Scheme.{0}} [IsReduced A]
   have h1 : (e.toPartialMap.compHom q).toRationalMap = p.toRationalMap := by
     rw [Scheme.RationalMap.compHom_toRationalMap]
     exact h
-  have h2 := (Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)).mp
-    (Scheme.PartialMap.toRationalMap_eq_iff.mp h1)
+  have h2 := (Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (A ↘ ⊤_ Scheme)
+    (S ↘ ⊤_ Scheme) (Limits.terminal.hom_ext _ _)).mp (Scheme.PartialMap.toRationalMap_eq_iff.mp h1)
   exact (Category.assoc _ _ _).symm.trans h2
 
 /-- A partial isomorphism over `S` represents a rational map over `S`. -/
@@ -1322,7 +1322,8 @@ private theorem compHom_eq_of_isInverse {A B : Scheme.{0}} [IsReduced A] [IsRedu
   have H := MMP.Fourfold.PartialIso.isOver_comp_of_toRationalMap_eq e p (𝟙 A) he1
   simp only [Scheme.PartialIso.IsOver, Category.comp_id] at H
   rw [← he2, ← Scheme.RationalMap.compHom_toRationalMap, Scheme.PartialMap.toRationalMap_eq_iff,
-    Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)]
+    Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (A ↘ ⊤_ Scheme) (A ↘ ⊤_ Scheme)
+      (Limits.terminal.hom_ext _ _)]
   change e.iso.inv ≫ e.source.ι ≫ p = e.target.ι ≫ 𝟙 A
   rw [← H, Iso.inv_hom_id_assoc, Category.comp_id]
 
@@ -1797,8 +1798,8 @@ private theorem eq_of_compHom_eq_of_isInverse {A V B : Scheme.{0}} [IsReduced A]
   obtain ⟨e, -, rfl⟩ := hinv
   rw [← Scheme.RationalMap.compHom_toRationalMap, ← Scheme.RationalMap.compHom_toRationalMap,
     Scheme.PartialMap.toRationalMap_eq_iff,
-    Scheme.PartialMap.equiv_iff_of_isSeparated_of_le (S := ⊤_ Scheme) e.dense_target le_rfl
-      le_rfl] at H
+    Scheme.PartialMap.equiv_iff_of_isSeparated_of_le (A ↘ ⊤_ Scheme) (B ↘ ⊤_ Scheme)
+      e.dense_target le_rfl le_rfl] at H
   have H' : e.iso.inv ≫ e.source.ι ≫ g₁ = e.iso.inv ≫ e.source.ι ≫ g₂ := by
     change A.homOfLE le_rfl ≫ (e.iso.inv ≫ e.source.ι) ≫ g₁ =
       A.homOfLE le_rfl ≫ (e.iso.inv ≫ e.source.ι) ≫ g₂ at H
@@ -3146,7 +3147,7 @@ private theorem coeff_sum_eq_sum_primeDivisorOrder {m : ℕ} (r : Fin m → ℝ)
       (∑ j, r j • KCartierDivisor.ofCartier ℝ (A j)).sum
         fun E c => c * (MMP.Intersection.primeDivisorOrder P E : ℝ) := by
   classical
-  rw [← Finsupp.sum_finset_sum_index (fun _ => zero_mul _) (fun _ _ _ => add_mul _ _ _),
+  rw [← Finsupp.sum_finsetSum_index (fun _ => zero_mul _) (fun _ _ _ => add_mul _ _ _),
     MMP.Fourfold.coeff_sum_smul_toRDivisor]
   refine Finset.sum_congr rfl fun j _ => ?_
   simp only [KCartierDivisor.ofCartier, Finsupp.smul_single, smul_eq_mul, mul_one]
@@ -3758,7 +3759,7 @@ private theorem exists_finset_isKltPair_convexHull_of_shift {X : Scheme.{0}} [Is
       by_contra h
       exact hW (Finsupp.mem_support_iff.mpr (hShΘ W fun h0 => h (by rw [h0]; simp)))
   have hcont : Continuous y := by
-    refine continuous_pi fun j => continuous_const.add (continuous_finset_sum _ fun i _ => ?_)
+    refine continuous_pi fun j => continuous_const.add (continuous_finsetSum _ fun i _ => ?_)
     exact (continuous_apply i).mul continuous_const
   have hx0 : ∀ j, 0 < y 0 j := fun j => by
     have : Θ.coeff j.1 ≠ 0 := Finsupp.mem_support_iff.mp j.2
@@ -4145,7 +4146,7 @@ private theorem exists_isRealKltPair_add_sum_smul {X : Scheme.{0}} [IsIntegral X
   have hrep : ∀ u, Θ + ∑ i, u i • D i = ∑ j, Finsupp.single (p j) (y u j) :=
     add_sum_smul_eq_sum_single Θ D hD0
   have hcont : Continuous y := by
-    refine continuous_pi fun j => continuous_const.add (continuous_finset_sum _ fun i _ => ?_)
+    refine continuous_pi fun j => continuous_const.add (continuous_finsetSum _ fun i _ => ?_)
     exact (continuous_apply i).mul continuous_const
   have hpos : ∀ᶠ u in 𝓝 (0 : ι → ℝ), ∀ j, 0 < y u j := by
     refine eventually_all.2 fun j => ?_
@@ -4468,7 +4469,7 @@ private theorem nonneg_isRealKltPair_add_of_mem_convexHull {X : Scheme.{0}} [IsI
       nlinarith
     · rw [e]
       exact isRealKltPair_segment hQ hy.2 hz.2 hb (by linarith)
-  exact convexHull_min hV hconv hx
+  exact hconv.convexHull_subset_iff.2 hV hx
 
 end Shift
 

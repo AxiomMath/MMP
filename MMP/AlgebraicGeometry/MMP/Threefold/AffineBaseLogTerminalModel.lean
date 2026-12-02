@@ -624,7 +624,7 @@ private theorem ord_algebraMap_stalk {η : X} (hη : Order.coheight η = 1)
   haveI : Ring.KrullDimLE 1 (X.presheaf.stalk η) := krullDimLE_of_coheight_le hη.le
   rw [Scheme.ord_eq_ordHom_of_coheight_eq_one hη]
   simp only [Scheme.ordHom]
-  rw [Ring.ordFrac_eq_ord _ hr]
+  rw [Ring.ordFrac_eq_ord _]
   have hnz : r ∈ nonZeroDivisors (X.presheaf.stalk η) := mem_nonZeroDivisors_of_ne_zero hr
   simp only [Ring.ordMonoidWithZeroHom, MonoidWithZeroHom.coe_mk, ZeroHom.coe_mk, if_pos hnz]
   rw [← ENat.coe_toNat (Ring.ord_ne_top hnz)]
@@ -714,7 +714,7 @@ private theorem coeff_add_sum_smul_principalDivisor {X : Scheme.{0}} [IsLocallyN
       (MMP.Mori.principalDivisor (g k))).coeff P = D.coeff P + ∑ k, a k * (P.ord (g k) : ℝ) := by
   have h : ∀ k, (MMP.Mori.principalDivisor (g k)) P = P.ord (g k) := fun k =>
     MMP.Mori.coeff_principalDivisor (g k) P
-  simp only [MMP.Mori.DivisorWithCoeffs.coeff_apply, Finsupp.add_apply, Finsupp.finset_sum_apply,
+  simp only [MMP.Mori.DivisorWithCoeffs.coeff_apply, Finsupp.add_apply, Finsupp.finsetSum_apply,
     Finsupp.smul_apply, Finsupp.mapRange_apply, smul_eq_mul, h]
 
 variable {S Sb T Tb : Scheme.{0}} [IsIntegral S] [IsIntegral Sb] [IsLocallyNoetherian S]
@@ -922,7 +922,7 @@ private theorem mapPrimeDivisors_apply_of_comap {X X' Y Y' : Scheme.{0}} {R : Ty
   have h2 : DivisorWithCoeffs.mapPrimeDivisors τ' (D' - Finsupp.mapDomain α D) (β F) = 0 := by
     set N := D' - Finsupp.mapDomain α D with hNdef
     have hNs : N = ∑ Q ∈ N.support, Finsupp.single Q (N Q) := (Finsupp.sum_single N).symm
-    rw [hNs, map_sum, Finsupp.finset_sum_apply]
+    rw [hNs, map_sum, Finsupp.finsetSum_apply]
     refine Finset.sum_eq_zero fun Q hQ => ?_
     rw [DivisorWithCoeffs.mapPrimeDivisors_single]
     rcases hτ : τ' Q with _ | G
@@ -1721,7 +1721,7 @@ private theorem IsRatAffineFamily.exists_affineMap {F : (Fin s → ℝ) → RDiv
     simp only [lin, LinearMap.sum_apply, LinearMap.smulRight_apply, coeff_finset_sum,
       DivisorWithCoeffs.coeff_smul, DivisorWithCoeffs.coeff_apply, Finsupp.single_apply,
       smul_eq_mul, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq, Finset.sum_ite_eq']
-    rw [Finsupp.finset_sum_apply]
+    rw [Finsupp.finsetSum_apply]
     simp only [Finsupp.smul_apply, Finsupp.single_apply, smul_eq_mul, mul_ite, mul_one, mul_zero,
       Finset.sum_ite_eq, Finset.sum_ite_eq']
     split_ifs with hP
@@ -2196,10 +2196,10 @@ private theorem coeff_sum_single {R : Type*} [AddCommMonoid R] {r : ℕ}
       ∀ P, P ∉ Set.range pr → DivisorWithCoeffs.coeff (∑ i, Finsupp.single (pr i) (x i)) P = 0 := by
   classical
   refine ⟨fun j => ?_, fun P hP => ?_⟩
-  · rw [DivisorWithCoeffs.coeff_apply, Finsupp.finset_sum_apply,
+  · rw [DivisorWithCoeffs.coeff_apply, Finsupp.finsetSum_apply,
       Finset.sum_eq_single j (fun i _ hij => Finsupp.single_eq_of_ne' (hpr.ne hij))
         (fun h => absurd (Finset.mem_univ j) h), Finsupp.single_eq_same]
-  · rw [DivisorWithCoeffs.coeff_apply, Finsupp.finset_sum_apply]
+  · rw [DivisorWithCoeffs.coeff_apply, Finsupp.finsetSum_apply]
     exact Finset.sum_eq_zero fun i _ => Finsupp.single_eq_of_ne' fun h => hP ⟨i, h⟩
 
 /-- The uniform freeness theorem, applied to a rational klt polytope around a real klt
@@ -2695,10 +2695,11 @@ private theorem compHom_eq_id_of_isInverse {X W : Scheme.{0}} [IsReduced X] [IsR
     h.compHom p = Scheme.Hom.toRationalMap (𝟙 X) := by
   obtain ⟨e, he1, he2⟩ := id hinv
   have hs : e.source.ι ≫ p = e.iso.hom ≫ e.target.ι :=
-    ((Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)).mp
-      (Scheme.PartialMap.toRationalMap_eq_iff.mp he1)).symm
+    ((Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (W ↘ ⊤_ Scheme) (X ↘ ⊤_ Scheme)
+      (Limits.terminal.hom_ext _ _)).mp (Scheme.PartialMap.toRationalMap_eq_iff.mp he1)).symm
   rw [← he2, ← Scheme.RationalMap.compHom_toRationalMap, Scheme.PartialMap.toRationalMap_eq_iff,
-    Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)]
+    Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (X ↘ ⊤_ Scheme) (X ↘ ⊤_ Scheme)
+      (Limits.terminal.hom_ext _ _)]
   change e.iso.inv ≫ e.source.ι ≫ p = e.target.ι ≫ 𝟙 X
   rw [hs, Iso.inv_hom_id_assoc, Category.comp_id]
 
@@ -4024,7 +4025,8 @@ private theorem eq_of_comp_eq_of_isIso_morphismRestrict {T Y Z : Scheme.{u}} [Is
 private theorem hom_comp_eq_of_compHom_eq {X X' Z : Scheme.{u}} [IsReduced X]
     [IsSeparated (Z ↘ ⊤_ Scheme)] (f : X ⟶ Z) (fp : X' ⟶ Z) (g : X.PartialMap X')
     (h : g.toRationalMap.compHom fp = f.toRationalMap) : g.hom ≫ fp = g.domain.ι ≫ f :=
-  (Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)).mp
+  (Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (X ↘ ⊤_ Scheme) (Z ↘ ⊤_ Scheme)
+    (Limits.terminal.hom_ext _ _)).mp
     (Scheme.PartialMap.toRationalMap_eq_iff.mp (by
       rw [Scheme.RationalMap.compHom_toRationalMap]; exact h))
 
@@ -4096,7 +4098,8 @@ private theorem exists_isBirational_isOver_of_valuation_eq {W Y Z : Scheme.{0}}
     change e₀.toRationalMap.compHom q = p.toPartialMap.toRationalMap
     rw [Scheme.PartialIso.toRationalMap, ← Scheme.RationalMap.compHom_toRationalMap]
     refine Scheme.PartialMap.toRationalMap_eq_iff.mpr
-      ((Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)).mpr ?_)
+      ((Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (W ↘ ⊤_ Scheme) (Z ↘ ⊤_ Scheme)
+        (Limits.terminal.hom_ext _ _)).mpr ?_)
     change (e₀.iso.hom ≫ e₀.target.ι) ≫ q = e₀.source.ι ≫ p
     rw [Category.assoc, he₀]
   refine ⟨e₀.toRationalMap, ⟨e₀, rfl⟩, hover, fun D Q hv => ?_⟩
@@ -4305,7 +4308,7 @@ private theorem exists_compactificationData :
   refine Finsupp.ext fun P => ?_
   have := hcoeff P
   rw [DivisorWithCoeffs.coeff_apply] at this
-  rw [this, Finsupp.finset_sum_apply]
+  rw [this, Finsupp.finsetSum_apply]
   rfl
 
 /-- The log terminal model of `(S, Θ)` over `T` and the fixed parts along the smallest rational
@@ -4508,7 +4511,8 @@ private theorem finiteGeneration :
     change ((Θbq Q : ℚ) : ℝ) = Θb Q
     by_cases hQ : Q ∈ Set.range (OpenWeilRestriction.primeDivisorMap i)
     · obtain ⟨P, rfl⟩ := hQ
-      rw [hΘbq_def, hΘb, Finsupp.mapDomain_apply_of_injective hinj, Finsupp.mapDomain_apply_of_injective hinj, ← hΘq]
+      rw [hΘbq_def, hΘb, Finsupp.mapDomain_apply_of_injective hinj,
+        Finsupp.mapDomain_apply_of_injective hinj, ← hΘq]
       rfl
     · rw [hΘbq_def, hΘb, Finsupp.mapDomain_notin_range _ _ hQ,
         Finsupp.mapDomain_notin_range _ _ hQ, Rat.cast_zero]

@@ -544,8 +544,9 @@ theorem stalk_restrictEquiv (hJT : J ⊆ T.support) (j : J)
     {z : W.presheaf.stalk Z.isIrreducible.genericPoint}
     (hz : IdealSheafData.stalk j.1.idealSheaf Z.isIrreducible.genericPoint = Ideal.span {z}) :
     IdealSheafData.stalk (restrictEquiv hZ hηU hU hJT j).1.idealSheaf (⟨_, hηU⟩ : U.toScheme) =
-      Ideal.span {(MMP.Threefold.Mori.OpenRestriction.stalkEquivOfOpenImmersion U.ι
-        (⟨_, hηU⟩ : U.toScheme) z)} := by
+      Ideal.span
+        {MMP.Threefold.Mori.OpenRestriction.stalkEquivOfOpenImmersion U.ι
+          (⟨_, hηU⟩ : U.toScheme) z} := by
   let u : U.toScheme := ⟨_, hηU⟩
   change IdealSheafData.stalk _ u = Ideal.span
     {MMP.Threefold.Mori.OpenRestriction.stalkEquivOfOpenImmersion U.ι u z}
@@ -1266,7 +1267,7 @@ theorem exists_isOpen_isPreconnected_inter {X : Type*} [TopologicalSpace X] [Noe
       ∀ U : Set X, IsOpen U → x ∈ U → U ⊆ V → _root_.IsPreconnected (C ∩ U) := by
   obtain ⟨hfin, hcov⟩ := MMP.Resolution.Aux.finite_and_cover_componentsOf hC
   set B := ⋃₀ {Y ∈ MMP.Resolution.componentsOf C | x ∉ Y} with hB
-  have hBcl : IsClosed B := (hfin.subset fun Y hY => hY.1).isClosed_sUnion
+  have hBcl : IsClosed B := Set.Finite.isClosed_sUnion (hfin.subset fun Y hY => hY.1)
     fun Y hY => MMP.Resolution.Aux.isClosed_of_mem_componentsOf hC hY.1
   refine ⟨Bᶜ, hBcl.isOpen_compl, fun ⟨Y, hY, hxY⟩ => hY.2 hxY, fun U hU hxU hUV => ?_⟩
   refine isPreconnected_of_forall x fun y hy => ?_

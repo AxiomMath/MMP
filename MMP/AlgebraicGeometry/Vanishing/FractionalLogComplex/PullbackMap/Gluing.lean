@@ -74,7 +74,7 @@ theorem exists_local_relativeLogForm_of_le [IsIntegral Y] [IsLocallyNoetherian Y
   -- the coefficients in the chart basis
   obtain ⟨c, hcI, hcβ⟩ := exists_chart_coeffs_of_le f D S hSD Wc Vb e t hb hr j
     (fun i => (hjD i).2.2) hDW W' hW'c p β fun E hE =>
-      hβ E (hE.mono fun _ h => ⟨h.1, (hW'.trans inf_le_right) h.2⟩)
+      hβ E (hE.mono fun _ (h : _ ∈ E.support ∩ _) => ⟨h.1, (hW'.trans inf_le_right) h.2⟩)
   -- the chart basis on `Y ∖ D`
   have hu : ∀ i : Fin r, IsUnit ((cU D).ι.app Wc (t (Fin.castLE hr i))) := fun i =>
     B1.isUnit_res_of_ideal_eq D (hjD i).1 (hjD i).2.2

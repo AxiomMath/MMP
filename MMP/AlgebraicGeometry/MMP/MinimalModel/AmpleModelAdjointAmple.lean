@@ -126,7 +126,7 @@ private theorem coeff_toPoly (U : Z.Opens) (n : ℕ) (x : A.situation.sectionRin
     refine DirectSum.addHom_ext fun i a => ?_
     simp only [AddMonoidHom.comp_apply, RingHom.toAddMonoidHom_eq_coe, AddMonoidHom.coe_coe,
       LinearMap.toAddMonoidHom_coe, Polynomial.lcoeff_apply, toPoly,
-      DirectSum.toSemiring_of, pieceHom_apply, Polynomial.coeff_monomial]
+      DirectSum.toSemiring_of, pieceHom_apply, Polynomial.coeff_monomial_apply]
     by_cases h : i = n
     · subst h
       simp only [ite_true]
@@ -460,9 +460,9 @@ private theorem linearIndependent_adjoin_of_algebraicIndependent {F L : Type*} [
   have hQ0 : Q = 0 := hb.eq_zero_of_aeval_eq_zero Q hQ
   have hcoeff : ∀ α i, (P i).coeff α = 0 := by
     intro α
-    have h := congrArg (fun p => p.coeff α) hQ0
+    have h := congrArg (fun q ↦ q.coeff α) hQ0
     simp only [Q, MvPolynomial.coeff_sum, MvPolynomial.coeff_C_mul, MvPolynomial.coeff_map,
-      MvPolynomial.coeff_zero, Finsupp.coe_zero, Pi.zero_apply] at h
+      AddMonoidAlgebra.coeff_zero, Finsupp.zero_apply] at h
     refine (Fintype.linearIndependent_iff.mp hv) (fun i => (P i).coeff α) ?_
     rw [← h]
     refine Finset.sum_congr rfl fun i _ => ?_
@@ -470,7 +470,8 @@ private theorem linearIndependent_adjoin_of_algebraicIndependent {F L : Type*} [
   intro i
   apply Subtype.ext
   rw [← hP i]
-  have : P i = 0 := MvPolynomial.ext _ _ fun α => by rw [hcoeff α i, MvPolynomial.coeff_zero, Finsupp.coe_zero, Pi.zero_apply]
+  have : P i = 0 := MvPolynomial.ext _ _ fun α => by
+    rw [hcoeff α i, AddMonoidAlgebra.coeff_zero, Finsupp.zero_apply]
   rw [this, map_zero]
   rfl
 
@@ -520,9 +521,11 @@ private theorem finiteType_of_isIntegral_adjoin {R S L : Type*} [CommRing R] [Co
   have : Algebra.EssFiniteType (FractionRing C) L := Algebra.EssFiniteType.of_comp R _ L
   have : FiniteDimensional (FractionRing C) (algebraicClosure (FractionRing C) L) :=
     finiteDimensional_algebraicClosure
-  have hfin := module_finite_integralClosure_of_isNagataRing (A := C) (FractionRing C)
-    (algebraicClosure (FractionRing C) L) hCN
-  set E := algebraicClosure (FractionRing C) L
+  let E := algebraicClosure (FractionRing C) L
+  -- Synthesized once: each instance hypothesis above changes the local instances, and the search
+  -- for `Algebra C E` (through `SMul C (FractionRing C)`) is slow enough to be worth sharing.
+  let : Algebra C E := inferInstance
+  have hfin := module_finite_integralClosure_of_isNagataRing (A := C) (FractionRing C) E hCN
   have hmemE : ∀ s : S, Ψ s ∈ E := fun s => by
     rw [mem_algebraicClosure_iff]
     have h1 : _root_.IsIntegral C (Ψ s) := by
@@ -1651,9 +1654,7 @@ universe w
 variable {S : Type u} [CommRing S] {σ : Type w} [SetLike σ S] [AddSubgroupClass σ S]
   (𝒮 : ℕ → σ) [GradedRing 𝒮]
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-  Stacks.SheafOfModules.TensorSheafification.structureSheaf
-attribute [local instance_reducible] ProjectiveSpectrum.top
+attribute [local implicit_reducible] Stacks.SheafOfModules.TensorSheafification.structureSheaf
 
 /-- `fⁿ` is homogeneous of degree `n * d` when `f` is homogeneous of degree `d`. -/
 private theorem pow_mem_graded_mul {f : S} {d : ℕ} (hf : f ∈ 𝒮 d) (n : ℕ) :
@@ -2206,7 +2207,7 @@ private theorem toPoly_f1 {U : Z.Opens} (a : (A.algebra.piece (1 : ℤ)).val.obj
 private theorem kval_f1_pow {U : Z.Opens} (a : (A.algebra.piece (1 : ℤ)).val.obj (op U)) (d : ℕ) :
     kval A U (d * 1) (f1 A a ^ d) = (A.sectionEquiv 1 zero_le_one U a :
       (rationalFunctionsPresheaf M).obj (op (π ⁻¹ᵁ U))) ^ d := by
-  rw [kval, map_pow, toPoly_f1, Polynomial.monomial_pow, Polynomial.coeff_monomial,
+  rw [kval, map_pow, toPoly_f1, Polynomial.monomial_pow, Polynomial.coeff_monomial_apply,
     ite_eq_left (by ring)]
 
 /-- The induced morphism on the generating locus of a degree-one section, in the form used

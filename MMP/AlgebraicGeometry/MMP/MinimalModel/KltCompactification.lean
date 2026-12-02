@@ -302,13 +302,13 @@ private theorem isDominant_and_bijective_of_isBirational [IsIntegral W] [IsInteg
     [Nonempty g.domain] :
     ∃ _ : IsDominant g.hom, Function.Bijective (functionFieldMap g.hom) := by
   obtain ⟨e, he⟩ := hφ
-  have heq := (Scheme.PartialMap.equiv_iff_of_isSeparated (S := ⊤_ Scheme)).mp
+  have heq := (Scheme.PartialMap.equiv_iff_of_isSeparated (W ↘ ⊤_ Scheme) (Y ↘ ⊤_ Scheme)).mp
     (Scheme.PartialMap.toRationalMap_eq_iff.mp (hg.trans he.symm))
   simp only [Scheme.PartialMap.restrict_hom] at heq
   set O : W.Opens := g.domain ⊓ e.source with hO
   have hOne : (O : Set W).Nonempty :=
     (g.dense_domain.inter_open_nonempty _ e.source.isOpen
-      e.dense_source.nonempty).mono fun y hy => ⟨hy.2, hy.1⟩
+      e.dense_source.nonempty).mono fun y (hy : y ∈ (e.source : Set W) ∩ g.domain) => ⟨hy.2, hy.1⟩
   haveI : Nonempty O := ⟨⟨hOne.some, hOne.some_mem⟩⟩
   set r := W.homOfLE (inf_le_left : O ≤ g.domain)
   set r' := W.homOfLE (inf_le_right : O ≤ e.source)
@@ -338,7 +338,7 @@ public theorem hom_comp_eq_of_isOver [IsReduced W] [IsSeparated (Z ↘ ⊤_ Sche
     (g : W.PartialMap Y) (hg : g.toRationalMap = φ) : g.hom ≫ q = g.domain.ι ≫ π := by
   have heq : W.homOfLE (inf_le_left : g.domain ⊓ ⊤ ≤ g.domain) ≫ g.hom ≫ q =
       W.homOfLE inf_le_right ≫ W.topIso.hom ≫ π := by
-    have := (Scheme.PartialMap.equiv_iff_of_isSeparated (S := ⊤_ Scheme)).mp
+    have := (Scheme.PartialMap.equiv_iff_of_isSeparated (W ↘ ⊤_ Scheme) (Z ↘ ⊤_ Scheme)).mp
       (Scheme.PartialMap.toRationalMap_eq_iff.mp
         ((Scheme.RationalMap.compHom_toRationalMap g q).trans ((congrArg _ hg).trans hover)))
     simp only [Scheme.PartialMap.restrict_hom, Scheme.PartialMap.compHom_hom,
@@ -1428,7 +1428,7 @@ private theorem exists_boundary_of_isLogResolution
   · refine hsnc.of_support_subset fun P hP => ?_
     have hPs := Finsupp.support_onFinset_subset hP
     rw [Finsupp.mem_support_iff]
-    simp only [Finsupp.finset_sum_apply, Finsupp.single_apply, Finset.sum_ite_eq', if_pos hPs]
+    simp only [Finsupp.finsetSum_apply, Finsupp.single_apply, Finset.sum_ite_eq', ite_eq_left hPs]
     exact one_ne_zero
   · have h : ∃ Γ : MMP.Mori.PrimeDivisor S, π P.genericPoint = j₀ Γ.genericPoint := ⟨Γ, hPΓ⟩
     have hΓ : h.choose = Γ := AlgebraicGeometry.PrimeDivisor.genericPoint_injective

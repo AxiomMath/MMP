@@ -181,7 +181,7 @@ private theorem isClopen_of_mem_irreducibleComponents_of_pairwise_disjoint
     · rintro ⟨C', ⟨hC', hne⟩, hx'⟩ hx
       exact Set.disjoint_left.mp (hdisj C' hC' C hC hne) hx' hx
   rw [← isClosed_compl_iff, hcompl]
-  exact (hfin.subset fun C' hC' => hC'.1).isClosed_biUnion fun C' hC' =>
+  exact Set.Finite.isClosed_biUnion (hfin.subset fun C' hC' => hC'.1) fun C' hC' =>
     isClosed_of_mem_irreducibleComponents C' hC'.1
 
 private theorem exists_connectedComponent_eq_of_pairwise_disjoint

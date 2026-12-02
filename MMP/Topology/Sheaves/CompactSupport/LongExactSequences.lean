@@ -1142,6 +1142,126 @@ private lemma les_exact {X : TopCat.{0}} [LocallyCompactSpace X] [T2Space X] {Z 
     range_eq_ker_of_iso _ _ _ (hS.homology_exact₃ q (q + 1) rfl) _ _ _ hb hd,
     range_eq_ker_of_iso _ _ _ (hS.homology_exact₁ q (q + 1) rfl) _ _ _ hd (ha (q + 1))⟩
 
+/-- `les_exact` for a family `Hc'` of functors equal to `HcF R`, with the connecting maps
+`TF R Z ⋙ Hc' X q ⟶ PF R Z.compl ⋙ Hc' X (q + 1)` given by an existence statement. -/
+private lemma les_exact_of_eq {X : TopCat.{0}} [LocallyCompactSpace X] [T2Space X]
+    {Z : Closeds X}
+    (Hc' : ∀ (Y : TopCat.{0}) (_ : ℤ), TopCat.Sheaf (ModuleCat.{0} R) Y ⥤ ModuleCat.{0} R)
+    (hHc : Hc' = HcF R) (H : LesHyp R Z)
+    (ι : ∀ q, Hc' ((Opens.toTopCat X).obj Z.compl) q ≅ extF R Z.compl ⋙ Hc' X q)
+    (κ : ∀ q, pushF R Z ⋙ Hc' X q ≅ Hc' (TopCat.of Z) q) :
+    ∃ δ : ∀ q, TF R Z ⋙ Hc' X q ⟶ PF R Z.compl ⋙ Hc' X (q + 1),
+      ∀ (q : ℤ) (F : TopCat.Sheaf (ModuleCat.{0} R) X),
+        let a := fun q => (ι q).hom.app ((resF R Z.compl).obj F) ≫
+          (Hc' X q).map ((adjF R Z.compl).counit.app F)
+        let b := (Hc' X q).map ((adjZ R Z).unit.app F) ≫ (κ q).hom.app ((pullF R Z).obj F)
+        let d := (κ q).inv.app ((pullF R Z).obj F) ≫ (δ q).app F ≫
+          (ι (q + 1)).inv.app ((resF R Z.compl).obj F)
+        LinearMap.range (a q).hom = LinearMap.ker b.hom ∧
+          LinearMap.range b.hom = LinearMap.ker d.hom ∧
+          LinearMap.range d.hom = LinearMap.ker (a (q + 1)).hom := by
+  subst hHc
+  exact ⟨δN H, fun q F => les_exact H ι κ q F⟩
+
+/-- The comparison isomorphisms of `MMP.Fourfold.compactSupportCohomology_extendByZero` at an open
+`U`, spelled as in `MMP.Fourfold.compactSupportCohomology_closedComplement`. -/
+private lemma nonempty_extendByZero_iso (R : Type) [CommRing R] (X : TopCat.{0})
+    [LocallyCompactSpace X] [T2Space X] (U : Opens X) :
+    let UT : TopCat.{0} := (Opens.toTopCat X).obj U
+    let ext : TopCat.Sheaf (ModuleCat.{0} R) UT ⥤ TopCat.Sheaf (ModuleCat.{0} R) X :=
+      haveI := U.isOpenEmbedding.functor_isContinuous
+      U.isOpenEmbedding.functor.sheafPullback _ _ _
+    let Hc : ∀ (Y : TopCat.{0}) (_ : ℤ), TopCat.Sheaf (ModuleCat.{0} R) Y ⥤ ModuleCat.{0} R :=
+      fun Y q => DerivedCategory.Plus.singleFunctor _ 0 ⋙
+        (compactSupportSectionsFunctor R (X := Y)).rightDerivedFunctorPlus ⋙
+        DerivedCategory.Plus.homologyFunctor _ q
+    Nonempty (∀ q : ℤ, Hc UT q ≅ ext ⋙ Hc X q) := by
+  intro UT ext Hc
+  obtain ⟨-, -, ι, -⟩ := compactSupportCohomology_extendByZero R X
+  exact ⟨ι U⟩
+
+/-- `MMP.Fourfold.compactSupportCohomology_closedComplement` for a family `Hc` of functors equal
+to `HcF R`, given the comparison isomorphisms `ι₀`. -/
+private lemma closedComplement_les (R : Type) [CommRing R] (X : TopCat.{0})
+    [LocallyCompactSpace X] [T2Space X] (Z : Closeds X)
+    (Hc : ∀ (Y : TopCat.{0}) (_ : ℤ), TopCat.Sheaf (ModuleCat.{0} R) Y ⥤ ModuleCat.{0} R)
+    (hHc : Hc = HcF R) :
+    let U : Opens X := Z.compl
+    let ZT : TopCat.{0} := TopCat.of Z
+    let i : ZT ⟶ X := TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩
+    let UT : TopCat.{0} := (Opens.toTopCat X).obj U
+    let res : TopCat.Sheaf (ModuleCat.{0} R) X ⥤ TopCat.Sheaf (ModuleCat.{0} R) UT :=
+      haveI := U.isOpenEmbedding.functor_isContinuous
+      U.isOpenEmbedding.functor.sheafPushforwardContinuous _ _ _
+    let ext : TopCat.Sheaf (ModuleCat.{0} R) UT ⥤ TopCat.Sheaf (ModuleCat.{0} R) X :=
+      haveI := U.isOpenEmbedding.functor_isContinuous
+      U.isOpenEmbedding.functor.sheafPullback _ _ _
+    let adj : ext ⊣ res :=
+      haveI := U.isOpenEmbedding.functor_isContinuous
+      U.isOpenEmbedding.functor.sheafAdjunctionContinuous _ _ _
+    let H : ℤ → TopCat.Sheaf (ModuleCat.{0} R) X ⥤ ModuleCat.{0} R :=
+      fun q => DerivedCategory.Plus.singleFunctor _ 0 ⋙
+        ((sheafSections (Opens.grothendieckTopology X) (ModuleCat.{0} R)).obj
+          (op ⊤)).rightDerivedFunctorPlus ⋙
+        DerivedCategory.Plus.homologyFunctor _ q
+    (∀ q : ℤ, Hc UT q ≅ ext ⋙ Hc X q) →
+    (∃ (ι : ∀ q : ℤ, Hc UT q ≅ ext ⋙ Hc X q)
+      (κ : ∀ q : ℤ, TopCat.Sheaf.pushforward (ModuleCat.{0} R) i ⋙ Hc X q ≅ Hc ZT q)
+      (a : ∀ q : ℤ, res ⋙ Hc UT q ⟶ Hc X q)
+      (b : ∀ q : ℤ, Hc X q ⟶ TopCat.Sheaf.pullback (ModuleCat.{0} R) i ⋙ Hc ZT q)
+      (δ : ∀ q : ℤ, TopCat.Sheaf.pullback (ModuleCat.{0} R) i ⋙ Hc ZT q ⟶
+        res ⋙ Hc UT (q + 1)),
+      (∀ (q : ℤ) (F : TopCat.Sheaf (ModuleCat.{0} R) X),
+        (a q).app F = (ι q).hom.app (res.obj F) ≫ (Hc X q).map (adj.counit.app F)) ∧
+      (∀ (q : ℤ) (F : TopCat.Sheaf (ModuleCat.{0} R) X),
+        (b q).app F = (Hc X q).map
+            ((TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat.{0} R) i).unit.app F) ≫
+          (κ q).hom.app ((TopCat.Sheaf.pullback (ModuleCat.{0} R) i).obj F)) ∧
+      ∀ (q : ℤ) (F : TopCat.Sheaf (ModuleCat.{0} R) X),
+        LinearMap.range ((a q).app F).hom = LinearMap.ker ((b q).app F).hom ∧
+        LinearMap.range ((b q).app F).hom = LinearMap.ker ((δ q).app F).hom ∧
+        LinearMap.range ((δ q).app F).hom = LinearMap.ker ((a (q + 1)).app F).hom) ∧
+    (CompactSpace X →
+      (∀ F : TopCat.Sheaf (ModuleCat.{0} R) X, compactSupportSections R F = ⊤) ∧
+      ∀ q : ℤ, Nonempty (Hc X q ≅ H q)) := by
+  intro U ZT i UT res ext adj H ι₀
+  obtain ⟨hU, -⟩ := compactSupportCohomology_extendByZero R X
+  obtain ⟨hex, hunit, -, hzero, hcs, -⟩ := hU U
+  have : LocallyCompactSpace UT := U.isOpen.locallyCompactSpace
+  have : T2Space UT := inferInstanceAs (T2Space (U : Set X))
+  have hcsP : ∀ (J : TopCat.Sheaf (ModuleCat.{0} R) X) [Injective J],
+      CSoft R ((PF R Z.compl).obj J) := by
+    intro J _
+    have : PreservesFiniteLimits (extF R Z.compl) := hex.1
+    have : Injective ((resF R Z.compl).obj J) := Injective.injective_of_adjoint (adjF R Z.compl) J
+    have h1 := (compactSupportCohomology_of_isCSoft R UT).1.2 ((resF R Z.compl).obj J)
+      inferInstance
+    have h2 := hcs ((resF R Z.compl).obj J) (fun K hK W hKW s => by
+      obtain ⟨t, V, hKV, hVW, e⟩ := h1 K hK W hKW s
+      exact ⟨t, V, hVW, hKV, e.symm⟩)
+    intro K hK W hKW s
+    obtain ⟨t, V, hVW, hKV, e⟩ := h2 K hK W hKW s
+    exact ⟨t, V, hKV, hVW, e.symm⟩
+  let H' : LesHyp R Z := ⟨⟨hunit, hzero⟩, hcsP⟩
+  have hκ : ∀ q, Nonempty (pushF R Z ⋙ Hc X q ≅ Hc (TopCat.of Z) q) := by
+    subst hHc
+    exact exists_κ R Z
+  let κ : ∀ q, TopCat.Sheaf.pushforward (ModuleCat.{0} R) i ⋙ Hc X q ≅ Hc ZT q :=
+    fun q => (hκ q).some
+  obtain ⟨δ', hδ'⟩ := les_exact_of_eq Hc hHc H' ι₀ κ
+  refine ⟨⟨ι₀, κ,
+    fun q => Functor.whiskerLeft res (ι₀ q).hom ≫ Functor.whiskerRight adj.counit (Hc X q),
+    fun q => Functor.whiskerRight (adjZ R Z).unit (Hc X q) ≫
+      Functor.whiskerLeft (pullF R Z) (κ q).hom,
+    fun q => Functor.whiskerLeft (pullF R Z) (κ q).inv ≫ δ' q ≫
+      Functor.whiskerLeft res (ι₀ (q + 1)).inv,
+    fun q F => rfl, fun q F => rfl, fun q F => hδ' q F⟩,
+    fun hc => ⟨compactSupportSections_eq_top R X, fun q => ?_⟩⟩
+  subst hHc
+  exact @exists_derived_iso R _ X q
+    ((sheafSections (Opens.grothendieckTopology X) (ModuleCat.{0} R)).obj (op ⊤))
+    (Stacks.Adequate.sheafSections_obj_additive _ _) (gammaTopIso R X)
+
 end ClosedComplement
 
 open ClosedComplement in
@@ -1160,7 +1280,7 @@ public theorem compactSupportCohomology_closedComplement
     (R : Type) [CommRing R] (X : TopCat.{0}) [LocallyCompactSpace X] [T2Space X] (Z : Closeds X) :
     let U : Opens X := Z.compl
     let ZT : TopCat.{0} := TopCat.of Z
-    let i : ZT ⟶ X := TopCat.ofHom ⟨Subtype.val, continuous_subtype_val⟩
+    let i : ZT ⟶ X := TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩
     let UT : TopCat.{0} := (Opens.toTopCat X).obj U
     let res : TopCat.Sheaf (ModuleCat.{0} R) X ⥤ TopCat.Sheaf (ModuleCat.{0} R) UT :=
       haveI := U.isOpenEmbedding.functor_isContinuous
@@ -1200,37 +1320,7 @@ public theorem compactSupportCohomology_closedComplement
       (∀ F : TopCat.Sheaf (ModuleCat.{0} R) X, compactSupportSections R F = ⊤) ∧
       ∀ q : ℤ, Nonempty (Hc X q ≅ H q)) := by
   intro U ZT i UT res ext adj Hc H
-  obtain ⟨hU, -, ι', -, -, -, -⟩ := compactSupportCohomology_extendByZero R X
-  obtain ⟨hex, hunit, -, hzero, hcs, -⟩ := hU U
-  have : LocallyCompactSpace UT := U.isOpen.locallyCompactSpace
-  have : T2Space UT := inferInstanceAs (T2Space (U : Set X))
-  have hcsP : ∀ (J : TopCat.Sheaf (ModuleCat.{0} R) X) [Injective J],
-      CSoft R ((PF R Z.compl).obj J) := by
-    intro J _
-    have : PreservesFiniteLimits (extF R Z.compl) := hex.1
-    have : Injective ((resF R Z.compl).obj J) := Injective.injective_of_adjoint (adjF R Z.compl) J
-    have h1 := (compactSupportCohomology_of_isCSoft R UT).1.2 ((resF R Z.compl).obj J)
-      inferInstance
-    have h2 := hcs ((resF R Z.compl).obj J) (fun K hK W hKW s => by
-      obtain ⟨t, V, hKV, hVW, e⟩ := h1 K hK W hKW s
-      exact ⟨t, V, hVW, hKV, e.symm⟩)
-    intro K hK W hKW s
-    obtain ⟨t, V, hVW, hKV, e⟩ := h2 K hK W hKW s
-    exact ⟨t, V, hKV, hVW, e.symm⟩
-  let H' : LesHyp R Z := ⟨⟨hunit, hzero⟩, hcsP⟩
-  let κ := fun q => (exists_κ R Z q).some
-  refine ⟨⟨fun q => ι' U q, κ,
-    fun q => Functor.whiskerLeft res (ι' U q).hom ≫ Functor.whiskerRight adj.counit (Hc X q),
-    fun q => Functor.whiskerRight (adjZ R Z).unit (Hc X q) ≫
-      Functor.whiskerLeft (pullF R Z) (κ q).hom,
-    fun q => Functor.whiskerLeft (pullF R Z) (κ q).inv ≫ δN H' q ≫
-      Functor.whiskerLeft res (ι' U (q + 1)).inv,
-    fun q F => rfl, fun q F => rfl, fun q F => les_exact H' (fun q => ι' U q) κ q F⟩,
-    fun hc => ?_⟩
-  refine ⟨compactSupportSections_eq_top R X, fun q => ?_⟩
-  exact @exists_derived_iso R _ X q
-    ((sheafSections (Opens.grothendieckTopology X) (ModuleCat.{0} R)).obj (op ⊤))
-    (Stacks.Adequate.sheafSections_obj_additive _ _) (gammaTopIso R X)
+  exact closedComplement_les R X Z Hc rfl (nonempty_extendByZero_iso R X U).some
 
 /-! ### The Mayer–Vietoris sequence -/
 

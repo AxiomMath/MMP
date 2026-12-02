@@ -2990,7 +2990,7 @@ private theorem exists_small_lc_model_of_isPullback
     ext F
     change (inverseTransformDivisor g D₀) F = (∑ l, Finsupp.single (Ps l) (Bp (P l))) F
     obtain ⟨QF, hQF, hgF⟩ := exists_inverseTransformDivisor_apply_eq g F (hbirg F)
-    rw [hgF D₀, Finsupp.finset_sum_apply]
+    rw [hgF D₀, Finsupp.finsetSum_apply]
     by_cases hF : ∃ l, Ps l = F
     · obtain ⟨l, rfl⟩ := hF
       rw [Finset.sum_eq_single l (fun l' _ hl' => Finsupp.single_eq_of_ne
@@ -3065,7 +3065,7 @@ private theorem exists_small_lc_model_of_isPullback
   have hle : ∀ F, DivisorWithCoeffs.coeff (∑ l, Finsupp.single (Ps' l) (BW (P' l))) F ≤ 1 := by
     intro F
     change (∑ l, Finsupp.single (Ps' l) (BW (P' l))) F ≤ 1
-    rw [Finsupp.finset_sum_apply]
+    rw [Finsupp.finsetSum_apply]
     by_cases hF : ∃ l, Ps' l = F
     · obtain ⟨l, rfl⟩ := hF
       rw [Finset.sum_eq_single l (fun l' _ hl' => Finsupp.single_eq_of_ne
@@ -3078,7 +3078,7 @@ private theorem exists_small_lc_model_of_isPullback
   have hnonneg : ∀ F, 0 ≤ DivisorWithCoeffs.coeff (∑ l, Finsupp.single (Ps l) (Bp (P l))) F := by
     intro F
     change 0 ≤ (∑ l, Finsupp.single (Ps l) (Bp (P l))) F
-    rw [Finsupp.finset_sum_apply]
+    rw [Finsupp.finsetSum_apply]
     refine Finset.sum_nonneg fun l _ => ?_
     by_cases h : Ps l = F
     · rw [h, Finsupp.single_eq_same]; exact hlc.2.1 (P l)

@@ -536,7 +536,7 @@ private theorem coeff_residueDifferent (BS₀ : QDivisor T) (R : Mori.PrimeDivis
     (Δ : RDivisor X) (E : Mori.PrimeDivisor T) :
     (QDivisor.toRDivisor BS₀ + ∑ Q ∈ Δ.support, Δ.coeff Q • QDivisor.toRDivisor (R Q)).coeff E =
       (BS₀.coeff E : ℝ) + ∑ Q ∈ Δ.support, Δ.coeff Q * ((R Q).coeff E : ℝ) := by
-  simp only [DivisorWithCoeffs.coeff_apply, Finsupp.add_apply, Finsupp.finset_sum_apply,
+  simp only [DivisorWithCoeffs.coeff_apply, Finsupp.add_apply, Finsupp.finsetSum_apply,
     Finsupp.smul_apply, smul_eq_mul]
   rfl
 
@@ -585,7 +585,7 @@ private theorem coeff_isPullback_le_residueDifferent (hQ : IsQFactorial sX) {BS�
     ext G
     simp only [toRDivisor_single_one, Finsupp.smul_single_one]
     change (∑ x ∈ A.support, Finsupp.single x ((A.coeff x : ℚ) : ℝ)) G = ((A G : ℚ) : ℝ)
-    rw [Finsupp.finset_sum_apply]
+    rw [Finsupp.finsetSum_apply]
     by_cases hG : G ∈ A.support
     · rw [Finset.sum_eq_single G (fun b _ hb => Finsupp.single_eq_of_ne hb.symm)
         (fun h => absurd hG h), Finsupp.single_eq_same]; rfl
@@ -597,7 +597,7 @@ private theorem coeff_isPullback_le_residueDifferent (hQ : IsQFactorial sX) {BS�
     rw [← hAeq]
     exact isRCartierPullback_sum_smul_restrict sX j P hQ hR _ hQP _
   have h3 := congrArg (fun G : RDivisor T => G.coeff E) (isRCartierPullback_eq j h1 h2)
-  simp only [QDivisor.coeff_toRDivisor, DivisorWithCoeffs.coeff_apply, Finsupp.finset_sum_apply,
+  simp only [DivisorWithCoeffs.coeff_apply, Finsupp.finsetSum_apply,
     Finsupp.smul_apply, smul_eq_mul] at h3
   have h3' : ((AS.coeff E : ℚ) : ℝ) =
       ∑ Q ∈ Δ.support, ((A.coeff Q : ℚ) : ℝ) * (((R Q).coeff E : ℚ) : ℝ) := h3
@@ -1173,7 +1173,7 @@ theorem coeff_sum_single_le_one {X : Scheme.{0}} {κ : Type*} [Fintype κ]
     {p : κ → Mori.PrimeDivisor X} (hp : Function.Injective p) {y : κ → ℝ} (hy : ∀ o, y o ≤ 1)
     (Q : Mori.PrimeDivisor X) : (∑ o, Finsupp.single (p o) (y o) : RDivisor X).coeff Q ≤ 1 := by
   classical
-  rw [DivisorWithCoeffs.coeff_apply, Finsupp.finset_sum_apply]
+  rw [DivisorWithCoeffs.coeff_apply, Finsupp.finsetSum_apply]
   by_cases hQo : ∃ o, p o = Q
   · obtain ⟨o, rfl⟩ := hQo
     rw [Fintype.sum_eq_single o fun o' ho' => Finsupp.single_eq_of_ne
@@ -1213,7 +1213,7 @@ private theorem exists_nhds_pos_isLogDiscrepancy {X : Scheme.{0}} {sX : X ⟶ Sp
   obtain ⟨σ, S, c, w, exc, meet, ha, hb, hc, -, -, hpl⟩ := MMP.Fourfold.exists_resolution_data hQ p' hK
   let ℓ : σ → (ι → ℝ) → ℝ := fun s y => c s - ∑ o, ext y o * w s o
   have hcont : ∀ s, Continuous (ℓ s) := fun s =>
-    continuous_const.sub (continuous_finset_sum _ fun o _ => by
+    continuous_const.sub (continuous_finsetSum _ fun o _ => by
       rcases o with _ | i
       · show Continuous fun _ : ι → ℝ => (1 : ℝ) * w s none
         exact continuous_const
@@ -1919,12 +1919,12 @@ private theorem pos_of_isLogDiscrepancy_rationalDifferent (s : Finset (Mori.Prim
   refine pos_of_isLogDiscrepancy_residueDifferent sX j P hP hX hdim hT hdimT hQ
     (fun G => by
       change (0 : ℚ) ≤ (∑ Q ∈ s, b Q • Finsupp.single Q (1 : ℚ)) G
-      rw [Finsupp.finset_sum_apply]
+      rw [Finsupp.finsetSum_apply]
       refine Finset.sum_nonneg fun Q _ => ?_
       rw [Finsupp.smul_apply, Finsupp.single_apply]
       split_ifs <;> simp [hb Q]) ?_ hpos hτ₀0 hτ₀ hK₀ hρ₀ hρ₀0 hKρ₀
     (isRCartierPullback_rationalDifferent sX j P hQ hR hBS₀ s b hs) m F a ha
-  rw [DivisorWithCoeffs.coeff_apply, Finsupp.finset_sum_apply]
+  rw [DivisorWithCoeffs.coeff_apply, Finsupp.finsetSum_apply]
   exact Finset.sum_eq_zero fun Q hQs => by
     rw [Finsupp.smul_apply, Finsupp.single_eq_of_ne (hs Q hQs).symm, smul_zero]
 
@@ -2013,7 +2013,7 @@ private theorem pos_of_isLogDiscrepancy_realDifferent {Δ : RDivisor X}
       (∑ i : s, Finsupp.single (i : Mori.PrimeDivisor X) (y i) : RDivisor X).coeff G =
         if h : G ∈ s then y ⟨G, h⟩ else 0 := by
     intro y G
-    rw [DivisorWithCoeffs.coeff_apply, Finsupp.finset_sum_apply]
+    rw [DivisorWithCoeffs.coeff_apply, Finsupp.finsetSum_apply]
     split_ifs with h
     · rw [Fintype.sum_eq_single ⟨G, h⟩ fun i hi =>
         Finsupp.single_eq_of_ne (fun e => hi (Subtype.ext e.symm)), Finsupp.single_eq_same]

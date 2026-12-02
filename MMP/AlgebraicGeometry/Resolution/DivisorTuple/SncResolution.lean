@@ -1925,7 +1925,7 @@ private theorem exists_validS_badPairs_ncard_lt {k : Type u} [Field k] (n : ℕ)
       fun h0' hsub => ?_⟩
     · rw [hWhat] at hy
       have hy' : y ∈ p ⁻¹' W₀ :=
-        closure_minimal (fun y hy => hy.1) (hW₀c.preimage p.continuous) hy
+        closure_minimal (fun y (hy : y ∈ p ⁻¹' (W₀ ∩ Wᶜ)) => hy.1) (hW₀c.preimage p.continuous) hy
       exact hQsnc y (hsnc hy')
     · exact hy₀.2 (he ▸ hy₀W₀)
     · have h1 : W₀ ∩ Wᶜ ⊆ (T.I ⟨0, h0⟩).support := by

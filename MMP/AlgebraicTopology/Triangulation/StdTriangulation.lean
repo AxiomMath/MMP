@@ -43,7 +43,7 @@ section Space
 variable {ν : Type*} [Fintype ν] [DecidableEq ν]
 
 /-- The polyhedron of the standard realization of `Δ`: the union of the closed simplices. -/
-def stdSpace (Δ : Set (Finset ν)) : Set (ν → ℝ) :=
+noncomputable def stdSpace (Δ : Set (Finset ν)) : Set (ν → ℝ) :=
   ⋃ s ∈ Δ, convexHull ℝ (s.map (stdVertex ν) : Set (ν → ℝ))
 
 /-- The space of the standard simplicial complex on `Δ` is the polyhedron `stdSpace Δ`. -/

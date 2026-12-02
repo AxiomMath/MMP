@@ -102,6 +102,17 @@ library models of the Picard group of a ringed site are compared.
 * [P. Griffiths, J. Harris, *Principles of Algebraic Geometry*][griffithsharris1978], Ch. 2 §6.
 -/
 
+/- At a space given as a variable (`T : TopCat`), instance search answers
+`Abelian (Sheaf (Opens.grothendieckTopology T) _)` with the wrapper `TopCat.Sheaf.instAbelian` of
+`Mathlib.Topology.Sheaves.Abelian` (`TopCat.Sheaf` is an abbrev since Mathlib #34094), so the
+`HasExt` argument of a `Sheaf.H` or `Ext` built here proves `HasExt` for the wrapper, while
+`Sheaf.H` expects it for `sheafIsAbelian`. `HasExt` is an abbrev: the kernel compares the two by
+unfolding them, measured at 0.5 s for each such `Sheaf.H` (2 ms without the wrappers). Without the
+wrappers the terms built here carry `sheafIsAbelian`, as Mathlib's `Sheaf.H` and the
+Stacks project's `PicardSequence` do. Delete this line at the bump that brings mathlib4#46591,
+which deletes the wrappers. -/
+attribute [-instance] TopCat.Sheaf.instAbelian TopCat.Sheaf.instIsGrothendieckAbelian
+
 @[expose] public section
 
 open CategoryTheory AlgebraicGeometry Opposite TopologicalSpace Filter Topology
@@ -110,7 +121,6 @@ open MMP.Analytic MMP.Analytic.Analytification MMP.Analytic.ComplexPoints
 namespace MMP.JacobianLogarithm
 
 attribute [local instance] hasExt_of_enoughInjectives
-attribute [local implicit_reducible] TopCat.Sheaf
 attribute [local instance] CategoryTheory.Hom.group
 
 section
@@ -925,7 +935,7 @@ theorem exists_bijective_fderiv_of_injOn {E : Type*} [NormedAddCommGroup E] [Nor
     (π.contDiff.contDiffAt.comp p (hf.contDiffAt (hO.mem_nhds hp))).prodMk P.contDiff.contDiffAt
   have hstrict : HasStrictFDerivAt Φ (A : E →L[ℂ] K × N) p := by
     rw [hA, ← (hΦd p hp).fderiv]
-    exact hΦC.hasStrictFDerivAt one_ne_zero
+    exact hΦC.hasStrictFDerivAt_fderiv one_ne_zero
   let H := hstrict.toOpenPartialHomeomorph Φ
   have hHΦ : ∀ x, H x = Φ x := fun x => rfl
   have hpH : p ∈ H.source := hstrict.mem_toOpenPartialHomeomorph_source
@@ -1088,7 +1098,7 @@ theorem exists_localInverse_of_fderiv {X : Scheme.{0}} {sX : X ⟶ Spec (.of ℂ
       ContinuousLinearEquiv.isOpen).inter φ.open_target
   have hpW : p ∈ Wset := ⟨⟨hp, D, hD.symm⟩, hφp⟩
   have hstrict : HasStrictFDerivAt L (D : (Fin n → ℂ) →L[ℂ] (Fin n → ℂ)) p := by
-    rw [← hD]; exact (hLd.contDiffAt (hO.mem_nhds hp)).hasStrictFDerivAt one_ne_zero
+    rw [← hD]; exact (hLd.contDiffAt (hO.mem_nhds hp)).hasStrictFDerivAt_fderiv one_ne_zero
   let H := (hstrict.toOpenPartialHomeomorph L).restrOpen Wset hWo
   have hHL : ∀ w, H w = L w := fun w => rfl
   have hsrc : ∀ w ∈ H.source, w ∈ Wset := fun w hw => hw.2

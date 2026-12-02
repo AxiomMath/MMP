@@ -154,7 +154,7 @@ private theorem roundDown_toQDivisor {X : Scheme.{u}} (D : Divisor X) :
 private theorem coeff_sum_single {Y : Scheme.{u}} {s : ℕ} {F : Fin s → PrimeDivisor Y}
     (hF : Function.Injective F) (r : Fin s → ℤ) (i : Fin s) :
     DivisorWithCoeffs.coeff (∑ j, Finsupp.single (F j) (r j) : Divisor Y) (F i) = r i := by
-  rw [DivisorWithCoeffs.coeff_apply, Finsupp.finset_sum_apply,
+  rw [DivisorWithCoeffs.coeff_apply, Finsupp.finsetSum_apply,
     Finset.sum_eq_single i (fun j _ hj => Finsupp.single_eq_of_ne' (hF.ne hj)) (by simp)]
   simp
 
@@ -163,7 +163,7 @@ private theorem exists_eq_of_coeff_sum_single_ne_zero {Y : Scheme.{u}} {s : ℕ}
     {F : Fin s → PrimeDivisor Y} (r : Fin s → ℤ) {E : PrimeDivisor Y}
     (hE : DivisorWithCoeffs.coeff (∑ j, Finsupp.single (F j) (r j) : Divisor Y) E ≠ 0) :
     ∃ j, F j = E ∧ r j ≠ 0 := by
-  rw [DivisorWithCoeffs.coeff_apply, Finsupp.finset_sum_apply] at hE
+  rw [DivisorWithCoeffs.coeff_apply, Finsupp.finsetSum_apply] at hE
   obtain ⟨j, -, hj⟩ := Finset.exists_ne_zero_of_sum_ne_zero hE
   by_cases h : F j = E
   · subst h

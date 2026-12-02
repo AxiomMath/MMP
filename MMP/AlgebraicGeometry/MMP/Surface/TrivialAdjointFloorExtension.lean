@@ -323,7 +323,8 @@ private theorem relativeToAbsolute_mem_coneOfCurves {z : RelativeNumericalCurveC
 private theorem relativeToAbsolute_mem_closedConeOfCurves {z : RelativeNumericalCurveClasses sX f}
     (hz : z ∈ relativeClosedConeOfCurves sX f) :
     relativeToAbsolute sX f z ∈ closedConeOfCurves sX :=
-  closure_mono (Set.image_subset_iff.2 fun _ hw => relativeToAbsolute_mem_coneOfCurves hw)
+  closure_mono (Set.image_subset_iff.2 fun _ hw =>
+      Set.mem_preimage.2 (relativeToAbsolute_mem_coneOfCurves hw))
     (image_closure_subset_closure_image continuous_relativeToAbsolute ⟨z, hz, rfl⟩)
 
 /-- The natural map `N₁(X/Y) → N₁(X)` is injective. -/
@@ -1369,9 +1370,10 @@ private noncomputable def oneZeroScheme {D : Divisor S} (hD0 : 0 ≤ D) (hD : D.
 private theorem stalk_oneZeroScheme {D : Divisor S} (hD0 : 0 ≤ D) (hD : D.IsCartier) {U : S.Opens}
     {ψ : (RationalFunctions S)ˣ} (hψ : D.IsLocalEquation U ψ) (W : S.affineOpens)
     (hWU : W.1 ≤ U) (x : S) (hx : x ∈ W.1) :
-    IdealSheafData.stalk (oneZeroScheme hD0 hD) x = Ideal.span {((S.presheaf.germ W.1 x hx).hom
-      (trivEquiv (hψ.mono hWU) (D.divisorialSheaf.presheaf.map (homOfLE le_top).op
-        ((Divisor.divisorialSheafOneSection hD0).eval (op ⊤)))))} := by
+    IdealSheafData.stalk (oneZeroScheme hD0 hD) x = Ideal.span
+      {(S.presheaf.germ W.val x hx).hom
+        (trivEquiv (hψ.mono hWU) (D.divisorialSheaf.presheaf.map (homOfLE le_top).op
+          ((Divisor.divisorialSheafOneSection hD0).eval (op ⊤))))} := by
   haveI := isInvertible_divisorialSheaf hD
   exact Stacks.Divisors.stalk_zeroScheme_eq_span_germ D.divisorialSheaf _ W
     (trivEquiv (hψ.mono hWU)) _ rfl x hx
@@ -2800,7 +2802,7 @@ private theorem formPow_ιMulti_zero_ne_zero (K : Type) [Field K] [Algebra ℂ K
     (formPow (k := ℂ) (exteriorPower.ιMulti K 0 (Fin.elim0 : Fin 0 → Ω[K⁄ℂ])) m :
       MMP.Mori.PluriForms ℂ K 0 m) ≠ 0 := by
   rw [← MMP.Mori.basisOfSpanSingleton_apply (span_ιMulti_zero K Ω[K⁄ℂ])
-    (ιMulti_zero_ne_zero K Ω[K⁄ℂ]) (),
+      (ιMulti_zero_ne_zero K Ω[K⁄ℂ]) (),
     ← MMP.Fourfold.ZTensorPower.basis_natCast]
   exact Module.Basis.ne_zero _ _
 /-- Scalar multiplication respects heterogeneous equality of forms. -/
@@ -3829,9 +3831,9 @@ private theorem tprod_const_smul {K W : Type*} [Field K] [AddCommGroup W] [Modul
     (c : K) (w : W) :
     PiTensorProduct.tprod K (fun _ : Fin m => c • w) =
       c ^ m • PiTensorProduct.tprod K (fun _ : Fin m => w) := by
-  have := (PiTensorProduct.tprod K : MultilinearMap K (fun _ : Fin m => W) _).map_smul_univ
+  have := (PiTensorProduct.tprod K : (Fin m → W) →ₘₗ[K] _).map_smul_univ
     (fun _ => c) (fun _ => w)
-  rw [this, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
+  rw [this, RingHom.id_apply, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
 
 /-- The algebra map from the stalk at the generic point to the function field is the identity. -/
 private theorem algebraMap_stalk_genericPoint' (T : Scheme.{0}) [IsIntegral T]
@@ -6072,7 +6074,8 @@ private theorem exists_residue_link_of_not_reflTransGen
   haveI := hqp
   -- the floor of `S` is a finite union of nonempty closed sets
   have hfin : Finite {P : Mori.PrimeDivisor S // ⌊B.coeff P⌋ ≠ 0} := by
-    refine Set.Finite.to_subtype (B.support.finite_toSet.subset fun P hP => ?_)
+    refine Set.Finite.to_subtype (s := {P : Mori.PrimeDivisor S | ⌊B.coeff P⌋ ≠ 0})
+      (B.support.finite_toSet.subset fun P hP => ?_)
     simp only [Finset.mem_coe, Finsupp.mem_support_iff]
     intro h0
     exact hP (by change ⌊B.coeff P⌋ = 0; rw [show B.coeff P = 0 from h0, Int.floor_zero])

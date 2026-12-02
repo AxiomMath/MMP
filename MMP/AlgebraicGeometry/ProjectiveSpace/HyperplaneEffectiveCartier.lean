@@ -41,8 +41,9 @@ def chartX (i : Fin (n + 1)) : (AlgebraicGeometry.Proj (polyGrading K n)).affine
 theorem ideal_hyperplane_basicOpen_X (l : MvPolynomial.homogeneousSubmodule (Fin (n + 1)) K 1)
     (i : Fin (n + 1)) :
     (Stacks.ProjectiveSpace.hyperplane l).ideal (chartX i) =
-      Ideal.span {(Stacks.ProjectiveSpace.degreeOneChartFraction
-        (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) K) (X_mem_one K n i) l.2)} :=
+      Ideal.span
+        {Stacks.ProjectiveSpace.degreeOneChartFraction
+          (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) K) (X_mem_one K n i) l.property} :=
   ProjectiveSpectrum.Proj.zeroScheme_degreeSection_ideal_basicOpen_of_degree_eq _
     (X_mem_one K n i) Nat.one_pos 1 (by simp) l (by simp [l.2])
 

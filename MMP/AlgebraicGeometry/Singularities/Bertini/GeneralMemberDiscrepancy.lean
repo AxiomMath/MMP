@@ -689,7 +689,7 @@ private theorem stalk_facts_of_isSmoothScheme [PerfectField k] [LocallyOfFiniteT
   have := hU'.isLocalization_stalk x
   have := hreg y
   set q := (hU'.primeIdealOf x).asIdeal
-  have := Algebra.isSeparableExtension_of_perfectField k q.ResidueField
+  have := Algebra.isTranscendentalSeparable_of_perfectField k q.ResidueField
   have hs : Algebra.IsSmoothAt k q :=
     (Algebra.isSmoothAt_iff_isRegularLocalRing q (Y.presheaf.stalk y)).mpr inferInstance
   have : Algebra.EssFiniteType Γ(Y, U) (Y.presheaf.stalk y) := .of_isLocalization _ q.primeCompl
@@ -1128,8 +1128,8 @@ private theorem ordUnit_eq_ord {X : Scheme.{u}} [IsLocallyNoetherian X] [IsNorma
       WithZero.exp ((Ring.ord D.localRing c).toNat : ℤ) := by
     change Ring.ordFrac D.localRing (IsLocalization.algEquiv (nonZeroDivisors D.localRing) _
       (FractionRing D.localRing) (algebraMap D.localRing _ c)) = _
-    rw [AlgEquiv.commutes, Ring.ordFrac_eq_ord _ hc,
-      Ring.ordMonoidWithZeroHom_eq_coe _ hnz (ENat.coe_toNat hfin).symm]
+    rw [AlgEquiv.commutes, Ring.ordFrac_eq_ord _,
+      Ring.ordMonoidWithZeroHom_eq_coe _ hnz (ENat.natCast_toNat hfin).symm]
     rfl
   rw [hu, h] at h2
   exact WithZero.exp_injective h2
@@ -1809,7 +1809,7 @@ private theorem ord_algebraMap_eq_ringOrd {Y : Scheme.{u}} [IsIntegral Y] [IsLoc
     (map_ne_zero_iff _ (IsFractionRing.injective _ _)).mpr hb
   rw [Scheme.ord_eq_iff h1 hne]
   change Ring.ordFrac (Y.presheaf.stalk y) (algebraMap _ _ b) = _
-  rw [Ring.ordFrac_eq_ord _ hb, Ring.ordMonoidWithZeroHom_eq_coe _ hnz (ENat.coe_toNat hfin).symm]
+  rw [Ring.ordFrac_eq_ord _, Ring.ordMonoidWithZeroHom_eq_coe _ hnz (ENat.natCast_toNat hfin).symm]
 
 open Classical in
 /-- **The base change to a component of the general member.** For a connected component `Z` of

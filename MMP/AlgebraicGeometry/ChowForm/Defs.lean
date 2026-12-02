@@ -321,7 +321,7 @@ theorem mem_lineIdeal_iff {ι k : Type*} [Field k] (q : ι → k) (f : MvPolynom
   by_cases hm : m < f.totalDegree + 1
   · simpa only [Polynomial.finsetSum_coeff, Polynomial.coeff_C_mul, Polynomial.coeff_X_pow,
       mul_ite, mul_one, mul_zero, Finset.sum_ite_eq, Finset.mem_range, hm, ite_true,
-      Polynomial.coeff_zero] using congrArg (fun P => Polynomial.coeff P m) h
+      Polynomial.coeff_zero] using congrArg (fun P : Polynomial k => P.coeff m) h
   · have : homogeneousComponent m f = 0 := homogeneousComponent_eq_zero _ _ (by omega)
     simp [this]
 
@@ -1077,6 +1077,7 @@ theorem PhiJ_eq_zero_of_mem (j : Fin (N + 1)) (hx : (X j : MvPolynomial (Fin (N 
     simpa using (mem_vanishingIdeal_iff.mp hf) _ hmem
   simpa [coeff_map] using congrArg (fun g => g.coeff m) hmap
 
+
 section Transfer
 
 /-- The class of `x_j` is nonzero if and only if `x_j ∉ 𝔭`. -/
@@ -1393,8 +1394,10 @@ theorem trdeg_ratioAlg_le (hdim : ringKrullDim (Aq 𝔭) = 2) (j : Fin (N + 1)) 
   haveI : FaithfulSMul k (ratioAlg 𝔭 j) :=
     (faithfulSMul_iff_algebraMap_injective k (ratioAlg 𝔭 j)).mpr
       (algebraMap k (ratioAlg 𝔭 j)).injective
-  haveI : FaithfulSMul (ratioAlg 𝔭 j) (Polynomial (ratioAlg 𝔭 j)) :=
-    (faithfulSMul_iff_algebraMap_injective _ _).mpr Polynomial.C_injective
+  -- the action is the algebra one: a separate search for `SMul (ratioAlg 𝔭 j) _[X]` runs out of
+  -- heartbeats
+  have := (faithfulSMul_iff_algebraMap_injective (ratioAlg 𝔭 j)
+    (Polynomial (ratioAlg 𝔭 j))).mpr Polynomial.C_injective
   have e3 := trdeg_add_eq k (ratioAlg 𝔭 j) (A := Polynomial (ratioAlg 𝔭 j))
   rw [Polynomial.trdeg_of_isDomain] at e3
   have e4 := OrderHomClass.mono Cardinal.toENat (e1.trans e2)
@@ -1463,7 +1466,13 @@ theorem embM_gPsi (e : Fin (N + 1) → Fin (N + 1) ⊕ Fin (N + 1))
       (MvPolynomial (Fin (N + 1) ⊕ Fin (N + 1)) (Aj 𝔭 j0)) :=
     RingHomClass.toAddMonoidHomClass
   by_cases h : i = j0
-  · rw [if_pos h, chartAux, if_pos h, RingHom.map_neg]
+  · -- `map_neg` and `map_sum` need the `AddMonoidHomClass` of `embM 𝔭 j0`, whose generic search
+    -- runs out of heartbeats
+    have : AddMonoidHomClass (MvPolynomial (Idx' j0) (ratioAlg 𝔭 j0) →+*
+        MvPolynomial (Fin (N + 1) ⊕ Fin (N + 1)) (Aj 𝔭 j0)) (MvPolynomial (Idx' j0) (ratioAlg 𝔭 j0))
+        (MvPolynomial (Fin (N + 1) ⊕ Fin (N + 1)) (Aj 𝔭 j0)) :=
+      RingHomClass.toAddMonoidHomClass
+    rw [ite_eq_left h, chartAux, ite_eq_left h, map_neg]
     have hsum : embM 𝔭 j0 (∑ l ∈ Finset.univ.erase j0, C (sB 𝔭 j0 l) * varI 𝔭 j0 (e l)) =
         ∑ l ∈ Finset.univ.erase j0, C (sJ 𝔭 j0 l) * (X (e l) : MvPolynomial _ (Aj 𝔭 j0)) := by
       rw [map_sum]
@@ -1770,6 +1779,8 @@ theorem trdeg_M_le (hdim : ringKrullDim (Aq 𝔭) = 2) (j0 : Fin (N + 1)) (hx : 
   haveI : FaithfulSMul k (ratioAlg 𝔭 j0) :=
     (faithfulSMul_iff_algebraMap_injective k (ratioAlg 𝔭 j0)).mpr
       (algebraMap k (ratioAlg 𝔭 j0)).injective
+  -- the action is the algebra one: a separate search for `SMul (ratioAlg 𝔭 j0) (MvPolynomial _ _)`
+  -- runs out of heartbeats
   haveI := (faithfulSMul_iff_algebraMap_injective (ratioAlg 𝔭 j0)
     (MvPolynomial (Idx' j0) (ratioAlg 𝔭 j0))).mpr (C_injective _ _)
   have h := trdeg_add_eq k (ratioAlg 𝔭 j0) (A := MvPolynomial (Idx' j0) (ratioAlg 𝔭 j0))

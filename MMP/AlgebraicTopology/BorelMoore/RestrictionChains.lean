@@ -410,8 +410,9 @@ lemma subdiv_mem_supported_affineSimplices {n : ℕ} (σ : Simplex Y n) {D : ℝ
   VertexChain.mem_of_mem_supported _ _ (fun τ hτ ↦ by
     obtain ⟨w, hw, rfl⟩ := hτ
     rw [← push_single, ← push_subdiv]
-    exact push_mem_supported_affineSimplices σ
-      (supported_mono (fun _ h ↦ h.2) (VertexChain.subdiv_single_mem R n w hw))) hc
+    refine push_mem_supported_affineSimplices σ
+      (supported_mono (fun _ h ↦ ?_) (VertexChain.subdiv_single_mem R n w hw))
+    exact h.2) hc
 
 /-- The bad chain `X_N σ` is supported on `affineSimplices σ ((n / (n + 1)) ^ N)`. -/
 lemma badChain_single_mem_supported {n : ℕ} (σ : Simplex Y n) (N : ℕ) :
@@ -617,7 +618,7 @@ lemma exists_restrCoeff_eq_goodPart [T2Space Y] (hU : IsOpen U) {n : ℕ}
     fun τ hτ ↦ ?_⟩
   rw [goodPart, bd_goodProj_towardsChainMap, Finsupp.sub_apply,
     eq_zero_of_mem_inside (goodProj_mem_inside (bd_mem_inside (hσ N₀ hNσ).2)) (hnotV τ hτ),
-    sub_zero, bd_single, map_sum, map_sum, Finsupp.finset_sum_apply]
+    sub_zero, bd_single, map_sum, map_sum, Finsupp.finsetSum_apply]
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   rw [map_smul, map_smul, Finsupp.smul_apply, smul_eq_mul, goodPart]
 

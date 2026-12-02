@@ -648,7 +648,8 @@ theorem topologicalKrullDim_genericFiber_of_comp_eq (hfUh : fU ≫ ι = h ≫ g)
   let F := g.base ⁻¹' {genericPoint W}
   let φ : (h.base ⁻¹' F) → F := fun u => ⟨h u, u.2⟩
   have hφ : Topology.IsEmbedding φ :=
-    (h.isOpenEmbedding.isEmbedding.comp Topology.IsEmbedding.subtypeVal).codRestrict _ _
+    (h.isOpenEmbedding.isEmbedding.comp Topology.IsEmbedding.subtypeVal).codRestrict F
+      fun u => u.property
   have hφs : Function.Surjective φ := by
     rintro ⟨v, hv⟩
     obtain ⟨u, rfl⟩ := hsub hv

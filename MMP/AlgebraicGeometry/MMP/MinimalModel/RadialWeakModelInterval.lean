@@ -349,8 +349,9 @@ private theorem hom_eq_of_toRationalMap_eq {X Y : Scheme.{u}} [IsReduced X]
     (h : (⟨U, hU, f⟩ : X.PartialMap Y).toRationalMap =
       (⟨U, hU, g⟩ : X.PartialMap Y).toRationalMap) :
     f = g := by
-  have := (Scheme.PartialMap.equiv_iff_of_domain_eq_of_isSeparated (S := ⊤_ Scheme)
-    (f := ⟨U, hU, f⟩) (g := ⟨U, hU, g⟩) rfl).mp (Scheme.PartialMap.toRationalMap_eq_iff.mp h)
+  have := (Scheme.PartialMap.equiv_iff_of_domain_eq_of_isSeparated (X ↘ ⊤_ Scheme)
+    (Y ↘ ⊤_ Scheme) (f := ⟨U, hU, f⟩) (g := ⟨U, hU, g⟩) rfl).mp
+    (Scheme.PartialMap.toRationalMap_eq_iff.mp h)
   injection this
 
 /-- The partial map given by the restriction of `g` to `U`, composed with `q`, represents
@@ -398,8 +399,8 @@ private theorem comp_eq_ι_comp_of_compHom_eq {X Y Z : Scheme.{u}} [IsReduced X]
 private theorem source_ι_comp_eq_of_toRationalMap_eq {X Y : Scheme.{u}} [IsReduced Y]
     [IsSeparated (X ↘ ⊤_ Scheme)] (f : Y ⟶ X) (e : Y.PartialIso X)
     (he : e.toRationalMap = f.toRationalMap) : e.source.ι ≫ f = e.iso.hom ≫ e.target.ι :=
-  ((Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)).mp
-    (Scheme.PartialMap.toRationalMap_eq_iff.mp he)).symm
+  ((Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (Y ↘ ⊤_ Scheme) (X ↘ ⊤_ Scheme)
+    (Limits.terminal.hom_ext _ _)).mp (Scheme.PartialMap.toRationalMap_eq_iff.mp he)).symm
 
 /-- If `h` is an inverse of the morphism `p`, then `p ∘ h` is the identity. -/
 private theorem compHom_eq_of_isInverse {X Y : Scheme.{u}} [IsReduced X] [IsReduced Y]
@@ -408,7 +409,8 @@ private theorem compHom_eq_of_isInverse {X Y : Scheme.{u}} [IsReduced X] [IsRedu
     h.compHom p = Scheme.Hom.toRationalMap (𝟙 X) := by
   obtain ⟨e, he1, he2⟩ := id hinv
   rw [← he2, ← Scheme.RationalMap.compHom_toRationalMap, Scheme.PartialMap.toRationalMap_eq_iff,
-    Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)]
+    Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (X ↘ ⊤_ Scheme) (X ↘ ⊤_ Scheme)
+      (Limits.terminal.hom_ext _ _)]
   change e.iso.inv ≫ e.source.ι ≫ p = e.target.ι ≫ 𝟙 X
   rw [source_ι_comp_eq_of_toRationalMap_eq p e he1, Iso.inv_hom_id_assoc, Category.comp_id]
 
@@ -1106,7 +1108,8 @@ private theorem exists_isCanonicalDivisor {K : Type u} [Field K] [PerfectField K
   have hKS : KS.restrictOpen T = KT := by
     ext W
     rw [MMP.Mori.DivisorWithCoeffs.coeff_restrictOpen]
-    exact Finsupp.mapDomain_apply_of_injective (OpenWeilRestriction.primeDivisorMap_injective T.ι) KT W
+    exact Finsupp.mapDomain_apply_of_injective
+      (OpenWeilRestriction.primeDivisorMap_injective T.ι) KT W
   obtain ⟨e₀⟩ := nonempty_divisorialSheaf_restrictOpen_iso KS T
   set T' := MMP.Mori.smoothLocus (T.ι ≫ sS)
   obtain ⟨e₁⟩ := nonempty_restrict_relativeDifferentialForms_iso T'.ι
@@ -1503,7 +1506,7 @@ private theorem exists_properCurve_map_eq {A B : Scheme.{u}} (sA : A ⟶ Spec (.
       refine isClosed_of_closure_subset fun b hb => ?_
       have hab : (⟨a, rfl⟩ : h.base ⁻¹' {h a}) ⤳ b := specializes_iff_mem_closure.mpr hb
       exact Subtype.ext (hamax b.1 ((Set.mem_singleton_iff.mp b.2).trans haξ)
-        (hab.map continuous_subtype_val))
+        (hab.map continuous_subtypeVal))
     have hpre : ({h.asFiber a} : Set (h.fiber (h a))) = h.fiberHomeo (h a) ⁻¹' {⟨a, rfl⟩} := by
       ext z
       simp only [Set.mem_singleton_iff, Set.mem_preimage]
@@ -1699,7 +1702,8 @@ private theorem comp_eq_comp_of_isOver {X Y Z W : Scheme.{u}} [IsIntegral X] [Is
             MMP.Flips.RationalMap.fromFunctionField_hom]
       _ = W.fromSpecStalk (genericPoint W) ≫ q ≫ πY := by
           rw [← Category.assoc, h1, Category.assoc]
-  have H := (Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)).mp
+  have H := (Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (W ↘ ⊤_ Scheme)
+    (Z ↘ ⊤_ Scheme) (Limits.terminal.hom_ext _ _)).mp
     (Scheme.PartialMap.toRationalMap_eq_iff.mp h2)
   rw [Scheme.Hom.toPartialMap_hom] at H
   exact (cancel_epi _).mp H

@@ -326,7 +326,8 @@ private theorem hom_comp_eq_ι_comp_of_isFlip
     rw [Scheme.RationalMap.compHom_toRationalMap, hg₀]
     exact hflip.isModificationOf.2
   rwa [Scheme.PartialMap.toRationalMap_eq_iff,
-    Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)] at h
+    Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (X ↘ ⊤_ Scheme) (Z ↘ ⊤_ Scheme)
+      (Limits.terminal.hom_ext _ _)] at h
 
 /-- If `g_* S = S⁺` and a morphism `u : W ⟶ X⁺` from a reduced scheme has range in `g_* S`, then
 the ideal sheaf of `S⁺` is contained in the kernel of `u`. -/

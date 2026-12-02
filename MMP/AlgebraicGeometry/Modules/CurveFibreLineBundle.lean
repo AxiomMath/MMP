@@ -123,7 +123,6 @@ namespace MMP.Fourfold
 
 section Nilpotent
 
-attribute [local implicit_reducible] TopCat.Sheaf
 attribute [local instance] Stacks.Thickenings.hasExtAbelianSheaf
 
 /-- H² of any abelian sheaf on a scheme with Noetherian underlying space of dimension ≤ 1

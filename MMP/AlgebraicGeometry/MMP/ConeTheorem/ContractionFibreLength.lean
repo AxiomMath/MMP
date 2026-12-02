@@ -125,7 +125,7 @@ private theorem exists_nat_presentation {X : Scheme.{0}} {P : Divisor X → Prop
   have hqD : ∀ E : MMP.Mori.PrimeDivisor X, D E = ∑ j, q j * (A j E : ℚ) := by
     intro E
     have hE := congrArg (fun G : RDivisor X => G E) hD
-    simp only [Finsupp.coe_finset_sum, Finset.sum_apply, Finsupp.smul_apply, smul_eq_mul] at hE
+    simp only [Finsupp.coe_finsetSum, Finset.sum_apply, Finsupp.smul_apply, smul_eq_mul] at hE
     have hE' : ((D E : ℚ) : ℝ) = ∑ j, a j * ((A j E : ℤ) : ℝ) := hE
     have h0 : ratAffineForm ((fun j => (A j E : ℚ)), -D E) a = 0 := by
       simp only [ratAffineForm, Rat.cast_intCast, Rat.cast_neg, hE']
@@ -160,7 +160,7 @@ private theorem exists_nat_presentation {X : Scheme.{0}} {P : Divisor X → Prop
     exact_mod_cast this
   · ext E
     change ((∑ j, c j • A j) E : ℚ) = ((N : ℤ) • D) E
-    simp only [Finsupp.coe_finset_sum, Finset.sum_apply, Finsupp.smul_apply, smul_eq_mul,
+    simp only [Finsupp.coe_finsetSum, Finset.sum_apply, Finsupp.smul_apply,
       zsmul_eq_mul, nsmul_eq_mul]
     push_cast
     rw [hqD E, Finset.mul_sum]

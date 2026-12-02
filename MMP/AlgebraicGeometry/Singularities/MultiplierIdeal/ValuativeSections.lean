@@ -180,14 +180,13 @@ theorem mem_lineBundleSections_iff_forall_zero_le_ord_add [IsIntegral X] [IsLoca
     rw [totalQuotientStalkToFunctionField_stalkToTotalQuotient, map_mul, hσ _ hη] at h1
     have hTg := totalQuotientStalkToFunctionField_ne_zero_of_isLocalEquationAt hg
     have hmem := (Scheme.mem_range_algebraMap_stalk_iff_zero_le_ord
-      (AlgebraicGeometry.PrimeDivisor.coheight_genericPoint P) (mul_ne_zero hφ hTg)).mp ⟨c, h1⟩
+      (AlgebraicGeometry.PrimeDivisor.coheight_genericPoint P)).mp ⟨c, h1⟩
     rwa [X.ord_mul hφ hTg, ord_eq_coeff_of_isLocalEquationAt hG P rfl hg] at hmem
   · intro h x hx f hf
     have hTf := totalQuotientStalkToFunctionField_ne_zero_of_isLocalEquationAt hf
     have hmem : φ * totalQuotientStalkToFunctionField x f ∈
         (algebraMap (X.presheaf.stalk x) X.functionField).range := by
-      refine Scheme.mem_range_algebraMap_stalk_of_forall_zero_le_ord x (mul_ne_zero hφ hTf)
-        fun y hy hyx => ?_
+      refine Scheme.mem_range_algebraMap_stalk_of_forall_zero_le_ord x fun y hy hyx => ?_
       obtain ⟨U, hxU, g, hg, rfl⟩ := hf
       have hyU : y ∈ U := hyx.mem_open U.isOpen hxU
       let P := AlgebraicGeometry.PrimeDivisor.ofCoheightOne y hy
@@ -234,7 +233,7 @@ theorem multiplierIdealSections_eq_range_of_exceptional
     refine (exists_germToFunctionField_eq_iff_forall_zero_le_ord U hg0).mpr fun Q hQ => ?_
     have hη := genericPoint_mem_of_support_inter_nonempty Q hQ
     rw [← Scheme.mem_range_algebraMap_stalk_iff_zero_le_ord
-      (AlgebraicGeometry.PrimeDivisor.coheight_genericPoint Q) hg0]
+      (AlgebraicGeometry.PrimeDivisor.coheight_genericPoint Q)]
     obtain ⟨x', hx', hco, hexc, hpull⟩ := exists_preimage_of_coheight_eq_one μ hbij
       (AlgebraicGeometry.PrimeDivisor.coheight_genericPoint Q)
     refine hpull g ?_

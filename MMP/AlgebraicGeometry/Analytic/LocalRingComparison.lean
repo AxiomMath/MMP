@@ -107,18 +107,16 @@ private theorem flat_of_flat_of_faithfullyFlat {A B C : Type*} [CommRing A] [Com
     [Module.FaithfullyFlat B C] [Module.Flat A C] : Module.Flat A B := by
   rw [Module.Flat.iff_lTensor_preserves_injective_linearMap]
   intro N P _ _ _ _ f hf
-  rw [← LinearMap.baseChange_eq_ltensor]
+  rw [← LinearMap.baseChange_eq_lTensor]
   refine (Module.FaithfullyFlat.lTensor_injective_iff_injective B C
     (LinearMap.baseChange B f)).1 ?_
   have heq : ⇑((LinearMap.baseChange B f).lTensor C) =
       (AlgebraTensorModule.cancelBaseChange A B C C P).symm ∘ (f.lTensor C) ∘
         (AlgebraTensorModule.cancelBaseChange A B C C N) := by
     ext x
-    induction x using TensorProduct.induction_on with
-    | zero => simp
+    induction x using TensorProduct.inductionOn with
     | tmul c y =>
-      induction y using TensorProduct.induction_on with
-      | zero => simp
+      induction y using TensorProduct.inductionOn with
       | tmul b n =>
         simp only [Function.comp_apply, LinearMap.lTensor_tmul, LinearMap.baseChange_tmul,
           AlgebraTensorModule.cancelBaseChange_tmul]
@@ -351,7 +349,7 @@ private theorem faithfullyFlat_and_jetEquiv_of_comap_maximalIdeal_pow [IsNoether
       rw [evalₐ_adicCompletionEquiv]
       simp [AdicCompletion.algebraMap_apply, AdicCompletion.evalₐ_of, e, jetEquiv_mk]
   let : Algebra A B := φ.toAlgebra
-  have : IsLocalHom (algebraMap A B) := ((IsLocalRing.local_hom_TFAE φ).out 3 1).1 h1.le
+  have : IsLocalHom (algebraMap A B) := ((IsLocalRing.local_hom_tfae φ).out 3 1).1 h1.le
   have hff : Module.FaithfullyFlat A B := faithfullyFlat_of_adicCompletion_ringEquiv E hE
   refine ⟨RingHom.faithfullyFlat_algebraMap_iff.2 hff, fun N => ⟨e N, jetEquiv_mk φ h1 h2 h3 N⟩,
     (ringKrullDim_eq_of_flat_of_map_maximalIdeal_eq h1).symm, ?_, ⟨E, hE⟩,
@@ -453,8 +451,8 @@ private theorem mem_maximalIdeal_sq_of_surjective {R S : Type*} [CommRing R] [Is
     rw [← map_maximalIdeal_of_surjective f hf, ← hspan, Ideal.map_span, Set.image_insert_eq]
   have hJ : J = maximalIdeal S := by
     refine le_antisymm (hmS ▸ Ideal.span_mono (Set.subset_insert _ _)) ?_
-    refine Submodule.le_of_le_smul_of_le_jacobson_bot (maximalIdeal S).fg_of_isNoetherianRing
-      (jacobson_eq_maximalIdeal _ bot_ne_top).ge ?_
+    refine Submodule.le_of_le_smul_of_le_jacobson (maximalIdeal S).fg_of_isNoetherianRing
+      (ringJacobson_eq_maximalIdeal S).ge ?_
     conv_lhs => rw [hmS]
     rw [Ideal.span_insert, smul_eq_mul, ← pow_two, sup_comm]
     exact sup_le_sup_left (Ideal.span_le.2 (by simpa using hfg)) _
@@ -798,7 +796,9 @@ private theorem apply_eq_zero_of_mk_eq_coord {n k : ℕ} {p : Fin n → ℂ} {q 
   have hu : IsUnit (polyGermHom p (MvPolynomial.X i - MvPolynomial.C (p i) -
       MvPolynomial.C (f q))) := isUnit_polyGermHom p _ (by simpa using hc)
   have hu' := hu.map (ψ.comp (Ideal.Quotient.mk I))
-  rw [RingHom.comp_apply, map_sub, map_sub, ψ.map_sub, hψ] at hu'
+  -- `RingHom.map_sub` for `ψ`: instance search for the `AddMonoidHomClass` of a ring hom out of a
+  -- quotient runs out of heartbeats.
+  rw [RingHom.comp_apply, map_sub, map_sub, RingHom.map_sub, hψ] at hu'
   change IsUnit (ψ (Ideal.Quotient.mk I
     (polyGermHom p (MvPolynomial.X i - MvPolynomial.C (p i)))) - _) at hu'
   rw [← hs, ← map_sub] at hu'
@@ -841,8 +841,10 @@ private theorem sub_mem_maximalIdeal_pow_of_germMap {n k : ℕ} {p : Fin n → �
       congr 1
       · exact Subtype.ext (hCG _)
       · exact Finset.sum_congr rfl fun i _ => congrArg (· * _) (Subtype.ext (hxG i))
-    rw [hg, hg'']
-    simp only [map_add, map_sum, map_mul, hψ, ← hs]
+    -- Push `ψ ∘ mk I` through the sum as one ring hom out of `holGerms p`: for `ψ` itself, a ring
+    -- hom out of a quotient, instance search for the additive hom classes runs out of heartbeats.
+    rw [hg, hg'', ← RingHom.comp_apply ψ, map_add, map_sum]
+    simp only [RingHom.comp_apply, map_add, map_sum, map_mul, hψ, ← hs]
     rw [add_sub_add_left_eq_sub, ← Finset.sum_sub_distrib]
     refine Ideal.sum_mem _ fun i _ => ?_
     rw [← mul_sub, pow_succ']
@@ -989,8 +991,7 @@ private theorem map_maximalIdeal_conditions_of_ringEquiv {A B S : Type*} [CommRi
     (maximalIdeal A).map φ = maximalIdeal B ∧ (∀ b, ∃ a, b - φ a ∈ maximalIdeal B) ∧
       ∀ N a, φ a ∈ maximalIdeal B ^ N → a ∈ maximalIdeal A ^ N := by
   have hφ : φ = e.symm.toRingHom.comp ψ := by
-    rw [← hφψ, ← RingHom.comp_assoc, ← RingEquiv.toRingHom_trans', RingEquiv.self_trans_symm,
-      RingEquiv.toRingHom_refl', RingHom.id_comp]
+    rw [← hφψ, ← RingHom.comp_assoc, RingEquiv.symm_toRingHom_comp_toRingHom, RingHom.id_comp]
   have hmB : (maximalIdeal S).map e.symm.toRingHom = maximalIdeal B :=
     map_maximalIdeal_of_surjective _ e.symm.surjective
   have hmB' : (maximalIdeal B).map e.toRingHom = maximalIdeal S :=

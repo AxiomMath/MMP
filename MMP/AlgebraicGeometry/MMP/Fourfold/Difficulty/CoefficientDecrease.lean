@@ -1727,7 +1727,7 @@ private theorem exists_finset_difficulty_sub_eq_sum_of_iso {T : StabilizedSmallK
               MMP.Intersection.IsCentre ℂ (Q.chain.modelStructure ⟨i, none⟩) v V) ∧
           ((∃ n, Q.chain.IsValuationWeight Q.scale ⟨i, none⟩ v n ∧ n ≠ 0) ∨
             ∃ n, Q.chain.IsValuationWeight Q.scale x.1 (Φ v) n ∧ n ≠ 0) :=
-    ⟨_, fun _ => Iff.rfl⟩
+    ⟨_, fun _ => Set.mem_ofPred⟩
   have hfin1 := IsKltTerminalPair.finite_setOf_three_le_codimension_centre hprojY hQY hdimY hΘY
     (L := (Q.chain.modelBoundary ⟨i, none⟩).support) subset_rfl
   have hfin2 := IsKltTerminalPair.finite_setOf_three_le_codimension_centre hprojY hQY hdimY hΘ'kt

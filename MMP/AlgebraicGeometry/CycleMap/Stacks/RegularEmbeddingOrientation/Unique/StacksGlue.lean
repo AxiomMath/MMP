@@ -133,7 +133,7 @@ theorem exists_glued_bundleMap [IsComplexScheme Y] [IsClosedImmersion i]
   let φ : ∀ b : ↥(D₁.nbhd ∩ D₂.nbhd), D₁.Q (interIncl₁ D₁ D₂ b) →ₗ[ℂ] D₂.Q (interIncl₂ D₁ D₂ b) :=
     fun b ↦ ∑ᶠ x, w x b • φl x b
   let G : Set ↥(D₁.nbhd ∩ D₂.nbhd) := {b | S b.1 ≠ 0}
-  have hG : IsOpen G := isOpen_ne_fun (hS.comp continuous_subtype_val) continuous_const
+  have hG : IsOpen G := isOpen_ne_fun (hS.comp continuous_subtypeVal) continuous_const
   have hwfin : ∀ b, (Function.support fun x ↦ w x b).Finite := fun b ↦
     (ρ.locallyFinite.point_finite b.1).subset fun x hx h0 ↦ hx (by simp [w, h0])
   have hwsum : ∀ b ∈ G, ∑ᶠ x, w x b = 1 := by
@@ -157,19 +157,19 @@ theorem exists_glued_bundleMap [IsComplexScheme Y] [IsClosedImmersion i]
         (E₂ := ⇑(interIncl₂ D₁ D₂) *ᵖ D₂.Q) φ) p := by
     intro p hp
     have hlf : LocallyFinite fun x ↦ Function.support (w x) :=
-      (ρ.locallyFinite.preimage_continuous continuous_subtype_val).subset fun x b hb h0 ↦
+      (ρ.locallyFinite.preimage_continuous continuous_subtypeVal).subset fun x b hb h0 ↦
         hb (by simp [w, h0])
     refine continuousAt_totalSpace_finsum_smul (F₂ := D₂.F)
       (E₁ := ⇑(interIncl₁ D₁ D₂) *ᵖ D₁.Q) (E₂ := ⇑(interIncl₂ D₁ D₂) *ᵖ D₂.Q) w hlf φl p
       fun x hx ↦ ⟨?_, ?_⟩
     · exact (Complex.continuous_ofReal.continuousAt.comp
-        ((ρ x).continuous.comp continuous_subtype_val).continuousAt).mul
+        ((ρ x).continuous.comp continuous_subtypeVal).continuousAt).mul
         ((Complex.continuous_ofReal.continuousAt.comp
-          (hS.comp continuous_subtype_val).continuousAt).inv₀ (Complex.ofReal_ne_zero.2 hp))
+          (hS.comp continuous_subtypeVal).continuousAt).inv₀ (Complex.ofReal_ne_zero.2 hp))
     · have hts : tsupport (w x) ⊆ Subtype.val ⁻¹' tsupport (ρ x) :=
         closure_minimal (fun b hb ↦ subset_tsupport _ (show b.1 ∈ Function.support (ρ x) from
             fun h0 ↦ hb (by simp [w, h0])))
-          ((isClosed_tsupport _).preimage continuous_subtype_val)
+          ((isClosed_tsupport _).preimage continuous_subtypeVal)
       exact hφc x p (hρ x (hts hx))
   refine ⟨interior {b | b ∈ G ∧ Function.Injective (φ b)}, isOpen_interior, ?_, φ,
     fun p hp ↦ hcont p (interior_subset hp).1, fun b hb ↦ (interior_subset hb).2, ?_⟩
@@ -205,7 +205,7 @@ theorem _root_.MMP.Modules.IsRegularImbeddingOrientationClass.eq [IsComplexSchem
   obtain ⟨D₂, uQ₂, hQ₂, hu₂⟩ := h₂
   obtain ⟨WB, hWB, hXW, φ, hφc, hφi, hφs⟩ := exists_glued_bundleMap D₁ D₂ hi
   set Wset : Set (UnderlyingSpace ℂ Y) := Subtype.val '' WB
-  have hWo : IsOpen Wset := (D₁.isOpen_nbhd.inter D₂.isOpen_nbhd).isOpenMap_subtype_val _ hWB
+  have hWo : IsOpen Wset := (D₁.isOpen_nbhd.inter D₂.isOpen_nbhd).isOpenMap_subtypeVal _ hWB
   have hXW' : range (UnderlyingSpace.map (K := ℂ) i) ⊆ Wset := fun y hy ↦
     ⟨⟨y, D₁.range_subset_nbhd hy, D₂.range_subset_nbhd hy⟩, hXW _ hy, rfl⟩
   have hW₁ : Wset ⊆ D₁.nbhd := image_subset_iff.2 fun b _ ↦ b.2.1
@@ -227,11 +227,8 @@ theorem _root_.MMP.Modules.IsRegularImbeddingOrientationClass.eq [IsComplexSchem
     have hlift : Continuous (Pullback.lift (ContinuousMap.inclusion hW₁) :
         TotalSpace D₁.F (⇑(ContinuousMap.inclusion hW₁) *ᵖ D₁.Q) → TotalSpace D₁.F D₁.Q) :=
       Pullback.continuous_lift D₁.F D₁.Q _
-    change Continuous[_, pullbackTopology D₁.F D₁.Q (interIncl₁ D₁ D₂)] J
-    rw [pullbackTopology_def]
-    exact continuous_inf_rng.2 ⟨continuous_induced_rng.2
-      ((continuous_subtype_val.comp hproj).subtype_mk _),
-      continuous_induced_rng.2 (by exact hlift)⟩
+    exact (inducing_pullbackTotalSpaceEmbedding D₁.F D₁.Q (interIncl₁ D₁ D₂)).continuous_iff.2
+      (((continuous_subtypeVal.comp hproj).subtype_mk _).prodMk (by exact hlift))
   have hφ : Continuous fun p : TotalSpace D₁.F (⇑(ContinuousMap.inclusion hW₁) *ᵖ D₁.Q) ↦
       (⟨⟨p.proj, hW₂ p.proj.2⟩, ψ p.proj p.2⟩ : TotalSpace D₂.F D₂.Q) :=
     continuous_iff_continuousAt.2 fun p ↦

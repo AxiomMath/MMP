@@ -92,7 +92,7 @@ private lemma quasiIso_augmentation {C : Type u'} [Category.{v'} C] [Abelian C] 
           simp only [HomologicalComplex.shortComplexFunctor'_map_τ₂, augmentation_f_zero,
               CochainComplex.single₀_obj_zero, CochainComplex.single₀ObjXSelf, Iso.refl_hom,
               Category.id_comp]
-          erw [Category.comp_id])
+          exact (Category.comp_id _).symm)
         (by
           dsimp
           simp only [HomologicalComplex.shortComplexFunctor'_obj_g, complex_d, d_zero,
@@ -216,10 +216,9 @@ private theorem exactAt_globalSections_of_flasque' (E : CochainComplex (TopCat.S
       (ShortComplex.mk (kernel.ι (E.d (i + 1) (i + 2))) (E.d (i + 1) (i + 2)) (by simp)).map
           (globalSections T) :=
     ⟨(globalSections T).map (kernel.lift (E.d (i + 1) (i + 2)) (E.d i (i + 1)) (E.d_comp_d _ _ _)),
-        𝟙 _, 𝟙 _, by
-      dsimp
-      erw [Category.comp_id, ← Functor.map_comp]
-      simp, by dsimp; rfl⟩
+        𝟙 _, 𝟙 _, ((globalSections T).map_comp _ _).symm.trans
+          ((congrArg (globalSections T).map (kernel.lift_ι _ _ _)).trans (Category.comp_id _).symm),
+        by dsimp; rfl⟩
   have : Epi φ.τ₁ := hepi
   have : IsIso φ.τ₂ := inferInstanceAs (IsIso (𝟙 _))
   have : Mono φ.τ₃ := inferInstanceAs (Mono (𝟙 _))
@@ -1082,7 +1081,7 @@ variable {C : Type u'} [Category.{v'} C] [Abelian C] (G : C ⥤ C) (η : 𝟭 C 
 
 private def phi : C ⥤ C where
   obj F := cokernel (η.app F)
-  map f := cokernel.map (η.app _) (η.app _) f (G.map f) (η.naturality f).symm
+  map f := cokernel.map (η.app _) (η.app _) f (G.map f) (η.naturality f)
   map_id F := by ext; simp
   map_comp f g := by ext; simp
 
@@ -1182,13 +1181,13 @@ private def cokerFunctorZeroIso : cokerFunctor G η 0 ≅ phi G η :=
     exact e2.trans e.symm)
 
 private def cokerFunctorSuccIso (n : ℕ) : cokerFunctor G η (n + 1) ≅ cokerFunctor G η n ⋙ phi G η :=
-  NatIso.ofComponents (fun F => cokernelEpiComp (cokernel.π (stage G η F n).2.2)
-      (η.app (cokernel (stage G η F n).2.2))) (fun {X Y} a => by
+  NatIso.ofComponents (fun F => cokernelEpiComp (η.app (cokernel (stage G η F n).2.2))
+      (cokernel.π (stage G η F n).2.2)) (fun {X Y} a => by
     refine coequalizer.hom_ext ?_
     change cokernel.π _ ≫ _ = cokernel.π _ ≫ _
     have A : ∀ F : C, cokernel.π (stage G η F (n + 1)).2.2 ≫
-        (cokernelEpiComp (cokernel.π (stage G η F n).2.2) (η.app (cokernel (stage G η F
-            n).2.2))).hom =
+        (cokernelEpiComp (η.app (cokernel (stage G η F n).2.2))
+          (cokernel.π (stage G η F n).2.2)).hom =
         cokernel.π (η.app (cokernel (stage G η F n).2.2)) := fun F => cokernel.π_desc _ _ _
     have B : cokernel.π (stage G η X (n + 1)).2.2 ≫ (cokerFunctor G η (n + 1)).map a =
         G.map ((cokerFunctor G η n).map a) ≫ cokernel.π (stage G η Y (n + 1)).2.2 :=
@@ -1198,14 +1197,14 @@ private def cokerFunctorSuccIso (n : ℕ) : cokerFunctor G η (n + 1) ≅ cokerF
         G.map ((cokerFunctor G η n).map a) ≫ cokernel.π (η.app (cokernel (stage G η Y n).2.2)) :=
       π_phi_map G η _
     have L : cokernel.π (stage G η X (n + 1)).2.2 ≫ ((cokerFunctor G η (n + 1)).map a ≫
-        (cokernelEpiComp (cokernel.π (stage G η Y n).2.2) (η.app (cokernel (stage G η Y
-            n).2.2))).hom) =
+        (cokernelEpiComp (η.app (cokernel (stage G η Y n).2.2))
+          (cokernel.π (stage G η Y n).2.2)).hom) =
         G.map ((cokerFunctor G η n).map a) ≫ cokernel.π (η.app (cokernel (stage G η Y n).2.2)) :=
       (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _) B).trans
         ((Category.assoc _ _ _).trans (congrArg (G.map _ ≫ ·) (A Y))))
     have R : cokernel.π (stage G η X (n + 1)).2.2 ≫
-        ((cokernelEpiComp (cokernel.π (stage G η X n).2.2) (η.app (cokernel (stage G η X
-            n).2.2))).hom ≫
+        ((cokernelEpiComp (η.app (cokernel (stage G η X n).2.2))
+          (cokernel.π (stage G η X n).2.2)).hom ≫
           (phi G η).map ((cokerFunctor G η n).map a)) =
         G.map ((cokerFunctor G η n).map a) ≫ cokernel.π (η.app (cokernel (stage G η Y n).2.2)) :=
       (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _) (A X)).trans C')
@@ -1903,7 +1902,6 @@ private lemma sheafCohomologyIso_natural (F : TopCat.Sheaf AddCommGrpCat.{u} M) 
           (ComplexShape.up ℤ) 0).map g).f 0) = _
       rw [hs0, hg0]
       erw [(godementSections N).map_id, Category.id_comp]
-      rfl
     exact hd
   haveI hc1 := isIso_colToTotal (godementSectionsDoubleComplex M
     ((HomologicalComplex.single (TopCat.Sheaf AddCommGrpCat.{u} M) (ComplexShape.up ℤ) 0).obj F))

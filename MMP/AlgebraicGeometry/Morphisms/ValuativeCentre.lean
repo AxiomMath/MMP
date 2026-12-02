@@ -692,7 +692,7 @@ public theorem exists_dense_open_smooth_zeroScheme_isSNC_add [IsAlgClosed k] [Ch
   · have hsupp : (∑ E ∈ T ∪ G.support, Finsupp.single E (1 : ℤ) :
         MMP.Mori.Divisor Y).support = T ∪ G.support := by
       ext E
-      rw [Finsupp.mem_support_iff, Finsupp.finset_sum_apply]
+      rw [Finsupp.mem_support_iff, Finsupp.finsetSum_apply]
       simp [Finsupp.single_apply]
       tauto
     rw [MMP.Mori.DivisorWithCoeffs.IsSNC, hsupp]

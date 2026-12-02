@@ -202,6 +202,80 @@ private theorem iso_inv_hom_apply {Y : Scheme.{u}} {M N : Y.Modules} (e : M ≅ 
   rw [e.hom_inv_id]
   rfl
 
+/-- The unit of the inverse image of modules along a morphism of schemes, on a section, is the same
+whether it is read from the adjunction for ringed spaces (`Stacks.RingedSpace.pullbackUnit`, the
+spelling of clause (1) of Tag 01O9) or from the one for schemes (`unitSection`). -/
+private theorem pullbackUnit_eq_unitSection {Y Z : Scheme.{u}} (g : Y ⟶ Z) (M : Z.Modules)
+    (U : Z.Opens) (x : Γ(M, U)) :
+    Stacks.RingedSpace.pullbackUnit g.toLRSHom.toShHom M (op U) x = unitSection g M U x :=
+  rfl
+
+/-- The two readings of a morphism of modules on a section agree. -/
+private theorem hom_app_eq_val_app {Y : Scheme.{u}} {M N : Y.Modules} (φ : M ⟶ N) (U : Y.Opens)
+    (x : Γ(M, U)) : Scheme.Modules.Hom.app φ U x = φ.val.app (op U) x :=
+  rfl
+
+/-- `𝒪(1)` on `ℙ(E)`, `Stacks.ProjectiveBundleSplitting.tautologicalTwist`, with the
+quasi-coherence of the pieces of `Sym(E)` supplied in its value. A definition's value has its
+nested proofs abstracted into auxiliary theorems, while statements keep them as written; the twist
+written out with that proof would then be spelled differently in the values below and in the
+statements about them, and the kernel compares the two spellings on sections by evaluating the
+glued twist. -/
+private noncomputable abbrev tautTwist {S : Scheme.{u}} (E : S.Modules) [E.IsQuasicoherent] :
+    (relativeProj (Stacks.Tag01VMRelativeVeryAmple.symAlgebra E)).scheme.Modules :=
+  Stacks.ProjectiveBundleSplitting.tautologicalTwist E
+    (Stacks.SymGraded.isQuasicoherentPieces_of_isQuasicoherent E)
+
+/-- The section `ψ(x)` of the degree-one twist of a twist datum `D` of `A`, attached to a section
+`x` of `A_1` and pulled back along `r`.
+
+It is a definition so that the kernel compares two spellings of the twist datum of `Sym(E)`
+argument by argument (`unitSection_psiU_eq`). Written out, the two pulled-back sections are
+compared by evaluating the glued twist and its homogeneous-section map, which exceeds the
+kernel's budget. -/
+private noncomputable def pulledPsi {S : Scheme.{u}}
+    {A : Stacks.AlgebraicGeometry.RelativeProjBridge.SheafGradedAlgebra.{u} S}
+    (D : Stacks.AlgebraicGeometry.RelativeProjTwists.TwistData A) {Y : Scheme.{u}}
+    (r : Y ⟶ (relativeProj A).scheme) (W : S.Opens) (x : Γ(A.piece ((1 : ℕ) : ℤ), W)) :
+    Γ((Scheme.Modules.pullback r).obj (D.algebra.piece ((1 : ℕ) : ℤ)),
+      r ⁻¹ᵁ ((relativeProj A).toBase ⁻¹ᵁ W)) :=
+  unitSection r (D.algebra.piece ((1 : ℕ) : ℤ)) ((relativeProj A).toBase ⁻¹ᵁ W)
+    (Scheme.Modules.Hom.app (D.ψ 1) W x)
+
+/-- The section of `𝒪(1)` attached to a section `s` of `E` and pulled back along `g` is the same
+for the twist datum `GradedPowerMap.twD` of clause (1) of Tag 01O9 and for
+`Stacks.SymGraded.projectiveBundleTwistData`, the one of
+`Stacks.ProjectiveBundleSplitting.tautologicalTwist`. -/
+private theorem unitSection_psiU_eq {S : Scheme.{u}} (E : S.Modules) [E.IsQuasicoherent]
+    {Y : Scheme.{u}}
+    (g : Y ⟶ (relativeProj (Stacks.Tag01VMRelativeVeryAmple.symAlgebra E)).scheme) (W : S.Opens)
+    (s : Γ(E, W)) :
+    unitSection g (GradedPowerMap.Otw (Stacks.Tag01VMRelativeVeryAmple.symAlgebra E) ((1 : ℕ) : ℤ))
+        ((relativeProj (Stacks.Tag01VMRelativeVeryAmple.symAlgebra E)).toBase ⁻¹ᵁ W)
+        (GradedPowerMap.psiU (Stacks.Tag01VMRelativeVeryAmple.symAlgebra E) 1 W
+          (Scheme.Modules.Hom.app (Scheme.Modules.symmetricAlgebraGen S E) W s)) =
+      unitSection g (tautTwist E)
+        ((relativeProj (Stacks.Tag01VMRelativeVeryAmple.symAlgebra E)).toBase ⁻¹ᵁ W)
+        (((Stacks.SymGraded.projectiveBundleTwistData E
+          (Stacks.SymGraded.isQuasicoherentPieces_of_isQuasicoherent _)).ψ 1).val.app (op W)
+          ((Scheme.Modules.symmetricAlgebraGen S E).val.app (op W) s)) :=
+  Eq.trans (b := pulledPsi (GradedPowerMap.twD (Stacks.Tag01VMRelativeVeryAmple.symAlgebra E)) g
+      W (Scheme.Modules.Hom.app (Scheme.Modules.symmetricAlgebraGen S E) W s)) rfl
+    (Eq.trans (b := pulledPsi (Stacks.SymGraded.projectiveBundleTwistData E
+      (Stacks.SymGraded.isQuasicoherentPieces_of_isQuasicoherent _)) g W
+        (Scheme.Modules.Hom.app (Scheme.Modules.symmetricAlgebraGen S E) W s)) rfl
+      (congrArg (unitSection g (tautTwist E)
+        ((relativeProj (Stacks.Tag01VMRelativeVeryAmple.symAlgebra E)).toBase ⁻¹ᵁ W))
+        ((hom_app_eq_val_app _ W _).trans (congrArg (((Stacks.SymGraded.projectiveBundleTwistData E
+          (Stacks.SymGraded.isQuasicoherentPieces_of_isQuasicoherent _)).ψ 1).val.app (op W))
+          (hom_app_eq_val_app _ W s)))))
+
+/-! In this section `θ₁` is `GradedPowerMap.theta` in the degree `((1 : ℕ) : ℤ)` of clause (1) of
+Tag 01O9 (`GradedPowerMap.theta_clauseOne`), and `𝒪(1)` is `tautTwist`, that is
+`Stacks.ProjectiveBundleSplitting.tautologicalTwist`, whose sections are, on the nose, the values
+of `ψ 1`. Clause (1) is stated in the spelling of `GradedPowerMap.twD`; its pulled-back sections
+are carried over by `unitSection_psiU_eq`. -/
+
 section D
 
 variable {X S : Scheme.{u}} (f : X ⟶ S) [QuasiCompact f] [QuasiSeparated f]
@@ -213,14 +287,15 @@ private theorem jcomp_ι :
       (directImageSymPowerMap f L).coveringOpen.ι = 𝟙 X := by
   simp only [Category.assoc, Scheme.isoOfEq_inv_ι, Scheme.toIso_inv_ι]
 
-/-- `θ₁` with its source and target spelled as inverse image and restriction. -/
+/-- `θ₁` with its source and target spelled as inverse image and restriction, in the degree
+`((1 : ℕ) : ℤ)` of clause (1) of Tag 01O9. -/
 private noncomputable def thetaOne :
     (Scheme.Modules.pullback ((directImageSymPowerMap f L).globalMorphism (relativeProj
         (Stacks.Tag01VMRelativeVeryAmple.symAlgebra ((Scheme.Modules.pushforward f).obj L))))).obj
-        (twistOne ((Scheme.Modules.pushforward f).obj L)) ⟶
+        (tautTwist ((Scheme.Modules.pushforward f).obj L)) ⟶
       (Scheme.Modules.restrictFunctor (directImageSymPowerMap f L).coveringOpen.ι).obj
           (Stacks.AmpleProjectiveImmersion.tensorPowerModule X L ((1 : ℕ) : ℤ)) :=
-  (directImageSymPowerMap f L).theta.app 1
+  (directImageSymPowerMap f L).theta.app ((1 : ℕ) : ℤ)
 
 omit [QuasiCompact f] [QuasiSeparated f] in
 /-- `L^{⊗ 1} ⟶ L`. -/
@@ -245,16 +320,55 @@ private theorem powOneToSelf_apply {V V' : X.Opens} (i : V' ≤ V) (s : Γ(L, V)
   exact (congrArg ((Stacks.AlgebraicGeometry.MorphismToProjUniversal.unitorPow L).hom.val.app
     (op V)) h1).trans h2
 
+/-- **Clause (1) of Tag 01O9 for `θ₁`** on the section of `𝒪(1)` attached to a section `s` of
+`f_* L`, pulled back to `U(ψ)`: it is the restriction of `s`, read in `L^{⊗ 1}`. -/
+private theorem thetaOne_unitSection (W : S.Opens)
+    (s : Γ((Scheme.Modules.pushforward f).obj L, W))
+    (hV' : ((directImageSymPowerMap f L).globalMorphism (relativeProj
+      (Stacks.Tag01VMRelativeVeryAmple.symAlgebra ((Scheme.Modules.pushforward f).obj L)))) ⁻¹ᵁ
+      ((relativeProj (Stacks.Tag01VMRelativeVeryAmple.symAlgebra ((Scheme.Modules.pushforward
+      f).obj L))).toBase ⁻¹ᵁ W) ≤ (directImageSymPowerMap f L).coveringOpen.ι ⁻¹ᵁ (f ⁻¹ᵁ W)) :
+    (thetaOne f L).val.app (op (((directImageSymPowerMap f L).globalMorphism (relativeProj
+    (Stacks.Tag01VMRelativeVeryAmple.symAlgebra ((Scheme.Modules.pushforward f).obj L)))) ⁻¹ᵁ
+    ((relativeProj (Stacks.Tag01VMRelativeVeryAmple.symAlgebra ((Scheme.Modules.pushforward
+    f).obj L))).toBase ⁻¹ᵁ W))) (unitSection ((directImageSymPowerMap f L).globalMorphism
+    (relativeProj (Stacks.Tag01VMRelativeVeryAmple.symAlgebra ((Scheme.Modules.pushforward f).obj
+    L)))) (tautTwist ((Scheme.Modules.pushforward f).obj L)) ((relativeProj
+    (Stacks.Tag01VMRelativeVeryAmple.symAlgebra ((Scheme.Modules.pushforward f).obj L))).toBase
+    ⁻¹ᵁ W) (((Stacks.SymGraded.projectiveBundleTwistData ((Scheme.Modules.pushforward f).obj L)
+        (Stacks.SymGraded.isQuasicoherentPieces_of_isQuasicoherent _)).ψ 1).val.app (op W)
+        ((Scheme.Modules.symmetricAlgebraGen S ((Scheme.Modules.pushforward f).obj L)).val.app
+        (op W) s))) =
+    ((Scheme.Modules.restrictFunctor (directImageSymPowerMap f L).coveringOpen.ι).obj
+        (Stacks.AmpleProjectiveImmersion.tensorPowerModule X L ((1 : ℕ) : ℤ))).val.map (homOfLE
+        hV').op
+      ((Stacks.AmpleProjectiveImmersion.tensorPowerModule X L ((1 : ℕ) : ℤ)).val.map (homOfLE
+          ((directImageSymPowerMap f L).coveringOpen.ι.image_preimage_le (f ⁻¹ᵁ W))).op
+          ((Stacks.AlgebraicGeometry.CoherentMulSections.powCompare L 1).hom.app (f ⁻¹ᵁ W)
+          ((Stacks.AlgebraicGeometry.MorphismToProjUniversal.unitorPow L).inv.app (f ⁻¹ᵁ W)
+            s))) := by
+  have hcl := (directImageSymPowerMap f L).theta_clauseOne W 1
+    (Scheme.Modules.Hom.app (Scheme.Modules.symmetricAlgebraGen S
+      ((Scheme.Modules.pushforward f).obj L)) W s)
+  rw [directImageSymPowerMap_value_gen, pullbackUnit_eq_unitSection,
+    unitSection_psiU_eq ((Scheme.Modules.pushforward f).obj L) ((directImageSymPowerMap f
+      L).globalMorphism (relativeProj (Stacks.Tag01VMRelativeVeryAmple.symAlgebra
+      ((Scheme.Modules.pushforward f).obj L)))) W s] at hcl
+  have := congrArg (((directImageSymPowerMap f L).powK ((1 : ℕ) : ℤ)).presheaf.map
+    (eqToHom ((directImageSymPowerMap f L).toBase_preimage_eq W).symm).op) hcl
+  exact (presheaf_map_eqToHom_symm _ ((directImageSymPowerMap f L).toBase_preimage_eq W)
+      _).symm.trans this
+
 /-- The comparison `r^* 𝒪(1) ⟶ L` through `θ₁`. -/
 private noncomputable def phi0 :
     (Scheme.Modules.pullback ((X.topIso.inv ≫ (X.isoOfEq (coveringOpen_directImageSymPowerMap f L
         hepi)).inv) ≫ ((directImageSymPowerMap f L).globalMorphism (relativeProj
         (Stacks.Tag01VMRelativeVeryAmple.symAlgebra ((Scheme.Modules.pushforward f).obj L)))))).obj
-        (twistOne ((Scheme.Modules.pushforward f).obj L)) ⟶ L :=
+        (tautTwist ((Scheme.Modules.pushforward f).obj L)) ⟶ L :=
   (Scheme.Modules.pullbackComp (X.topIso.inv ≫ (X.isoOfEq (coveringOpen_directImageSymPowerMap f L
       hepi)).inv) ((directImageSymPowerMap f L).globalMorphism (relativeProj
       (Stacks.Tag01VMRelativeVeryAmple.symAlgebra ((Scheme.Modules.pushforward f).obj
-      L))))).inv.app (twistOne ((Scheme.Modules.pushforward f).obj L)) ≫
+      L))))).inv.app (tautTwist ((Scheme.Modules.pushforward f).obj L)) ≫
   (Scheme.Modules.pullback (X.topIso.inv ≫ (X.isoOfEq (coveringOpen_directImageSymPowerMap f L
       hepi)).inv)).map (thetaOne f L) ≫
   (Scheme.Modules.pullback (X.topIso.inv ≫ (X.isoOfEq (coveringOpen_directImageSymPowerMap f L
@@ -271,73 +385,179 @@ private noncomputable def phi0 :
       : ℕ) : ℤ)) ≫
   powOneToSelf L
 
-private theorem phi0_unitSection (W : S.Opens) (s : Γ((Scheme.Modules.pushforward f).obj L, W)) :
+/-- `phi0` on a section, factor by factor. -/
+private theorem phi0_app (W : S.Opens)
+    (x : Γ((Scheme.Modules.pullback ((X.topIso.inv ≫ (X.isoOfEq
+      (coveringOpen_directImageSymPowerMap f L hepi)).inv) ≫ ((directImageSymPowerMap f
+      L).globalMorphism (relativeProj (Stacks.Tag01VMRelativeVeryAmple.symAlgebra
+      ((Scheme.Modules.pushforward f).obj L)))))).obj
+      (tautTwist ((Scheme.Modules.pushforward f).obj L)),
+      ((X.topIso.inv ≫ (X.isoOfEq (coveringOpen_directImageSymPowerMap f L hepi)).inv) ≫
+        ((directImageSymPowerMap f L).globalMorphism (relativeProj
+        (Stacks.Tag01VMRelativeVeryAmple.symAlgebra ((Scheme.Modules.pushforward f).obj L))))) ⁻¹ᵁ
+        ((relativeProj (Stacks.Tag01VMRelativeVeryAmple.symAlgebra ((Scheme.Modules.pushforward
+        f).obj L))).toBase ⁻¹ᵁ W))) :
     (phi0 f L hepi).val.app (op (((X.topIso.inv ≫ (X.isoOfEq (coveringOpen_directImageSymPowerMap f
         L hepi)).inv) ≫ ((directImageSymPowerMap f L).globalMorphism (relativeProj
         (Stacks.Tag01VMRelativeVeryAmple.symAlgebra ((Scheme.Modules.pushforward f).obj L))))) ⁻¹ᵁ
         ((relativeProj (Stacks.Tag01VMRelativeVeryAmple.symAlgebra ((Scheme.Modules.pushforward
-        f).obj L))).toBase ⁻¹ᵁ W))) (unitSection ((X.topIso.inv ≫ (X.isoOfEq
+        f).obj L))).toBase ⁻¹ᵁ W))) x =
+    (powOneToSelf L).val.app (op ((X.topIso.inv ≫ (X.isoOfEq
+    (coveringOpen_directImageSymPowerMap f L hepi)).inv) ⁻¹ᵁ (((directImageSymPowerMap f
+    L).globalMorphism (relativeProj (Stacks.Tag01VMRelativeVeryAmple.symAlgebra
+    ((Scheme.Modules.pushforward f).obj L)))) ⁻¹ᵁ ((relativeProj
+    (Stacks.Tag01VMRelativeVeryAmple.symAlgebra ((Scheme.Modules.pushforward f).obj L))).toBase
+    ⁻¹ᵁ W))))
+    (((Scheme.Modules.pullbackId X).hom.app (Stacks.AmpleProjectiveImmersion.tensorPowerModule X
+        L ((1 : ℕ) : ℤ))).val.app (op ((X.topIso.inv ≫ (X.isoOfEq
+        (coveringOpen_directImageSymPowerMap f L hepi)).inv) ⁻¹ᵁ (((directImageSymPowerMap f
+        L).globalMorphism (relativeProj (Stacks.Tag01VMRelativeVeryAmple.symAlgebra
+        ((Scheme.Modules.pushforward f).obj L)))) ⁻¹ᵁ ((relativeProj
+        (Stacks.Tag01VMRelativeVeryAmple.symAlgebra ((Scheme.Modules.pushforward f).obj
+        L))).toBase ⁻¹ᵁ W))))
+    (((Scheme.Modules.pullbackCongr (jcomp_ι f L hepi)).hom.app
+        (Stacks.AmpleProjectiveImmersion.tensorPowerModule X L ((1 : ℕ) : ℤ))).val.app (op
+        ((X.topIso.inv ≫ (X.isoOfEq (coveringOpen_directImageSymPowerMap f L hepi)).inv) ⁻¹ᵁ
+        (((directImageSymPowerMap f L).globalMorphism (relativeProj
+        (Stacks.Tag01VMRelativeVeryAmple.symAlgebra ((Scheme.Modules.pushforward f).obj L)))) ⁻¹ᵁ
+        ((relativeProj (Stacks.Tag01VMRelativeVeryAmple.symAlgebra ((Scheme.Modules.pushforward
+        f).obj L))).toBase ⁻¹ᵁ W))))
+    (((Scheme.Modules.pullbackComp (X.topIso.inv ≫ (X.isoOfEq
+        (coveringOpen_directImageSymPowerMap f L hepi)).inv) (directImageSymPowerMap f
+        L).coveringOpen.ι).hom.app (Stacks.AmpleProjectiveImmersion.tensorPowerModule X L ((1 :
+        ℕ) : ℤ))).val.app (op ((X.topIso.inv ≫ (X.isoOfEq (coveringOpen_directImageSymPowerMap f
+        L hepi)).inv) ⁻¹ᵁ (((directImageSymPowerMap f L).globalMorphism (relativeProj
+        (Stacks.Tag01VMRelativeVeryAmple.symAlgebra ((Scheme.Modules.pushforward f).obj L)))) ⁻¹ᵁ
+        ((relativeProj (Stacks.Tag01VMRelativeVeryAmple.symAlgebra ((Scheme.Modules.pushforward
+        f).obj L))).toBase ⁻¹ᵁ W))))
+    (((Scheme.Modules.pullback (X.topIso.inv ≫ (X.isoOfEq (coveringOpen_directImageSymPowerMap f
+        L hepi)).inv)).map ((Scheme.Modules.restrictFunctorIsoPullback
+            (directImageSymPowerMap f L).coveringOpen.ι).hom.app
+                (Stacks.AmpleProjectiveImmersion.tensorPowerModule X L ((1 : ℕ) : ℤ)))).val.app
+                (op ((X.topIso.inv ≫ (X.isoOfEq (coveringOpen_directImageSymPowerMap f L
+                hepi)).inv) ⁻¹ᵁ (((directImageSymPowerMap f L).globalMorphism (relativeProj
+                (Stacks.Tag01VMRelativeVeryAmple.symAlgebra ((Scheme.Modules.pushforward f).obj
+                L)))) ⁻¹ᵁ ((relativeProj (Stacks.Tag01VMRelativeVeryAmple.symAlgebra
+                ((Scheme.Modules.pushforward f).obj L))).toBase ⁻¹ᵁ W))))
+    (((Scheme.Modules.pullback (X.topIso.inv ≫ (X.isoOfEq (coveringOpen_directImageSymPowerMap f
+        L hepi)).inv)).map (thetaOne f L)).val.app (op ((X.topIso.inv ≫ (X.isoOfEq
+        (coveringOpen_directImageSymPowerMap f L hepi)).inv) ⁻¹ᵁ (((directImageSymPowerMap f
+        L).globalMorphism (relativeProj (Stacks.Tag01VMRelativeVeryAmple.symAlgebra
+        ((Scheme.Modules.pushforward f).obj L)))) ⁻¹ᵁ ((relativeProj
+        (Stacks.Tag01VMRelativeVeryAmple.symAlgebra ((Scheme.Modules.pushforward f).obj
+        L))).toBase ⁻¹ᵁ W))))
+    (((Scheme.Modules.pullbackComp (X.topIso.inv ≫ (X.isoOfEq
+        (coveringOpen_directImageSymPowerMap f L hepi)).inv) ((directImageSymPowerMap f
+        L).globalMorphism (relativeProj (Stacks.Tag01VMRelativeVeryAmple.symAlgebra
+        ((Scheme.Modules.pushforward f).obj L))))).inv.app
+            (tautTwist ((Scheme.Modules.pushforward f).obj L))).val.app (op
+            (((X.topIso.inv ≫ (X.isoOfEq
         (coveringOpen_directImageSymPowerMap f L hepi)).inv) ≫ ((directImageSymPowerMap f
         L).globalMorphism (relativeProj (Stacks.Tag01VMRelativeVeryAmple.symAlgebra
-        ((Scheme.Modules.pushforward f).obj L))))) (twistOne ((Scheme.Modules.pushforward f).obj
-        L)) ((relativeProj (Stacks.Tag01VMRelativeVeryAmple.symAlgebra ((Scheme.Modules.pushforward
-        f).obj L))).toBase ⁻¹ᵁ W) (((Stacks.SymGraded.projectiveBundleTwistData
-        ((Scheme.Modules.pushforward f).obj L)
-        (Stacks.SymGraded.isQuasicoherentPieces_of_isQuasicoherent _)).ψ 1).val.app (op W)
-        ((Scheme.Modules.symmetricAlgebraGen S ((Scheme.Modules.pushforward f).obj L)).val.app (op
-        W) s))) =
-      L.val.map (homOfLE (show ((X.topIso.inv ≫ (X.isoOfEq (coveringOpen_directImageSymPowerMap f L
+        ((Scheme.Modules.pushforward f).obj L))))) ⁻¹ᵁ ((relativeProj
+        (Stacks.Tag01VMRelativeVeryAmple.symAlgebra ((Scheme.Modules.pushforward f).obj
+        L))).toBase ⁻¹ᵁ W)))
+      x)))))) :=
+  rfl
+
+/-- `phi0` on the pulled-back section of `𝒪(1)` attached to a section `s` of `f_* L`, factor by
+factor, up to the last one `powOneToSelf`. -/
+private theorem phi0_chain (W : S.Opens) (s : Γ((Scheme.Modules.pushforward f).obj L, W))
+    (hV' : ((directImageSymPowerMap f L).globalMorphism (relativeProj
+      (Stacks.Tag01VMRelativeVeryAmple.symAlgebra ((Scheme.Modules.pushforward f).obj L)))) ⁻¹ᵁ
+      ((relativeProj (Stacks.Tag01VMRelativeVeryAmple.symAlgebra ((Scheme.Modules.pushforward
+      f).obj L))).toBase ⁻¹ᵁ W) ≤ (directImageSymPowerMap f L).coveringOpen.ι ⁻¹ᵁ (f ⁻¹ᵁ W)) :
+    (powOneToSelf L).val.app (op ((X.topIso.inv ≫ (X.isoOfEq
+    (coveringOpen_directImageSymPowerMap f L hepi)).inv) ⁻¹ᵁ (((directImageSymPowerMap f
+    L).globalMorphism (relativeProj (Stacks.Tag01VMRelativeVeryAmple.symAlgebra
+    ((Scheme.Modules.pushforward f).obj L)))) ⁻¹ᵁ ((relativeProj
+    (Stacks.Tag01VMRelativeVeryAmple.symAlgebra ((Scheme.Modules.pushforward f).obj L))).toBase
+    ⁻¹ᵁ W))))
+    (((Scheme.Modules.pullbackId X).hom.app (Stacks.AmpleProjectiveImmersion.tensorPowerModule X
+        L ((1 : ℕ) : ℤ))).val.app (op ((X.topIso.inv ≫ (X.isoOfEq
+        (coveringOpen_directImageSymPowerMap f L hepi)).inv) ⁻¹ᵁ (((directImageSymPowerMap f
+        L).globalMorphism (relativeProj (Stacks.Tag01VMRelativeVeryAmple.symAlgebra
+        ((Scheme.Modules.pushforward f).obj L)))) ⁻¹ᵁ ((relativeProj
+        (Stacks.Tag01VMRelativeVeryAmple.symAlgebra ((Scheme.Modules.pushforward f).obj
+        L))).toBase ⁻¹ᵁ W))))
+    (((Scheme.Modules.pullbackCongr (jcomp_ι f L hepi)).hom.app
+        (Stacks.AmpleProjectiveImmersion.tensorPowerModule X L ((1 : ℕ) : ℤ))).val.app (op
+        ((X.topIso.inv ≫ (X.isoOfEq (coveringOpen_directImageSymPowerMap f L hepi)).inv) ⁻¹ᵁ
+        (((directImageSymPowerMap f L).globalMorphism (relativeProj
+        (Stacks.Tag01VMRelativeVeryAmple.symAlgebra ((Scheme.Modules.pushforward f).obj L)))) ⁻¹ᵁ
+        ((relativeProj (Stacks.Tag01VMRelativeVeryAmple.symAlgebra ((Scheme.Modules.pushforward
+        f).obj L))).toBase ⁻¹ᵁ W))))
+    (((Scheme.Modules.pullbackComp (X.topIso.inv ≫ (X.isoOfEq
+        (coveringOpen_directImageSymPowerMap f L hepi)).inv) (directImageSymPowerMap f
+        L).coveringOpen.ι).hom.app (Stacks.AmpleProjectiveImmersion.tensorPowerModule X L ((1 :
+        ℕ) : ℤ))).val.app (op ((X.topIso.inv ≫ (X.isoOfEq (coveringOpen_directImageSymPowerMap f
+        L hepi)).inv) ⁻¹ᵁ (((directImageSymPowerMap f L).globalMorphism (relativeProj
+        (Stacks.Tag01VMRelativeVeryAmple.symAlgebra ((Scheme.Modules.pushforward f).obj L)))) ⁻¹ᵁ
+        ((relativeProj (Stacks.Tag01VMRelativeVeryAmple.symAlgebra ((Scheme.Modules.pushforward
+        f).obj L))).toBase ⁻¹ᵁ W))))
+    (((Scheme.Modules.pullback (X.topIso.inv ≫ (X.isoOfEq (coveringOpen_directImageSymPowerMap f
+        L hepi)).inv)).map ((Scheme.Modules.restrictFunctorIsoPullback
+            (directImageSymPowerMap f L).coveringOpen.ι).hom.app
+                (Stacks.AmpleProjectiveImmersion.tensorPowerModule X L ((1 : ℕ) : ℤ)))).val.app
+                (op ((X.topIso.inv ≫ (X.isoOfEq (coveringOpen_directImageSymPowerMap f L
+                hepi)).inv) ⁻¹ᵁ (((directImageSymPowerMap f L).globalMorphism (relativeProj
+                (Stacks.Tag01VMRelativeVeryAmple.symAlgebra ((Scheme.Modules.pushforward f).obj
+                L)))) ⁻¹ᵁ ((relativeProj (Stacks.Tag01VMRelativeVeryAmple.symAlgebra
+                ((Scheme.Modules.pushforward f).obj L))).toBase ⁻¹ᵁ W))))
+    (((Scheme.Modules.pullback (X.topIso.inv ≫ (X.isoOfEq (coveringOpen_directImageSymPowerMap f
+        L hepi)).inv)).map (thetaOne f L)).val.app (op ((X.topIso.inv ≫ (X.isoOfEq
+        (coveringOpen_directImageSymPowerMap f L hepi)).inv) ⁻¹ᵁ (((directImageSymPowerMap f
+        L).globalMorphism (relativeProj (Stacks.Tag01VMRelativeVeryAmple.symAlgebra
+        ((Scheme.Modules.pushforward f).obj L)))) ⁻¹ᵁ ((relativeProj
+        (Stacks.Tag01VMRelativeVeryAmple.symAlgebra ((Scheme.Modules.pushforward f).obj
+        L))).toBase ⁻¹ᵁ W))))
+    (((Scheme.Modules.pullbackComp (X.topIso.inv ≫ (X.isoOfEq
+        (coveringOpen_directImageSymPowerMap f L hepi)).inv) ((directImageSymPowerMap f
+        L).globalMorphism (relativeProj (Stacks.Tag01VMRelativeVeryAmple.symAlgebra
+        ((Scheme.Modules.pushforward f).obj L))))).inv.app
+            (tautTwist ((Scheme.Modules.pushforward f).obj L))).val.app (op
+            (((X.topIso.inv ≫ (X.isoOfEq
+        (coveringOpen_directImageSymPowerMap f L hepi)).inv) ≫ ((directImageSymPowerMap f
+        L).globalMorphism (relativeProj (Stacks.Tag01VMRelativeVeryAmple.symAlgebra
+        ((Scheme.Modules.pushforward f).obj L))))) ⁻¹ᵁ ((relativeProj
+        (Stacks.Tag01VMRelativeVeryAmple.symAlgebra ((Scheme.Modules.pushforward f).obj
+        L))).toBase ⁻¹ᵁ W)))
+      (unitSection ((X.topIso.inv ≫ (X.isoOfEq (coveringOpen_directImageSymPowerMap f L
           hepi)).inv) ≫ ((directImageSymPowerMap f L).globalMorphism (relativeProj
           (Stacks.Tag01VMRelativeVeryAmple.symAlgebra ((Scheme.Modules.pushforward f).obj L)))))
-          ⁻¹ᵁ ((relativeProj (Stacks.Tag01VMRelativeVeryAmple.symAlgebra
-          ((Scheme.Modules.pushforward f).obj L))).toBase ⁻¹ᵁ W) ≤ f ⁻¹ᵁ W from
-        (le_of_eq (by rw [← Scheme.Hom.comp_preimage, toRelativeProj_comp_toBase]) :
-          toRelativeProj (directImageSymPowerMap f L)
-            (coveringOpen_directImageSymPowerMap f L hepi) ⁻¹ᵁ ((relativeProj
-                (Stacks.Tag01VMRelativeVeryAmple.symAlgebra ((Scheme.Modules.pushforward f).obj
-                L))).toBase ⁻¹ᵁ W) ≤ f ⁻¹ᵁ W))).op s := by
-  have hcl := (directImageSymPowerMap f L).theta_clauseOne W 1
-    (Scheme.Modules.Hom.app (Scheme.Modules.symmetricAlgebraGen S
-      ((Scheme.Modules.pushforward f).obj L)) W s)
-  rw [directImageSymPowerMap_value_gen] at hcl
-  have hV' : ((directImageSymPowerMap f L).globalMorphism (relativeProj
-      (Stacks.Tag01VMRelativeVeryAmple.symAlgebra ((Scheme.Modules.pushforward f).obj L)))) ⁻¹ᵁ
-      ((relativeProj (Stacks.Tag01VMRelativeVeryAmple.symAlgebra ((Scheme.Modules.pushforward
-      f).obj L))).toBase ⁻¹ᵁ W) ≤ (directImageSymPowerMap f L).coveringOpen.ι ⁻¹ᵁ (f ⁻¹ᵁ W) :=
-    ((directImageSymPowerMap f L).toBase_preimage_eq W).symm.le
-  have ht : (thetaOne f L).val.app (op (((directImageSymPowerMap f L).globalMorphism (relativeProj
-      (Stacks.Tag01VMRelativeVeryAmple.symAlgebra ((Scheme.Modules.pushforward f).obj L)))) ⁻¹ᵁ
-      ((relativeProj (Stacks.Tag01VMRelativeVeryAmple.symAlgebra ((Scheme.Modules.pushforward
-      f).obj L))).toBase ⁻¹ᵁ W))) (unitSection ((directImageSymPowerMap f L).globalMorphism
-      (relativeProj (Stacks.Tag01VMRelativeVeryAmple.symAlgebra ((Scheme.Modules.pushforward f).obj
-      L)))) (twistOne ((Scheme.Modules.pushforward f).obj L)) ((relativeProj
-      (Stacks.Tag01VMRelativeVeryAmple.symAlgebra ((Scheme.Modules.pushforward f).obj L))).toBase
-      ⁻¹ᵁ W) (((Stacks.SymGraded.projectiveBundleTwistData ((Scheme.Modules.pushforward f).obj L)
-      (Stacks.SymGraded.isQuasicoherentPieces_of_isQuasicoherent _)).ψ 1).val.app (op W)
-      ((Scheme.Modules.symmetricAlgebraGen S ((Scheme.Modules.pushforward f).obj L)).val.app (op W)
-      s))) =
-      ((Scheme.Modules.restrictFunctor (directImageSymPowerMap f L).coveringOpen.ι).obj
-          (Stacks.AmpleProjectiveImmersion.tensorPowerModule X L ((1 : ℕ) : ℤ))).val.map (homOfLE
-          hV').op
-        ((Stacks.AmpleProjectiveImmersion.tensorPowerModule X L ((1 : ℕ) : ℤ)).val.map (homOfLE
-            ((directImageSymPowerMap f L).coveringOpen.ι.image_preimage_le (f ⁻¹ᵁ W))).op
-            ((Stacks.AlgebraicGeometry.CoherentMulSections.powCompare L 1).hom.app (f ⁻¹ᵁ W)
-            ((Stacks.AlgebraicGeometry.MorphismToProjUniversal.unitorPow L).inv.app (f ⁻¹ᵁ W) s)))
-            := by
-    have := congrArg (((directImageSymPowerMap f L).powK ((1 : ℕ) : ℤ)).presheaf.map
-      (eqToHom ((directImageSymPowerMap f L).toBase_preimage_eq W).symm).op) hcl
-    exact (presheaf_map_eqToHom_symm _ ((directImageSymPowerMap f L).toBase_preimage_eq W)
-        _).symm.trans this
+          (tautTwist ((Scheme.Modules.pushforward f).obj L)) ((relativeProj
+          (Stacks.Tag01VMRelativeVeryAmple.symAlgebra ((Scheme.Modules.pushforward f).obj
+          L))).toBase ⁻¹ᵁ W) (((Stacks.SymGraded.projectiveBundleTwistData
+              ((Scheme.Modules.pushforward f).obj L)
+              (Stacks.SymGraded.isQuasicoherentPieces_of_isQuasicoherent _)).ψ 1).val.app (op W)
+              ((Scheme.Modules.symmetricAlgebraGen S ((Scheme.Modules.pushforward f).obj
+              L)).val.app (op W) s))))))))) =
+    (powOneToSelf L).val.app (op ((X.topIso.inv ≫ (X.isoOfEq (coveringOpen_directImageSymPowerMap
+        f L hepi)).inv) ⁻¹ᵁ (((directImageSymPowerMap f L).globalMorphism (relativeProj
+        (Stacks.Tag01VMRelativeVeryAmple.symAlgebra ((Scheme.Modules.pushforward f).obj L)))) ⁻¹ᵁ
+        ((relativeProj (Stacks.Tag01VMRelativeVeryAmple.symAlgebra ((Scheme.Modules.pushforward
+        f).obj L))).toBase ⁻¹ᵁ W)))) ((Stacks.AmpleProjectiveImmersion.tensorPowerModule X L ((1
+        : ℕ) : ℤ)).val.map (homOfLE (((X.topIso.inv ≫ (X.isoOfEq
+        (coveringOpen_directImageSymPowerMap f L hepi)).inv).preimage_mono hV').trans
+      (by
+        intro x hx
+        have h2 : ((X.topIso.inv ≫ (X.isoOfEq (coveringOpen_directImageSymPowerMap f L
+            hepi)).inv) ≫ (directImageSymPowerMap f L).coveringOpen.ι) x ∈ f ⁻¹ᵁ W := hx
+        rw [jcomp_ι f L hepi] at h2
+        exact h2 : _ ≤ f ⁻¹ᵁ W))).op
+      ((Stacks.AlgebraicGeometry.CoherentMulSections.powCompare L 1).hom.app (f ⁻¹ᵁ W)
+        ((Stacks.AlgebraicGeometry.MorphismToProjUniversal.unitorPow L).inv.app (f ⁻¹ᵁ W) s))) := by
+  have ht := thetaOne_unitSection f L W s hV'
   have e1 := pullbackComp_inv_unitSection (X.topIso.inv ≫ (X.isoOfEq
       (coveringOpen_directImageSymPowerMap f L hepi)).inv) ((directImageSymPowerMap f
       L).globalMorphism (relativeProj (Stacks.Tag01VMRelativeVeryAmple.symAlgebra
-      ((Scheme.Modules.pushforward f).obj L)))) (twistOne ((Scheme.Modules.pushforward f).obj L))
+      ((Scheme.Modules.pushforward f).obj L)))) (tautTwist ((Scheme.Modules.pushforward f).obj L))
       ((relativeProj (Stacks.Tag01VMRelativeVeryAmple.symAlgebra ((Scheme.Modules.pushforward
       f).obj L))).toBase ⁻¹ᵁ W) (((Stacks.SymGraded.projectiveBundleTwistData
-      ((Scheme.Modules.pushforward f).obj L)
-      (Stacks.SymGraded.isQuasicoherentPieces_of_isQuasicoherent _)).ψ 1).val.app (op W)
-      ((Scheme.Modules.symmetricAlgebraGen S ((Scheme.Modules.pushforward f).obj L)).val.app (op W)
-      s))
+          ((Scheme.Modules.pushforward f).obj L)
+          (Stacks.SymGraded.isQuasicoherentPieces_of_isQuasicoherent _)).ψ 1).val.app (op W)
+          ((Scheme.Modules.symmetricAlgebraGen S ((Scheme.Modules.pushforward f).obj L)).val.app
+          (op W) s))
   have e2 := unitSection_pullback_map (X.topIso.inv ≫ (X.isoOfEq
       (coveringOpen_directImageSymPowerMap f L hepi)).inv) (thetaOne f L) (((directImageSymPowerMap
       f L).globalMorphism (relativeProj (Stacks.Tag01VMRelativeVeryAmple.symAlgebra
@@ -345,12 +565,12 @@ private theorem phi0_unitSection (W : S.Opens) (s : Γ((Scheme.Modules.pushforwa
       (Stacks.Tag01VMRelativeVeryAmple.symAlgebra ((Scheme.Modules.pushforward f).obj L))).toBase
       ⁻¹ᵁ W)) (unitSection ((directImageSymPowerMap f L).globalMorphism (relativeProj
       (Stacks.Tag01VMRelativeVeryAmple.symAlgebra ((Scheme.Modules.pushforward f).obj L))))
-      (twistOne ((Scheme.Modules.pushforward f).obj L)) ((relativeProj
+      (tautTwist ((Scheme.Modules.pushforward f).obj L)) ((relativeProj
       (Stacks.Tag01VMRelativeVeryAmple.symAlgebra ((Scheme.Modules.pushforward f).obj L))).toBase
       ⁻¹ᵁ W) (((Stacks.SymGraded.projectiveBundleTwistData ((Scheme.Modules.pushforward f).obj L)
-      (Stacks.SymGraded.isQuasicoherentPieces_of_isQuasicoherent _)).ψ 1).val.app (op W)
-      ((Scheme.Modules.symmetricAlgebraGen S ((Scheme.Modules.pushforward f).obj L)).val.app (op W)
-      s)))
+          (Stacks.SymGraded.isQuasicoherentPieces_of_isQuasicoherent _)).ψ 1).val.app (op W)
+          ((Scheme.Modules.symmetricAlgebraGen S ((Scheme.Modules.pushforward f).obj L)).val.app
+          (op W) s)))
   rw [ht] at e2
   have e3 := unitSection_pullback_map (X.topIso.inv ≫ (X.isoOfEq
       (coveringOpen_directImageSymPowerMap f L hepi)).inv)
@@ -373,87 +593,41 @@ private theorem phi0_unitSection (W : S.Opens) (s : Γ((Scheme.Modules.pushforwa
       (Stacks.AmpleProjectiveImmersion.tensorPowerModule X L ((1 : ℕ) : ℤ)) (f ⁻¹ᵁ W)
       ((Stacks.AlgebraicGeometry.CoherentMulSections.powCompare L 1).hom.app (f ⁻¹ᵁ W)
       ((Stacks.AlgebraicGeometry.MorphismToProjUniversal.unitorPow L).inv.app (f ⁻¹ᵁ W) s)) _ hV'
-  have hchain : (powOneToSelf L).val.app (op ((X.topIso.inv ≫ (X.isoOfEq
-      (coveringOpen_directImageSymPowerMap f L hepi)).inv) ⁻¹ᵁ (((directImageSymPowerMap f
-      L).globalMorphism (relativeProj (Stacks.Tag01VMRelativeVeryAmple.symAlgebra
-      ((Scheme.Modules.pushforward f).obj L)))) ⁻¹ᵁ ((relativeProj
-      (Stacks.Tag01VMRelativeVeryAmple.symAlgebra ((Scheme.Modules.pushforward f).obj L))).toBase
-      ⁻¹ᵁ W))))
-      (((Scheme.Modules.pullbackId X).hom.app (Stacks.AmpleProjectiveImmersion.tensorPowerModule X
-          L ((1 : ℕ) : ℤ))).val.app (op ((X.topIso.inv ≫ (X.isoOfEq
-          (coveringOpen_directImageSymPowerMap f L hepi)).inv) ⁻¹ᵁ (((directImageSymPowerMap f
-          L).globalMorphism (relativeProj (Stacks.Tag01VMRelativeVeryAmple.symAlgebra
-          ((Scheme.Modules.pushforward f).obj L)))) ⁻¹ᵁ ((relativeProj
-          (Stacks.Tag01VMRelativeVeryAmple.symAlgebra ((Scheme.Modules.pushforward f).obj
-          L))).toBase ⁻¹ᵁ W))))
-      (((Scheme.Modules.pullbackCongr (jcomp_ι f L hepi)).hom.app
-          (Stacks.AmpleProjectiveImmersion.tensorPowerModule X L ((1 : ℕ) : ℤ))).val.app (op
-          ((X.topIso.inv ≫ (X.isoOfEq (coveringOpen_directImageSymPowerMap f L hepi)).inv) ⁻¹ᵁ
-          (((directImageSymPowerMap f L).globalMorphism (relativeProj
-          (Stacks.Tag01VMRelativeVeryAmple.symAlgebra ((Scheme.Modules.pushforward f).obj L)))) ⁻¹ᵁ
-          ((relativeProj (Stacks.Tag01VMRelativeVeryAmple.symAlgebra ((Scheme.Modules.pushforward
-          f).obj L))).toBase ⁻¹ᵁ W))))
-      (((Scheme.Modules.pullbackComp (X.topIso.inv ≫ (X.isoOfEq
-          (coveringOpen_directImageSymPowerMap f L hepi)).inv) (directImageSymPowerMap f
-          L).coveringOpen.ι).hom.app (Stacks.AmpleProjectiveImmersion.tensorPowerModule X L ((1 :
-          ℕ) : ℤ))).val.app (op ((X.topIso.inv ≫ (X.isoOfEq (coveringOpen_directImageSymPowerMap f
-          L hepi)).inv) ⁻¹ᵁ (((directImageSymPowerMap f L).globalMorphism (relativeProj
-          (Stacks.Tag01VMRelativeVeryAmple.symAlgebra ((Scheme.Modules.pushforward f).obj L)))) ⁻¹ᵁ
-          ((relativeProj (Stacks.Tag01VMRelativeVeryAmple.symAlgebra ((Scheme.Modules.pushforward
-          f).obj L))).toBase ⁻¹ᵁ W))))
-      (((Scheme.Modules.pullback (X.topIso.inv ≫ (X.isoOfEq (coveringOpen_directImageSymPowerMap f
-          L hepi)).inv)).map ((Scheme.Modules.restrictFunctorIsoPullback
-              (directImageSymPowerMap f L).coveringOpen.ι).hom.app
-                  (Stacks.AmpleProjectiveImmersion.tensorPowerModule X L ((1 : ℕ) : ℤ)))).val.app
-                  (op ((X.topIso.inv ≫ (X.isoOfEq (coveringOpen_directImageSymPowerMap f L
-                  hepi)).inv) ⁻¹ᵁ (((directImageSymPowerMap f L).globalMorphism (relativeProj
-                  (Stacks.Tag01VMRelativeVeryAmple.symAlgebra ((Scheme.Modules.pushforward f).obj
-                  L)))) ⁻¹ᵁ ((relativeProj (Stacks.Tag01VMRelativeVeryAmple.symAlgebra
-                  ((Scheme.Modules.pushforward f).obj L))).toBase ⁻¹ᵁ W))))
-      (((Scheme.Modules.pullback (X.topIso.inv ≫ (X.isoOfEq (coveringOpen_directImageSymPowerMap f
-          L hepi)).inv)).map (thetaOne f L)).val.app (op ((X.topIso.inv ≫ (X.isoOfEq
-          (coveringOpen_directImageSymPowerMap f L hepi)).inv) ⁻¹ᵁ (((directImageSymPowerMap f
-          L).globalMorphism (relativeProj (Stacks.Tag01VMRelativeVeryAmple.symAlgebra
-          ((Scheme.Modules.pushforward f).obj L)))) ⁻¹ᵁ ((relativeProj
-          (Stacks.Tag01VMRelativeVeryAmple.symAlgebra ((Scheme.Modules.pushforward f).obj
-          L))).toBase ⁻¹ᵁ W))))
-      (((Scheme.Modules.pullbackComp (X.topIso.inv ≫ (X.isoOfEq
-          (coveringOpen_directImageSymPowerMap f L hepi)).inv) ((directImageSymPowerMap f
-          L).globalMorphism (relativeProj (Stacks.Tag01VMRelativeVeryAmple.symAlgebra
-          ((Scheme.Modules.pushforward f).obj L))))).inv.app (twistOne ((Scheme.Modules.pushforward
-          f).obj L))).val.app (op (((X.topIso.inv ≫ (X.isoOfEq (coveringOpen_directImageSymPowerMap
-          f L hepi)).inv) ≫ ((directImageSymPowerMap f L).globalMorphism (relativeProj
-          (Stacks.Tag01VMRelativeVeryAmple.symAlgebra ((Scheme.Modules.pushforward f).obj L)))))
-          ⁻¹ᵁ ((relativeProj (Stacks.Tag01VMRelativeVeryAmple.symAlgebra
-          ((Scheme.Modules.pushforward f).obj L))).toBase ⁻¹ᵁ W)))
-        (unitSection ((X.topIso.inv ≫ (X.isoOfEq (coveringOpen_directImageSymPowerMap f L
-            hepi)).inv) ≫ ((directImageSymPowerMap f L).globalMorphism (relativeProj
-            (Stacks.Tag01VMRelativeVeryAmple.symAlgebra ((Scheme.Modules.pushforward f).obj L)))))
-            (twistOne ((Scheme.Modules.pushforward f).obj L)) ((relativeProj
-            (Stacks.Tag01VMRelativeVeryAmple.symAlgebra ((Scheme.Modules.pushforward f).obj
-            L))).toBase ⁻¹ᵁ W) (((Stacks.SymGraded.projectiveBundleTwistData
-            ((Scheme.Modules.pushforward f).obj L)
+  rw [e1, e2, e3, hC]
+
+private theorem phi0_unitSection (W : S.Opens) (s : Γ((Scheme.Modules.pushforward f).obj L, W)) :
+    (phi0 f L hepi).val.app (op (((X.topIso.inv ≫ (X.isoOfEq (coveringOpen_directImageSymPowerMap f
+        L hepi)).inv) ≫ ((directImageSymPowerMap f L).globalMorphism (relativeProj
+        (Stacks.Tag01VMRelativeVeryAmple.symAlgebra ((Scheme.Modules.pushforward f).obj L))))) ⁻¹ᵁ
+        ((relativeProj (Stacks.Tag01VMRelativeVeryAmple.symAlgebra ((Scheme.Modules.pushforward
+        f).obj L))).toBase ⁻¹ᵁ W))) (unitSection ((X.topIso.inv ≫ (X.isoOfEq
+        (coveringOpen_directImageSymPowerMap f L hepi)).inv) ≫ ((directImageSymPowerMap f
+        L).globalMorphism (relativeProj (Stacks.Tag01VMRelativeVeryAmple.symAlgebra
+        ((Scheme.Modules.pushforward f).obj L)))))
+            (tautTwist ((Scheme.Modules.pushforward f).obj L)) ((relativeProj
+            (Stacks.Tag01VMRelativeVeryAmple.symAlgebra
+        ((Scheme.Modules.pushforward f).obj L))).toBase ⁻¹ᵁ W)
+        (((Stacks.SymGraded.projectiveBundleTwistData ((Scheme.Modules.pushforward f).obj L)
             (Stacks.SymGraded.isQuasicoherentPieces_of_isQuasicoherent _)).ψ 1).val.app (op W)
             ((Scheme.Modules.symmetricAlgebraGen S ((Scheme.Modules.pushforward f).obj L)).val.app
-            (op W) s))))))))) =
-      (powOneToSelf L).val.app (op ((X.topIso.inv ≫ (X.isoOfEq (coveringOpen_directImageSymPowerMap
-          f L hepi)).inv) ⁻¹ᵁ (((directImageSymPowerMap f L).globalMorphism (relativeProj
-          (Stacks.Tag01VMRelativeVeryAmple.symAlgebra ((Scheme.Modules.pushforward f).obj L)))) ⁻¹ᵁ
-          ((relativeProj (Stacks.Tag01VMRelativeVeryAmple.symAlgebra ((Scheme.Modules.pushforward
-          f).obj L))).toBase ⁻¹ᵁ W)))) ((Stacks.AmpleProjectiveImmersion.tensorPowerModule X L ((1
-          : ℕ) : ℤ)).val.map (homOfLE (((X.topIso.inv ≫ (X.isoOfEq
-          (coveringOpen_directImageSymPowerMap f L hepi)).inv).preimage_mono hV').trans
-        (by
-          intro x hx
-          have h2 : ((X.topIso.inv ≫ (X.isoOfEq (coveringOpen_directImageSymPowerMap f L
-              hepi)).inv) ≫ (directImageSymPowerMap f L).coveringOpen.ι) x ∈ f ⁻¹ᵁ W := hx
-          rw [jcomp_ι f L hepi] at h2
-          exact h2))).op
-        ((Stacks.AlgebraicGeometry.CoherentMulSections.powCompare L 1).hom.app (f ⁻¹ᵁ W)
-          ((Stacks.AlgebraicGeometry.MorphismToProjUniversal.unitorPow L).inv.app (f ⁻¹ᵁ W) s))) :=
-              by
-    rw [e1, e2, e3, hC]
-  exact hchain.trans (powOneToSelf_apply L _ s)
+            (op W) s))) =
+      L.val.map (homOfLE (show ((X.topIso.inv ≫ (X.isoOfEq (coveringOpen_directImageSymPowerMap f L
+          hepi)).inv) ≫ ((directImageSymPowerMap f L).globalMorphism (relativeProj
+          (Stacks.Tag01VMRelativeVeryAmple.symAlgebra ((Scheme.Modules.pushforward f).obj L)))))
+          ⁻¹ᵁ ((relativeProj (Stacks.Tag01VMRelativeVeryAmple.symAlgebra
+          ((Scheme.Modules.pushforward f).obj L))).toBase ⁻¹ᵁ W) ≤ f ⁻¹ᵁ W from
+        (le_of_eq (by rw [← Scheme.Hom.comp_preimage, toRelativeProj_comp_toBase]) :
+          toRelativeProj (directImageSymPowerMap f L)
+            (coveringOpen_directImageSymPowerMap f L hepi) ⁻¹ᵁ ((relativeProj
+                (Stacks.Tag01VMRelativeVeryAmple.symAlgebra ((Scheme.Modules.pushforward f).obj
+                L))).toBase ⁻¹ᵁ W) ≤ f ⁻¹ᵁ W))).op s := by
+  have hV' : ((directImageSymPowerMap f L).globalMorphism (relativeProj
+      (Stacks.Tag01VMRelativeVeryAmple.symAlgebra ((Scheme.Modules.pushforward f).obj L)))) ⁻¹ᵁ
+      ((relativeProj (Stacks.Tag01VMRelativeVeryAmple.symAlgebra ((Scheme.Modules.pushforward
+      f).obj L))).toBase ⁻¹ᵁ W) ≤ (directImageSymPowerMap f L).coveringOpen.ι ⁻¹ᵁ (f ⁻¹ᵁ W) :=
+    ((directImageSymPowerMap f L).toBase_preimage_eq W).symm.le
+  exact ((phi0_app f L hepi W _).trans (phi0_chain f L hepi W s hV')).trans
+    (powOneToSelf_apply L _ s)
 
 private theorem toRelativeProj_eq_comp : (toRelativeProj (directImageSymPowerMap f L)
     (coveringOpen_directImageSymPowerMap f L hepi)) = (X.topIso.inv ≫ (X.isoOfEq
@@ -464,19 +638,20 @@ private theorem toRelativeProj_eq_comp : (toRelativeProj (directImageSymPowerMap
 
 private theorem pullbackCongr_comp_phi0_unitSection (W : S.Opens)
     (s : Γ((Scheme.Modules.pushforward f).obj L, W)) :
-    (((Scheme.Modules.pullbackCongr (toRelativeProj_eq_comp f L hepi)).hom.app (twistOne
-        ((Scheme.Modules.pushforward f).obj L))) ≫
+    (((Scheme.Modules.pullbackCongr (toRelativeProj_eq_comp f L hepi)).hom.app
+        (tautTwist ((Scheme.Modules.pushforward f).obj L))) ≫
       phi0 f L hepi).val.app (op ((toRelativeProj (directImageSymPowerMap f L)
           (coveringOpen_directImageSymPowerMap f L hepi)) ⁻¹ᵁ ((relativeProj
           (Stacks.Tag01VMRelativeVeryAmple.symAlgebra ((Scheme.Modules.pushforward f).obj
           L))).toBase ⁻¹ᵁ W))) (unitSection (toRelativeProj (directImageSymPowerMap f L)
-          (coveringOpen_directImageSymPowerMap f L hepi)) (twistOne ((Scheme.Modules.pushforward
-          f).obj L)) ((relativeProj (Stacks.Tag01VMRelativeVeryAmple.symAlgebra
+          (coveringOpen_directImageSymPowerMap f L hepi))
+              (tautTwist ((Scheme.Modules.pushforward f).obj L))
+              ((relativeProj (Stacks.Tag01VMRelativeVeryAmple.symAlgebra
           ((Scheme.Modules.pushforward f).obj L))).toBase ⁻¹ᵁ W)
           (((Stacks.SymGraded.projectiveBundleTwistData ((Scheme.Modules.pushforward f).obj L)
-          (Stacks.SymGraded.isQuasicoherentPieces_of_isQuasicoherent _)).ψ 1).val.app (op W)
-          ((Scheme.Modules.symmetricAlgebraGen S ((Scheme.Modules.pushforward f).obj L)).val.app
-          (op W) s))) =
+              (Stacks.SymGraded.isQuasicoherentPieces_of_isQuasicoherent _)).ψ 1).val.app (op W)
+              ((Scheme.Modules.symmetricAlgebraGen S ((Scheme.Modules.pushforward f).obj
+              L)).val.app (op W) s))) =
       L.val.map (homOfLE
           (le_of_eq (by rw [← Scheme.Hom.comp_preimage, toRelativeProj_comp_toBase]) :
           (toRelativeProj (directImageSymPowerMap f L) (coveringOpen_directImageSymPowerMap f L
@@ -490,66 +665,28 @@ private theorem pullbackCongr_comp_phi0_unitSection (W : S.Opens)
       ((Scheme.Modules.pushforward f).obj L))))) ⁻¹ᵁ ((relativeProj
       (Stacks.Tag01VMRelativeVeryAmple.symAlgebra ((Scheme.Modules.pushforward f).obj L))).toBase
       ⁻¹ᵁ W) := by rw [toRelativeProj_eq_comp f L hepi]
-  have c1 := pullbackCongr_hom_unitSection_eq (toRelativeProj_eq_comp f L hepi) (twistOne
-      ((Scheme.Modules.pushforward f).obj L)) ((relativeProj
+  have c1 := pullbackCongr_hom_unitSection_eq (toRelativeProj_eq_comp f L hepi)
+      (tautTwist ((Scheme.Modules.pushforward f).obj L)) ((relativeProj
       (Stacks.Tag01VMRelativeVeryAmple.symAlgebra ((Scheme.Modules.pushforward f).obj L))).toBase
       ⁻¹ᵁ W) (((Stacks.SymGraded.projectiveBundleTwistData ((Scheme.Modules.pushforward f).obj L)
-      (Stacks.SymGraded.isQuasicoherentPieces_of_isQuasicoherent _)).ψ 1).val.app (op W)
-      ((Scheme.Modules.symmetricAlgebraGen S ((Scheme.Modules.pushforward f).obj L)).val.app (op W)
-      s)) hle
+          (Stacks.SymGraded.isQuasicoherentPieces_of_isQuasicoherent _)).ψ 1).val.app (op W)
+          ((Scheme.Modules.symmetricAlgebraGen S ((Scheme.Modules.pushforward f).obj L)).val.app
+          (op W) s)) hle
   have c2 := PresheafOfModules.naturality_apply (phi0 f L hepi).val (homOfLE hle).op
     (unitSection ((X.topIso.inv ≫ (X.isoOfEq (coveringOpen_directImageSymPowerMap f L hepi)).inv) ≫
         ((directImageSymPowerMap f L).globalMorphism (relativeProj
         (Stacks.Tag01VMRelativeVeryAmple.symAlgebra ((Scheme.Modules.pushforward f).obj L)))))
-        (twistOne ((Scheme.Modules.pushforward f).obj L)) ((relativeProj
+        (tautTwist ((Scheme.Modules.pushforward f).obj L)) ((relativeProj
         (Stacks.Tag01VMRelativeVeryAmple.symAlgebra ((Scheme.Modules.pushforward f).obj L))).toBase
         ⁻¹ᵁ W) (((Stacks.SymGraded.projectiveBundleTwistData ((Scheme.Modules.pushforward f).obj L)
-        (Stacks.SymGraded.isQuasicoherentPieces_of_isQuasicoherent _)).ψ 1).val.app (op W)
-        ((Scheme.Modules.symmetricAlgebraGen S ((Scheme.Modules.pushforward f).obj L)).val.app (op
-        W) s)))
+            (Stacks.SymGraded.isQuasicoherentPieces_of_isQuasicoherent _)).ψ 1).val.app (op W)
+            ((Scheme.Modules.symmetricAlgebraGen S ((Scheme.Modules.pushforward f).obj L)).val.app
+            (op W) s)))
   rw [phi0_unitSection] at c2
   have c3 := congrArg ((phi0 f L hepi).val.app _) c1
   have c4 := c2.trans (map_map_homOfLE L _ _ s)
   have c5 := c3.trans c4
   exact (comp_app_apply _ _ _ _).trans c5
-
-omit [QuasiCompact f] [QuasiSeparated f] in
-/-- The tautological quotient, with its target spelled as `twistOne`. -/
-private noncomputable def tautMap (E : S.Modules) [E.IsQuasicoherent] :
-    (Scheme.Modules.pullback (relativeProj (Stacks.Tag01VMRelativeVeryAmple.symAlgebra
-        E)).toBase).obj E ⟶
-      twistOne E :=
-  Stacks.ProjectiveBundleSplitting.tautologicalMap E
-    (Stacks.SymGraded.isQuasicoherentPieces_of_isQuasicoherent _)
-
-private theorem tautologicalMap_comp_eq_counit :
-    (Scheme.Modules.pullbackCongr (toRelativeProj_comp_toBase (directImageSymPowerMap f L)
-        (coveringOpen_directImageSymPowerMap f L hepi))).inv.app ((Scheme.Modules.pushforward
-            f).obj L) ≫
-      (Scheme.Modules.pullbackComp (toRelativeProj (directImageSymPowerMap f L)
-          (coveringOpen_directImageSymPowerMap f L hepi)) (relativeProj
-          (Stacks.Tag01VMRelativeVeryAmple.symAlgebra ((Scheme.Modules.pushforward f).obj
-          L))).toBase).inv.app ((Scheme.Modules.pushforward f).obj L) ≫
-      (Scheme.Modules.pullback (toRelativeProj (directImageSymPowerMap f L)
-          (coveringOpen_directImageSymPowerMap f L hepi))).map (tautMap
-          ((Scheme.Modules.pushforward f).obj L)) ≫
-      ((Scheme.Modules.pullbackCongr (toRelativeProj_eq_comp f L hepi)).hom.app (twistOne
-          ((Scheme.Modules.pushforward f).obj L)) ≫
-        phi0 f L hepi) =
-      (Scheme.Modules.pullbackPushforwardAdjunction f).counit.app L := by
-  refine eq_counit_of_sections f _ _ (toRelativeProj_comp_toBase _ _) L _ _ _ fun W s => ?_
-  have t1 : (tautMap ((Scheme.Modules.pushforward f).obj L)).val.app (op ((relativeProj
-      (Stacks.Tag01VMRelativeVeryAmple.symAlgebra ((Scheme.Modules.pushforward f).obj L))).toBase
-      ⁻¹ᵁ W)) (unitSection (relativeProj (Stacks.Tag01VMRelativeVeryAmple.symAlgebra
-      ((Scheme.Modules.pushforward f).obj L))).toBase ((Scheme.Modules.pushforward f).obj L) W s) =
-      ((Stacks.SymGraded.projectiveBundleTwistData ((Scheme.Modules.pushforward f).obj L)
-          (Stacks.SymGraded.isQuasicoherentPieces_of_isQuasicoherent _)).ψ 1).val.app (op W)
-        ((Scheme.Modules.symmetricAlgebraGen S ((Scheme.Modules.pushforward f).obj L)).val.app (op
-            W) s) :=
-    tautologicalMap_unitSection ((Scheme.Modules.pushforward f).obj L)
-        (Stacks.SymGraded.isQuasicoherentPieces_of_isQuasicoherent _) W s
-  rw [t1]
-  exact pullbackCongr_comp_phi0_unitSection f L hepi W s
 
 /-- **Clause (1) of Tag 01O9.** The isomorphism `r^* 𝒪_{ℙ(f_* L)}(1) ≅ L`, for `r : X ⟶ ℙ(f_* L)`
 the morphism defined by the quotient `f^* f_* L ⟶ L`. -/
@@ -563,11 +700,12 @@ private noncomputable def tautologicalTwistIso :
     obtain ⟨W, -, a, hx⟩ := exists_mem_nonvanishingOpenAt_directImageSymPowerMap f _ hepi
       ((directImageSymPowerMap f L).coveringOpen.ι x)
     exact ⟨W, a, hx⟩
-  (Scheme.Modules.pullbackCongr (toRelativeProj_eq_comp f L hepi)).app _ ≪≫
+  (Scheme.Modules.pullbackCongr (toRelativeProj_eq_comp f L hepi)).app
+      (tautTwist ((Scheme.Modules.pushforward f).obj L)) ≪≫
     (Scheme.Modules.pullbackComp (X.topIso.inv ≫ (X.isoOfEq (coveringOpen_directImageSymPowerMap f
         L hepi)).inv) ((directImageSymPowerMap f L).globalMorphism (relativeProj
         (Stacks.Tag01VMRelativeVeryAmple.symAlgebra ((Scheme.Modules.pushforward f).obj
-        L))))).symm.app (twistOne ((Scheme.Modules.pushforward f).obj L)) ≪≫
+        L))))).symm.app (tautTwist ((Scheme.Modules.pushforward f).obj L)) ≪≫
     (Scheme.Modules.pullback (X.topIso.inv ≫ (X.isoOfEq (coveringOpen_directImageSymPowerMap f L
         hepi)).inv)).mapIso (asIso (thetaOne f L)) ≪≫
     (Scheme.Modules.pullback (X.topIso.inv ≫ (X.isoOfEq (coveringOpen_directImageSymPowerMap f L
@@ -583,6 +721,42 @@ private noncomputable def tautologicalTwistIso :
         ℕ) : ℤ)) ≪≫
     (Stacks.AlgebraicGeometry.CoherentMulSections.powCompare L 1).symm ≪≫
     Stacks.AlgebraicGeometry.MorphismToProjUniversal.unitorPow L
+
+/-- The isomorphism `tautologicalTwistIso` is `θ₁` followed by the canonical identifications. -/
+private theorem tautologicalTwistIso_hom :
+    (tautologicalTwistIso f L hepi).hom =
+      (Scheme.Modules.pullbackCongr (toRelativeProj_eq_comp f L hepi)).hom.app
+        (tautTwist ((Scheme.Modules.pushforward f).obj L)) ≫ phi0 f L hepi :=
+  rfl
+
+private theorem tautologicalMap_comp_eq_counit :
+    (Scheme.Modules.pullbackCongr (toRelativeProj_comp_toBase (directImageSymPowerMap f L)
+        (coveringOpen_directImageSymPowerMap f L hepi))).inv.app ((Scheme.Modules.pushforward
+            f).obj L) ≫
+      (Scheme.Modules.pullbackComp (toRelativeProj (directImageSymPowerMap f L)
+          (coveringOpen_directImageSymPowerMap f L hepi)) (relativeProj
+          (Stacks.Tag01VMRelativeVeryAmple.symAlgebra ((Scheme.Modules.pushforward f).obj
+          L))).toBase).inv.app ((Scheme.Modules.pushforward f).obj L) ≫
+      (Scheme.Modules.pullback (toRelativeProj (directImageSymPowerMap f L)
+          (coveringOpen_directImageSymPowerMap f L hepi))).map
+          (Stacks.ProjectiveBundleSplitting.tautologicalMap ((Scheme.Modules.pushforward f).obj L)
+            (Stacks.SymGraded.isQuasicoherentPieces_of_isQuasicoherent _)) ≫
+      (tautologicalTwistIso f L hepi).hom =
+      (Scheme.Modules.pullbackPushforwardAdjunction f).counit.app L := by
+  refine eq_counit_of_sections f _ _ (toRelativeProj_comp_toBase _ _) L _ _ _ fun W s => ?_
+  have t1 : (Stacks.ProjectiveBundleSplitting.tautologicalMap ((Scheme.Modules.pushforward f).obj L)
+      (Stacks.SymGraded.isQuasicoherentPieces_of_isQuasicoherent _)).val.app (op ((relativeProj
+      (Stacks.Tag01VMRelativeVeryAmple.symAlgebra ((Scheme.Modules.pushforward f).obj L))).toBase
+      ⁻¹ᵁ W)) (unitSection (relativeProj (Stacks.Tag01VMRelativeVeryAmple.symAlgebra
+      ((Scheme.Modules.pushforward f).obj L))).toBase ((Scheme.Modules.pushforward f).obj L) W s) =
+      ((Stacks.SymGraded.projectiveBundleTwistData ((Scheme.Modules.pushforward f).obj L)
+          (Stacks.SymGraded.isQuasicoherentPieces_of_isQuasicoherent _)).ψ 1).val.app (op W)
+        ((Scheme.Modules.symmetricAlgebraGen S ((Scheme.Modules.pushforward f).obj L)).val.app (op
+            W) s) :=
+    tautologicalMap_unitSection ((Scheme.Modules.pushforward f).obj L)
+        (Stacks.SymGraded.isQuasicoherentPieces_of_isQuasicoherent _) W s
+  rw [t1, tautologicalTwistIso_hom]
+  exact pullbackCongr_comp_phi0_unitSection f L hepi W s
 
 end D
 
@@ -1243,7 +1417,7 @@ private theorem aeval_sub_homogeneousComponent_mem {x y : R}
     (hD : ∀ e ∈ D.support, n ≤ e.degree) :
     aeval ![x, y] (D - homogeneousComponent n D) ∈ maximalIdeal R ^ (n + 1) := by
   refine aeval_mem_pow hxy fun e he => ?_
-  rw [mem_support_iff, coeff_sub, coeff_homogeneousComponent] at he
+  rw [mem_support_iff, AddMonoidAlgebra.coeff_sub_apply, coeff_homogeneousComponent] at he
   split_ifs at he with h
   · simp at he
   · have := hD e (mem_support_iff.mpr (by simpa using he)); omega
@@ -1277,7 +1451,7 @@ private theorem exists_degree_le_of_mem_pow {x y : R}
           rw [degree_eq] at hdeg ⊢
           fin_cases i <;> simp <;> omega
         · exact absurd rfl he₀
-      · rw [mem_support_iff, coeff_sub, coeff_homogeneousComponent] at h
+      · rw [mem_support_iff, AddMonoidAlgebra.coeff_sub_apply, coeff_homogeneousComponent] at h
         split_ifs at h with hdeg
         · simp at h
         · have := hQ e (mem_support_iff.mpr (by simpa using h)); exact ⟨this.1, by omega⟩
@@ -1329,7 +1503,7 @@ private theorem coeff_mem_of_isWeightedHomogeneous {x y : R}
     simp only [P', map_sub]; exact Ideal.sub_mem _ hev hlowI
   have hP'deg : ∀ f ∈ P'.support, n ≤ f.degree := by
     intro f hf
-    rw [mem_support_iff, coeff_sub, hcl] at hf
+    rw [mem_support_iff, AddMonoidAlgebra.coeff_sub_apply, hcl] at hf
     split_ifs at hf with h
     · simp at hf
     · omega
@@ -1343,7 +1517,7 @@ private theorem coeff_mem_of_isWeightedHomogeneous {x y : R}
   have hD0 : aeval ![x, y] D = 0 := by simp only [D, map_sub, hQT, hTP, sub_self]
   have hDdeg : ∀ f ∈ D.support, n ≤ f.degree := by
     intro f hf
-    rw [mem_support_iff, coeff_sub] at hf
+    rw [mem_support_iff, AddMonoidAlgebra.coeff_sub_apply] at hf
     by_cases h : P'.coeff f = 0
     · rw [h, zero_sub, neg_ne_zero] at hf; exact (hQ f (mem_support_iff.mpr hf)).2
     · exact hP'deg f (mem_support_iff.mpr h)
@@ -1361,7 +1535,7 @@ private theorem coeff_mem_of_isWeightedHomogeneous {x y : R}
     have h2 := hP hPe
     simp only [Set.mem_setOf_eq] at h1
     omega
-  simpa [D, P', coeff_sub, hcl, he, hQe] using hc
+  simpa [D, P', AddMonoidAlgebra.coeff_sub_apply, hcl, he, hQe] using hc
 
 private theorem mul_mem_monomialIdeal {x y : R} {w m n : ℕ} {r s : R}
     (hr : r ∈ MMP.Resolution.monomialIdeal x y w m)
@@ -1393,7 +1567,7 @@ private theorem exists_initialForm {x y : R}
       aeval ![x, y] P - aeval ![x, y] Pa ∈ MMP.Resolution.monomialIdeal x y w (a + 1) := by
     rw [← map_sub]
     refine mem_monomialIdeal_iff.mpr ⟨P - Pa, fun e he => ?_, rfl⟩
-    rw [mem_support_iff, coeff_sub, coeff_weightedHomogeneousComponent] at he
+    rw [mem_support_iff, AddMonoidAlgebra.coeff_sub_apply, coeff_weightedHomogeneousComponent] at he
     split_ifs at he with h
     · simp at he
     · have := hP e (mem_support_iff.mpr (by simpa using he)); omega

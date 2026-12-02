@@ -3099,7 +3099,7 @@ private theorem sum_smul_componentHomologyMap_eq_zero
     have hm : (c j).mapRange (Int.cast : ℤ → ℚ) Int.cast_zero =
         ∑ P ∈ (c j).support, ((c j P : ℤ) : ℚ) • Finsupp.single P (1 : ℚ) := by
       refine Finsupp.ext fun Q => ?_
-      simp only [Finsupp.mapRange_apply, Finsupp.coe_finset_sum, Finset.sum_apply,
+      simp only [Finsupp.mapRange_apply, Finsupp.coe_finsetSum, Finset.sum_apply,
         Finsupp.smul_apply, Finsupp.single_apply, smul_eq_mul, mul_ite, mul_one, mul_zero]
       rw [Finset.sum_ite_eq']
       split_ifs with h
@@ -3404,7 +3404,7 @@ public theorem neg_add_sum_toNat_smul_single_eq_zero {Z : Scheme.{0}} {F D : MMP
       (D.coeff l.1).toNat • (Finsupp.single l.1 1 : MMP.Mori.Divisor Z) = 0 := by
   classical
   refine Finsupp.ext fun P => ?_
-  rw [Finsupp.add_apply, Finsupp.neg_apply, Finsupp.finset_sum_apply, Finsupp.coe_zero,
+  rw [Finsupp.add_apply, Finsupp.neg_apply, Finsupp.finsetSum_apply, Finsupp.coe_zero,
     Pi.zero_apply]
   by_cases hP : P ∈ F.support
   · rw [Finset.sum_eq_single (⟨P, hP⟩ : F.support) (fun l _ hl => by

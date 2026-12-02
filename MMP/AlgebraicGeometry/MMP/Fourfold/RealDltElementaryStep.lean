@@ -459,7 +459,7 @@ private theorem mapPrimeDivisors_apply {R : Type*} [AddCommMonoid R]
       ∑ P ∈ D.support, if φ P = some Q then D P else 0 := by
   classical
   conv_lhs => rw [← Finsupp.sum_single D]
-  rw [Finsupp.sum, map_sum, Finsupp.finset_sum_apply]
+  rw [Finsupp.sum, map_sum, Finsupp.finsetSum_apply]
   refine Finset.sum_congr rfl fun P _ => ?_
   rw [DivisorWithCoeffs.mapPrimeDivisors_single]
   cases h : φ P with
@@ -530,7 +530,7 @@ private theorem exists_isKltPair_curveForm_neg [QuasiCompact sX] (hXQ : IsQFacto
   set Δ₀ : QDivisor X := ∑ P ∈ s, Finsupp.single P (q P) with hΔ₀
   have hΔ₀coeff : ∀ P, Δ₀.coeff P = if P ∈ s then q P else 0 := by
     intro P
-    rw [hΔ₀, DivisorWithCoeffs.coeff_apply, Finsupp.finset_sum_apply]
+    rw [hΔ₀, DivisorWithCoeffs.coeff_apply, Finsupp.finsetSum_apply]
     simp only [Finsupp.single_apply]
     rw [Finset.sum_ite_eq']
   have hΔ₀R : QDivisor.toRDivisor Δ₀ =
@@ -683,7 +683,7 @@ private theorem exists_rat_decomposition (B : RDivisor X) {η : ℝ} (hη : 0 < 
   have hΔcoeff : ∀ o (P : MMP.Mori.PrimeDivisor X),
       (Δ o) P = if h : P ∈ s then q o ⟨P, h⟩ else 0 := by
     intro o P
-    simp only [hΔ, Finsupp.finset_sum_apply, Finsupp.single_apply]
+    simp only [hΔ, Finsupp.finsetSum_apply, Finsupp.single_apply]
     by_cases hP : P ∈ s
     · rw [dif_pos hP, Finset.sum_eq_single ⟨P, hP⟩]
       · simp

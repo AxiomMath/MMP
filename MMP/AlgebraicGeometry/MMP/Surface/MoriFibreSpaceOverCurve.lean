@@ -3798,8 +3798,9 @@ private theorem span_D_pair_eq_top [Module.Finite R Ω[R⁄k]]
 private theorem span_ιMulti_D_pair_eq_top [Module.Finite R Ω[R⁄k]]
     [Subsingleton Ω[IsLocalRing.ResidueField R⁄k]] {a b : R}
     (hspan : Ideal.span {a, b} = IsLocalRing.maximalIdeal R) :
-    Submodule.span R {(exteriorPower.ιMulti R 2
-      ![KaehlerDifferential.D k R a, KaehlerDifferential.D k R b])} = ⊤ := by
+    Submodule.span R
+      {exteriorPower.ιMulti R 2
+        ![KaehlerDifferential.D k R a, KaehlerDifferential.D k R b]} = ⊤ := by
   have h := exteriorPower.ιMulti_span_of_span (R := R) (n := 2) (M := Ω[R⁄k]) (span_D_pair_eq_top k hspan)
   rw [eq_top_iff, ← h, Submodule.span_le]
   rintro - ⟨v, hv, rfl⟩
@@ -3810,7 +3811,8 @@ private theorem span_ιMulti_D_pair_eq_top [Module.Finite R Ω[R⁄k]]
   have hvv : v = ![v 0, v 1] := by ext i; fin_cases i <;> rfl
   set ω := exteriorPower.ιMulti R 2 ![KaehlerDifferential.D k R a, KaehlerDifferential.D k R b]
   rcases h0 with h0 | h0 <;> rcases h1 with h1 | h1 <;> rw [hvv, h0, h1]
-  · rw [(exteriorPower.ιMulti R 2).map_eq_zero_of_eq _ (i := 0) (j := 1) rfl (by decide)]
+  · rw [(exteriorPower.ιMulti R 2 (M := Ω[R⁄k])).map_eq_zero_of_eq _ (i := 0) (j := 1) rfl
+      (by decide)]
     exact zero_mem _
   · exact Submodule.mem_span_singleton_self _
   · have : exteriorPower.ιMulti R 2 ![KaehlerDifferential.D k R b, KaehlerDifferential.D k R a] =
@@ -3819,12 +3821,11 @@ private theorem span_ιMulti_D_pair_eq_top [Module.Finite R Ω[R⁄k]]
           ![KaehlerDifferential.D k R a, KaehlerDifferential.D k R b] ∘
             Equiv.swap (0 : Fin 2) 1 := by
         ext i; fin_cases i <;> rfl
-      rw [hsw]
-      exact eq_neg_of_add_eq_zero_left
-        ((exteriorPower.ιMulti R 2).map_swap_add _ (by decide : (0 : Fin 2) ≠ 1))
+      rw [hsw, (exteriorPower.ιMulti R 2 (M := Ω[R⁄k])).map_swap _ (by decide : (0 : Fin 2) ≠ 1)]
     rw [this]
     exact neg_mem (Submodule.mem_span_singleton_self _)
-  · rw [(exteriorPower.ιMulti R 2).map_eq_zero_of_eq _ (i := 0) (j := 1) rfl (by decide)]
+  · rw [(exteriorPower.ιMulti R 2 (M := Ω[R⁄k])).map_eq_zero_of_eq _ (i := 0) (j := 1) rfl
+      (by decide)]
     exact zero_mem _
 
 end LocalAlgebra
@@ -4901,9 +4902,7 @@ private theorem ιMulti_cons_swap {R M : Type*} [CommRing R] [AddCommGroup M] [M
   have hsw : (Fin.cons a fun _ : Fin 1 => b : Fin 2 → M) =
       (Fin.cons b fun _ : Fin 1 => a : Fin 2 → M) ∘ Equiv.swap (0 : Fin 2) 1 := by
     ext i; fin_cases i <;> rfl
-  rw [hsw]
-  exact eq_neg_of_add_eq_zero_left
-    ((exteriorPower.ιMulti R 2).map_swap_add _ (by decide : (0 : Fin 2) ≠ 1))
+  rw [hsw, (exteriorPower.ιMulti R 2 (M := M)).map_swap _ (by decide : (0 : Fin 2) ≠ 1)]
 
 /-- For `m` even, `(-ω)^{⊗m} = ω^{⊗m}`. -/
 private theorem formPow_neg_of_even {k K : Type*} [CommRing k] [Field K] [Algebra k K] {d : ℕ}
@@ -5646,12 +5645,8 @@ private theorem exists_ιMulti_D_ne_zero {X : Scheme.{0}} (sX : X ⟶ Spec (.of 
           X.functionField x] = ![KaehlerDifferential.D k X.functionField x,
             KaehlerDifferential.D k X.functionField h] ∘ Equiv.swap (0 : Fin 2) 1 := by
         ext i; fin_cases i <;> rfl
-      have hs := (exteriorPower.ιMulti X.functionField 2).map_swap_add
-        ![KaehlerDifferential.D k X.functionField x, KaehlerDifferential.D k X.functionField h]
-        (by decide : (0 : Fin 2) ≠ 1)
-      rw [h0, add_zero] at hs
-      rw [hsw]
-      exact hs
+      rw [hsw, (exteriorPower.ιMulti X.functionField 2 (M := Ω[X.functionField⁄k])).map_swap _
+        (by decide : (0 : Fin 2) ≠ 1), h0, neg_zero]
     · exact (exteriorPower.ιMulti X.functionField 2).map_eq_zero_of_eq _ (i := 0) (j := 1) rfl
         (by decide)
   have hsub : exteriorPower.ιMulti X.functionField 2 '' {a | Set.range a ⊆
@@ -5962,9 +5957,7 @@ private theorem span_ιMulti_eq_top_of_span_pair {a b : Ω[R⁄k]}
   · have : exteriorPower.ιMulti R 2 ![b, a] = -exteriorPower.ιMulti R 2 ![a, b] := by
       have hsw : ![b, a] = ![a, b] ∘ Equiv.swap (0 : Fin 2) 1 := by
         ext i; fin_cases i <;> rfl
-      rw [hsw]
-      exact eq_neg_of_add_eq_zero_left
-        ((exteriorPower.ιMulti R 2).map_swap_add _ (by decide : (0 : Fin 2) ≠ 1))
+      rw [hsw, (exteriorPower.ιMulti R 2 (M := Ω[R⁄k])).map_swap _ (by decide : (0 : Fin 2) ≠ 1)]
     rw [this]
     exact neg_mem (Submodule.mem_span_singleton_self _)
   · rw [(exteriorPower.ιMulti R 2).map_eq_zero_of_eq ![b, b] (i := 0) (j := 1) rfl (by decide)]
@@ -6232,7 +6225,7 @@ private theorem normalization_facts {k : Type} [Field k] [CharZero k] {V T N : S
   have : IsNoetherian N := {}
   by_cases ht : t = genericPoint T
   · subst ht
-    convert Set.finite_empty
+    convert Set.finite_empty using 1
     ext Q
     simp only [Set.mem_setOf_eq, Set.mem_empty_iff_false, iff_false]
     exact hcl0 Q
@@ -6388,7 +6381,7 @@ private theorem pluriformPullback_eq_of_bisection
       {t | T.ord s t ≠ 0} ∪
       ((fun R : Mori.PrimeDivisor T => R.genericPoint) '' {R | R.ordForm τs ≠ 0}) with hZTdef
   have hZT : ZT.Finite :=
-    (((hZE.subset fun E hE => hE.1).image _).union (hZP.image _)).union
+    (((hZE.subset (Set.sep_subset _ _)).image _).union (hZP.image _)).union
       (finite_setOf_ord_ne_zero hs0) |>.union ((finite_ordForm_ne_zero τs).image _)
   have hηZT : genericPoint T ∉ ZT := by
     rintro (((⟨E, ⟨-, hE⟩, hEη⟩ | ⟨y, hy, hyη⟩) | hη') | ⟨R, -, hRη⟩)
@@ -6703,7 +6696,7 @@ private theorem exists_adjunctionBoundary_of_residue
         (MMP.Fourfold.coheight_eq_one_of_ne_genericPoint hdimT (hcl0 Q)) (hψ0 t) hord0
       have h0 := ord_functionFieldMap_eq_zero_of_isUnit (ν ≫ g) Q hu
       rw [hue] at h0
-      rw [hψ1, map_one, Scheme.ord_one, h0]
+      rw [hψ1, map_one, Scheme.ord_one, Pi.zero_apply, h0]
       field_simp
       ring_nf
 

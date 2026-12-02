@@ -2847,8 +2847,10 @@ private theorem isPreconnected_pointsOver_of_isPreconnected {X : Scheme.{0}}
         rwa [hdisj] at hp')
   set tU := ⋃₀ {C ∈ 𝒮 | UnderlyingSpace.pointsOver (K := ℂ) C ⊆ U} with htU
   set tV := ⋃₀ {C ∈ 𝒮 | ¬ UnderlyingSpace.pointsOver (K := ℂ) C ⊆ U} with htV
-  have htUcl : IsClosed tU := (hfin.subset fun C hC ↦ hC.1).isClosed_sUnion fun C hC ↦ hcl C hC.1
-  have htVcl : IsClosed tV := (hfin.subset fun C hC ↦ hC.1).isClosed_sUnion fun C hC ↦ hcl C hC.1
+  have htUcl : IsClosed tU :=
+    (hfin.subset (Set.sep_subset _ _)).isClosed_sUnion fun C hC ↦ hcl C hC.1
+  have htVcl : IsClosed tV :=
+    (hfin.subset (Set.sep_subset _ _)).isClosed_sUnion fun C hC ↦ hcl C hC.1
   have hcover : S ⊆ tU ∪ tV := by
     intro x hx
     rw [hSeq] at hx

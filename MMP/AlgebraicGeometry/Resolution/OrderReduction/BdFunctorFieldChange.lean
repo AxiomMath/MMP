@@ -148,7 +148,8 @@ private theorem totalTransformStep_eq {X : Scheme.{u}} (Z : X.IdealSheafData) {A
     ClosedBlowupSequence.totalTransformStep Z A = blowUpToBase Z ⁻¹' (A ∪ Z.support) := by
   apply subset_antisymm
   · rintro y (hy | hy)
-    · exact Or.inl (closure_minimal (fun y hy => hy.1) (hA.preimage (blowUpToBase Z).continuous) hy)
+    · exact Or.inl (closure_minimal (Set.preimage_mono Set.sdiff_subset)
+        (hA.preimage (blowUpToBase Z).continuous) hy)
     · exact Or.inr hy
   · rintro y (hy | hy)
     · by_cases hyZ : blowUpToBase Z y ∈ (Z.support : Set X)
@@ -573,7 +574,8 @@ private theorem support_totalTransform_split {S X : Scheme.{u}} (ι : S ⟶ X)
     · exact Or.inr (Or.inr h)
   · rintro (h | h | h)
     · exact Or.inl (Or.inl
-        (closure_minimal (fun y hy => hy.1) (hAc.preimage (blowUpToBase Z).continuous) h))
+        (closure_minimal (Set.preimage_mono Set.sdiff_subset)
+          (hAc.preimage (blowUpToBase Z).continuous) h))
     · exact Or.inl (Or.inr h)
     · exact Or.inr h
 

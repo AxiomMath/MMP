@@ -190,7 +190,7 @@ theorem map_eq_sum_of_isWeilDivisorOfCartier {X : Scheme.{0}} [IsIntegral X]
   have hw : w + ∑ Q ∈ w.support, mn Q • (Finsupp.single Q 1 : Divisor X) =
       ∑ Q ∈ w.support, mp Q • (Finsupp.single Q 1 : Divisor X) := by
     refine Finsupp.ext fun P => ?_
-    simp only [Finsupp.add_apply, Finsupp.finset_sum_apply, Finsupp.smul_apply,
+    simp only [Finsupp.add_apply, Finsupp.finsetSum_apply, Finsupp.smul_apply,
       Finsupp.single_apply, smul_ite, smul_zero, nsmul_eq_mul, mul_one, Finset.sum_ite_eq',
       Finsupp.mem_support_iff, hmp, hmn]
     split_ifs with h
@@ -809,7 +809,7 @@ theorem IsCurvePointExceptionalModel.exists_cartierDivisor_isAmple
       (Scheme.Modules.pullback r).mapIso eY⟩
   have hD : D = ∑ l : F.support, n l • (Finsupp.single l.1 1 : Divisor Z) := by
     refine Finsupp.ext fun P => ?_
-    rw [Finsupp.finset_sum_apply]
+    rw [Finsupp.finsetSum_apply]
     by_cases hP : P ∈ F.support
     · rw [Finset.sum_eq_single (⟨P, hP⟩ : F.support) (fun l _ hl => by
         rw [Finsupp.smul_apply, Finsupp.single_apply, if_neg (fun h => hl (Subtype.ext h)),

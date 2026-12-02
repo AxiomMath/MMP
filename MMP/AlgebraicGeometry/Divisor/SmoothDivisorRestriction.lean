@@ -756,7 +756,7 @@ private lemma sum_intersectionLength_le_one {X Y : Scheme.{u}} [IsLocallyNoether
   set y := ι η
   set D : Divisor Y := Finsupp.single F (1 : ℤ) + ∑ E ∈ S, Finsupp.single E (1 : ℤ) with hD
   have hDapp : ∀ E, D E = (if E = F then 1 else 0) + (if E ∈ S then 1 else 0) := by
-    intro E; simp [hD, Finsupp.finset_sum_apply, Finsupp.single_apply, eq_comm]
+    intro E; simp [hD, Finsupp.single_apply, eq_comm]
   have hFD : F ∈ D.support := by simp [hDapp, hF]
   have hSD : ∀ E ∈ S, E ∈ D.support := fun E hE => by
     simp [hDapp, hE, ne_of_mem_of_not_mem hE hF]
@@ -893,7 +893,7 @@ public theorem isSNC_restrictPrimeDivisor_sum_single {k : Type u} [Field k]
   set T : Divisor Y := ∑ E ∈ D, Finsupp.single E (1 : ℤ) with hT
   have hTapp : ∀ E, T E = if E ∈ D then 1 else 0 := by
     intro E
-    simp [hT, Finsupp.finset_sum_apply, Finsupp.single_apply]
+    simp [hT, Finsupp.finsetSum_apply, Finsupp.single_apply]
   have hTF : T.coeff F = 0 := by
     change T F = 0
     rw [hTapp, if_neg hF]
@@ -1061,7 +1061,7 @@ public theorem restrictPrimeDivisor_roundUp {k : Type u} [Field k] {Y : Scheme.{
   set T : Divisor Y := ∑ E ∈ S, Finsupp.single E (1 : ℤ) with hTdef
   have hT : ∀ E, T E = if E ∈ S then 1 else 0 := by
     intro E
-    simp [hTdef, Finsupp.finset_sum_apply, Finsupp.single_apply]
+    simp [hTdef, Finsupp.finsetSum_apply, Finsupp.single_apply]
   have hsncT : IsSNC sY (Finsupp.single F (1 : ℤ) + T) := by
     refine hsnc.of_support_subset fun E hE => ?_
     by_cases hEF : E = F

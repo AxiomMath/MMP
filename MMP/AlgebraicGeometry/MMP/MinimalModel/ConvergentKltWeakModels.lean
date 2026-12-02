@@ -430,7 +430,7 @@ private theorem isCartierCombination_of_isRCartier {D : RDivisor X} (hD : RDivis
     MMP.Flips.IsCartierCombination D := by
   obtain ⟨m, r, C, hC, hD⟩ := hD
   refine ⟨m, r, C, hC, Finsupp.ext fun Γ => ?_⟩
-  rw [← DivisorWithCoeffs.coeff_apply, hD Γ, Finsupp.finset_sum_apply]
+  rw [← DivisorWithCoeffs.coeff_apply, hD Γ, Finsupp.finsetSum_apply]
   refine Finset.sum_congr rfl fun j _ => ?_
   rw [Finsupp.smul_apply, ← DivisorWithCoeffs.coeff_apply (D := DivisorWithCoeffs.mapCoeffs _ _ _),
     DivisorWithCoeffs.coeff_mapCoeffs, smul_eq_mul]
@@ -644,15 +644,16 @@ private theorem hom_eq_of_toRationalMap_eq {X Y : Scheme.{u}} [IsReduced X]
     (h : (⟨U, hU, f⟩ : X.PartialMap Y).toRationalMap =
       (⟨U, hU, g⟩ : X.PartialMap Y).toRationalMap) :
     f = g := by
-  have := (Scheme.PartialMap.equiv_iff_of_domain_eq_of_isSeparated (S := ⊤_ Scheme)
-    (f := ⟨U, hU, f⟩) (g := ⟨U, hU, g⟩) rfl).mp (Scheme.PartialMap.toRationalMap_eq_iff.mp h)
+  have := (Scheme.PartialMap.equiv_iff_of_domain_eq_of_isSeparated (X ↘ ⊤_ Scheme)
+    (Y ↘ ⊤_ Scheme) (f := ⟨U, hU, f⟩) (g := ⟨U, hU, g⟩) rfl).mp
+    (Scheme.PartialMap.toRationalMap_eq_iff.mp h)
   injection this
 
 private theorem source_ι_comp_eq_of_toRationalMap_eq {X Y : Scheme.{u}} [IsReduced Y]
     [IsSeparated (X ↘ ⊤_ Scheme)] (f : Y ⟶ X) (e : Y.PartialIso X)
     (he : e.toRationalMap = f.toRationalMap) : e.source.ι ≫ f = e.iso.hom ≫ e.target.ι :=
-  ((Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)).mp
-    (Scheme.PartialMap.toRationalMap_eq_iff.mp he)).symm
+  ((Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (Y ↘ ⊤_ Scheme) (X ↘ ⊤_ Scheme)
+    (Limits.terminal.hom_ext _ _)).mp (Scheme.PartialMap.toRationalMap_eq_iff.mp he)).symm
 
 /-- If `h` is an inverse of the morphism `p`, then `p ∘ h` is the identity. -/
 private theorem compHom_eq_of_isInverse {X Y : Scheme.{u}} [IsReduced X] [IsReduced Y]
@@ -661,7 +662,8 @@ private theorem compHom_eq_of_isInverse {X Y : Scheme.{u}} [IsReduced X] [IsRedu
     h.compHom p = Scheme.Hom.toRationalMap (𝟙 X) := by
   obtain ⟨e, he1, he2⟩ := id hinv
   rw [← he2, ← Scheme.RationalMap.compHom_toRationalMap, Scheme.PartialMap.toRationalMap_eq_iff,
-    Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)]
+    Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (X ↘ ⊤_ Scheme) (X ↘ ⊤_ Scheme)
+      (Limits.terminal.hom_ext _ _)]
   change e.iso.inv ≫ e.source.ι ≫ p = e.target.ι ≫ 𝟙 X
   rw [source_ι_comp_eq_of_toRationalMap_eq p e he1, Iso.inv_hom_id_assoc, Category.comp_id]
 
@@ -1283,7 +1285,7 @@ private theorem coeff_sum_single_subtype {Y : Scheme.{0}} [DecidableEq (MMP.Mori
     {A : Finset (MMP.Mori.PrimeDivisor Y)} (x : A → ℝ) (P : MMP.Mori.PrimeDivisor Y) :
     (∑ Q : A, Finsupp.single Q.1 (x Q) : RDivisor Y).coeff P =
       if hP : P ∈ A then x ⟨P, hP⟩ else 0 := by
-  rw [DivisorWithCoeffs.coeff_apply, Finsupp.finset_sum_apply]
+  rw [DivisorWithCoeffs.coeff_apply, Finsupp.finsetSum_apply]
   split_ifs with hP
   · rw [Finset.sum_eq_single ⟨P, hP⟩ (fun Q _ hQ => by
         rw [Finsupp.single_apply, if_neg fun h => hQ (Subtype.ext h)])
@@ -1303,7 +1305,7 @@ private theorem logCanonicalDivisor_eq_add_sum {X : Scheme.{0}} {K : Divisor X}
   refine Finsupp.ext fun P => ?_
   rw [← DivisorWithCoeffs.coeff_apply, ← DivisorWithCoeffs.coeff_apply]
   simp only [MMP.Flips.logCanonicalDivisor, DivisorWithCoeffs.coeff_add]
-  rw [DivisorWithCoeffs.coeff_apply (∑ Q ∈ T, _), Finsupp.finset_sum_apply]
+  rw [DivisorWithCoeffs.coeff_apply (∑ Q ∈ T, _), Finsupp.finsetSum_apply]
   simp only [Finsupp.smul_apply, Finsupp.single_apply, smul_eq_mul, mul_ite, mul_one,
     mul_zero, Finset.sum_ite_eq']
   split_ifs with hP
@@ -1371,7 +1373,7 @@ private theorem exists_strictMono_finset_isNefModelEquivalent
       BY.coeff P + ∑ Q ∈ T, ((B i).coeff Q - B₀.coeff Q) * (GQ Q).coeff P := by
     intro i P
     have := hBYeq P
-    simp only [GX, DivisorWithCoeffs.coeff_apply, Finsupp.add_apply, Finsupp.finset_sum_apply,
+    simp only [GX, DivisorWithCoeffs.coeff_apply, Finsupp.add_apply, Finsupp.finsetSum_apply,
       Finsupp.smul_apply, smul_eq_mul] at this ⊢
     linarith
   have hu_lim : ∀ P, Tendsto (fun i => (GX i).coeff P - KY.coeff P) atTop (𝓝 (BY.coeff P)) := by
@@ -1380,7 +1382,7 @@ private theorem exists_strictMono_finset_isNefModelEquivalent
     have : Tendsto (fun i => ∑ Q ∈ T, ((B i).coeff Q - B₀.coeff Q) * (GQ Q).coeff P) atTop
         (𝓝 0) := by
       rw [show (0 : ℝ) = ∑ Q ∈ T, (0 : ℝ) * (GQ Q).coeff P by simp]
-      refine tendsto_finset_sum _ fun Q _ => Tendsto.mul_const _ ?_
+      refine tendsto_finsetSum _ fun Q _ => Tendsto.mul_const _ ?_
       simpa using (hlim Q).sub_const (B₀.coeff Q)
     simpa using this.const_add (BY.coeff P)
   let A : Finset (MMP.Mori.PrimeDivisor Y) := BY.support ∪ T.biUnion fun Q => (GQ Q).support

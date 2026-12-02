@@ -513,9 +513,11 @@ private theorem exists_restrict_pushforward_iso_free_and_isIso_pushforwardBaseCh
     ext x
     exact DFunLike.congr_fun (IsLocalization.Away.lift_comp g hu₀) x
   have sq_t := isPullback_liftFibre f ι _ _ (specMap_evaluation_fromSpec hV t₀ ht₀V)
-  set lt := liftFibre f ι (Spec.map (T.evaluation V t₀ ht₀V)) (T.fromSpecResidueField t₀)
+  -- `let`, not `set`: `set` would rewrite every hypothesis of this large context, about 160k
+  -- heartbeats here.
+  let lt := liftFibre f ι (Spec.map (T.evaluation V t₀ ht₀V)) (T.fromSpecResidueField t₀)
     (specMap_evaluation_fromSpec hV t₀ ht₀V)
-  set snd := pullback.snd f (T.fromSpecResidueField t₀)
+  let snd := pullback.snd f (T.fromSpecResidueField t₀)
   let m : pullback f (T.fromSpecResidueField t₀) ⟶ pullback fA (Spec.map (CommRingCat.ofHom α)) :=
     pullback.lift lt (snd ≫ Spec.map ψc)
       (by rw [Category.assoc, hspec, sq_t.w])

@@ -88,6 +88,14 @@ Runge's theorem. The Milnor sequence of the Godement complexes then gives the va
 * [Grauert–Remmert, *Theory of Stein spaces*, Chapter IV]
 -/
 
+-- Sheaves of modules over the opens of `U` and over their slices `Over V` need `HasWeakSheafify`
+-- and `WEqualsLocallyBijective` for `AddCommGrpCat`; through Mathlib's plus construction each such
+-- search is slow and builds large instance terms, which every `rw` traverses again.
+-- The Stacks project's diagonal shortcut theorems answer them directly.
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public section
 
 open CategoryTheory Limits TopologicalSpace Opposite
@@ -718,10 +726,10 @@ private lemma exists_mem_openBlock {n : ℕ} (a b c d : Fin n → ℝ)
   exact this.exists
 
 /-- The open boxes `U_j`, as opens of the box `D`. -/
-private def exhaustion {n : ℕ} (a b c d : Fin n → ℝ) (D : Opens (EuclideanSpace ℂ (Fin n)))
-    (j : ℕ) : Opens (TopCat.of D) :=
+private noncomputable def exhaustion {n : ℕ} (a b c d : Fin n → ℝ)
+    (D : Opens (EuclideanSpace ℂ (Fin n))) (j : ℕ) : Opens (TopCat.of D) :=
   ⟨Subtype.val ⁻¹' openBlock a b c d (shrink j),
-    (isOpen_openBlock a b c d _).preimage continuous_subtype_val⟩
+    (isOpen_openBlock a b c d _).preimage continuous_subtypeVal⟩
 
 private lemma exhaustion_mono {n : ℕ} (a b c d : Fin n → ℝ)
     (D : Opens (EuclideanSpace ℂ (Fin n))) : Monotone (exhaustion a b c d D) :=
@@ -1170,6 +1178,13 @@ private lemma homologyMap_injective_of_bijective {K L : CochainComplex AddCommGr
   haveI := HomologicalComplex.Hom.isIso_of_components φ
   exact (AddCommGrpCat.mono_iff_injective _).1 inferInstance
 
+/-- The direct image of abelian sheaves preserves zero morphisms. Instance search finds this at
+variable spaces only: at spaces of the form `TopCat.of _` the keys of Mathlib's instances, which
+mention the carrier of a variable space, do not match. -/
+private lemma preservesZeroMorphisms_pushforward {X Y : TopCat.{0}} (f : X ⟶ Y) :
+    (TopCat.Sheaf.pushforward AddCommGrpCat.{0} f).PreservesZeroMorphisms :=
+  inferInstance
+
 /-- A class `x` of `H^k(Γ(W, G^•(F)))` has an image `y ∈ H^k(W, F|_W)` such that `x` dies on every
 open `P ⊆ W` on which `y` dies. The image is taken along `Γ(W, G^•_T(F)) ⟶ Γ(W, G^•_W(F|_W))`, and
 on every `P ⊆ W` the comparison of Godement resolutions along an open embedding is bijective
@@ -1227,6 +1242,7 @@ private lemma godementTower_restriction_eq_zero_nat {T : TopCat.{0}}
   -- `z` dies on `Q = P ∩ W`
   let r : Q ⟶ ⊤ := homOfLE le_top
   have nat1 := secFunctor_map_comp_secMap r.op γj
+  have := preservesZeroMorphisms_pushforward j
   have h6 : HomologicalComplex.homologyMap (secMap (op Q) γj) k
       (HomologicalComplex.homologyMap ((secFunctor GW).map r.op) k z) = 0 :=
     ((ConcreteCategory.congr_hom (HomologicalComplex.homologyMap_comp _ _ k).symm z).trans
@@ -1603,8 +1619,10 @@ private theorem exists_lift_near_block {n : ℕ} (a b c d : Fin n → ℝ)
   let Lv := (imageOverEquivalence W).functor.obj V'
   have hLV : Lv.left ≤ V := imageOverEquivalence_left_le W le_rfl
   let s' : (secΓ (op V')).obj Y.X₃ := T.val.map (homOfLE hLV).op s
-  obtain ⟨cl, hcl⟩ := exists_godement_class_lift Y hY V' s'
-  obtain ⟨y, hy⟩ := godementTower_restriction_eq_zero_nat Y.X₁ V' 1 cl
+  have hcl := exists_godement_class_lift Y hY V' s'
+  obtain ⟨cl, hcl⟩ := hcl
+  have hy := godementTower_restriction_eq_zero_nat Y.X₁ V' 1 cl
+  obtain ⟨y, hy⟩ := hy
   have hblock : {z : EuclideanSpace ℂ (Fin n) | ∀ i, z i ∈ Set.Icc (a i + ε) (b i - ε) ×ℂ
       Set.Icc (c i + ε) (d i - ε)} ⊆ imageOpens W := fun z hz =>
     ⟨⟨z, hKD hz⟩, hKW hz, rfl⟩
@@ -2015,7 +2033,7 @@ private theorem exists_subtowerUniformity {n : ℕ} (a b c d : Fin n → ℝ)
       ∑ k, (holomorphicRingCatSheaf n D).obj.map (homOfLE (exhaustion_mono a b c d D h)).op (v k) •
         m h k
     have hL : Continuous L := by
-      refine continuous_finset_sum _ fun k _ => ?_
+      refine continuous_finsetSum _ fun k _ => ?_
       have hr : Continuous ((holomorphicRingCatSheaf n D).obj.map
           (homOfLE (exhaustion_mono a b c d D h)).op) :=
         @UniformContinuous.continuous _ _ (holomorphicCompactConvergence _)

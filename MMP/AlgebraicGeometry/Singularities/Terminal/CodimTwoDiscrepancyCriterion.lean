@@ -239,7 +239,7 @@ private theorem formallySmooth_stalk {k : Type u} [Field k] [PerfectField k] {X 
   have := isScalarTower_section_stalk sX U x'
   have := hU'.isLocalization_stalk x'
   set q := (hU'.primeIdealOf x').asIdeal
-  have := Algebra.isSeparableExtension_of_perfectField k q.ResidueField
+  have := Algebra.isTranscendentalSeparable_of_perfectField k q.ResidueField
   have hs : Algebra.IsSmoothAt k q :=
     (Algebra.isSmoothAt_iff_isRegularLocalRing q (X.presheaf.stalk x)).mpr hreg
   have : Algebra.EssFiniteType Γ(X, U) (X.presheaf.stalk x) := .of_isLocalization _ q.primeCompl
@@ -1251,8 +1251,9 @@ private theorem exists_isExceptional_mem_support {k : Type u} [Field k] [Perfect
     change 2 ≤ Order.coheight ((e.inv ≫ Stacks.Blowup.blowUpToBase _) F.genericPoint)
     rw [hπ, hFmap, ← MMP.Flips.codimension_eq_coheight_genericPoint, hZ]
   · rw [AlgebraicGeometry.PrimeDivisor.support_eq_closure]
-    show z ∈ closure {(AlgebraicGeometry.PrimeDivisor.genericPoint
-        (AlgebraicGeometry.OpenWeilRestriction.primeDivisorMap e.inv F))}
+    show z ∈ closure
+      {AlgebraicGeometry.PrimeDivisor.genericPoint
+        (AlgebraicGeometry.OpenWeilRestriction.primeDivisorMap e.inv F)}
     rw [AlgebraicGeometry.OpenWeilRestriction.genericPoint_primeDivisorMap, ← hxz]
     exact specializes_iff_mem_closure.mp (hsp.map e.inv.continuous)
 
@@ -2074,7 +2075,7 @@ private theorem exists_smoothBlowup {k : Type u} [Field k] [PerfectField k] {Y :
       IrreducibleCloseds.closureSingleton xU := by
     ext1
     exact hpre'.symm
-  rw [hcl, Stacks.Divisors.PrimeDivisor.codimension_closureSingleton]
+  rw [hcl, ← AlgebraicGeometry.coheight_eq_codimension_closureSingleton]
   exact (coheight_eq_of_isOpenImmersion U.ι (x := xU)).symm
 
 /-- A dominant morphism which is an open immersion on a dense open is birational. -/

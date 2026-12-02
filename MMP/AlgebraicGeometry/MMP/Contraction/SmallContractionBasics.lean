@@ -722,8 +722,8 @@ private lemma isIso_app_of_isBiregular {X Y : Scheme.{u}} [IsIntegral X] [IsInte
 private theorem source_ι_comp_eq_of_toRationalMap_eq {X Y : Scheme.{u}} [IsReduced Y]
     [IsSeparated (X ↘ ⊤_ Scheme)] (f : Y ⟶ X) (e : Y.PartialIso X)
     (he : e.toRationalMap = f.toRationalMap) : e.source.ι ≫ f = e.iso.hom ≫ e.target.ι :=
-  ((Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)).mp
-    (Scheme.PartialMap.toRationalMap_eq_iff.mp he)).symm
+  ((Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (Y ↘ ⊤_ Scheme) (X ↘ ⊤_ Scheme)
+    (Limits.terminal.hom_ext _ _)).mp (Scheme.PartialMap.toRationalMap_eq_iff.mp he)).symm
 
 /-- A morphism `g : Y ⟶ X` of reduced separated schemes which agrees with a partial isomorphism
 `e` on `e.source` is an isomorphism over the domain of definition of the rational map `e⁻¹`. -/
@@ -808,7 +808,7 @@ private lemma mem_of_coheight_eq_zero {Y : Scheme.{u}} [IrreducibleSpace Y] {U :
   have hη := genericPoint_spec Y
   have h : y ⤳ genericPoint Y := Scheme.le_iff_specializes.mp <| Order.coheight_eq_zero.mp hy <|
     Scheme.le_iff_specializes.mpr (hη.specializes (Set.mem_univ _))
-  exact h.mem_open U.isOpen ((hη.mem_open_set_iff U.isOpen).mpr (by simpa using hU))
+  exact h.mem_open U.isOpen ((hη.mem_open_set_iff U.isOpen).mpr (by rwa [Set.univ_inter]))
 
 /-- The heart of the argument: if `g` maps every prime divisor of `Y` onto a prime divisor of `X`,
 `codim (X ∖ V) ≥ 2` and `g⁻¹(V)` is nonempty, then every point of `Y ∖ g⁻¹(V)` has coheight
@@ -963,7 +963,8 @@ private theorem apply_hom_eq_of_isInverse {X Y : Scheme.{u}} [IsReduced Y] [IsRe
   have h1 : (g'.compHom f).toRationalMap = (Scheme.PartialMap.id X).toRationalMap := by
     rw [Scheme.RationalMap.compHom_toRationalMap, hg', ← Scheme.RationalMap.compHom_toRationalMap,
       Scheme.PartialMap.toRationalMap_eq_iff,
-      Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)]
+      Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (X ↘ ⊤_ Scheme) (X ↘ ⊤_ Scheme)
+        (Limits.terminal.hom_ext _ _)]
     change e.iso.inv ≫ e.source.ι ≫ f = e.target.ι ≫ 𝟙 X
     rw [source_ι_comp_eq_of_toRationalMap_eq f e he, Iso.inv_hom_id_assoc, Category.comp_id]
   have h2 := MMP.Positivity.PartialMap.hom_apply_eq_of_toRationalMap_eq

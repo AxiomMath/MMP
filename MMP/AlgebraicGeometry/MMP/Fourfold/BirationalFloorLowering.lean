@@ -543,7 +543,8 @@ private theorem relativeToAbsolute_mem_coneOfCurves {z : RelativeNumericalCurveC
 private theorem relativeToAbsolute_mem_closedConeOfCurves {z : RelativeNumericalCurveClasses sX f}
     (hz : z ∈ relativeClosedConeOfCurves sX f) :
     relativeToAbsolute sX f z ∈ closedConeOfCurves sX :=
-  closure_mono (Set.image_subset_iff.2 fun _ hw => relativeToAbsolute_mem_coneOfCurves hw)
+  closure_mono (show relativeToAbsolute sX f '' relativeConeOfCurves sX f ⊆ coneOfCurves sX from
+      Set.image_subset_iff.2 fun _ hw => relativeToAbsolute_mem_coneOfCurves hw)
     (image_closure_subset_closure_image continuous_relativeToAbsolute ⟨z, hz, rfl⟩)
 
 /-- The natural map `N₁(X/Y) → N₁(X)` is injective. -/
@@ -1095,7 +1096,8 @@ private theorem apply_hom_eq_of_compHom_eq {X Y W : Scheme.{0}} [IsReduced X]
   have h1 : (g'.compHom fp).equiv f.toPartialMap := by
     rw [← Scheme.PartialMap.toRationalMap_eq_iff, Scheme.RationalMap.compHom_toRationalMap, hg',
       h]
-  have h2 := (Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)).mp h1
+  have h2 := (Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (X ↘ ⊤_ Scheme)
+    (W ↘ ⊤_ Scheme) (Limits.terminal.hom_ext _ _)).mp h1
   have h3 := congrArg (fun φ => φ.base x) h2
   simp only [Scheme.PartialMap.compHom] at h3
   exact h3
@@ -1976,7 +1978,7 @@ private theorem exists_scalingBoundary {X Z : Scheme.{0}} [IsIntegral X] [Compac
     have h := congrArg (fun D : RDivisor X => D.coeff Γ) hpres
     change DivisorWithCoeffs.coeff (Divisor.toRDivisor K + QDivisor.toRDivisor Δ) Γ = _
     rw [h]
-    simp only [DivisorWithCoeffs.coeff_apply, Finsupp.coe_finset_sum, Finset.sum_apply,
+    simp only [DivisorWithCoeffs.coeff_apply, Finsupp.coe_finsetSum, Finset.sum_apply,
       Finsupp.smul_apply, smul_eq_mul]
     rfl
   have hdim2 : (2 : WithBot ℕ∞) ≤ topologicalKrullDim X := by rw [hdim]; norm_num
@@ -1985,7 +1987,7 @@ private theorem exists_scalingBoundary {X Z : Scheme.{0}} [IsIntegral X] [Compac
   set H : RDivisor X := ∑ j, h j • Divisor.toRDivisor (Finsupp.single (P j) 1)
   refine ⟨H, fun Q => ?_, ?_, hklt, ?_⟩
   · change (0 : ℝ) ≤ (∑ j, h j • Divisor.toRDivisor (Finsupp.single (P j) 1)) Q
-    rw [Finsupp.finset_sum_apply]
+    rw [Finsupp.finsetSum_apply]
     refine Finset.sum_nonneg fun j _ => ?_
     rw [Finsupp.smul_apply, smul_eq_mul]
     refine mul_nonneg (hh j).1.le ?_
@@ -2352,7 +2354,7 @@ private theorem scheme_ord_algebraMap {X : Scheme.{0}} [IsIntegral X] [IsLocally
     rwa [Ne, IsFractionRing.to_map_eq_zero_iff]
   rw [Scheme.ord_eq_iff hz hne]
   unfold Scheme.ordHom
-  rw [Ring.ordFrac_eq_ord _ ha]
+  rw [Ring.ordFrac_eq_ord]
   have hnzd : a ∈ nonZeroDivisors _ := mem_nonZeroDivisors_of_ne_zero ha
   exact Ring.ordMonoidWithZeroHom_eq_coe (R := X.presheaf.stalk z) hnzd
     (ENat.natCast_toNat (Ring.ord_ne_top hnzd)).symm

@@ -278,7 +278,7 @@ private theorem coeff_isPullback_of_isEffective
     Divisor.pullback (Finsupp.single P 1 : Divisor X) (hX P)
       (MMP.Threefold.Resolution.map_componentGenericPoint_notMem_supp_of_isDominant' f _)
   have hcoef : B'.coeff E = ∑ P ∈ M'.support, M' P * (pb P).coeff E := by
-    rw [hB'eq, DivisorWithCoeffs.coeff_apply, Finsupp.finset_sum_apply]
+    rw [hB'eq, DivisorWithCoeffs.coeff_apply, Finsupp.finsetSum_apply]
     refine Finset.sum_congr rfl fun P _ => ?_
     rw [Finsupp.smul_apply, smul_eq_mul, DivisorWithCoeffs.coeff_apply]
   have hpbP := fun P => coeff_isPullback_single P (hXe P)

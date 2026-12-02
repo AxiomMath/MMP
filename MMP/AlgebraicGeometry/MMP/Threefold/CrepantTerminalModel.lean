@@ -465,7 +465,7 @@ private theorem mem_support_sum_single {Y : Scheme.{u}} {s : Finset (MMP.Mori.Pr
     {F : MMP.Mori.PrimeDivisor Y} (hF : F ∈ s) :
     F ∈ (∑ P ∈ s, Finsupp.single P (1 : ℤ) : Divisor Y).support := by
   classical
-  simp [Finsupp.finset_sum_apply, Finsupp.single_apply, hF]
+  simp [Finsupp.finsetSum_apply, Finsupp.single_apply, hF]
 
 /-- The prime divisors of the support of `Δ` lie in `Supp Δ`. -/
 private theorem support_subset_supp_of_mem {X : Scheme.{u}} {Δ : RDivisor X}
@@ -857,7 +857,7 @@ private theorem exists_step {k : Type u} [Field k] [IsAlgClosed k] [CharZero k]
   have hsuppΔ' : (Δ'.supp : Set Y) = ⋃ T ∈ s, (T.support : Set Y) := by
     have : Δ'.support = s := by
       ext F
-      simp [Δ', Finsupp.mem_support_iff, Finsupp.finset_sum_apply, Finsupp.single_apply]
+      simp [Δ', Finsupp.mem_support_iff, Finsupp.finsetSum_apply, Finsupp.single_apply]
     rw [DivisorWithCoeffs.coe_supp, this]
   -- the new snc divisor
   let s' : Finset (MMP.Mori.PrimeDivisor (blowUp I)) := insert E (Finset.univ.image S')
@@ -1218,7 +1218,7 @@ private theorem exists_isLogDiscrepancy_sum_single {U : Scheme.{0}} [IsIntegral 
     rw [DivisorWithCoeffs.coeff_apply] at hKΓ
     rw [hKΓ]
     congr 1
-    simp [Finsupp.finset_sum_apply, Finsupp.single_apply]
+    simp [Finsupp.finsetSum_apply, Finsupp.single_apply]
   · refine Fin.cases ?_ (fun j => ?_) i
     · exact ⟨_, hK'⟩
     · exact ⟨_, hP' _⟩
@@ -1255,13 +1255,13 @@ private theorem isRealTerminalPair_of_isSNC {U : Scheme.{0}} [IsIntegral U]
   set Cq : QDivisor U := ∑ P ∈ S, Finsupp.single P (q P) with hCqdef
   have hCqc : ∀ P, Cq.coeff P = if P ∈ S then q P else 0 := by
     intro P
-    simp [hCqdef, DivisorWithCoeffs.coeff_apply, Finsupp.finset_sum_apply, Finsupp.single_apply,
+    simp [hCqdef, DivisorWithCoeffs.coeff_apply, Finsupp.finsetSum_apply, Finsupp.single_apply,
       eq_comm]
   have hCqR : QDivisor.toRDivisor Cq = ∑ P ∈ S, Finsupp.single P ((q P : ℚ) : ℝ) := by
     ext P
     rw [QDivisor.coeff_toRDivisor, hCqc]
     by_cases h : P ∈ S <;>
-      simp [h, DivisorWithCoeffs.coeff_apply, Finsupp.finset_sum_apply, Finsupp.single_apply,
+      simp [h, DivisorWithCoeffs.coeff_apply, Finsupp.finsetSum_apply, Finsupp.single_apply,
         eq_comm]
   have hCqsupp : Cq.support ⊆ S := by
     intro P hP
@@ -1274,8 +1274,8 @@ private theorem isRealTerminalPair_of_isSNC {U : Scheme.{0}} [IsIntegral U]
     have hPS : P ∈ S := by
       by_contra hPS
       apply Finsupp.mem_support_iff.mp hP
-      simp [Finsupp.finset_sum_apply, Finsupp.single_apply, hPS]
-    simp [Finsupp.finset_sum_apply, Finsupp.single_apply, hCs hPS]
+      simp [Finsupp.finsetSum_apply, Finsupp.single_apply, hPS]
+    simp [Finsupp.finsetSum_apply, Finsupp.single_apply, hCs hPS]
   have hsncS := hsnc.of_support_subset hSs
   -- the terminal inequality
   have hterm : ∀ (n : ℕ) (E : DivisorOver ℂ sU) (a : ℝ), E.IsExceptional →

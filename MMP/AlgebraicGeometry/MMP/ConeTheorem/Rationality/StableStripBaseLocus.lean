@@ -184,7 +184,7 @@ private theorem exists_strip_eulerPolynomial_ne_zero {k : Type u} [Field k] {X :
   have hP0 : P ≠ 0 := by
     rintro rfl
     have h1 := hcoeff 0 hP
-    rw [MvPolynomial.coeff_zero, Finsupp.coe_zero, Pi.zero_apply, eq_comm, div_eq_zero_iff] at h1
+    rw [AddMonoidAlgebra.coeff_zero, Finsupp.zero_apply, eq_comm, div_eq_zero_iff] at h1
     exact h1.elim (by exact_mod_cast hpos.ne') (by exact_mod_cast n.factorial_ne_zero)
   obtain ⟨x, y, hx, hy, h1, h2, hne⟩ := exists_strip_eval_ne_zero hP0 hPdeg hd.pos hr0 hrat N
   exact ⟨x, y, hx, hy, h1, h2, by rw [hP] at hne; exact_mod_cast hne⟩

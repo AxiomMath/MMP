@@ -735,15 +735,15 @@ private lemma polynomial_eq_zero_of_infinite {k A : Type*} [Field k] [CommRing A
     refine Polynomial.eq_zero_of_infinite_isRoot p (hS.mono fun c hc => ?_)
     have := congrArg φ (h c hc)
     rw [Polynomial.eval_eq_sum, Polynomial.sum_def, map_sum, map_zero] at this
-    simp only [Set.mem_setOf_eq, Polynomial.IsRoot, hp, Polynomial.eval_finset_sum,
+    simp only [Set.mem_ofPred_eq, Polynomial.IsRoot, hp, Polynomial.eval_finsetSum,
       Polynomial.eval_monomial]
     rw [← this]
     refine Finset.sum_congr rfl fun e _ => ?_
     rw [← map_pow, ← Algebra.commutes, ← Algebra.smul_def, map_smul,
       smul_eq_mul, mul_comm]
-  have := congrArg (fun p => Polynomial.coeff p m) hp0
-  simp only [hp, Polynomial.finset_sum_coeff, Polynomial.coeff_monomial, Polynomial.coeff_zero,
-    Finset.sum_ite_eq', Polynomial.mem_support_iff] at this
+  have := congrArg (fun p : Polynomial k => p.coeff m) hp0
+  simp only [hp, Polynomial.finsetSum_coeff, Polynomial.coeff_monomial_apply,
+    Polynomial.coeff_zero, Finset.sum_ite_eq', Polynomial.mem_support_iff] at this
   by_cases hm : q.coeff m = 0
   · simp [hm]
   · simpa [hm] using this

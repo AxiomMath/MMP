@@ -462,12 +462,12 @@ private theorem half_add_mem (x : unitInterval) : ((x : ℝ) + 1) / 2 ∈ unitIn
 /-- The first half `x ↦ x / 2` of the unit interval. -/
 private def halfLeft : C(unitInterval, unitInterval) :=
   ⟨fun x => ⟨(x : ℝ) / 2, half_mem x⟩,
-    (continuous_subtype_val.div_const 2).subtype_mk half_mem⟩
+    (continuous_subtypeVal.div_const 2).subtype_mk half_mem⟩
 
 /-- The second half `x ↦ (x + 1) / 2` of the unit interval. -/
 private def halfRight : C(unitInterval, unitInterval) :=
   ⟨fun x => ⟨((x : ℝ) + 1) / 2, half_add_mem x⟩,
-    ((continuous_subtype_val.add continuous_const).div_const 2).subtype_mk half_add_mem⟩
+    ((continuous_subtypeVal.add continuous_const).div_const 2).subtype_mk half_add_mem⟩
 
 private theorem coe_halfLeft (x : unitInterval) : (halfLeft x : ℝ) = x / 2 := rfl
 
@@ -544,7 +544,7 @@ private theorem IsTransport.trans {t : Z} {γ₁ γ₂ : Path t t} {g h : Module
       exact hs₁ 0 (halfLeft 1) halfLeft_one.symm yq hyq
     · have := hs₁ 1 1 halfRight_one _ hv
       rwa [stalkCongr_stalkCongr] at this
-  rw [Module.End.mul_apply, h1, h2]
+  rw [mul_apply_eq_comp, h1, h2]
 
 end ParallelTransport
 
@@ -1284,7 +1284,7 @@ private theorem projectiveNorm_eq_prod_of_isPushout {k R B A : CommRingCat.{0}}
   letI := β.hom.toAlgebra
   letI := γ.hom.toAlgebra
   let χa : B →ₐ[k] (S → k) :=
-    { toRingHom := Pi.ringHom fun s => (χ s).hom
+    { toRingHom := RingHom.pi fun s => (χ s).hom
       commutes' := fun c => funext fun s => congr($(hχ s) c) }
   let χe : B ≃ₐ[k] (S → k) := AlgEquiv.ofBijective χa hbij
   let hT := CommRingCat.isPushout_tensorProduct k R B
@@ -1705,7 +1705,7 @@ private theorem isOpenEmbedding_restrict_of_section {E B : Type*} [TopologicalSp
     {O : Set B} (hO : IsOpen O) {s : B → E} (hs : ContinuousOn s O)
     (hfs : ∀ b ∈ O, f (s b) = b) (hsf : ∀ e ∈ N, f e ∈ O ∧ s (f e) = e) :
     IsOpenEmbedding (N.restrict f) := by
-  refine .of_continuous_injective_isOpenMap (hf.comp continuous_subtype_val) ?_ ?_
+  refine .of_continuous_injective_isOpenMap (hf.comp continuous_subtypeVal) ?_ ?_
   · rintro ⟨e₁, h₁⟩ ⟨e₂, h₂⟩ h
     change f e₁ = f e₂ at h
     apply Subtype.ext
@@ -1737,7 +1737,7 @@ private theorem continuousOn_eval_map {Z A : Type*} [TopologicalSpace Z] [CommRi
     rw [eval_eq_sum_range' (natDegree_map_le.trans_lt (Nat.lt_succ_self _))]
     simp only [coeff_map]
   simp_rw [this]
-  exact continuousOn_finset_sum _ fun i _ => ((hev _).continuousOn).mul (ht.pow i)
+  exact continuousOn_finsetSum _ fun i _ => ((hev _).continuousOn).mul (ht.pow i)
 
 set_option backward.isDefEq.respectTransparency false in
 private theorem mk_C_eq_aeval {A : Type*} [CommRing A] (P : StandardEtalePair A) (q : A[X]) :
@@ -1862,7 +1862,7 @@ private theorem isLocalHomeomorph_mapFun_of_etale_of_isAffine {U V : Scheme.{0}}
   let τ : UnderlyingSpace ℂ U → ℂ := fun q => if hq : q ∈ NV then χ ⟨q, hq⟩ P.X else 0
   have hNV : IsOpen NV := isOpen_nonvanishingLocus f
   have hτ : ContinuousOn τ NV := by
-    rw [continuousOn_iff_continuous_restrict]
+    rw [continuousOn_iff_continuous_domRestrict]
     have : NV.domRestrict τ = fun q : NV => awayEval q Pr.x := funext fun q => by
       change τ q.1 = _
       rw [show τ q.1 = χ q P.X from dif_pos q.2]
@@ -1990,7 +1990,7 @@ private theorem isLocalHomeomorph_mapFun_of_etale_of_isAffine {U V : Scheme.{0}}
   have hs : ContinuousOn s O := by
     rw [isInducing_evalTop.continuousOn_iff, continuousOn_pi]
     intro b
-    rw [continuousOn_iff_continuous_restrict]
+    rw [continuousOn_iff_continuous_domRestrict]
     have : O.domRestrict (fun w => (evalTop ∘ s) w b) =
         fun w : O => ρ w.1 w.2 (eqv (algebraMap B (Localization.Away f) b)) := funext fun w => by
       change evalTop (s w.1) b = _
@@ -1999,9 +1999,9 @@ private theorem isLocalHomeomorph_mapFun_of_etale_of_isAffine {U V : Scheme.{0}}
     rw [this]
     refine continuous_pairRingHom_apply P (fun w : O => ρ w.1 w.2) (fun a => ?_) ?_ (fun w => ?_) _
     · simp only [ρ, pairLift_algebraMap]
-      exact (continuous_evalTop_apply a).comp continuous_subtype_val
+      exact (continuous_evalTop_apply a).comp continuous_subtypeVal
     · simp only [ρ, pairLift_X]
-      exact (continuousOn_iff_continuous_restrict.mp (hψz.mono fun w hw => hw.1))
+      exact (continuousOn_iff_continuous_domRestrict.mp (hψz.mono fun w (hw : w ∈ O) => hw.1))
     · rw [ringHom_aeval_X]
       have h1 : (ρ w.1 w.2).comp (algebraMap A P.Ring) = evalTopRingHom w.1 :=
         RingHom.ext fun a => pairLift_algebraMap _ _ _ (hroot w.1 w.2) a
@@ -2272,7 +2272,7 @@ private theorem exists_tube_deformation {Y B T : Type*} [TopologicalSpace Y] [To
   let e := hj.isEmbedding.toHomeomorph
   let sec : p ⁻¹' (V ∩ (p '' Oᶜ)ᶜ) → T := fun y ↦ e.symm ⟨y, hrange y⟩
   have hsecc : Continuous sec :=
-    e.symm.continuous.comp (continuous_subtype_val.subtype_mk _)
+    e.symm.continuous.comp (continuous_subtypeVal.subtype_mk _)
   have hjsec : ∀ y, j (sec y) = y := fun y ↦
     congrArg Subtype.val (e.apply_symm_apply ⟨y, hrange y⟩)
   have hsecN : ∀ y, sec y ∈ N := fun y ↦ by
@@ -2284,7 +2284,7 @@ private theorem exists_tube_deformation {Y B T : Type*} [TopologicalSpace Y] [To
   have hrZ : ∀ x : N, p (j (r x)) = b := fun x ↦ (r x).2
   let ρ : C(p ⁻¹' (V ∩ (p '' Oᶜ)ᶜ), Z) :=
     ⟨fun y ↦ ⟨j (r (secN y)), hrZ _⟩,
-      ((hj.continuous.comp continuous_subtype_val).comp (r.continuous.comp hsecNc)).subtype_mk _⟩
+      ((hj.continuous.comp continuous_subtypeVal).comp (r.continuous.comp hsecNc)).subtype_mk _⟩
   refine ⟨ρ, fun y hy ↦ ?_, ?_⟩
   · change j (r (secN y)) = y
     have hsecZ : ((secN y : N) : T) ∈ ZT := by
@@ -2806,13 +2806,13 @@ private def famToRes (π : Yt ⟶ Y) (φ : T' ⟶ (To : Scheme.{0})) (V : Opens 
     preimageSpace (analyticMap (famMap π φ) (sY := φ ≫ To.ι ≫ curveι T ≫ sY) rfl)
       (coverOpen φ V) ⟶ preimageSpace (resolutionAnalyticMap sY π) V :=
   TopCat.ofHom ⟨fun x => ⟨famToResolution π φ x.1, famToResolution_mem π φ V x⟩,
-    ((famToResolution π φ).hom.continuous.comp continuous_subtype_val).subtype_mk _⟩
+    ((famToResolution π φ).hom.continuous.comp continuous_subtypeVal).subtype_mk _⟩
 
 /-- The inclusion `f'⁻¹(O) ⟶ 𝓕'(ℂ)`. -/
 private def famIncl (π : Yt ⟶ Y) (φ : T' ⟶ (To : Scheme.{0})) (V : Opens (analyticSpace sY)) :
     preimageSpace (analyticMap (famMap π φ) (sY := φ ≫ To.ι ≫ curveι T ≫ sY) rfl)
       (coverOpen φ V) ⟶ analyticSpace (famMap π φ ≫ φ ≫ To.ι ≫ curveι T ≫ sY) :=
-  TopCat.ofHom ⟨Subtype.val, continuous_subtype_val⟩
+  TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩
 
 /-- **Local flatness of the sheet classes.** Near every point `u₀ ∈ T'(ℂ)` the classes of the
 restrictions of `𝓛'` to the sheets are the restrictions of one class on a neighbourhood of the

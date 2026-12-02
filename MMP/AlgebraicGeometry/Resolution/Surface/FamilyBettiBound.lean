@@ -1098,7 +1098,8 @@ private theorem eq_two_and_subset_closure_iUnion {ι : Type*} [Finite ι] {Φ : 
     have hΓ'C : Γ' ⊆ C k := by
       have := subset_closure_inter_of_isPreirreducible_of_isOpen hΓ'.2.1.2 (hOo k)
         ⟨z, hΛΓ' hzΛ, hzO⟩
-      refine this.trans ((closure_mono fun w hw => hOC k ⟨hw.2, hΓ'.1 hw.1⟩).trans ?_)
+      refine this.trans
+        ((closure_mono (s := Γ' ∩ O k) fun w hw => hOC k ⟨hw.2, hΓ'.1 hw.1⟩).trans ?_)
       exact (hCc k).closure_eq.le
     have hΓ'Λ : Γ' ⊆ Λ := hΛ.2.2 Γ' (fun w hw => ⟨hΓ'C hw, hΓ'.1 hw⟩) hΓ'.2.1 hΛΓ'
     rw [← hΛd, ← hΦdim Γ' hΓ', Set.Subset.antisymm hΛΓ' hΓ'Λ]
@@ -2012,12 +2013,12 @@ private theorem exists_stratum_of_isIntegral {W F : Scheme.{0}} (sW : W ⟶ Spec
   have hfinc := NoetherianSpace.finite_irreducibleComponents (α := F)
   -- the dominant components and their resolutions
   set Dset : Set (Set F) := {C | C ∈ irreducibleComponents F ∧ π '' C = Set.univ} with hDset
-  haveI : Finite Dset := (hfinc.subset fun C hC => hC.1).to_subtype
+  have : Finite Dset := (hfinc.subset (t := Dset) fun C hC => hC.1).to_subtype
   choose R g G hRint hRsm hproj hrange hGne hGC hGdisj hiso hdimR using
     fun C : Dset => exists_resolution_of_mem_irreducibleComponents sF C.2.1
   -- the non-dominant components lie over a proper closed subset
   set Nset : Set (Set F) := {C | C ∈ irreducibleComponents F ∧ π '' C ≠ Set.univ} with hNset
-  haveI : Finite Nset := (hfinc.subset fun C hC => hC.1).to_subtype
+  have : Finite Nset := (hfinc.subset (t := Nset) fun C hC => hC.1).to_subtype
   set N : Set W := ⋃ C : Nset, π '' C.1 with hNdef
   have hNc : IsClosed N := isClosed_iUnion_of_finite fun C =>
     π.isClosedMap _ (isClosed_of_mem_irreducibleComponents _ C.2.1)

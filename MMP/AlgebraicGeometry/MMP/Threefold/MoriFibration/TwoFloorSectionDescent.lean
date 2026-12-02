@@ -158,7 +158,7 @@ private theorem isNumericallyTrivialOver_of_isRelativelyNef {k : Type} [Field k]
     rw [QDivisor.associatedCartier, CartierDivisorWithCoeffs.ofCartier, Finsupp.smul_single,
       Finsupp.sum_single_index (by simp)] at key
     simp only [smul_eq_mul, mul_one] at key
-    have hE0 : (0 : ℝ) < ((E.cartierIndex hE : ℚ) : ℝ) := by
+    have hE0 : (0 : ℝ) < (E.cartierIndex hE : ℝ) := by
       exact_mod_cast QDivisor.cartierIndex_pos hE
     push_cast at key
     by_contra hneg
@@ -1517,7 +1517,7 @@ private theorem isPoincareResidue_of_mem_support_inter
     have hinv : Y.ord (functionFieldMap r φ₀)⁻¹ Q.genericPoint =
         -Y.ord (functionFieldMap r φ₀) Q.genericPoint := by
       have := Scheme.ord_mul (inv_ne_zero hrφ₀0) hrφ₀0 (x := Q.genericPoint)
-      rw [inv_mul_cancel₀ hrφ₀0, Scheme.ord_one] at this
+      rw [inv_mul_cancel₀ hrφ₀0, Scheme.ord_one, Pi.zero_apply] at this
       omega
     rw [hgendef, Q.ordForm_smul (sX := sY) hd (inv_ne_zero hrφ₀0) hα, hinv, hφ₀, ← h3]
     have : ((Q.ordForm α : ℤ) : ℚ) = ((rM.coeff Q - ((M' + 1 : ℕ) : ℤ) : ℤ) : ℚ) := by
@@ -2019,7 +2019,7 @@ private theorem mem_logPluricanonicalSections_of_isPoincareResidue
     have hinv0 : (f * φ₀)⁻¹ ≠ 0 := inv_ne_zero hg0
     have hordinv : V.ord (f * φ₀)⁻¹ Γ'.genericPoint = -V.ord (f * φ₀) Γ'.genericPoint := by
       have := Scheme.ord_mul hinv0 hg0 (x := Γ'.genericPoint)
-      rw [inv_mul_cancel₀ hg0, Scheme.ord_one] at this
+      rw [inv_mul_cancel₀ hg0, Scheme.ord_one, Pi.zero_apply] at this
       omega
     obtain ⟨e₀, he₀⟩ := MMP.CyclicChartDifferent.Aux.exists_algebraMap_eq_of_ord_nonneg Γ' hinv0
       (by omega)
@@ -2075,7 +2075,7 @@ private theorem mem_logPluricanonicalSections_of_isPoincareResidue
       have hinv : Y.ord (functionFieldMap r φ₀)⁻¹ P₀.genericPoint =
           -Y.ord (functionFieldMap r φ₀) P₀.genericPoint := by
         have := Scheme.ord_mul (inv_ne_zero hrφ₀0) hrφ₀0 (x := P₀.genericPoint)
-        rw [inv_mul_cancel₀ hrφ₀0, Scheme.ord_one] at this
+        rw [inv_mul_cancel₀ hrφ₀0, Scheme.ord_one, Pi.zero_apply] at this
         omega
       rw [hgendef, P₀.ordForm_smul (sX := sY) hd (inv_ne_zero hrφ₀0) hα, hinv, hφ₀, ← h3]
       have : ((P₀.ordForm α : ℤ) : ℚ) = ((rM.coeff P₀ - ((M' + 1 : ℕ) : ℤ) : ℤ) : ℚ) := by

@@ -59,7 +59,7 @@ the simplices `σ` of `X` with `f ∘ σ = τ`. -/
 lemma postcomp_apply {n : ℕ} (c : Chain R X n) (τ : Simplex Y n) :
     postcomp R f n c τ = ∑ σ ∈ c.support, if f.comp σ = τ then c σ else 0 := by
   classical
-  rw [postcomp, lmapDomain_apply, mapDomain, Finsupp.sum, Finsupp.finset_sum_apply]
+  rw [postcomp, lmapDomain_apply, mapDomain, Finsupp.sum, Finsupp.finsetSum_apply]
   refine Finset.sum_congr rfl fun σ _ ↦ ?_
   rw [single_apply]
 
@@ -283,7 +283,8 @@ variable {X Y : TopCat.{u}} (f : X ⟶ Y) (U : TopologicalSpace.Opens Y)
 /-- The restriction `f_U : f⁻¹(U) → U` of `f : X → Y` over an open subset `U` of `Y`. -/
 def restrictPreimage :
     TopCat.of (TopologicalSpace.Opens.comap f.hom U) ⟶ TopCat.of U :=
-  TopCat.ofHom ⟨fun x ↦ ⟨f x.1, x.2⟩, (f.hom.continuous.comp continuous_subtype_val).subtype_mk _⟩
+  TopCat.ofHom ⟨fun x ↦ ⟨f x.val, x.property⟩,
+    (f.hom.continuous.comp continuous_subtypeVal).subtype_mk _⟩
 
 /-- The restriction `f_U : f⁻¹(U) → U` of a proper map `f` is proper. -/
 lemma isProperMap_restrictPreimage (hf : IsProperMap f) :

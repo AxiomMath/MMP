@@ -1856,7 +1856,7 @@ public theorem IsPltPair.isNormal_subscheme_of_isQFactorial_of_charZero {k : Typ
     rw [← hs] at hP
     obtain ⟨F, hFs, hF⟩ := Set.mem_iUnion₂.1 hP
     rw [← MMP.Threefold.Resolution.eq_of_genericPoint_mem_support hF]
-    rw [Finsupp.mem_support_iff, Finsupp.finset_sum_apply]
+    rw [Finsupp.mem_support_iff, Finsupp.finsetSum_apply]
     simp [Finsupp.single_apply, hFs]
   -- every `ℚ`-divisor supported on `Θ₀ + Ex(p)` is snc
   have hsnc : ∀ G : QDivisor W, (∀ P, G.coeff P ≠ 0 → Θ₀.coeff P ≠ 0 ∨

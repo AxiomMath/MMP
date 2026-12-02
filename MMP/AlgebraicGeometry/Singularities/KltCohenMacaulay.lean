@@ -294,7 +294,7 @@ private theorem isSNCSubset_of_isSNCClosedSubset {k : Type} [Field k] {X : Schem
         rw [hPs]
         exact hxW
     · refine isSNC_of_isSNCFamily hfam _ fun Q hQ => ?_
-      obtain ⟨E, hE, hQE⟩ := Finset.mem_biUnion.1 (Finsupp.support_finset_sum hQ)
+      obtain ⟨E, hE, hQE⟩ := Finset.mem_biUnion.1 (Finsupp.support_finsetSum hQ)
       have hQ' : Q = E := Finset.mem_singleton.1 (Finsupp.support_single_subset hQE)
       obtain ⟨W, -, rfl⟩ := Finset.mem_image.1 hE
       exact ⟨W, by rw [hQ', hP]⟩

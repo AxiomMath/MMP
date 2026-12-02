@@ -716,7 +716,8 @@ private theorem toRationalMap_comp_symm [IsIntegral X] [IsIntegral Y]
     (e.toPartialMap.comp e.symm.toPartialMap).toRationalMap =
       (Scheme.Hom.toPartialMap (𝟙 X)).toRationalMap := by
   rw [Scheme.PartialMap.toRationalMap_eq_iff,
-    Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme), Category.comp_id]
+    Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (X ↘ ⊤_ Scheme) (X ↘ ⊤_ Scheme)
+      (Limits.terminal.hom_ext _ _), Category.comp_id]
   set U := e.toPartialMap.hom ⁻¹ᵁ e.symm.toPartialMap.domain with hU
   have h1 : e.toPartialMap.hom ∣_ e.symm.toPartialMap.domain = U.ι ≫ e.iso.hom := by
     refine (cancel_mono (Scheme.Opens.ι e.symm.toPartialMap.domain)).mp ?_
@@ -1132,7 +1133,8 @@ private theorem compHom_toRationalMap_eq_of_isOver {X Y S : Scheme.{0}} [IsReduc
     (he : e.IsOver sX sY) : e.toRationalMap.compHom sY = sX.toRationalMap := by
   show e.toPartialMap.toRationalMap.compHom sY = _
   rw [← Scheme.RationalMap.compHom_toRationalMap, Scheme.PartialMap.toRationalMap_eq_iff,
-    Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)]
+    Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (X ↘ ⊤_ Scheme) (S ↘ ⊤_ Scheme)
+      (Limits.terminal.hom_ext _ _)]
   simpa only [Scheme.PartialMap.compHom, Scheme.PartialIso.toPartialMap, Category.assoc]
     using he
 

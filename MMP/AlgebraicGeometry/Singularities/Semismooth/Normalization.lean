@@ -191,7 +191,7 @@ theorem pinchPoly_monic : (pinchPoly b).Monic :=
 
 /-- Over a nontrivial ring, `T² - s b²` has degree `2`. -/
 theorem pinchPoly_natDegree [Nontrivial B] : (pinchPoly b).natDegree = 2 :=
-  Polynomial.natDegree_X_pow_sub_C
+  Polynomial.natDegree_X_pow_sub_C _
 
 /-- `T ↦ u b`, `s ↦ u²`. -/
 def pinchMap₀ : Polynomial B⟦X⟧ →+* B⟦X⟧ :=
@@ -351,7 +351,7 @@ in `A[X]/(g)`. -/
 theorem distinguishedQuotientEquiv_mk {A : Type*} [CommRing A] {g : Polynomial A}
     {I : Ideal A} (H : g.IsDistinguishedAt I) [IsAdicComplete I A] (p : Polynomial A) :
     distinguishedQuotientEquiv H (Ideal.Quotient.mk _ (p : A⟦X⟧)) = Ideal.Quotient.mk _ p := by
-  rw [distinguishedQuotientEquiv, AlgEquiv.coe_ringEquiv,
+  rw [distinguishedQuotientEquiv, AlgEquiv.coe_toRingEquiv,
     AlgEquiv.symm_apply_eq, Polynomial.IsDistinguishedAt.algEquivQuotient_apply]
   rfl
 
@@ -384,7 +384,7 @@ def pinchModelEquiv :
     (by rw [Ideal.map_span, Set.image_singleton]; erw [pinchTowerEquiv_h])).toRingEquiv.trans
     (pinchWeierstrassEquiv k m))
     (fun c => by
-      rw [RingEquiv.trans_apply, AlgEquiv.coe_ringEquiv,
+      rw [RingEquiv.trans_apply, AlgEquiv.coe_toRingEquiv,
         AlgEquiv.commutes, ← Ideal.Quotient.mk_algebraMap, ← Ideal.Quotient.mk_algebraMap,
         Polynomial.algebraMap_apply]
       have : algebraMap k (MvPowerSeries (Fin (m + 1)) k)⟦X⟧⟦X⟧ c =
@@ -480,7 +480,9 @@ private theorem isRegularLocalRing_and_residue_of_pinch {k : Type*} [Field k] (m
   set ψ' : PinchRing b →+* L := ψ.comp ι.symm.toRingEquiv.toRingHom
   have hψ' : ∀ r, ψ' (ι r) = ψ r := fun r => by simp [ψ']
   have hψ'inj : Function.Injective ψ' := by
-    rw [injective_iff_map_eq_zero]
+    -- not `injective_iff_map_eq_zero`: instance search for the `AddMonoidHomClass` of a ring hom
+    -- out of a quotient runs out of heartbeats
+    rw [RingHom.injective_iff_ker_eq_bot, RingHom.ker_eq_bot_iff_eq_zero]
     intro r hr
     by_contra hr0
     refine hnz (ι.symm r) ?_ hr
@@ -1042,8 +1044,8 @@ theorem mem_smoothLocus_of_isRegularLocalRing {Y : Scheme.{u}} (sY : Y ⟶ Spec 
     rw [RingHom.algebraMap_toAlgebra, evaluation_eq_residue_stalkStructureMap]
     change IsLocalRing.residue _ _ = IsLocalRing.residue _ a
     exact Ideal.Quotient.eq.mpr (by rw [← neg_sub]; exact neg_mem hc)
-  have hsep : Algebra.IsSeparableExtension k (Y.residueField y) :=
-    (Algebra.FormallySmooth.iff_isSeparableExtension k _).mp <| .of_equiv <|
+  have hsep : Algebra.IsTranscendentalSeparable k (Y.residueField y) :=
+    (Algebra.FormallySmooth.iff_isTranscendentalSeparable k _).mp <| .of_equiv <|
       AlgEquiv.ofBijective (Algebra.ofId k _) ⟨(algebraMap k _).injective, hsurj⟩
   have hsm := (smoothAt_iff_isRegularLocalRing_stalk sY y hsep).mpr hreg
   rw [smoothLocus_eq_smoothLocus]

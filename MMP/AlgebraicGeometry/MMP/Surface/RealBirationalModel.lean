@@ -209,7 +209,7 @@ private theorem isRCartier_of_isCartierCombination [IsLocallyNoetherian X] [IsNo
     {D : RDivisor X} (hD : MMP.Flips.IsCartierCombination D) : RDivisor.IsRCartier D := by
   obtain ⟨m, r, L, hL, rfl⟩ := hD
   refine ⟨m, r, L, hL, fun Γ => ?_⟩
-  simp [DivisorWithCoeffs.coeff_apply, Finsupp.finset_sum_apply, DivisorWithCoeffs.mapCoeffs]
+  simp [DivisorWithCoeffs.coeff_apply, Finsupp.finsetSum_apply, DivisorWithCoeffs.mapCoeffs]
 
 /-- On a `ℚ`-factorial variety every `ℝ`-divisor is `ℝ`-Cartier. -/
 private theorem isCartierCombination_of_isQFactorial [IsLocallyNoetherian Y] [IsNormal Y]
@@ -666,7 +666,7 @@ private theorem coeff_sum_single {ι : Type*} [Fintype ι] {R : Type*} [AddCommM
     (∑ i, Finsupp.single (p i) (y i) : DivisorWithCoeffs R X).coeff P =
       ∑ i, if p i = P then y i else 0 := by
   classical
-  simp [DivisorWithCoeffs.coeff_apply, Finsupp.finset_sum_apply, Finsupp.single_apply]
+  simp [DivisorWithCoeffs.coeff_apply, Finsupp.finsetSum_apply, Finsupp.single_apply]
 
 /-- A divisor supported on the injective family `p` is the sum of its coefficients along `p`. -/
 private theorem eq_sum_single_coeff {R : Type*} [AddCommMonoid R] {r : ℕ}
@@ -775,7 +775,7 @@ private theorem exists_rational_vertices [IsIntegral X] [IsLocallyNoetherian X] 
     rw [Finsupp.smul_single, smul_eq_mul, mul_one, ← Finsupp.single_add, add_sub_cancel]
   have hFx : F x = x₀ := by simp [F]
   have hFcont : Continuous F := by
-    refine continuous_const.add (continuous_finset_sum _ fun j _ => ?_)
+    refine continuous_const.add (continuous_finsetSum _ fun j _ => ?_)
     exact ((continuous_apply j).sub continuous_const).mul continuous_const
   have hFev : ∀ᶠ y in 𝓝 x, F y < 0 :=
     (hFcont.tendsto x).eventually (gt_mem_nhds (by rwa [hFx]))
@@ -796,7 +796,7 @@ private theorem exists_rational_vertices [IsIntegral X] [IsLocallyNoetherian X] 
     rw [hΔeq]
     calc ∑ j, Finsupp.single (p j) (x j)
         = ∑ j, ∑ i, Finsupp.single (p j) (w i * z i j) := by
-          simp_rw [hxj, Finsupp.single_finset_sum]
+          simp_rw [hxj, Finsupp.single_finsetSum]
       _ = ∑ i, ∑ j, Finsupp.single (p j) (w i * z i j) := Finset.sum_comm
       _ = ∑ i, w i • ∑ j, Finsupp.single (p j) (z i j) := by
           simp_rw [Finset.smul_sum, Finsupp.smul_single, smul_eq_mul]
@@ -1523,7 +1523,7 @@ private theorem exists_divisorialContraction_of_not_isRelativelyNef {X : Scheme.
     rw [hΔW, transformDivisor_apply_of_map_genericPoint hWn hXψ hψb hP]
     simp_rw [transformDivisor_apply_of_map_genericPoint hWn hXψ hψb hP]
     rw [hΔsum]
-    simp only [Finsupp.finset_sum_apply, Finsupp.smul_apply, smul_eq_mul]
+    simp only [Finsupp.finsetSum_apply, Finsupp.smul_apply, smul_eq_mul]
     refine Finset.sum_congr rfl fun i _ => ?_
     rw [← DivisorWithCoeffs.coeff_apply, QDivisor.coeff_toRDivisor, DivisorWithCoeffs.coeff_apply]
   have hSM : IsSurfaceModel sZ sW h KW ΔW := by

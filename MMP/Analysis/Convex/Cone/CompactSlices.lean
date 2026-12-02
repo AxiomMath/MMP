@@ -26,6 +26,7 @@ Let `V` be a finite-dimensional real vector space.
 namespace MMP.Positivity
 
 open MMP.Mori
+open scoped Pointwise
 
 variable {V : Type*} [AddCommGroup V] [Module ℝ V] [TopologicalSpace V] [IsTopologicalAddGroup V]
   [ContinuousSMul ℝ V] [T2Space V] [FiniteDimensional ℝ V]
@@ -200,7 +201,8 @@ theorem isClosed_sum_cones {C : Set V} (hC : IsCone ℝ C) (hCc : Convex ℝ C) 
   have h1 := (isOpen_lt hGc continuous_const).inter_closure
     ⟨show G x < G x + 1 from lt_add_one _, hx⟩
   exact (closure_minimal (t := X ∩ {y | G y ≤ G x + 1})
-    (fun y hy => ⟨hy.2, show G y ≤ _ from le_of_lt hy.1⟩) (hXtcl _) h1).1
+    (fun y (hy : y ∈ {y | G y < G x + 1} ∩ X) => ⟨hy.2, show G y ≤ _ from le_of_lt hy.1⟩)
+    (hXtcl _) h1).1
 
 /-- **KM 3.3 Step 7, "`mD - (K_X + Δ)` is strictly positive on `NE(X) ∖ {0}` for `m ≫ 1`".**
 Let `C ⊆ V` be a closed convex cone with `C ∩ (-C) = {0}`, `F ⊆ C` a closed cone, `λ ∈ V^*` with

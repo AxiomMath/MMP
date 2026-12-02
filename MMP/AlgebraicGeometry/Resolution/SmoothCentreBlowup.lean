@@ -111,6 +111,14 @@ For every `ℚ`-divisor `C` on `Y`, the pull-back is the strict transform plus t
 * [J. Kollár, S. Mori, *Birational geometry of algebraic varieties*][KollarMori], 4.5
 -/
 
+-- Every `Add`, `Zero` or `AddGroup` query on a Picard group `Stacks.Picard.ofScheme X` needs
+-- `HasWeakSheafify` and `WEqualsLocallyBijective` on the opens of `X`; through Mathlib's plus
+-- construction each such search costs about 0.2 s, and every `rw` on a Picard goal repeats them.
+-- The Stacks project's diagonal shortcut theorems answer them directly.
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 section
 
 universe u uProof
@@ -770,6 +778,9 @@ private theorem pullbackRationalPluriForms_blowUpToBase_ne_zero {k : Type v} [Fi
   rw [h0, (formCoeff_eq_zero_iff hσB h0B _).mpr rfl] at hcoeff
   exact mul_ne_zero ((map_ne_zero _).mpr hne) (zpow_ne_zero _ hg) hcoeff.symm
 
+-- Mathlib's `instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent` is tried first for
+-- `AddCommGroup X.functionField`; once `IsSimpleAddGroup` fails, the search backtracks through
+-- every `IsVariety ?k ?f` instance and every `Field ?k`, and times out. It is irrelevant here.
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent in
 /-- **The divisor of a top form on a smooth variety is canonical.** On a variety `X` smooth over
 `k` of dimension `n`, the divisor of a nonzero rational `n`-form `τ` is a canonical divisor, and
@@ -1073,7 +1084,7 @@ private theorem codimension_support_vanishingIdeal_singleton {k : Type uProof} [
     ext1
     exact (MMP.Threefold.Resolution.support_vanishingIdeal_singleton hx).trans
       hx.closure_eq.symm
-  rw [heq, Stacks.Divisors.PrimeDivisor.codimension_closureSingleton]
+  rw [heq, ← AlgebraicGeometry.coheight_eq_codimension_closureSingleton]
   have h := ringKrullDim_stalk_eq_of_isClosed sX hX hd x hx
   rw [ringKrullDim_stalk_eq_coheight] at h
   exact_mod_cast h

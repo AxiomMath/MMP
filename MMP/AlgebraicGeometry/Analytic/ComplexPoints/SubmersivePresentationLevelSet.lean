@@ -95,7 +95,7 @@ theorem contDiff_eval (p : MvPolynomial ι 𝕜) {n : WithTop ℕ∞} :
   induction p using MvPolynomial.induction_on with
   | C a => simpa using contDiff_const
   | add p q hp hq => simpa using hp.add hq
-  | mul_X p i hp => simpa using hp.mul (contDiff_apply 𝕜 (fun _ => 𝕜) i)
+  | mul_X p i hp => simpa using hp.mul (contDiff_apply 𝕜 (fun _ : ι ↦ 𝕜) i)
 
 variable {S : Type*} [CommRing S] [Algebra 𝕜 S] {σ : Type*} [Fintype σ] [DecidableEq σ]
 

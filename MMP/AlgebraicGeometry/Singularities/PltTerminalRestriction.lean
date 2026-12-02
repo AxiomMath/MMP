@@ -197,7 +197,7 @@ private theorem support_sum_single {Y : Scheme.{u}} (s : Finset (Mori.PrimeDivis
     (∑ E ∈ s, Finsupp.single E (1 : ℤ)).support = s := by
   classical
   ext P
-  simp [Finsupp.mem_support_iff, Finsupp.finset_sum_apply, Finsupp.single_apply]
+  simp [Finsupp.mem_support_iff, Finsupp.finsetSum_apply, Finsupp.single_apply]
 
 /-- The support of the reduced divisor of `s` is `s`. -/
 private theorem support_reducedDivisorOf {Y : Scheme.{u}} (s : Finset (Mori.PrimeDivisor Y)) :
@@ -1573,12 +1573,12 @@ private theorem coeff_restrictPrimeDivisor_finset_sum [IsLocallyNoetherian Y] [C
   classical
   haveI : IsNoetherian Y := ⟨⟩
   have h0 : DivisorWithCoeffs.coeff (∑ E ∈ s, Finsupp.single E (γ E)) T = 0 := by
-    rw [DivisorWithCoeffs.coeff, Finsupp.finset_sum_apply]
+    rw [DivisorWithCoeffs.coeff, Finsupp.finsetSum_apply]
     refine Finset.sum_eq_zero fun E hE => ?_
     rw [Finsupp.single_apply, if_neg]
     exact fun h => hT (h ▸ hE)
   rw [DivisorWithCoeffs.coeff_restrictPrimeDivisor _ _ h0,
-    ← Finsupp.sum_finset_sum_index (fun _ => smul_zero _) (fun _ _ _ => smul_add _ _ _)]
+    ← Finsupp.sum_finsetSum_index (fun _ => smul_zero _) (fun _ _ _ => smul_add _ _ _)]
   exact Finset.sum_congr rfl fun E _ => Finsupp.sum_single_index (smul_zero _)
 
 /-- A sum `∑_{j ∈ s} ℓ_j β_j` of natural multiples with `∑_{j ∈ s} ℓ_j = 1` is one of the
@@ -1867,7 +1867,7 @@ private theorem isRealTerminalPair_restrictPrimeDivisor {k : Type u} [Field k] [
   set G : Divisor Y := Finsupp.single T (1 : ℤ) + ∑ E ∈ s, Finsupp.single E (1 : ℤ) with hG
   have hGapp : ∀ E, G E = (if E = T then 1 else 0) + (if E ∈ s then 1 else 0) := by
     intro E
-    simp [hG, Finsupp.finset_sum_apply, Finsupp.single_apply, eq_comm]
+    simp [hG, Finsupp.single_apply, eq_comm]
   have hTG : T ∈ G.support := by
     rw [Finsupp.mem_support_iff, hGapp, if_pos rfl, if_neg hTs]; norm_num
   have hEG : ∀ E ∈ s, E ∈ G.support := by
@@ -2206,7 +2206,7 @@ public theorem exists_isLogResolution_isRealTerminalPair_restrictPrimeDivisor
   have hrepr : Γ₀ - Finsupp.single T 1 = ∑ P ∈ s, Finsupp.single P (c P) := by
     ext P
     rw [DivisorWithCoeffs.coeff_apply, DivisorWithCoeffs.coeff_apply, Finsupp.sub_apply, hΓ₀,
-      Finsupp.finset_sum_apply]
+      Finsupp.finsetSum_apply]
     simp only [Finsupp.single_apply]
     rw [Finset.sum_ite_eq']
     by_cases hPT : P = T
@@ -2231,7 +2231,7 @@ public theorem exists_isLogResolution_isRealTerminalPair_restrictPrimeDivisor
     intro P hP
     rcases Finset.mem_union.mp (Finsupp.support_add hP) with h | h
     · rw [Finset.mem_singleton.mp (Finsupp.support_single_subset h)]; exact hTsC
-    · obtain ⟨Q, hQ, hPQ⟩ := Finset.mem_biUnion.mp (Finsupp.support_finset_sum h)
+    · obtain ⟨Q, hQ, hPQ⟩ := Finset.mem_biUnion.mp (Finsupp.support_finsetSum h)
       rw [Finset.mem_singleton.mp (Finsupp.support_single_subset hPQ)]
       exact (Finset.mem_filter.mp hQ).1
   have hβ : ∀ P ∈ s, 0 < c P ∧ c P < 1 := by

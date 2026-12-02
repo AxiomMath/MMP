@@ -2270,7 +2270,7 @@ private theorem isPoincareResidue_eq_zero_of_neg_lt_ordForm {Y T : Scheme.{0}}
   have hf'0 : f * ϖ⁻¹ ≠ 0 := mul_ne_zero hf0 (inv_ne_zero hϖ0)
   have hordf' : 0 ≤ Y.ord (f * ϖ⁻¹) P.genericPoint := by
     have h1 := Scheme.ord_mul (x := P.genericPoint) hϖ0 (inv_ne_zero hϖ0)
-    rw [mul_inv_cancel₀ hϖ0, AlgebraicGeometry.ord_one', hϖ1] at h1
+    rw [mul_inv_cancel₀ hϖ0, Scheme.ord_one, Pi.zero_apply, hϖ1] at h1
     rw [Scheme.ord_mul hf0 (inv_ne_zero hϖ0)]
     omega
   obtain ⟨a', ha'⟩ := MMP.CyclicChartDifferent.Aux.exists_algebraMap_eq_of_ord_nonneg P hf'0 hordf'
@@ -2426,7 +2426,8 @@ private theorem one_le_coeff_of_floor_ne_zero {Y : Scheme.{0}} [IsIntegral Y]
 /-- The floor of a `ℚ`-divisor has finitely many components. -/
 private theorem finite_floor {Y : Scheme.{0}} (BY : QDivisor Y) :
     Finite {P : Mori.PrimeDivisor Y // ⌊BY.coeff P⌋ ≠ 0} := by
-  refine Finite.Set.subset (BY.support : Set (Mori.PrimeDivisor Y)) fun P hP => ?_
+  refine Finite.Set.subset (t := {P | ⌊BY.coeff P⌋ ≠ 0}) (BY.support : Set (Mori.PrimeDivisor Y))
+    fun P hP => ?_
   simp only [Finset.mem_coe, Finsupp.mem_support_iff]
   intro h0
   exact hP (by rw [DivisorWithCoeffs.coeff] at *; simp [h0])
@@ -2739,7 +2740,7 @@ private theorem exists_isPoincareResidue_of_curve {C Q : Scheme.{0}} [IsIntegral
         rw [hP] at hsp
         exact MMP.ProgramBaseChange.eq_of_specializes_of_coheight_eq_one hsp
           Γ.coheight_genericPoint P.coheight_genericPoint
-      rw [hΓP, Scheme.ord_mul hc0 (pow_ne_zero _ hϖ0), Scheme.ord_pow hϖ0, ← hP, hord]
+      rw [hΓP, Scheme.ord_mul hc0 (pow_ne_zero _ hϖ0), Scheme.ord_pow, ← hP, hord]
       rw [hP]
       omega
   refine ⟨_, ϖ, g, Fin.elim0, hord, ?_, rfl⟩
@@ -2901,7 +2902,7 @@ open MMP.Intersection
 private theorem scheme_ord_inv {X : Scheme.{0}} [IsIntegral X] [IsLocallyNoetherian X]
     {v : X.functionField} (hv : v ≠ 0) {z : X} : X.ord v⁻¹ z = -X.ord v z := by
   have := Scheme.ord_mul (x := z) hv (inv_ne_zero hv)
-  rw [mul_inv_cancel₀ hv, Scheme.ord_one] at this
+  rw [mul_inv_cancel₀ hv, Scheme.ord_one, Pi.zero_apply] at this
   omega
 
 /-- The order of a regular function at a point of coheight one is the length of its quotient. -/
@@ -2913,7 +2914,7 @@ private theorem scheme_ord_algebraMap {X : Scheme.{0}} [IsIntegral X] [IsLocally
     rwa [Ne, IsFractionRing.to_map_eq_zero_iff]
   rw [Scheme.ord_eq_iff hz hne]
   unfold Scheme.ordHom
-  rw [Ring.ordFrac_eq_ord _ ha]
+  rw [Ring.ordFrac_eq_ord _]
   have hnzd : a ∈ nonZeroDivisors _ := mem_nonZeroDivisors_of_ne_zero ha
   exact Ring.ordMonoidWithZeroHom_eq_coe (R := X.presheaf.stalk z) hnzd
     (ENat.natCast_toNat (Ring.ord_ne_top hnzd)).symm
@@ -3856,7 +3857,7 @@ private theorem exists_isPoincareResidue_of_surface {S T : Scheme.{0}} [IsIntegr
         rw [hP] at hsp
         exact MMP.ProgramBaseChange.eq_of_specializes_of_coheight_eq_one hsp
           Γ.coheight_genericPoint P.coheight_genericPoint
-      rw [hΓP, Scheme.ord_mul hc0 (pow_ne_zero _ hϖ0), Scheme.ord_pow hϖ0, ← hP, hord]
+      rw [hΓP, Scheme.ord_mul hc0 (pow_ne_zero _ hϖ0), Scheme.ord_pow, ← hP, hord]
       rw [hP]
       omega
   refine ⟨_, ϖ, g, ![a], hord, ?_, rfl⟩
@@ -4261,7 +4262,7 @@ private theorem exists_isCartierDivisor_stratum {S : Scheme.{0}} [IsIntegral S]
         have hm1 := Scheme.ord_mul (x := P.genericPoint) (pow_ne_zero (M + 1) hd₀)
           (inv_ne_zero hr0)
         have hm2 := scheme_ord_inv (z := P.genericPoint) hr0
-        have hm3 := Scheme.ord_pow (x := P.genericPoint) hd₀ (M + 1)
+        have hm3 := Scheme.ord_pow P.genericPoint d₀ (M + 1)
         rw [hm1, hm2, hm3]
         rw [e1] at e3
         have e2' : (KT.coeff P : ℚ) = (T.ord d₀ P.genericPoint : ℚ) + NP := by
@@ -5563,7 +5564,8 @@ private theorem relativeToAbsolute_mem_coneOfCurves {z : RelativeNumericalCurveC
 private theorem relativeToAbsolute_mem_closedConeOfCurves {z : RelativeNumericalCurveClasses sX f}
     (hz : z ∈ relativeClosedConeOfCurves sX f) :
     relativeToAbsolute sX f z ∈ closedConeOfCurves sX :=
-  closure_mono (Set.image_subset_iff.2 fun _ hw => relativeToAbsolute_mem_coneOfCurves hw)
+  closure_mono (Set.image_subset_iff.2 fun _ hw =>
+    Set.mem_preimage.2 (relativeToAbsolute_mem_coneOfCurves hw))
     (image_closure_subset_closure_image continuous_relativeToAbsolute ⟨z, hz, rfl⟩)
 
 /-- The natural map `N₁(X/Y) → N₁(X)` is injective. -/
@@ -6369,10 +6371,9 @@ private theorem pluriformPullback_smul_formPow_ιMulti_zero {T T' : Scheme.{0}} 
 private theorem formPow_ιMulti_zero_ne_zero (K : Type) [Field K] [Algebra ℂ K] (m : ℕ) :
     (formPow (k := ℂ) (exteriorPower.ιMulti K 0 (Fin.elim0 : Fin 0 → Ω[K⁄ℂ])) m :
       MMP.Mori.PluriForms ℂ K 0 m) ≠ 0 := by
-  have h := Module.Basis.ne_zero (MMP.Mori.ZTensorPower.basis
-    (MMP.Mori.basisOfSpanSingleton (span_ιMulti_zero K Ω[K⁄ℂ]) (ιMulti_zero_ne_zero K Ω[K⁄ℂ]))
-    (m : ℤ)) ()
-  rwa [MMP.Fourfold.ZTensorPower.basis_natCast (k := ℂ), MMP.Mori.basisOfSpanSingleton_apply] at h
+  rw [← MMP.Mori.basisOfSpanSingleton_apply (span_ιMulti_zero K Ω[K⁄ℂ])
+    (ιMulti_zero_ne_zero K Ω[K⁄ℂ]) (), ← MMP.Fourfold.ZTensorPower.basis_natCast]
+  exact Module.Basis.ne_zero _ _
 
 section KM550
 
@@ -7265,9 +7266,9 @@ private theorem tprod_const_smul {K W : Type*} [Field K] [AddCommGroup W] [Modul
     (c : K) (w : W) :
     PiTensorProduct.tprod K (fun _ : Fin m => c • w) =
       c ^ m • PiTensorProduct.tprod K (fun _ : Fin m => w) := by
-  have := (PiTensorProduct.tprod K : MultilinearMap K (fun _ : Fin m => W) _).map_smul_univ
+  have := (PiTensorProduct.tprod K : (Fin m → W) →ₘₗ[K] _).map_smul_univ
     (fun _ => c) (fun _ => w)
-  rw [this, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
+  rw [this, Finset.prod_const, Finset.card_univ, Fintype.card_fin, RingHom.id_apply]
 
 /-- The algebra map from the stalk at the generic point to the function field is the identity. -/
 private theorem algebraMap_stalk_genericPoint' (T : Scheme.{0}) [IsIntegral T]
@@ -11285,13 +11286,13 @@ private theorem exists_frame_pow {X V T : Scheme.{0}} [IsIntegral X] [IsLocallyN
   · have h := hV.2 Γ hΓ
     rw [Γ.ordForm_smul_of_topologicalKrullDim_eq hVd2 hge hΩ0] at h
     rw [Γ.ordForm_smul_of_topologicalKrullDim_eq hVd2 hgec hΩc0, hordV, hc', map_pow,
-      Scheme.ord_pow hge]
+      Scheme.ord_pow]
     push_cast at h ⊢
     linear_combination (c : ℚ) * h
   · have h := hX.2 Γ hΓ
     rw [Γ.ordForm_smul_of_topologicalKrullDim_eq hXd2 hqge hqΩ0] at h
     rw [Γ.ordForm_smul_of_topologicalKrullDim_eq hXd2 hqgec hqΩc0, hordX, hc', map_pow,
-      Scheme.ord_pow hqge]
+      Scheme.ord_pow]
     push_cast at h ⊢
     linear_combination (c : ℚ) * h
 

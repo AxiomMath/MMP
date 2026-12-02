@@ -481,7 +481,8 @@ private noncomputable def liftCM {n : ℕ} (q : ContinuousMultilinearMap ℂ (fu
         intro _ φ i c x
         ext k
         simp only [ContinuousMap.coe_mk, ContinuousMap.smul_apply]
-        rw [update_apply_eval, update_apply_eval, ContinuousMap.smul_apply, q.map_update_smul] }
+        rw [update_apply_eval, update_apply_eval, ContinuousMap.smul_apply, q.map_update_smul,
+          RingHom.id_apply] }
     ‖q‖ fun φ ↦ by
       refine (ContinuousMap.norm_le _ (by positivity)).2 fun k ↦ ?_
       refine (q.le_opNorm _).trans (mul_le_mul_of_nonneg_left ?_ (norm_nonneg _))
@@ -1383,7 +1384,7 @@ private lemma torusIntegral_prod_sub_inv_smul {n : ℕ} {f : (Fin n → ℂ) →
       have hcont : ∀ i, Continuous fun θ : Fin (k+1) → ℝ => (torusMap c (fun _ => r) θ i - z i)⁻¹ :=
         fun i => (((continuous_apply i).comp (continuous_torusMap' c fun _ => r)).sub
           continuous_const).inv₀ (torusMap_sub_ne_zero hr hz · i)
-      exact continuous_finset_prod Finset.univ fun i _ => hcont i
+      exact continuous_finsetProd Finset.univ fun i _ => hcont i
     rw [torusIntegral_succ hint]
     have hz' : Fin.tail z ∈ ball (Fin.tail c) r := by
       rw [mem_ball, dist_pi_lt_iff (lt_of_le_of_lt dist_nonneg (mem_ball.1 hz))]
@@ -1455,7 +1456,7 @@ private lemma analyticAt_of_differentiableOn_closedBall {n : ℕ} {f : (Fin n �
   set Φ : (Fin n → ℝ) → ℂ := fun θ =>
     (∏ i, (r : ℂ) * exp (θ i * I) * I) * f (torusMap c (fun _ => r) θ)
   have hΦ : Continuous Φ :=
-    (continuous_finset_prod _ fun i _ => by fun_prop).mul
+    (continuous_finsetProd _ fun i _ => by fun_prop).mul
       (hf.continuousOn.comp_continuous (continuous_torusMap' _ _) (torusMap_mem_closedBall c hr.le))
   have hint : ∀ g : C(Fin n → Circle, ℂ), MeasureTheory.IntegrableOn (fun θ => Φ θ * g (e θ)) S :=
     fun g => (hΦ.mul (g.continuous.comp he)).integrableOn_Icc
@@ -1585,7 +1586,7 @@ private lemma maximalIdeal_eq_span_coordinates (n : ℕ) :
         ⟨((h i : (Fin n → ℂ) → ℂ) : Germ _ ℂ), coe_mem_holGerms (hh i)⟩ := by
       apply Subtype.ext
       rw [← hfg, Germ.coe_eq.2 hfh]
-      simp only [AddSubmonoidClass.coe_finset_sum, Subring.coe_mul, coe_polyGermHom,
+      simp only [AddSubmonoidClass.coe_finsetSum, Subring.coe_mul, coe_polyGermHom,
         MvPolynomial.eval_X]
       have e : (fun z => ∑ i, z i * h i z) = ∑ i, (fun y : Fin n → ℂ => y i) * h i := by
         funext z; simp [Finset.sum_apply]
@@ -1689,7 +1690,7 @@ private lemma fg_of_mem_of_not_eventuallyEq_zero {k : ℕ}
         simp only [← map_mul, ← map_pow, ← map_sum, ← map_add]
         rfl
       rw [← hh₀, Germ.coe_eq.2 heq, e, hc]
-      simp only [poly, Subring.coe_add, Subring.coe_mul, AddSubmonoidClass.coe_finset_sum,
+      simp only [poly, Subring.coe_add, Subring.coe_mul, AddSubmonoidClass.coe_finsetSum,
         SubmonoidClass.coe_pow, ← hfg]
       rfl
     have ha'N : a' ∈ N := by

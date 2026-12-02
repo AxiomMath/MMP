@@ -1413,7 +1413,7 @@ private theorem poly_lower {c0 : ℝ} (hc : 0 < c0) (d : ℕ) (P : Polynomial �
     ∀ᶠ n : ℕ in atTop, -(c0 * (n : ℝ) ^ d) < ((P.eval (n : ℚ) : ℚ) : ℝ) := by
   have hdeg : (P.map (algebraMap ℚ ℝ)).degree < (Polynomial.X ^ d : Polynomial ℝ).degree := by
     rwa [Polynomial.degree_map, Polynomial.degree_X_pow]
-  have h := Polynomial.div_tendsto_atTop_zero_of_degree_lt _ _ hdeg
+  have h := Polynomial.div_tendsto_atTop_zero_of_degree_lt hdeg
   have h2 := (h.comp tendsto_natCast_atTop_atTop).eventually (Metric.ball_mem_nhds 0 hc)
   filter_upwards [h2, eventually_gt_atTop 0] with n hn hn0
   simp only [Function.comp, Metric.mem_ball, dist_zero_right, Polynomial.eval_pow,
@@ -1696,7 +1696,7 @@ private theorem poly_lower_twist (d : ℕ) (A B : MvPolynomial (Fin 1) ℚ) (hA 
       ((MvPolynomial.eval (fun _ => (n : ℚ)) A : ℚ) : ℝ) := by
   have hcoeff : (finOneToPolynomial (A - B)).coeff d = 0 := by
     rw [finOneToPolynomial_coeff, MvPolynomial.coeff_sub]
-    have h := congrArg (·.coeff (Finsupp.single (0 : Fin 1) d)) hc
+    have h := congrArg (fun p : MvPolynomial (Fin 1) ℚ => p.coeff (Finsupp.single (0 : Fin 1) d)) hc
     simp only [MvPolynomial.coeff_homogeneousComponent] at h
     simp at h
     simp [h]

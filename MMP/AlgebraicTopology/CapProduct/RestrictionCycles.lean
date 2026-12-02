@@ -102,7 +102,7 @@ variable {R : Type u} [CommRing R] {Y : TopCat.{u}} [T2Space Y] (U : Topological
 lemma inclSimplex_opS {a b : ℕ} (g : Fin (a + 1) → Fin (b + 1))
     (ν : Simp (TopCat.of U) b) :
     inclSimplex U (opS g ν) = (inclSimplex U ν).comp (smap g) := by
-  change (⟨Subtype.val, continuous_subtype_val⟩ : C(U, Y)).comp (simplexEquiv _ a (opS g ν)) = _
+  change (⟨Subtype.val, continuous_subtypeVal⟩ : C(U, Y)).comp (simplexEquiv _ a (opS g ν)) = _
   rw [simplexEquiv_opS]
   rfl
 
@@ -134,7 +134,7 @@ lemma isLocallyFiniteSet_capHomKernel (p q n : ℕ) (h : p + q = n + 1) (φ : Si
   intro x
   obtain ⟨G, hG, hxG, hfinG⟩ := exists_finite_capHomCoeff_ne_zero (R := R) (q := q) U.isOpen h φ
     (simplexEquiv _ _ σ) x.2
-  refine ⟨Subtype.val ⁻¹' G, (hG.preimage continuous_subtype_val).mem_nhds hxG,
+  refine ⟨Subtype.val ⁻¹' G, (hG.preimage continuous_subtypeVal).mem_nhds hxG,
     (hfinG.preimage (inclSimplex_injective U q).injOn).subset ?_⟩
   rintro ν ⟨hν, y, hy, hyG⟩
   refine ⟨hν, y.1, ?_, hyG⟩
@@ -151,7 +151,7 @@ lemma isLocallyFiniteSet_capHomFun (p q n : ℕ) (h : p + q = n + 1) (φ : Simpl
   obtain ⟨V, hV, hfin⟩ := hc x.1
   choose W hW hWfin using fun σ ↦ isLocallyFiniteSet_capHomKernel (U := U) p q n h φ σ x
   refine ⟨Subtype.val ⁻¹' V ∩ ⋂ σ ∈ hfin.toFinset, W σ, Filter.inter_mem
-    (continuous_subtype_val.continuousAt.preimage_mem_nhds hV)
+    (continuous_subtypeVal.continuousAt.preimage_mem_nhds hV)
     ((Filter.biInter_finset_mem _).2 fun σ _ ↦ hW σ), ?_⟩
   refine (hfin.toFinset.finite_toSet.biUnion fun σ _ ↦ hWfin σ).subset ?_
   rintro ν ⟨hν, y, hy, hyV, hyW⟩

@@ -536,6 +536,11 @@ public theorem nonempty_retract_directImagePresheaf_blowUp_of_codimension {V : S
     ⟨hs, hZ⟩ c hc hcodim
   let bAn := analyticMap (sY := s) (blowUpToBase Z) rfl
   let F := TopCat.Sheaf.pushforward (ModuleCat.{0} ℚ) bAn
+  -- `TopCat.Sheaf` is reducible upstream, so at the spaces `TopCat.of _` the keys of the local
+  -- instances `pushforward_additive` and `pushforward_preservesInjectiveObjects`, stated for
+  -- an arbitrary space, do not match.
+  have : F.Additive := pushforward_additive bAn
+  have : F.PreservesInjectiveObjects := pushforward_preservesInjectiveObjects bAn
   let Ψ := TopCat.Sheaf.forget (ModuleCat.{0} ℚ) (analyticSpace s)
   have : Ψ.Additive := ⟨fun {_ _ _ _} => rfl⟩
   let Φ := Ψ.rightDerivedFunctorPlus ⋙

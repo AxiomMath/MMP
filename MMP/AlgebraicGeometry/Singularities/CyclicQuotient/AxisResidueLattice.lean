@@ -976,8 +976,7 @@ private theorem prod_numer_update [DecidableEq (Fin m)] (h : IsCyclicQuotientSet
 /-- The product of the numerators, the pairing `⨂ᵐ ω_R(D) → R` dual to `(dx/x ∧ dy)^{⊗m}`. -/
 private noncomputable def prodNumer (h : IsCyclicQuotientSetting K m q)
     (hω : ∀ f, f ∈ ω ↔ HasWt m q (-(1 + q)) f) (e : N ≃ₗ[(cyclicInvariants K m q)] ω) :
-    MultilinearMap (cyclicInvariants K m q)
-        (fun _ : Fin m => (axisIdeal K m q) →ₗ[(cyclicInvariants K m q)] N)
+    (Fin m → (axisIdeal K m q) →ₗ[(cyclicInvariants K m q)] N) →ₘₗ[cyclicInvariants K m q]
         (cyclicInvariants K m q) where
   toFun f := ⟨∏ i, numer h e (f i), mem_of_hasWt h (w := (Finset.univ : Finset (Fin m)).card * -q)
     (by simp) (HasWt.prod _ fun i _ => hasWt_numer h hω e (f i))⟩
@@ -1073,11 +1072,11 @@ private theorem pow_mul_apply_tprod (h : IsCyclicQuotientSetting K m q)
       (fun _ => s) f
   have h2 := (Ψ.compMultilinearMap (PiTensorProduct.tprod (cyclicInvariants K m q))).map_smul_univ c
     (fun _ => homOf h hω e g hg)
-  simp only [LinearMap.compMultilinearMap_apply] at h1 h2
+  simp only [LinearMap.compMultilinearMap_apply, RingHom.id_apply] at h1 h2
   rw [hsf, h2] at h1
   have h3 := congrArg (fun z : (cyclicInvariants K m q) => (z : (MvPowerSeries (Fin 2) K))) h1
   simp only [smul_eq_mul, Subring.coe_mul, Finset.prod_const, Finset.card_univ,
-    Fintype.card_fin, SubmonoidClass.coe_finset_prod, SubmonoidClass.coe_pow] at h3
+    Fintype.card_fin, SubmonoidClass.coe_finsetProd, SubmonoidClass.coe_pow] at h3
   have hs : (s : (MvPowerSeries (Fin 2) K)) = g ^ m := rfl
   rw [hs] at h3
   have hc : ∏ i, (c i : (MvPowerSeries (Fin 2) K)) =

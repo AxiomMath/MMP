@@ -82,10 +82,9 @@ private theorem coeff_nonneg_of_isEffective {X : Scheme} [IsIntegral X]
   obtain ⟨U, hη, s, hs, hloc⟩ := hK (MMP.Mori.PrimeDivisor.genericPoint P)
   have hf : IsLocalEquationAt K _ (X.totalQuotientSheaf.presheaf.germ U _ hη (hs.unit : _)) :=
     ⟨U, hη, hs.unit, hloc, rfl⟩
-  have hne := totalQuotientStalkToFunctionField_ne_zero_of_isLocalEquationAt hf
   rw [← ord_eq_coeff_of_isLocalEquationAt hw P rfl hf]
   refine (Scheme.mem_range_algebraMap_stalk_iff_zero_le_ord
-    (AlgebraicGeometry.PrimeDivisor.coheight_genericPoint P) hne).mp ⟨X.presheaf.germ U _ hη s, ?_⟩
+    (AlgebraicGeometry.PrimeDivisor.coheight_genericPoint P)).mp ⟨X.presheaf.germ U _ hη s, ?_⟩
   rw [IsUnit.unit_spec, germ_toTotalQuotient,
     totalQuotientStalkToFunctionField_stalkToTotalQuotient]
 

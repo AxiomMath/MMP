@@ -42,7 +42,7 @@ private theorem range_modelWithCornersEuclideanQuadrant (n : ℕ) :
 theorem interior_range_modelWithCornersEuclideanQuadrant (n : ℕ) :
     interior (range (modelWithCornersEuclideanQuadrant n)) = {y | ∀ i, 0 < y i} := by
   rw [range_modelWithCornersEuclideanQuadrant]
-  exact interior_euclideanQuadrant n 2 0
+  exact interior_quadrant 2 0
 
 /-- The frontier of the quadrant `[0, ∞)^n` is the set of its points with some coordinate zero. -/
 theorem frontier_range_modelWithCornersEuclideanQuadrant (n : ℕ) :

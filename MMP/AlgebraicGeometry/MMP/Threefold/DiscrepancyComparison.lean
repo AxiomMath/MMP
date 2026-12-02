@@ -177,13 +177,10 @@ theorem valuation_eq_ordFrac (Γ : MMP.Mori.PrimeDivisor X)
   have key : ∀ a : Γ.localRing, Γ.valuation (Γ.toComponent.hom a) =
       Ring.ordFrac Γ.localRing (K := X.functionField) (g (Γ.toComponent.hom a)) := by
     intro a
-    rw [hmap]
-    by_cases ha : a = 0
-    · simp [ha]
-    · rw [Ring.ordFrac_eq_ord Γ.localRing ha]
-      change Ring.ordFrac Γ.localRing (IsLocalization.algEquiv (nonZeroDivisors Γ.localRing) _
-        (FractionRing Γ.localRing) (algebraMap Γ.localRing _ a)) = _
-      rw [AlgEquiv.commutes, Ring.ordFrac_eq_ord Γ.localRing ha]
+    rw [hmap, Ring.ordFrac_eq_ord Γ.localRing]
+    change Ring.ordFrac Γ.localRing (IsLocalization.algEquiv (nonZeroDivisors Γ.localRing) _
+      (FractionRing Γ.localRing) (algebraMap Γ.localRing _ a)) = _
+    rw [AlgEquiv.commutes, Ring.ordFrac_eq_ord Γ.localRing]
   obtain ⟨⟨a, b⟩, hab⟩ := IsLocalization.surj (nonZeroDivisors Γ.localRing) s
   change s * Γ.toComponent.hom b = Γ.toComponent.hom a at hab
   have hgb : g (Γ.toComponent.hom b) ≠ 0 := by

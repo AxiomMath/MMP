@@ -238,7 +238,7 @@ private theorem coeff_sum_single_ne_zero {X : Scheme.{u}} {s : Finset (MMP.Mori.
     {P : MMP.Mori.PrimeDivisor X} (hP : P ∈ s) :
     (∑ Q ∈ s, Finsupp.single Q (1 : ℝ) : RDivisor X).coeff P ≠ 0 := by
   classical
-  simp [DivisorWithCoeffs.coeff_apply, Finsupp.finset_sum_apply, Finsupp.single_apply, hP]
+  simp [DivisorWithCoeffs.coeff_apply, Finsupp.finsetSum_apply, Finsupp.single_apply, hP]
 
 /-- **The discrepancy near `ε = 0`** (Kollár–Mori 2.32). Let `(X, Δ)` be a pair with canonical
 divisor `K` of dimension `n ≥ 2` over an algebraically closed field of characteristic zero, with
@@ -393,7 +393,7 @@ private theorem mem_support_sum_single {Y : Scheme.{u}} {s : Finset (MMP.Mori.Pr
     {F : MMP.Mori.PrimeDivisor Y} (hF : F ∈ s) :
     F ∈ (∑ P ∈ s, Finsupp.single P (1 : ℤ) : Divisor Y).support := by
   classical
-  simp [Finsupp.finset_sum_apply, Finsupp.single_apply, hF]
+  simp [Finsupp.finsetSum_apply, Finsupp.single_apply, hF]
 
 /-- The prime divisors of the support of `Δ` lie in `Supp Δ`. -/
 private theorem support_subset_supp_toRDivisor {X : Scheme.{u}} {Δ : QDivisor X}
@@ -820,7 +820,7 @@ private theorem coe_supp_sum_single {Y : Scheme.{u}} (s : Finset (MMP.Mori.Prime
   classical
   have : (∑ T ∈ s, Finsupp.single T (1 : ℝ) : RDivisor Y).support = s := by
     ext F
-    simp [Finsupp.mem_support_iff, Finsupp.finset_sum_apply, Finsupp.single_apply]
+    simp [Finsupp.mem_support_iff, Finsupp.finsetSum_apply, Finsupp.single_apply]
   rw [DivisorWithCoeffs.coe_supp, this]
 
 /-- A closed set whose underlying set is a prime divisor is of pure codimension one. -/

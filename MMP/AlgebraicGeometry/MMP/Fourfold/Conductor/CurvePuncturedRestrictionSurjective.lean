@@ -486,7 +486,7 @@ private theorem topologicalKrullDim_affineLine :
     topologicalKrullDim (𝔸(Unit; Spec (.of ℂ))) = 1 := by
   rw [(Scheme.homeoOfIso (AffineSpace.SpecIso Unit (.of ℂ))).isHomeomorph.topologicalKrullDim_eq]
   exact ((PrimeSpectrum.homeomorphOfRingEquiv
-    (MvPolynomial.pUnitAlgEquiv ℂ).toRingEquiv).isHomeomorph.topologicalKrullDim_eq).trans
+    (MvPolynomial.uniqueAlgEquiv ℂ Unit).toRingEquiv).isHomeomorph.topologicalKrullDim_eq).trans
       (MMP.Flips.topologicalKrullDim_line ℂ)
 
 /-- If `d + 1 = 4` in `WithBot ℕ∞`, then `d = 3`. -/

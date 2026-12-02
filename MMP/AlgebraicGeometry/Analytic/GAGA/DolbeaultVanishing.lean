@@ -296,6 +296,14 @@ private lemma isZero_sheafCohomology_of_dbar_exact {n : ℕ}
   obtain ⟨p, rfl⟩ : ∃ p : ℕ, q = ((p + 1 : ℕ) : ℤ) := ⟨q.toNat - 1, by omega⟩
   let T := (Opens.toTopCat (TopCat.of (EuclideanSpace ℂ (Fin n)))).obj D
   let R := TopCat.Sheaf.pullback AddCommGrpCat.{0} (Opens.inclusion' D)
+  -- `TopCat.Sheaf` is reducible upstream, so at the space `TopCat.of _` the keys of the instances
+  -- for `TopCat.Sheaf.pullback`, stated for an arbitrary space, do not match.
+  have : R.IsLeftAdjoint :=
+    (TopCat.Sheaf.pullbackPushforwardAdjunction AddCommGrpCat.{0}
+      (Opens.inclusion' D)).isLeftAdjoint
+  have : R.Additive :=
+    haveI : PreservesBinaryBiproducts R := preservesBinaryBiproducts_of_preservesBinaryCoproducts _
+    Functor.additive_of_preservesBinaryBiproducts _
   have tk := sheafCohomology_toolkit.{0, 0, 0, 0, 0} T
   let A := (R.mapHomologicalComplex (ComplexShape.up ℕ)).obj (dolbeaultComplex n)
   let ι' : (CochainComplex.single₀ _).obj (R.obj (holomorphicSheafAb n)) ⟶ A :=
@@ -518,7 +526,8 @@ private lemma exists_dbarSections_eq_of_isProductDomain {n : ℕ}
     exact fun j => hKF j m (hz j)
   have hKK : ∀ m, {z : EuclideanSpace ℂ (Fin n) | ∀ j, z j ∈ K m j} ⊆
       interior {z : EuclideanSpace ℂ (Fin n) | ∀ j, z j ∈ K (m + 1) j} := fun m z hz =>
-    interior_maximal (t := {w : EuclideanSpace ℂ (Fin n) | ∀ j, w j ∈ interior (K (m + 1) j)})
+    interior_maximal (s := {z : EuclideanSpace ℂ (Fin n) | ∀ j, z j ∈ K (m + 1) j})
+      (t := {w : EuclideanSpace ℂ (Fin n) | ∀ j, w j ∈ interior (K (m + 1) j)})
       (fun w hw j => interior_subset (hw j)) (isOpen_setOf_forall_mem fun j => isOpen_interior)
       (fun j => hKint j m (hz j))
   have hcov : ∀ z ∈ (D : Set (EuclideanSpace ℂ (Fin n))), ∃ m, ∀ j, z j ∈ K m j := by
@@ -729,8 +738,6 @@ end Dolbeault
 /-! ### Leray's theorem for acyclic covers -/
 
 section Leray
-
-attribute [-instance] Stacks.Cohomology.SpectralLimit.hasSheafifyOpensMax
 
 open CechCochains
 
@@ -1771,7 +1778,7 @@ private def freeDecomposition {r : ℕ} (d : Fin r → ℤ) :
   DirectSum.Decomposition.ofAddHom _ (freeDecompose d)
     (by
       refine AddMonoidHom.ext fun v => ?_
-      simp only [freeDecompose, AddMonoidHom.comp_apply, AddMonoidHom.finset_sum_apply, map_sum,
+      simp only [freeDecompose, AddMonoidHom.comp_apply, AddMonoidHom.finsetSum_apply, map_sum,
         AddMonoidHom.id_apply, coe_toAddMonoid_singleGrade]
       conv_rhs => rw [← Finset.univ_sum_single v]
       refine Finset.sum_congr rfl fun j _ => ?_
@@ -1780,7 +1787,7 @@ private def freeDecomposition {r : ℕ} (d : Fin r → ℤ) :
     (by
       refine DirectSum.addHom_ext fun e y => ?_
       simp only [freeDecompose, AddMonoidHom.coe_comp, Function.comp_apply,
-        AddMonoidHom.finset_sum_apply, AddMonoidHom.id_apply]
+        AddMonoidHom.finsetSum_apply, AddMonoidHom.id_apply]
       have hy : ∀ j, y.1 j ∈ twistGrading (𝒮 N) (-d j) e := fun j => by
         have := mem_freeGrade.1 y.2 j
         simpa [sub_eq_add_neg] using this
@@ -1790,7 +1797,7 @@ private def freeDecomposition {r : ℕ} (d : Fin r → ℤ) :
         DirectSum.toAddMonoid_of, AddMonoidHom.comp_apply, ← map_sum]
       congr 1
       ext k : 2
-      simp [singleGrade, AddSubgroup.val_finset_sum, Finset.sum_apply, Pi.single_apply])
+      simp [singleGrade, Finset.sum_apply, Pi.single_apply])
 
 private theorem mul_mem_integerGrading {a b : R N} {m n : ℤ}
     (ha : a ∈ integerGrading (𝒮 N) m) (hb : b ∈ integerGrading (𝒮 N) n) :
@@ -1914,9 +1921,7 @@ private theorem exact_of_range_eq_ker {X Y Z : GradedModuleCat.{0, 0, 0} (𝒮 N
     refine (cancel_mono (kernel.ι g)).1 ?_
     rw [kernel.lift_ι, Category.assoc, he, hL]
   rw [this]
-  haveI := GradedModuleCat.epi_of_surjective hsurj
-  haveI : Epi e.inv := IsIso.epi_of_iso _
-  exact epi_comp L e.inv
+  exact epi_comp' (GradedModuleCat.epi_of_surjective hsurj) (IsIso.epi_of_iso e.inv)
 
 /-- `⊕ⱼ S(-dⱼ)` as a biproduct of the `S(-dⱼ)`. -/
 private def freeBicone {r : ℕ} (d : Fin r → ℤ) : Bicone fun k => twistObj N (-d k) where

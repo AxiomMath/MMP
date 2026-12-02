@@ -69,13 +69,13 @@ public theorem exists_homeomorph_prod_of_isOpenEmbedding_family
   -- the fibre `E_b` is compact, so finitely many members of the cover meet it
   have hEbc : IsCompact (E ∩ G ⁻¹' {b}) := by
     rw [← Subtype.image_preimage_coe]
-    exact (hG.isCompact_preimage isCompact_singleton).image continuous_subtype_val
+    exact (hG.isCompact_preimage isCompact_singleton).image continuous_subtypeVal
   obtain ⟨T, hT⟩ := hEbc.elim_finite_subcover (fun i ↦ Set.range (ρ i))
     (fun i ↦ (hρ i).isOpen_range) (fun z hz ↦ hcov hz.1)
   -- the part of `E` off these members has closed image missing `b`
   have hRo : IsOpen (⋃ i ∈ T, Set.range (ρ i)) := isOpen_biUnion fun i _ ↦ (hρ i).isOpen_range
   let C : Set E := {z | (z : Zs) ∉ ⋃ i ∈ T, Set.range (ρ i)}
-  have hCc : IsClosed C := (hRo.preimage continuous_subtype_val).isClosed_compl
+  have hCc : IsClosed C := (hRo.preimage continuous_subtypeVal).isClosed_compl
   have hbC : b ∉ E.domRestrict G '' C := by
     rintro ⟨z, hzC, hzb⟩
     exact hzC (hT ⟨z.2, hzb⟩)
@@ -90,7 +90,7 @@ public theorem exists_homeomorph_prod_of_isOpenEmbedding_family
   let P := Σ i : T, Ubi i.1
   let inc : ∀ i : T, Δ → Δi i.1 := fun i ↦ Set.inclusion (hΔsub i.1 i.2)
   have hinc : ∀ i : T, IsOpenEmbedding (inc i) := fun i ↦
-    IsOpenEmbedding.inclusion _ (hΔo.preimage continuous_subtype_val)
+    IsOpenEmbedding.inclusion _ (hΔo.preimage continuous_subtypeVal)
   let σ : (Σ i : T, Ubi i.1 × Δ) → Zs := fun q ↦
     ρ q.1.1 (Φi q.1.1 (q.2.1, inc q.1 q.2.2))
   have hσp : ∀ i : T, IsOpenEmbedding fun a : Ubi i.1 × Δ ↦ σ ⟨i, a⟩ := fun i ↦
@@ -180,7 +180,8 @@ public lemma isClosedEmbedding_restrictPreimage_of_pairwise_disjoint {ι : Type*
     obtain ⟨j, hj⟩ := Set.mem_iUnion.1 (hcov e.2)
     exact ⟨j, fun h' ↦ he (h' ▸ hj), hj⟩
   rw [this]
-  exact (isOpen_biUnion fun j _ ↦ (hρ j).isOpen_range).preimage continuous_subtype_val
+  exact (isOpen_iUnion fun j ↦ isOpen_iUnion fun _ ↦ (hρ j).isOpen_range).preimage
+    continuous_subtypeVal
 
 end Glue
 

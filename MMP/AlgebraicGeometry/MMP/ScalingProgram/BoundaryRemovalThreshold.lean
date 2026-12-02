@@ -201,7 +201,7 @@ private theorem continuous_curveForm_relativeToAbsolute [CompactSpace X] [IsLoca
       QDivisor.curveForm sX D h (relativeToAbsolute sX f z) := by
   simp only [QDivisor.curveForm, Finsupp.sum, LinearMap.sum_apply, LinearMap.smul_apply,
     smul_eq_mul]
-  apply continuous_finset_sum
+  apply continuous_finsetSum
   intro E _
   have := (Divisor.mem_cartierSubgroup.mp E.2).isInvertibleModule_divisorialSheaf
   simp only [degree_relativeToAbsolute]

@@ -94,23 +94,21 @@ def divisorialSheafTensorMul :
     ((Stacks.SheafOfModules.Tensor.sheafTensor ⟨X.toRingedSpace.presheaf,
       X.toRingedSpace.IsSheaf⟩).obj D.divisorialSheaf).obj D'.divisorialSheaf ⟶
       (D + D').divisorialSheaf :=
-  ((PresheafOfModules.sheafificationAdjunction (𝟙 _)).homEquiv _ _).symm
-    (divisorialTensorMul D D')
+  ((Stacks.SheafOfModules.Tensor.sheafificationAdjunction ⟨X.toRingedSpace.presheaf,
+      X.toRingedSpace.IsSheaf⟩).homEquiv _ _).symm (divisorialTensorMul D D')
 
 /-- The multiplication map sends the image of a pure tensor `φ ⊗ ψ` to the product `φψ`. -/
 theorem divisorialSheafTensorMul_unit (W : X.Opensᵒᵖ) (φ : D.divisorialSheaf.val.obj W)
     (ψ : D'.divisorialSheaf.val.obj W) :
     PresheafOfModules.Hom.app (divisorialSheafTensorMul D D').val W
-      (PresheafOfModules.Hom.app ((PresheafOfModules.sheafificationAdjunction
-        (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf
-          ⟨X.toRingedSpace.presheaf, X.toRingedSpace.IsSheaf⟩).obj)).unit.app
+      (PresheafOfModules.Hom.app ((Stacks.SheafOfModules.Tensor.sheafificationAdjunction
+          ⟨X.toRingedSpace.presheaf, X.toRingedSpace.IsSheaf⟩).unit.app
         (PresheafOfModules.tensorObj (O := X.presheaf) D.divisorialSheaf.val
           D'.divisorialSheaf.val)) W (φ ⊗ₜ ψ)) = divisorialMul W.unop φ ψ :=
   PresheafOfModules.hom_congr_apply'
-    (PresheafOfModules.sheafificationAdjunction_unit_comp_homEquiv_symm
-      (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf
-          ⟨X.toRingedSpace.presheaf, X.toRingedSpace.IsSheaf⟩).obj)
-      (divisorialTensorMul D D')) W (φ ⊗ₜ ψ)
+    (Stacks.SheafOfModules.Tensor.sheafificationAdjunction_unit_comp_homEquiv_symm
+      (R := ⟨X.toRingedSpace.presheaf, X.toRingedSpace.IsSheaf⟩) (divisorialTensorMul D D'))
+    W (φ ⊗ₜ ψ)
 
 /-- If `D` has a local equation on a neighbourhood of every point, the multiplication map
 `𝒪_X(D) ⊗ 𝒪_X(D') ⟶ 𝒪_X(D + D')` is an epimorphism: near a point where `ψ` is a local equation
@@ -138,9 +136,8 @@ theorem epi_divisorialSheafTensorMul (hD : D.IsCartier) :
         (s'.2 E (hV E h))).mono (le_of_eq (by
           rw [DivisorWithCoeffs.coeff_add, hψ E (hU E h)]; ring))⟩
   refine ⟨V ⊓ U, inf_le_left, ⟨PresheafOfModules.Hom.app
-    ((PresheafOfModules.sheafificationAdjunction
-      (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf
-        ⟨X.toRingedSpace.presheaf, X.toRingedSpace.IsSheaf⟩).obj)).unit.app
+    ((Stacks.SheafOfModules.Tensor.sheafificationAdjunction
+        ⟨X.toRingedSpace.presheaf, X.toRingedSpace.IsSheaf⟩).unit.app
       (PresheafOfModules.tensorObj (O := X.presheaf) D.divisorialSheaf.val
         D'.divisorialSheaf.val)) (op (V ⊓ U))
       ((a : D.divisorialSheaf.val.obj (op (V ⊓ U))) ⊗ₜ

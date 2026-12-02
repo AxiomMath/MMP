@@ -559,8 +559,8 @@ private theorem suppIdeal_eq_span_prod_of_chart (n : ℕ) {T : Scheme.{u}} (f : 
     {r : ℕ} (hr : r ≤ n) {j : Fin r → MMP.Mori.PrimeDivisor X}
     (hj : ∀ i, (j i).idealSheaf.ideal W = Ideal.span {t (Fin.castLE hr i)})
     (hDW : D.suppIdeal.ideal W = Ideal.span {∏ i, t (Fin.castLE hr i)}) :
-    S.suppIdeal.ideal W = Ideal.span {(∏ k ∈ Finset.univ.filter (fun k : Fin r => j k ∈ S.support),
-      t (Fin.castLE hr k))} := by
+    S.suppIdeal.ideal W = Ideal.span
+      {∏ k ∈ Finset.univ.filter (fun k : Fin r => j k ∈ S.support), t (Fin.castLE hr k)} := by
   let := (f.appLE V W e).hom.toAlgebra
   obtain ⟨b, hb⟩ := hb
   have : IsNoetherianRing Γ(X, W) := IsLocallyNoetherian.component_noetherian W

@@ -732,7 +732,7 @@ private theorem constantCoeff_pderiv_eq_zero_of_mem_sq (l : Fin m) {f : MvPowerS
 
 private theorem X_ne_zero' (i : Fin m) : (X i : MvPowerSeries (Fin m) k) ≠ 0 := by
   intro h
-  simpa using congrArg (pderiv i) h
+  simpa using congrArg (pderiv (R := k) i) h
 
 private theorem X_mem_maximalIdeal (i : Fin m) :
     (X i : MvPowerSeries (Fin m) k) ∈ maximalIdeal (MvPowerSeries (Fin m) k) :=
@@ -1033,7 +1033,9 @@ theorem exists_ringEquiv_powerSeries_of_pinch {m : ℕ} {L : Type*}
   set ψ' : PinchRing b →+* L := ψ.comp ι.symm.toRingEquiv.toRingHom
   have hψ' : ∀ r, ψ' (ι r) = ψ r := fun r => by simp [ψ']
   have hψ'inj : Function.Injective ψ' := by
-    rw [injective_iff_map_eq_zero]
+    -- not `injective_iff_map_eq_zero`: instance search for the `AddMonoidHomClass` of a ring hom
+    -- out of a quotient runs out of heartbeats
+    rw [RingHom.injective_iff_ker_eq_bot, RingHom.ker_eq_bot_iff_eq_zero]
     intro r hr
     by_contra hr0
     refine hnz (ι.symm r) ?_ hr

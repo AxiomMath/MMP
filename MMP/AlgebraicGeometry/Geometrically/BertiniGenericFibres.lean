@@ -1123,7 +1123,7 @@ private theorem exists_eq_point_of_isClosed (p : AlgebraicGeometry.Proj (Stacks.
     have h0 : MvPolynomial.homogeneousComponent 0 f = 0 :=
       (MvPolynomial.decomposition.decompose'_apply f 0).symm.trans hf
     rw [hm₀, RingHom.mem_ker, MvPolynomial.eval_zero, MvPolynomial.constantCoeff_eq]
-    have := congrArg (fun p : MvPolynomial _ _ => p.coeff 0) h0
+    have := congrArg (fun q ↦ q.coeff 0) h0
     simpa [MvPolynomial.coeff_homogeneousComponent] using this
   -- a maximal ideal containing `I` other than `ker (eval 0)`
   obtain ⟨m, hm, hIm, hm0⟩ : ∃ m : Ideal (MvPolynomial (Fin (N + 1)) k), m.IsMaximal ∧ I ≤ m ∧
@@ -2988,7 +2988,7 @@ private theorem formallySmooth_localization_of_isRegularLocalRing {k S : Type*} 
     [CharZero k] [CommRing S] [Algebra k S] [Algebra.FiniteType k S] (q : Ideal S) [q.IsPrime]
     (hq : IsRegularLocalRing (Localization.AtPrime q)) :
     Algebra.FormallySmooth k (Localization.AtPrime q) := by
-  have := Algebra.isSeparableExtension_of_perfectField k q.ResidueField
+  have := Algebra.isTranscendentalSeparable_of_perfectField k q.ResidueField
   exact (Algebra.isSmoothAt_iff_isRegularLocalRing q (Localization.AtPrime q)).mpr hq
 
 /-- **Regular points of the generic fibre are smooth.** Let `R` be a domain with fraction field
@@ -3103,7 +3103,7 @@ private theorem exists_ne_zero_flat_localization [IsDomain R] [Algebra.FiniteTyp
   set R' := Localization.Away f
   set Sf := Localization (Algebra.algebraMapSubmonoid A (Submonoid.powers f))
   refine ⟨f, fun h => hf (by simp [h]), inferInstance, ?_⟩
-  have hflat : Module.Flat R' (Sf ⊗[A] ((A ⧸ I₁) × (A ⧸ I₂))) := Module.Flat.of_free
+  have : Module.Flat R' (Sf ⊗[A] ((A ⧸ I₁) × (A ⧸ I₂))) := Module.Flat.of_free
   have hprod : Module.Flat R' ((Sf ⊗[A] (A ⧸ I₁)) × (Sf ⊗[A] (A ⧸ I₂))) :=
     Module.Flat.of_linearEquiv
       ((TensorProduct.prodRight A Sf Sf (A ⧸ I₁) (A ⧸ I₂)).restrictScalars R').symm

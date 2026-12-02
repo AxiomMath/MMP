@@ -166,7 +166,7 @@ private theorem finite_ord_ne_zero_of_isAffineOpen {W : X.Opens} (hW : IsAffineO
     (φ : (RationalFunctions X)ˣ) :
     {E : Mori.PrimeDivisor X | (E.support ∩ (W : Set X)).Nonempty ∧ E.ord φ ≠ 0}.Finite := by
   rcases (W : Set X).eq_empty_or_nonempty with hne | ⟨w, hw⟩
-  · convert Set.finite_empty
+  · convert Set.finite_empty using 1
     ext E
     simp [hne]
   have : Nonempty W := ⟨⟨w, hw⟩⟩

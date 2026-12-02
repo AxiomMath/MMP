@@ -748,8 +748,10 @@ private theorem exists_opens_of_mem_componentsOf_inter {k : Type u} [Field k] {X
   set R : Set X := ⋃₀ {C | C ∈ componentsOf (H.support : Set X) ∧ C ≠ W₁} ∪
     ⋃₀ {W | W ∈ componentsOf (Z.support : Set X) ∧ W ≠ W₁} with hRdef
   have hRc : IsClosed R :=
-    (Aux.isClosed_sUnion_of_subset_componentsOf sX H _ fun C hC => hC.1).union
-      (Aux.isClosed_sUnion_of_subset_componentsOf sX Z _ fun C hC => hC.1)
+    (Aux.isClosed_sUnion_of_subset_componentsOf sX H
+      {C | C ∈ componentsOf (H.support : Set X) ∧ C ≠ W₁} fun C hC => hC.1).union
+      (Aux.isClosed_sUnion_of_subset_componentsOf sX Z
+        {W | W ∈ componentsOf (Z.support : Set X) ∧ W ≠ W₁} fun C hC => hC.1)
   have hyR : blowUpToBase Z y ∉ R := by
     rintro (⟨C, ⟨hC, hne⟩, hyC⟩ | ⟨C, ⟨hC, hne⟩, hyC⟩)
     · exact hne (Aux.eq_of_mem_componentsOf_of_isSmoothScheme sX H hH.1 hC hW₁H hyC hyW₁)

@@ -896,7 +896,7 @@ private lemma isClopen_singleton_iff_topologicalKrullDim_le_zero {F : Type*} [To
       · rintro ⟨C, ⟨-, hpC⟩, hxC⟩ rfl
         exact hpC hxC
     rw [← isClosed_compl_iff, heq]
-    exact (hfin.subset fun C hC ↦ hC.1).isClosed_biUnion fun C hC ↦
+    exact (hfin.subset (Set.sep_subset _ _)).isClosed_biUnion fun C hC ↦
       isClosed_of_mem_irreducibleComponents C hC.1
 
 /-- A point of a scheme is clopen in its fibre exactly when the morphism is quasi-finite at it. -/

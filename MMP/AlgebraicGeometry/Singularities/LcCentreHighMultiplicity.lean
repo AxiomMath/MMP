@@ -1102,7 +1102,7 @@ private theorem algebraicIndependent_residue_of_eval₂_mem {R B : Type*} [CommR
   have hm := h P ((residue_eq_zero_iff _).mp hP')
   rw [MvPolynomial.mem_map_C_iff] at hm
   ext m
-  rw [coeff_map, AddMonoidAlgebra.coeff_zero, Finsupp.coe_zero, Pi.zero_apply]
+  rw [coeff_map, AddMonoidAlgebra.coeff_zero, Finsupp.zero_apply]
   exact (residue_eq_zero_iff _).mpr (hm m)
 
 end Residue

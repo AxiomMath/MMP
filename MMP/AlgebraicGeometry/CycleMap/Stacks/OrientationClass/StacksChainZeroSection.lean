@@ -116,7 +116,7 @@ lemma mapFun_baseChangeMap_mapFun_tautologicalSection (y : UnderlyingSpace ℂ (
 /-- The projection `𝐕(ℰ)(ℂ) → X(ℂ)`, on the neighbourhood `V = 𝐕(ℰ)(ℂ)` of the zero section. -/
 def zeroSectionNbhdProj :
     C((univ : Set (UnderlyingSpace ℂ (totalSpace E))), UnderlyingSpace ℂ X) :=
-  ⟨fun y ↦ mapFun (proj E) y.1, (continuous_mapFun _).comp continuous_subtype_val⟩
+  ⟨fun y ↦ mapFun (proj E) y.val, (continuous_mapFun _).comp continuous_subtypeVal⟩
 
 /-- The quotient bundle `Q = π^*𝐕(ℰ)(ℂ)` (with `C = 0`). -/
 abbrev ZeroSectionQ := (zeroSectionNbhdProj E) *ᵖ (Fibre E r)
@@ -142,13 +142,11 @@ def zeroSectionQuot
 
 /-- The quotient map `𝐕(π^*ℰ)(ℂ) → Q` is continuous. -/
 lemma continuous_zeroSectionQuot : Continuous (zeroSectionQuot E r) := by
-  change Continuous[_, pullbackTopology (Fin r → ℂ) (Fibre E r) (zeroSectionNbhdProj E)] _
-  rw [pullbackTopology_def]
-  exact continuous_inf_rng.2 ⟨continuous_induced_rng.2
-    (((continuous_mapFun _).comp continuous_subtype_val).subtype_mk _),
-    continuous_induced_rng.2 (by
-      exact (isInducing_totalSpaceEquiv E r).continuous_iff.2
-        ((continuous_mapFun (baseChangeMap (proj E) E)).comp continuous_subtype_val))⟩
+  refine (inducing_pullbackTotalSpaceEmbedding (Fin r → ℂ) (Fibre E r)
+    (zeroSectionNbhdProj E)).continuous_iff.2 (Continuous.prodMk ?_ ?_)
+  · exact ((continuous_mapFun _).comp continuous_subtypeVal).subtype_mk _
+  · exact (isInducing_totalSpaceEquiv E r).continuous_iff.2
+      ((continuous_mapFun (baseChangeMap (proj E) E)).comp continuous_subtypeVal)
 
 variable {E r} in
 /-- The fibre coordinates of a chart `c` identify the fibre over `x ∈ V(ℂ)` with `ℂʳ`,

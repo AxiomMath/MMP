@@ -1138,7 +1138,7 @@ private theorem isLabel_of_coeff_ne_zero (Q : MMP.Mori.PrimeDivisor (C.junction 
   left
   have h1 : (C.junction 0).Θ.coeff Q =
       (inverseTransformDivisor (C.junction 0).p (T.B 0)).coeff Q := by
-    rw [hΘ, DivisorWithCoeffs.coeff, Finsupp.add_apply, Finsupp.finset_sum_apply,
+    rw [hΘ, DivisorWithCoeffs.coeff, Finsupp.add_apply, Finsupp.finsetSum_apply,
       Finset.sum_eq_zero fun s _ => by rw [Finsupp.single_apply, if_neg fun h => hE ⟨s, h⟩],
       add_zero]
     rfl

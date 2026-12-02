@@ -270,7 +270,7 @@ private theorem not_subset_of_mem_componentsOf {s : ℕ} {E : Fin s → X.IdealS
   have h1 := (hE.1 m).2.1 (IrreducibleCloseds.closureSingleton η)
     ⟨hW.1.2, fun V hV hWV => hW.2 ⟨V.isIrreducible, hV⟩ hWV⟩
   have h2 := hz.2
-  rw [Stacks.Divisors.PrimeDivisor.codimension_closureSingleton] at h1
+  rw [← AlgebraicGeometry.coheight_eq_codimension_closureSingleton] at h1
   rw [ringKrullDim_stalk_eq_coheight, h1] at h2
   have : (1 : ℕ) = n := by exact_mod_cast h2
   omega

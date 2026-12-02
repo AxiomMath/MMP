@@ -74,8 +74,8 @@ section StrictTransform
 private theorem source_ι_comp_eq_of_toRationalMap_eq {X Y : Scheme.{u}} [IsReduced Y]
     [IsSeparated (X ↘ ⊤_ Scheme)] (f : Y ⟶ X) (e : Y.PartialIso X)
     (he : e.toRationalMap = f.toRationalMap) : e.source.ι ≫ f = e.iso.hom ≫ e.target.ι :=
-  ((Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)).mp
-    (Scheme.PartialMap.toRationalMap_eq_iff.mp he)).symm
+  ((Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (Y ↘ ⊤_ Scheme) (X ↘ ⊤_ Scheme)
+    (Limits.terminal.hom_ext _ _)).mp (Scheme.PartialMap.toRationalMap_eq_iff.mp he)).symm
 
 private theorem apply_hom_eq_of_isInverse {X Y : Scheme.{u}} [IsReduced Y] [IsReduced X]
     [IsSeparated (X ↘ ⊤_ Scheme)] (f : Y ⟶ X) (e : Y.PartialIso X)
@@ -85,7 +85,8 @@ private theorem apply_hom_eq_of_isInverse {X Y : Scheme.{u}} [IsReduced Y] [IsRe
   have h1 : (g'.compHom f).toRationalMap = (Scheme.PartialMap.id X).toRationalMap := by
     rw [Scheme.RationalMap.compHom_toRationalMap, hg', ← Scheme.RationalMap.compHom_toRationalMap,
       Scheme.PartialMap.toRationalMap_eq_iff,
-      Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)]
+      Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (X ↘ ⊤_ Scheme) (X ↘ ⊤_ Scheme)
+        (Limits.terminal.hom_ext _ _)]
     change e.iso.inv ≫ e.source.ι ≫ f = e.target.ι ≫ 𝟙 X
     rw [source_ι_comp_eq_of_toRationalMap_eq f e he, Iso.inv_hom_id_assoc, Category.comp_id]
   have h2 := MMP.Positivity.PartialMap.hom_apply_eq_of_toRationalMap_eq
@@ -123,7 +124,8 @@ private theorem exists_strictTransform {k : Type u} [Field k] {X W : Scheme.{u}}
   obtain ⟨e, he1, he2⟩ := id hinv
   have hhp : h.compHom p = Scheme.Hom.toRationalMap (𝟙 X) := by
     rw [← he2, ← Scheme.RationalMap.compHom_toRationalMap, Scheme.PartialMap.toRationalMap_eq_iff,
-      Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)]
+      Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (X ↘ ⊤_ Scheme) (X ↘ ⊤_ Scheme)
+        (Limits.terminal.hom_ext _ _)]
     change e.iso.inv ≫ e.source.ι ≫ p = e.target.ι ≫ 𝟙 X
     rw [source_ι_comp_eq_of_toRationalMap_eq p e he1, Iso.inv_hom_id_assoc, Category.comp_id]
   obtain ⟨h', hh'P, hh'⟩ := Scheme.RationalMap.mem_domain.mp
@@ -195,8 +197,9 @@ private theorem eq_comp_of_isInverse_of_compHom_eq {X Y T : Scheme.{u}} [IsReduc
       rw [Scheme.RationalMap.compHom_toRationalMap]
       change e.symm.toRationalMap.compHom r = _
       rw [he2, hrs]
-    exact (Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)
-      (f := e.symm.toPartialMap.compHom r) (g := s)).mp
+    exact (Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (X ↘ ⊤_ Scheme)
+      (T ↘ ⊤_ Scheme) (f := e.symm.toPartialMap.compHom r) (g := s)
+      (Limits.terminal.hom_ext _ _)).mp
         (Scheme.PartialMap.toRationalMap_eq_iff.mp h1)
   have hpe : e.source.ι ≫ p = e.iso.hom ≫ e.target.ι :=
     source_ι_comp_eq_of_toRationalMap_eq p e he1
@@ -618,7 +621,7 @@ private theorem presFun_nonneg_of_isRelativelyNef {p : ℕ} (s : Fin p → ℝ) 
       funext z
       simp [presFun]
     rw [e]
-    refine continuous_finset_sum _ fun i _ => continuous_const.mul ?_
+    refine continuous_finsetSum _ fun i _ => continuous_const.mul ?_
     haveI := (hM i).isInvertibleModule_divisorialSheaf
     exact RelativeNumericalCurveClasses.continuous_degree sY f _
   have hcl : IsClosed {z : RelativeNumericalCurveClasses sY f | 0 ≤ presFun sY f s M hM z} :=
@@ -1283,7 +1286,7 @@ private theorem exists_isRealLogMinimalModel_isRelativelyAmple_of_isQFactorial {
   set E : RDivisor X := ∑ P ∈ S, Finsupp.single P (1 : ℝ) with hEdef
   have hEcoef : ∀ P, E.coeff P = if transformPrimeDivisor φ P = none then 1 else 0 := by
     intro P
-    rw [DivisorWithCoeffs.coeff_apply, hEdef, Finsupp.finset_sum_apply]
+    rw [DivisorWithCoeffs.coeff_apply, hEdef, Finsupp.finsetSum_apply]
     by_cases hP : transformPrimeDivisor φ P = none
     · rw [Finset.sum_eq_single_of_mem P (by simpa [hSdef] using hP), if_pos hP,
         Finsupp.single_eq_same]

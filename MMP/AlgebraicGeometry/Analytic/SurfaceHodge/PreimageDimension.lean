@@ -37,6 +37,17 @@ preimage `V ⊆ ℂⁿ` of its range is isomorphic to `H¹(X, 𝒪_X)` as a comp
 * [J.-P. Serre, *Géométrie algébrique et géométrie analytique*]
 -/
 
+/- At a space given as a variable (`T : TopCat`), instance search answers
+`Abelian (Sheaf (Opens.grothendieckTopology T) _)` with the wrapper `TopCat.Sheaf.instAbelian` of
+`Mathlib.Topology.Sheaves.Abelian` (`TopCat.Sheaf` is an abbrev since Mathlib #34094), so the
+`HasExt` argument of a `Sheaf.H` or `Ext` built here proves `HasExt` for the wrapper, while
+`Sheaf.H` expects it for `sheafIsAbelian`. `HasExt` is an abbrev: the kernel compares the two by
+unfolding them, measured at 0.5 s for each such `Sheaf.H` (2 ms without the wrappers). Without the
+wrappers the terms built here carry `sheafIsAbelian`, as Mathlib's `Sheaf.H` and the
+Stacks project's `PicardSequence` do. Delete this line at the bump that brings mathlib4#46591,
+which deletes the wrappers. -/
+attribute [-instance] TopCat.Sheaf.instAbelian TopCat.Sheaf.instIsGrothendieckAbelian
+
 @[expose] public section
 
 open CategoryTheory AlgebraicGeometry Opposite TopologicalSpace Topology
@@ -46,7 +57,6 @@ open scoped Manifold ContDiff
 namespace MMP.Analytic.SurfaceHodge
 
 attribute [local instance] hasExt_of_enoughInjectives
-attribute [local implicit_reducible] TopCat.Sheaf
 
 /-- The pullback on sheaf cohomology is natural in the sheaf. -/
 @[reassoc]
@@ -166,6 +176,12 @@ noncomputable def smulConst {X : Scheme.{0}} (sX : X ⟶ Spec (.of ℂ)) (a : �
 theorem isSmulConst_smulConst {X : Scheme.{0}} (sX : X ⟶ Spec (.of ℂ)) :
     IsSmulConst sX (smulConst sX) := fun _ _ _ => rfl
 
+set_option maxHeartbeats 400000 in
+-- Heartbeat workaround: 247,139 heartbeats measured, 26,782 in the kernel. The cost is in the
+-- elaborator (the `Module` structure on `Sheaf.H` and the `rw`s over it); the largest kernel check
+-- joins `analyticO` with its unfolding in `MMP.JacobianLogarithm.exists_addEquiv_H1`. Not reduced
+-- by removing the `Abelian` wrappers upstream (measured). Revisit at the bump that brings
+-- mathlib4#46589 (`HasExt` a reducible def).
 /-- **`h¹(X, 𝒪_X) = dim V`.** Let `X` be projective over `ℂ`, `ι : C ⟶ X` with injective analytic
 restriction `H¹(X^an, 𝒪) → H¹(C^an, 𝒪)`, and `φ : ℂⁿ ≃ H¹(C^an, 𝒪)` linear for the scalars `m`
 (multiplication by constants on `𝒪_{C^an}`). Then the preimage `V` under `φ` of the range of the

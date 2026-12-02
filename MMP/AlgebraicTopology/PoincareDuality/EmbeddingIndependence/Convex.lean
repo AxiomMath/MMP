@@ -120,7 +120,6 @@ theorem dualityAt_euclidean_of_isFundamentalClass {n : ℕ}
       homologyEquiv R (TopCat.of (Fin n → ℝ)) n ∘ fun r : R ↦ r • μ := by
     funext r
     simp only [Function.comp_apply, map_smul, hzμ]
-    rfl
   rw [this]
   exact (homologyEquiv R (TopCat.of (Fin n → ℝ)) n).bijective.comp hb
 

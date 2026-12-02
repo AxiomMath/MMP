@@ -69,7 +69,7 @@ def AvoidsPair (T : Set (AlgebraicGeometry.Proj (polyGrading k N)))
     linForm b ∈ ProjectiveSpectrum.asHomogeneousIdeal p)
 
 /-- The set of points of `ℙᴺ` met by the fibre over `u` of the pulled back family. -/
-def fibreImage {S 𝒞 U : Scheme.{u}} (g : Y ⟶ AlgebraicGeometry.Proj (polyGrading k N))
+noncomputable def fibreImage {S 𝒞 U : Scheme.{u}} (g : Y ⟶ AlgebraicGeometry.Proj (polyGrading k N))
     (π : 𝒞 ⟶ S) (q : 𝒞 ⟶ Y) (ι : U ⟶ S) (u : U) :
     Set (AlgebraicGeometry.Proj (polyGrading k N)) :=
   Set.range ((pullback.snd π ι).fiberι u ≫ pullback.fst π ι ≫ q ≫ g)
@@ -99,9 +99,9 @@ theorem kEval_bijective {U : Scheme.{u}} (sU : U ⟶ Spec (.of k)) [LocallyOfFin
     have : Algebra.FiniteType k (U.residueField x) := by
       change RingHom.FiniteType (algebraMap k (U.residueField x))
       convert hcomp using 1
-      · simp only [RingHom.algebraMap_toAlgebra]
-        rw [← Scheme.Γevaluation_naturality]
-        simp only [Scheme.Γevaluation, Scheme.evaluation, Category.assoc]
+      simp only [RingHom.algebraMap_toAlgebra]
+      rw [← Scheme.Γevaluation_naturality]
+      simp only [Scheme.Γevaluation, Scheme.evaluation, Category.assoc]
     exact finite_of_finite_type_of_isJacobsonRing _ _
   exact IsAlgClosed.algebraMap_bijective_of_isIntegral (k := k) (K := U.residueField x)
 
@@ -627,7 +627,7 @@ theorem exactAt_of_forall {R : Type*} [CommRing R] {ι₂ ι₁ ι₀ : Type*} [
     funext j
     rw [Matrix.mulVec_smul, Pi.smul_apply, smul_eq_mul, Pi.zero_apply]
     have : (T : R) = (∏ j' ∈ Finset.univ.erase j, (t j' : R)) * t j := by
-      simp only [T, Submonoid.coe_finset_prod]
+      simp only [T, Submonoid.coe_finsetProd]
       rw [Finset.prod_erase_mul _ _ (Finset.mem_univ j)]
     rw [this, mul_assoc, ht j, mul_zero]
   obtain ⟨w, hw⟩ := h _ hT
@@ -1095,7 +1095,7 @@ theorem scale_coeff_eq (hD : D.Realizes)
     (e : (Fin (N + 1) ⊕ Fin (N + 1)) →₀ ℕ) (he : e ∈ P.support) :
     (t : Γ(D.U, ⊤)) ^ (∑ j, e (Sum.inl j)) * (s : Γ(D.U, ⊤)) ^ (∑ j, e (Sum.inr j)) =
       ((t : Γ(D.U, ⊤)) * s) ^ d := by
-  have h1 := MvPolynomial.ext_iff.mp (D.scale_eq hD h0 t s P hP) e
+  have h1 := congrArg (fun p : D.Pol => p.coeff e) (D.scale_eq hD h0 t s P hP)
   rw [D.scale_coeff, MvPolynomial.coeff_C_mul] at h1
   exact mul_right_cancel₀ (MvPolynomial.mem_support_iff.mp he) h1
 

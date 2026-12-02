@@ -138,7 +138,7 @@ private theorem scheme_ord_algebraMap {X : Scheme.{0}} [IsIntegral X] [IsLocally
     rwa [Ne, IsFractionRing.to_map_eq_zero_iff]
   rw [Scheme.ord_eq_iff hz hne]
   unfold Scheme.ordHom
-  rw [Ring.ordFrac_eq_ord _ ha]
+  rw [Ring.ordFrac_eq_ord _]
   have hnzd : a ∈ nonZeroDivisors _ := mem_nonZeroDivisors_of_ne_zero ha
   exact Ring.ordMonoidWithZeroHom_eq_coe (R := X.presheaf.stalk z) hnzd
     (ENat.natCast_toNat (Ring.ord_ne_top hnzd)).symm
@@ -757,7 +757,7 @@ private theorem isRelativelySemiample_of_isCrepantBoundary {X Y : Scheme.{0}} [I
     have hgen : GeneratesOn B m U (F (rφ⁻¹ * c₀ ^ m)) := by
       refine ⟨hF0 _ hc, fun Γ hΓ => ?_⟩
       have e1 := hordF Γ _ hc
-      rw [Scheme.ord_mul (inv_ne_zero hrφ0) (pow_ne_zero _ hc₀), Scheme.ord_pow hc₀,
+      rw [Scheme.ord_mul (inv_ne_zero hrφ0) (pow_ne_zero _ hc₀), Scheme.ord_pow _ c₀,
         scheme_ord_inv' hrφ0, ← hLU Γ hΓ] at e1
       have e2 := hLco Γ
       have e3 : ((Γ.ordForm (F (rφ⁻¹ * c₀ ^ m)) : ℤ) : ℚ) =
@@ -854,7 +854,7 @@ private theorem isRelativelySemiample_of_isCrepantBoundary {X Y : Scheme.{0}} [I
             Y.ord ((ZTensorPower.basis bY (m : ℤ)).repr (pullbackRationalPluriForms sX q σ) ())
               E.genericPoint - m * Y.ord d₀ E.genericPoint := by
           rw [hψY_def, Scheme.ord_mul hrepY0 (inv_ne_zero (pow_ne_zero _ hd₀)),
-            scheme_ord_inv' (pow_ne_zero _ hd₀), Scheme.ord_pow hd₀]
+            scheme_ord_inv' (pow_ne_zero _ hd₀), Scheme.ord_pow _ d₀]
           ring
         have e5 : (DE E).Y.ord (functionFieldMap (DE E).f h) (DE E).E.genericPoint =
             Y.ord (algebraMap _ Y.functionField ((q.stalkMap E.genericPoint).hom u))
@@ -1142,7 +1142,7 @@ private theorem untwist
       exact (primeDivisorOrder_eq_ord_of_isPullback (N.n i ≫ f) (hHN i) hu hloc Γ hyW
         (germ_ne_zero_of_isPullback (N.n i ≫ f) (hHN i) hu hloc hyW)).symm
     rw [Γ.ordForm_smul_of_topologicalKrullDim_eq (hdim i) (pow_ne_zero _ (hφ0 i)) (hg'.1 i).1,
-      Scheme.ord_pow (hφ0 i), hord]
+      Scheme.ord_pow _ (φ i), hord]
     rw [hΘ'] at e1
     push_cast
     linear_combination e1 + (primeDivisorOrder Γ (HN i) : ℚ) * he

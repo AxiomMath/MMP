@@ -87,11 +87,9 @@ theorem withBot_add_one_eq_natCast_succ_iff {d : WithBot ℕ∞} {k : ℕ} :
   | coe e =>
     induction e using ENat.recTopCoe with
     | top =>
-      have h1 : ((⊤ : ℕ∞) : WithBot ℕ∞) + 1 = ((⊤ + 1 : ℕ∞) : WithBot ℕ∞) := by norm_cast
-      rw [h1]
-      exact ⟨fun h => absurd ((top_add (1 : ℕ∞)).symm.trans (WithBot.coe_injective h))
-          (ENat.top_ne_natCast _),
-        fun h => absurd (WithBot.coe_injective h) (by simp)⟩
+      rw [← WithBot.coe_one, ← WithBot.coe_add, top_add]
+      exact iff_of_false (fun h => ENat.top_ne_natCast (k + 1) (WithBot.coe_inj.mp h))
+        (fun h => ENat.top_ne_natCast k (WithBot.coe_inj.mp h))
     | coe e => exact_mod_cast Nat.add_right_cancel_iff
 
 /-- For `n = k + 1`, `WDiv(X) = Z_k(X)`. -/

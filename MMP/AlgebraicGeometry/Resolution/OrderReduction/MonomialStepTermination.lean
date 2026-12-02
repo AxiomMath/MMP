@@ -239,7 +239,7 @@ private lemma exists_common_completion {r : ℕ} (a a' : T) (w : Fin r → T)
     obtain ⟨C, hC⟩ := Submodule.exists_isCompl (K ∙ a ⊔ K ∙ a' ⊔ W)
     have := finrank_add_eq_of_isCompl hC
     rw [sup_comm (K ∙ a), sup_assoc, ← span_insert, ← Fin.range_cons,
-      finrank_span_singleton_sup (linearIndependent_fin_cons.2 ⟨ha, by
+      finrank_span_singleton_sup (linearIndependent_finCons.2 ⟨ha, by
         rwa [Fin.range_cons, span_insert]⟩)] at this
     refine ⟨Module.finrank K C + 1, by omega,
       Fin.cons (a + a') fun i => (Module.finBasis K C i : T), ?_⟩

@@ -106,6 +106,13 @@ private instance sheafCohomology_preservesZeroMorphisms (T : TopCat.{0}) (q : â„
   unfold sheafCohomology hypercohomology
   infer_instance
 
+/-- `sheafCohomology_preservesZeroMorphisms` at a space `TopCat.of T` (such as `space sX`).
+`TopCat.Sheaf` is reducible upstream, so in instance keys the carrier of `TopCat.of T` reduces
+to `T`, and the instance above, stated for an arbitrary space, is not found there. -/
+private instance sheafCohomology_preservesZeroMorphisms_topCatOf (T : Type) [TopologicalSpace T]
+    (q : â„¤) : (sheafCohomology (TopCat.of T) q).PreservesZeroMorphisms :=
+  sheafCohomology_preservesZeroMorphisms _ q
+
 /-- The short complex of total complexes of Godement sections of a short complex of sheaves. -/
 private noncomputable abbrev godementTot {T : TopCat.{0}}
     (S : ShortComplex (TopCat.Sheaf AddCommGrpCat.{0} T)) :

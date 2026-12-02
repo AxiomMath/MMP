@@ -798,7 +798,7 @@ private theorem exists_dotProduct_ne_zero {k ι σ : Type*} [Fintype ι] [Fintyp
   let P : MvPolynomial σ k := ∏ s, ∑ r, X r * C (w r ⬝ᵥ c s)
   have hfac : ∀ s, (∑ r, X r * C (w r ⬝ᵥ c s) : MvPolynomial σ k) ≠ 0 := by
     intro s h0
-    have := congrArg (fun p : MvPolynomial _ _ => p.coeff (Finsupp.single s 1)) h0
+    have := congrArg (fun p : MvPolynomial σ k => p.coeff (Finsupp.single s 1)) h0
     simp [coeff_sum, coeff_X_mul', Finsupp.single_apply, h s] at this
   have hP : P ≠ 0 := Finset.prod_ne_zero_iff.mpr fun s _ => hfac s
   obtain ⟨t, ht⟩ : ∃ t, eval t P ≠ 0 := by
@@ -977,8 +977,7 @@ private theorem exists_away_factorization {σ : Type*}
   set FR := MvPolynomial.map (algebraMap B R) F
   have hFR : FR.coeff e₀ = 1 := by rw [coeff_map, hF, map_one]
   have hFR0 : FR ≠ 0 := fun h0 => by
-    rw [h0, AddMonoidAlgebra.coeff_zero, Finsupp.coe_zero, Pi.zero_apply] at hFR
-    exact zero_ne_one hFR
+    rw [h0, AddMonoidAlgebra.coeff_zero, Finsupp.zero_apply] at hFR; exact zero_ne_one hFR
   set s := UniqueFactorizationMonoid.normalizedFactors FR
   set r := s.toFinset.card
   let eq := s.toFinset.equivFin
@@ -999,16 +998,15 @@ private theorem exists_away_factorization {σ : Type*}
     let ρ := MvPolynomial.map (Ideal.Quotient.mk (IsLocalRing.maximalIdeal R)) (σ := σ)
     have hρq : ρ (q j) = 0 := by
       ext e
-      rw [coeff_map, AddMonoidAlgebra.coeff_zero, Finsupp.coe_zero, Pi.zero_apply,
+      rw [coeff_map, AddMonoidAlgebra.coeff_zero, Finsupp.zero_apply,
         Ideal.Quotient.eq_zero_iff_mem]
       exact (IsLocalRing.mem_maximalIdeal _).mpr (hall e)
     have hρF : ρ FR = 0 := by
       rw [hFRe, map_mul, map_prod, Finset.prod_eq_zero (Finset.mem_univ j)]
       · rw [mul_zero]
       · rw [map_pow, hρq, zero_pow (Multiset.count_ne_zero.mpr (hqs j))]
-    have := congrArg (fun p : MvPolynomial _ _ => p.coeff e₀) hρF
-    rw [coeff_map, hFR, map_one, AddMonoidAlgebra.coeff_zero, Finsupp.coe_zero,
-      Pi.zero_apply] at this
+    have := congrArg (fun p => p.coeff e₀) hρF
+    rw [coeff_map, hFR, map_one, AddMonoidAlgebra.coeff_zero, Finsupp.zero_apply] at this
     exact one_ne_zero this
   choose ej hej using hunitc
   -- lift everything to some `B_h`
@@ -1170,7 +1168,7 @@ private theorem isPrime_map_away {g : B} (hg : g ∉ 𝔪) :
 private theorem comap_map_away {g : B} (hg : g ∉ 𝔪) :
     Ideal.comap (algebraMap B (Localization.Away g))
       (Ideal.map (algebraMap B (Localization.Away g)) 𝔪) = 𝔪 :=
-  IsLocalization.comap_map_of_isPrime_disjoint (Submonoid.powers g) _ ‹_›
+  IsLocalization.under_map_of_isPrime_disjoint (Submonoid.powers g) _ ‹_›
     ((Ideal.disjoint_powers_iff_notMem g (Ideal.IsPrime.isRadical ‹_›)).mpr hg)
 
 /-- Primality over the local ring is unchanged by passing to a localization `B_g`, `g ∉ 𝔪`. -/
@@ -1439,7 +1437,7 @@ private noncomputable def vertexElem (b₀ : ι) (l : Fin (N + 1)) (w w' : Fin (
       (∏ j, (Sum.elim (projPerp l w) (projPerp l w') j) ^ (m b j))
 
 /-- The vertex locus in the chart `(b₀, l)`. -/
-private def vertexChart (b₀ : ι) (l : Fin (N + 1)) :
+private noncomputable def vertexChart (b₀ : ι) (l : Fin (N + 1)) :
     Set (Spec (.of (TensorProduct k (Away (homogeneousSubmodule ι k) (X b₀))
       (Away (polyGrading k N) (X l))))) :=
   PrimeSpectrum.zeroLocus (Set.range fun ww : (Fin (N + 1) → k) × (Fin (N + 1) → k) =>
@@ -1704,14 +1702,14 @@ private theorem rootPoly_monic (m : ι → σ →₀ ℕ) {D : ℕ} (hD : ∀ b,
     (Polynomial.natDegree_sum_le_of_forall_le _ _ fun n hn =>
       (Polynomial.natDegree_monomial_le _).trans (Nat.lt_succ_iff.mp (Finset.mem_range.mp hn)))
     ?_
-  rw [rootPoly, Polynomial.finset_sum_coeff, Finset.sum_eq_single D]
-  · rw [Polynomial.coeff_monomial, if_pos rfl]
+  rw [rootPoly, Polynomial.finsetSum_coeff, Finset.sum_eq_single D]
+  · rw [Polynomial.coeff_monomial_apply, ite_eq_left rfl]
     apply HomogeneousLocalization.val_injective
     simp only [lineFrac, HomogeneousLocalization.val_mk, HomogeneousLocalization.val_one]
     rw [← Localization.mk_one, Localization.mk_eq_mk_iff, Localization.r_iff_exists]
     exact ⟨1, by simp [lineLin_top m hD]⟩
   · intro n _ hn
-    rw [Polynomial.coeff_monomial, if_neg hn]
+    rw [Polynomial.coeff_monomial_apply, ite_eq_right hn]
   · intro h
     exact absurd (Finset.mem_range.mpr (Nat.lt_succ_self D)) h
 
@@ -1720,7 +1718,7 @@ private theorem eval_map_awayEval_rootPoly (m : ι → σ →₀ ℕ) {D : ℕ} 
     ((rootPoly m p w D).map (awayEval (formLin m w) c hc).toRingHom).eval t =
       eval c (formLin m (p + t • w)) * (eval c (formLin m w))⁻¹ := by
   rw [← sum_lineLin m hD p w t, map_sum, Finset.sum_mul, rootPoly, Polynomial.map_sum,
-    Polynomial.eval_finset_sum]
+    Polynomial.eval_finsetSum]
   refine Finset.sum_congr rfl fun n _ => ?_
   rw [Polynomial.map_monomial, Polynomial.eval_monomial, AlgHom.toRingHom_eq_coe,
     RingHom.coe_coe, lineFrac, awayEval_mk, smul_eq_C_mul, eval_mul, eval_C]
@@ -2812,7 +2810,7 @@ private theorem exists_isOpen_forall_exists_formLin_mem {ι : Type u} [Fintype �
       rw [map_zero, ← hall x, eval_formLin, map_sum]
       refine Finset.sum_congr rfl fun b _ => ?_
       rw [eval_mul, eval_C, eval_monomial, one_mul, Finsupp.prod_fintype _ _ (fun i => pow_zero _)]
-    have := congrArg (fun p : MvPolynomial _ _ => p.coeff (m j)) hP
+    have := congrArg (fun p : MvPolynomial (Fin (N + 1) ⊕ Fin (N + 1)) k => p.coeff (m j)) hP
     rw [coeff_sum, Finset.sum_eq_single j] at this
     · simp [coeff_C_mul, coeff_monomial, haj] at this
     · intro b _ hb
@@ -3282,7 +3280,7 @@ private theorem genericPoint_notMem_closure_diff {P : Type*} [TopologicalSpace P
     obtain ⟨t, ht, hyt⟩ := this
     exact ⟨t, ⟨ht, y, hyt, hy⟩, hyt⟩
   have hclosed : IsClosed (⋃₀ {t ∈ T | (t ∩ (I \ Z)).Nonempty}) :=
-    (hTf.subset fun t ht => ht.1).isClosed_sUnion fun t ht => hTc t ht.1
+    (hTf.subset (Set.sep_subset _ _)).isClosed_sUnion fun t ht => hTc t ht.1
   obtain ⟨t, ⟨htT, y, hyt, hy⟩, hζt⟩ := hclosed.closure_subset_iff.mpr hsub hmem
   have hZt : Z ⊆ t := by
     rw [← hζ.def]; exact (hTc t htT).closure_subset_iff.mpr (Set.singleton_subset_iff.mpr hζt)
@@ -3676,10 +3674,10 @@ private theorem linearForm_ne_zero_and_totalDegree_le {σ τ : Type*} [Fintype �
       (∑ i, MvPolynomial.C (a i) * MvPolynomial.X (e i) : MvPolynomial τ k).totalDegree ≤ 1 := by
   classical
   refine ⟨fun h0 => ha ?_, ?_⟩
-  · have := congrArg (fun p : MvPolynomial _ _ => p.coeff (Finsupp.single (e j) 1)) h0
-    simpa [MvPolynomial.coeff_sum, MvPolynomial.coeff_C_mul, MvPolynomial.coeff_X',
+  · have := congrArg (fun p : MvPolynomial τ k => p.coeff (Finsupp.single (e j) 1)) h0
+    simpa [MvPolynomial.coeff_sum, MvPolynomial.coeff_C_mul, MvPolynomial.coeff_X,
       Finsupp.single_left_inj one_ne_zero, he.eq_iff] using this
-  · refine (MvPolynomial.totalDegree_finset_sum _ _).trans (Finset.sup_le fun i _ => ?_)
+  · refine (MvPolynomial.totalDegree_finsetSum _ _).trans (Finset.sup_le fun i _ => ?_)
     refine (MvPolynomial.totalDegree_mul _ _).trans ?_
     simp [MvPolynomial.totalDegree_C, MvPolynomial.totalDegree_X]
 
@@ -3714,10 +3712,11 @@ private theorem not_associated_linearForm_inl_inr {a a' : Fin (N + 1) → k} {j 
   classical
   rintro ⟨w, hw⟩
   obtain ⟨r, hr, hwr⟩ := MvPolynomial.isUnit_iff_eq_C_of_isReduced.mp w.isUnit
-  have := congrArg (fun p : MvPolynomial _ _ => p.coeff (Finsupp.single (Sum.inl j) 1)) hw
+  have := congrArg (fun p : MvPolynomial (Fin (N + 1) ⊕ Fin (N + 1)) k =>
+    p.coeff (Finsupp.single (Sum.inl j) 1)) hw
   rw [hwr, mul_comm, MvPolynomial.coeff_C_mul] at this
-  simp [MvPolynomial.coeff_sum, MvPolynomial.coeff_C_mul, MvPolynomial.coeff_X',
-    Finsupp.single_left_inj one_ne_zero, ha, hr.ne_zero] at this
+  simp [MvPolynomial.coeff_C_mul, MvPolynomial.coeff_X, Finsupp.single_left_inj one_ne_zero, ha,
+    hr.ne_zero] at this
 
 /-- **A form whose zeros all come from a closed subset of `X` is a Chow form.** Let
 `F = ∑_b c_b x^b` be a `(d, d)`-form and `L ⊆ X ⊆ ℙᴺ_k` closed. Suppose `F(u, v) = 0` whenever
@@ -3859,9 +3858,9 @@ private theorem exists_isChowPointOf_of_forall_exists
         (∃ C ∈ 𝒮, Associated P (G C)) ∨ ∃ y, P ∣ ℓ y := by
       intro ℓ hℓ
       rcases hPprime.dvd_or_dvd (hZ _ hℓ) with h | h
-      · obtain ⟨C, hC, hdC⟩ := (Prime.dvd_finset_prod_iff hPprime _).mp h
+      · obtain ⟨C, hC, hdC⟩ := (Prime.dvd_finsetProd_iff hPprime _).mp h
         exact Or.inl ⟨C, h𝒮fin.mem_toFinset.mp hC, hPirr.associated_of_dvd (hG C).1 hdC⟩
-      · obtain ⟨y, -, hy⟩ := (Prime.dvd_finset_prod_iff hPprime _).mp h
+      · obtain ⟨y, -, hy⟩ := (Prime.dvd_finsetProd_iff hPprime _).mp h
         exact Or.inr ⟨y, hy⟩
     have hH : ∀ ℓ : Pts → MvPolynomial (Fin (N + 1) ⊕ Fin (N + 1)) k,
         (∀ x y, MvPolynomial.eval x (ℓu y) = 0 → MvPolynomial.eval x (ℓv y) = 0 →
@@ -3921,14 +3920,14 @@ private theorem exists_isChowPointOf_of_forall_exists
     ∑ C ∈ 𝒮f.attach, (nC C.1 : ℤ) • Finsupp.single (pre C.1 (h𝒮fin.mem_toFinset.mp C.2)) 1
   let Wc : Mori.OneCycle ℤ (projToSpecCoeff k N) := ∑ C ∈ 𝒮f, (nC C : ℤ) • Finsupp.single C 1
   have hZW : Mori.OneCycle.pushforward ℤ _ (projToSpecCoeff k N) i Z = Wc := by
-    rw [pushforward_eq_mapDomain, Finsupp.mapDomain_finset_sum,
+    rw [pushforward_eq_mapDomain, Finsupp.mapDomain_finsetSum,
       show Wc = ∑ C ∈ 𝒮f.attach, (nC C.1 : ℤ) • Finsupp.single C.1 1 from
         (Finset.sum_attach _ (fun C => (nC C : ℤ) • Finsupp.single C 1)).symm]
     refine Finset.sum_congr rfl fun C _ => ?_
     rw [Finsupp.mapDomain_smul, Finsupp.mapDomain_single, hpre]
   have hWc : ∀ C, Wc C = if C ∈ 𝒮f then (nC C : ℤ) else 0 := by
     intro C
-    simp [Wc, Finsupp.finset_sum_apply, Finsupp.single_apply]
+    simp [Wc, Finsupp.finsetSum_apply, Finsupp.single_apply]
   have hprod : ∀ G' : Mori.ProperCurve (projToSpecCoeff k N) →
       MvPolynomial (Fin (N + 1) ⊕ Fin (N + 1)) k,
       ∏ C ∈ Wc.support, G' C ^ (Wc C).toNat = ∏ C ∈ 𝒮f, G' C ^ nC C := by
@@ -4318,7 +4317,7 @@ private theorem chowProd_sum {ι : Type*} (s : Finset ι)
     Finset.prod_subset hV fun C _ hC => by
       rw [Finsupp.notMem_support_iff.mp hC, Int.toNat_zero, pow_zero]
   have happ : ∀ C, (∑ j ∈ s, e j • W j) C = ∑ j ∈ s, (e j : ℤ) * W j C := fun C => by
-    simp [Finsupp.finset_sum_apply, nsmul_eq_mul]
+    simp [Finsupp.finsetSum_apply]
   have hsupp : (∑ j ∈ s, e j • W j).support ⊆ T := by
     intro C hC
     rw [Finsupp.mem_support_iff, happ] at hC
@@ -4391,9 +4390,9 @@ private theorem weightedHomogeneousComponent_ne_zero_of_mem {R σ : Type*} [Comm
     weightedHomogeneousComponent w (Finsupp.weight w e) P ≠ 0 := by
   classical
   intro h0
-  have := congrArg (fun p : MvPolynomial _ _ => p.coeff e) h0
-  rw [coeff_weightedHomogeneousComponent, if_pos rfl, AddMonoidAlgebra.coeff_zero, Finsupp.coe_zero,
-    Pi.zero_apply] at this
+  have := congrArg (fun p : MvPolynomial σ R => p.coeff e) h0
+  rw [coeff_weightedHomogeneousComponent, ite_eq_left rfl, AddMonoidAlgebra.coeff_zero,
+    Finsupp.zero_apply] at this
   exact mem_support_iff.mp he this
 
 private theorem weightedHomogeneousComponent_eq_zero_of_lt {R σ : Type*} [CommRing R] (w : σ → ℕ)
@@ -5095,7 +5094,7 @@ private theorem exists_flatFamily (i : X ⟶ AlgebraicGeometry.Proj (polyGrading
         ((π.fiber s₀).presheaf.stalk C'.1.point) ((π.fiber s₀).presheaf.stalk C'.1.point)).toNat
           : ℤ) • Mori.cyclePushforwardOfPoint ℤ sX (π.fiberι s₀ ≫ q) C'.1.point) C₀ := by
       unfold fibreCyc
-      rw [finsum_eq_sum_of_fintype, Finsupp.finset_sum_apply]
+      rw [finsum_eq_sum_of_fintype, Finsupp.finsetSum_apply]
     rw [h0, Finsupp.coe_zero, Pi.zero_apply] at h2
     have := Finset.single_le_sum (fun C' _ => hterm C') (Finset.mem_univ C₀')
     linarith
@@ -5262,12 +5261,12 @@ private theorem exists_associated_chowProd_of_dvd
     have hQp : Prime Q := UniqueFactorizationMonoid.irreducible_iff_prime.mp hQirr
     have hQd : Q ∣ chowProd G W :=
       (UniqueFactorizationMonoid.dvd_of_mem_normalizedFactors hQ).trans hdvd
-    obtain ⟨C, hC, hQC⟩ := (Prime.dvd_finset_prod_iff hQp _).mp hQd
+    obtain ⟨C, hC, hQC⟩ := (Prime.dvd_finsetProd_iff hQp _).mp hQd
     exact ⟨C, hC, hQirr.associated_of_dvd (hG C).1 (hQp.dvd_of_dvd_pow hQC)⟩
   let cnt : Mori.ProperCurve (projToSpecCoeff k N) → ℕ := fun C => s.count (normalize (G C))
   let W' : Mori.OneCycle ℤ (projToSpecCoeff k N) := ∑ C ∈ W.support, (cnt C : ℤ) • Finsupp.single C 1
   have hW' : ∀ C, W' C = if C ∈ W.support then (cnt C : ℤ) else 0 := fun C => by
-    simp [W', Finsupp.finset_sum_apply, Finsupp.single_apply]
+    simp [W', Finsupp.finsetSum_apply, Finsupp.single_apply]
   have hsupp : W'.support ⊆ W.support := fun C hC => by
     by_contra h
     exact Finsupp.mem_support_iff.mp hC (by rw [hW', if_neg h])
@@ -5314,7 +5313,7 @@ private theorem exists_isChowPointOf_of_dvd (i : X ⟶ AlgebraicGeometry.Proj (p
     fun β β' h => ULift.ext (Subtype.ext h)
   have hP0 : formPoly (fun β : ULift.{u} (Bidegree N d') => β.down.1) c ≠ 0 := fun h0 => by
     have := coeff_formPoly hm c β₀
-    rw [h0, MvPolynomial.coeff_zero] at this
+    rw [h0, AddMonoidAlgebra.coeff_zero, Finsupp.zero_apply] at this
     exact hc0 this.symm
   obtain ⟨W', hW'nn, hW'supp, hassoc⟩ := exists_associated_chowProd_of_dvd hG _ hP0 hdvd
   have hpre : ∀ C ∈ W'.support, ∃ C₀ : Mori.ProperCurve (i ≫ projToSpecCoeff k N),
@@ -5328,7 +5327,7 @@ private theorem exists_isChowPointOf_of_dvd (i : X ⟶ AlgebraicGeometry.Proj (p
   let Z' : Mori.OneCycle ℤ (i ≫ projToSpecCoeff k N) :=
     ∑ C ∈ W'.support.attach, W' C.1 • Finsupp.single (pre C.1 C.2) 1
   have hZW : Mori.OneCycle.pushforward ℤ _ (projToSpecCoeff k N) i Z' = W' := by
-    rw [pushforward_eq_mapDomain, Finsupp.mapDomain_finset_sum]
+    rw [pushforward_eq_mapDomain, Finsupp.mapDomain_finsetSum]
     conv_rhs => rw [← Finsupp.sum_single W', Finsupp.sum, ← Finset.sum_attach]
     refine Finset.sum_congr rfl fun C _ => ?_
     rw [Finsupp.mapDomain_smul, Finsupp.mapDomain_single, hpre, Finsupp.smul_single, smul_eq_mul,
@@ -5554,8 +5553,9 @@ private theorem exists_isOpen_cartierDegree_factor
   have hP₂ := prime_map_atPrime_away 𝔪 hg P hP
   have hΨne : MvPolynomial.map (algebraMap (Localization.Away g) (Localization.AtPrime 𝔪₂)) Ψ ≠ 0 :=
     fun h0 => by
-      have := congrArg (fun p : MvPolynomial _ _ => p.coeff (m'' β₂)) h0
-      rw [MvPolynomial.coeff_map, hΨcoeff, map_one, MvPolynomial.coeff_zero] at this
+      have := congrArg (fun p => p.coeff (m'' β₂)) h0
+      rw [MvPolynomial.coeff_map, hΨcoeff, map_one, AddMonoidAlgebra.coeff_zero,
+        Finsupp.zero_apply] at this
       exact one_ne_zero this
   -- the relations of the coordinates of `ψ` at the `k`-points of `B_g`
   have hrelψ : ∀ e₂ : Localization.Away g →ₐ[k] k, ∀ β β',
@@ -5594,7 +5594,7 @@ private theorem exists_isOpen_cartierDegree_factor
     rcases Nat.eq_zero_or_pos s with hs0 | hs0
     · exfalso
       rw [hs0, pow_zero, mul_one] at hΨeq
-      have := congrArg (fun p : MvPolynomial _ _ => p.coeff (m'' β₂)) hΨeq
+      have := congrArg (fun p => p.coeff (m'' β₂)) hΨeq
       rw [MvPolynomial.coeff_map, hΨcoeff, map_one, MvPolynomial.coeff_C, if_neg] at this
       · exact one_ne_zero this
       · intro h0
@@ -5838,8 +5838,9 @@ private theorem exists_bidegree_factors {B : Type*} [CommRing B] [IsDomain B] (�
   haveI := isDomain_away 𝔪 hh
   have hFR0 : MvPolynomial.map (algebraMap B (Localization.AtPrime 𝔪)) F ≠ 0 :=
     fun h0 => by
-      have := congrArg (fun p : MvPolynomial _ _ => p.coeff e') h0
-      rw [MvPolynomial.coeff_map, hF1, map_one, MvPolynomial.coeff_zero] at this
+      have := congrArg (fun p => p.coeff e') h0
+      rw [MvPolynomial.coeff_map, hF1, map_one, AddMonoidAlgebra.coeff_zero,
+        Finsupp.zero_apply] at this
       exact one_ne_zero this
   have hFR1 : MvPolynomial.IsWeightedHomogeneous (Sum.elim (fun _ => 1) (fun _ => 0))
       (MvPolynomial.map (algebraMap B (Localization.AtPrime 𝔪)) F) d := by
@@ -5872,8 +5873,8 @@ private theorem exists_bidegree_factors {B : Type*} [CommRing B] [IsDomain B] (�
       (∑ l, e (Sum.inr l)) = D1 j := by
     intro j
     have hQ0 : MvPolynomial.map ψ (P j) ≠ 0 := fun h0 => by
-      have := congrArg (fun p : MvPolynomial _ _ => p.coeff (e₀ j)) h0
-      rw [MvPolynomial.coeff_map, MvPolynomial.coeff_zero] at this
+      have := congrArg (fun p => p.coeff (e₀ j)) h0
+      rw [MvPolynomial.coeff_map, AddMonoidAlgebra.coeff_zero, Finsupp.zero_apply] at this
       exact ((he₀ j).map ψ).ne_zero this
     obtain ⟨D, hD⟩ := hψ j hQ0
     have hmem : e₀ j ∈ (MvPolynomial.map ψ (P j)).support := by
@@ -6331,8 +6332,10 @@ private theorem cartierDegree_chowCycle_eq (i : X ⟶ AlgebraicGeometry.Proj (po
       hqc hq'c hq hq'
   set K₁ := ⋃₀ {t ∈ T | ∀ q ∈ t, IsClosed ({q} : Set (FormSpace k N d)) → δ q = δ p}
   set K₂ := ⋃₀ {t ∈ T | ∀ q ∈ t, IsClosed ({q} : Set (FormSpace k N d)) → δ q ≠ δ p}
-  have hK₁ : IsClosed K₁ := (hTf.subset fun t ht => ht.1).isClosed_sUnion fun t ht => hTc t ht.1
-  have hK₂ : IsClosed K₂ := (hTf.subset fun t ht => ht.1).isClosed_sUnion fun t ht => hTc t ht.1
+  have hK₁ : IsClosed K₁ :=
+    (hTf.subset (Set.sep_subset _ _)).isClosed_sUnion fun t ht => hTc t ht.1
+  have hK₂ : IsClosed K₂ :=
+    (hTf.subset (Set.sep_subset _ _)).isClosed_sUnion fun t ht => hTc t ht.1
   have hcover : (W : Set (FormSpace k N d)) ⊆ K₁ ∪ K₂ := by
     intro x hx
     rw [hT] at hx

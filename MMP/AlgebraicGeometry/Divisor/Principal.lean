@@ -2,7 +2,8 @@ module
 
 public import MMP.Attr
 public import MMP.AlgebraicGeometry.Divisor.Basic
-public import Mathlib.AlgebraicGeometry.OrderOfVanishing
+public import Mathlib.AlgebraicGeometry.OrderOfVanishing.Basic
+public import Mathlib.AlgebraicGeometry.OrderOfVanishing.DVR
 public import StacksFrontier.AlgebraicGeometry.Divisors.WeilDivisorClass.GenericPoint
 public import StacksFrontier.AlgebraicGeometry.Morphisms.Support.FibreStalkBridges
 public import StacksFrontier.AlgebraicGeometry.Scheme.Points.StalkSpecialization

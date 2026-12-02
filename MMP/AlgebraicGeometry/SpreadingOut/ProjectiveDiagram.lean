@@ -863,7 +863,6 @@ private lemma Model.eventually_logResolutionAlong {j₀ j : J} (μ : j ⟶ j₀)
     rw [hCs']
     change (μs ≫ fm₀).base ⁻¹' _ = (fm ≫ ((M.stage hR₀).map μ).left).base ⁻¹' _
     rw [(M.isCartesian_fibre hR₀ hT₀S t).w μ]
-    rfl
   -- the exceptional set of the fibre of `μ`
   have hExD : (Mori.exceptionalSet μs : Set (Zs.obj j).left) ⊆ fm ⁻¹' (D' : Set _) := by
     have := H₂ S (hS₂'T.trans hS) L t

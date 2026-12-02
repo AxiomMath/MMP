@@ -81,10 +81,10 @@ lemma excisionRestrict_eq_map_inclusion {W : Set (UnderlyingSpace ℂ Y)}
         (A := (Subtype.val ⁻¹' (range (UnderlyingSpace.map (K := ℂ) i)) : Set D.nbhd)ᶜ)
         (fun _ h ↦ h) k).hom
         ((excisionRestrict R (range (UnderlyingSpace.map (K := ℂ) i)) D.nbhd k).hom u) := by
-  have e : (TopCat.ofHom (⟨Subtype.val, continuous_subtype_val⟩ : C(W, UnderlyingSpace ℂ Y)) :
+  have e : (TopCat.ofHom (⟨Subtype.val, continuous_subtypeVal⟩ : C(W, UnderlyingSpace ℂ Y)) :
       TopCat.of W ⟶ TopCat.of (UnderlyingSpace ℂ Y)) =
       TopCat.ofHom (ContinuousMap.inclusion hWD) ≫
-        TopCat.ofHom (⟨Subtype.val, continuous_subtype_val⟩ : C(D.nbhd, UnderlyingSpace ℂ Y)) :=
+        TopCat.ofHom (⟨Subtype.val, continuous_subtypeVal⟩ : C(D.nbhd, UnderlyingSpace ℂ Y)) :=
     TopCat.ext fun _ ↦ rfl
   exact (relativeSingularCohomology.map_congr_apply R e _ (fun _ h ↦ h) k u).trans
     (relativeSingularCohomology.map_comp_apply' R (fun _ h ↦ h) (fun _ h ↦ h) _ k u)
@@ -155,9 +155,8 @@ theorem eq_of_continuous_equiv [IsClosedImmersion i]
   have hσ₁ : ∀ y, Pullback.lift ι₁ (σ y) = D₁.sectionBar (ι₁ y) := fun y ↦
     TotalSpace.mk_cast_snd _ (D₁.proj_sectionBar (ι₁ y))
   have hσc : Continuous σ := by
-    unfold Pullback.TotalSpace.topologicalSpace
-    rw [pullbackTopology_def]
-    refine continuous_inf_rng.2 ⟨continuous_induced_rng.2 ?_, continuous_induced_rng.2 ?_⟩
+    refine (inducing_pullbackTotalSpaceEmbedding D₁.F D₁.Q ι₁).continuous_iff.2
+      (Continuous.prodMk ?_ ?_)
     · exact continuous_id
     change Continuous fun y ↦ Pullback.lift ι₁ (σ y)
     simp only [hσ₁]

@@ -365,13 +365,13 @@ private def coeffGrade (m : ℕ) : Submodule R₀ (coeffSubalgebra W h1 hmul R�
   zero_mem' i _ := by simp
   smul_mem' a p hp i hi := by
     change ((a • p : coeffSubalgebra W h1 hmul R₀ hR₀) : L[X]).coeff i = 0
-    rw [Subalgebra.coe_smul, coeff_smul, hp i hi, smul_zero]
+    rw [Subalgebra.coe_smul, AddMonoidAlgebra.coeff_smul_apply, hp i hi, smul_zero]
 
 private theorem coe_eq_monomial_of_mem_coeffGrade {m : ℕ} {p : coeffSubalgebra W h1 hmul R₀ hR₀}
     (hp : p ∈ coeffGrade W h1 hmul R₀ hR₀ m) :
     (p : L[X]) = monomial m ((p : L[X]).coeff m) := by
   ext i
-  rw [coeff_monomial]
+  rw [coeff_monomial_apply]
   split_ifs with h
   · rw [h]
   · exact hp i (Ne.symm h)
@@ -384,7 +384,7 @@ private theorem gradedMonoid_coeffGrade : SetLike.GradedMonoid (coeffGrade W h1 
     change ((p : L[X]) * q).coeff i = 0
     rw [coe_eq_monomial_of_mem_coeffGrade W h1 hmul R₀ hR₀ hp,
       coe_eq_monomial_of_mem_coeffGrade W h1 hmul R₀ hR₀ hq, monomial_mul_monomial,
-      coeff_monomial, if_neg (Ne.symm hi)]
+      coeff_monomial_apply, ite_eq_right (Ne.symm hi)]
 
 private theorem coeff_coeLinearMap_coeffGrade
     (x : DirectSum ℕ fun m => coeffGrade W h1 hmul R₀ hR₀ m) (i : ℕ) :
@@ -414,7 +414,7 @@ private theorem isInternal_coeffGrade : DirectSum.IsInternal (coeffGrade W h1 hm
   · intro p
     refine ⟨∑ m ∈ (p : L[X]).support, DirectSum.of (fun m => coeffGrade W h1 hmul R₀ hR₀ m) m
       ⟨⟨monomial m ((p : L[X]).coeff m), fun i => by
-        rw [coeff_monomial]
+        rw [coeff_monomial_apply]
         split_ifs with h
         · exact h ▸ p.2 m
         · exact zero_mem _⟩,
@@ -437,10 +437,8 @@ private theorem coe_decompose_coeffGrade (p : coeffSubalgebra W h1 hmul R₀ hR�
   letI := coeffGradedAlgebra W h1 hmul R₀ hR₀
   rw [coe_eq_monomial_of_mem_coeffGrade W h1 hmul R₀ hR₀ (DirectSum.decompose _ p n).2,
     ← coeff_coeLinearMap_coeffGrade W h1 hmul R₀ hR₀]
-  congr 3
-  classical
-  rw [DirectSum.coeLinearMap_eq_dfinsuppSum]
-  exact congrArg _ (DirectSum.sum_support_decompose (coeffGrade W h1 hmul R₀ hR₀) p)
+  congr 4
+  exact DirectSum.Decomposition.left_inv (ℳ := coeffGrade W h1 hmul R₀ hR₀) p
 
 /-- The `N`-th Veronese subalgebra of `⊕_m W_m tᵐ` is the image of `⊕_m W_{Nm} tᵐ` under
 `t ↦ t^N`. -/
@@ -516,7 +514,7 @@ section Veronese
 open Polynomial
 
 /-- The constants `H⁰(Y, 𝒪_Y) ⊆ K(Y)[t]` of the section algebras. -/
-private abbrev weilConstants (Y : Scheme.{0}) [IsLocallyNoetherian Y] [IsNormal Y] :
+private noncomputable abbrev weilConstants (Y : Scheme.{0}) [IsLocallyNoetherian Y] [IsNormal Y] :
     Set (RationalFunctions Y)[X] :=
   C '' Set.range (globalSectionsToRationalFunctions (X := Y))
 
@@ -591,14 +589,14 @@ private theorem coeffRing_residueFamily {B : Divisor Y} {S : MMP.Mori.PrimeDivis
   · intro hq
     choose g hg hgq using hq
     refine ⟨∑ m ∈ q.support, monomial m (g m : RationalFunctions Y), fun m => ?_, fun m => ?_⟩
-    · rw [finset_sum_coeff]
-      simp only [coeff_monomial]
+    · rw [finsetSum_coeff]
+      simp only [coeff_monomial_apply]
       rw [Finset.sum_ite_eq']
       split_ifs
       · exact hg m
       · exact zero_mem _
-    · rw [finset_sum_coeff]
-      simp only [coeff_monomial]
+    · rw [finsetSum_coeff]
+      simp only [coeff_monomial_apply]
       rw [Finset.sum_ite_eq']
       split_ifs with hm
       · obtain ⟨a, ha⟩ := mem_localSubring.mp (g m).2

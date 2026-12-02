@@ -227,11 +227,14 @@ public theorem multiplierIdealSections_add_pullback {X X' : Scheme.{u}}
     refine ⟨V₀ ⊓ U, hxV, inf_le_right, Submodule.subset_span ⟨φ⁻¹, ?_, φ * g, ?_, ?_⟩⟩
     · refine ⟨fun h => absurd h (preimage_ne_bot (𝟙 X) hxV), fun Q hQ => ?_⟩
       rw [MMP.Mori.PrimeDivisor.valuationOver_apply, MMP.Mori.functionFieldMap_id_apply,
-        map_inv₀, hφX Q (hQ.mono (Set.inter_subset_inter_right _ fun z hz => hz.1)),
+        map_inv₀, hφX Q (hQ.mono (Set.inter_subset_inter_right _
+          (SetLike.coe_subset_coe.mpr (Scheme.Hom.preimage_mono (𝟙 X) inf_le_left)))),
         WithZero.exp_neg, inv_inv]
     · refine ⟨fun h => absurd h (preimage_ne_bot μ hxV), fun P hP => ?_⟩
-      have hP₀ := hP.mono (Set.inter_subset_inter_right _ fun z hz => hz.1)
-      have hPU := hP.mono (Set.inter_subset_inter_right _ fun z hz => hz.2)
+      have hP₀ := hP.mono (Set.inter_subset_inter_right _
+        (SetLike.coe_subset_coe.mpr (μ.preimage_mono inf_le_left)))
+      have hPU := hP.mono (Set.inter_subset_inter_right _
+        (SetLike.coe_subset_coe.mpr (μ.preimage_mono inf_le_right)))
       rw [MMP.Mori.PrimeDivisor.valuationOver_apply, map_mul, map_mul,
         ← MMP.Mori.PrimeDivisor.valuationOver_apply, hφX' P hP₀]
       have := hg P hPU

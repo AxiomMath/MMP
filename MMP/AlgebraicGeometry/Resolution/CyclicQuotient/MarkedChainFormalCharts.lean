@@ -253,9 +253,7 @@ open Stacks.SheafOfModules Stacks.SheafOfModules.TensorStalkRingedSpace Stacks.D
   RingedSpaceModuleAdjunction
 
 attribute [local instance] MvPolynomial.gradedAlgebra
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-  Stacks.SheafOfModules.TensorSheafification.structureSheaf
-attribute [local instance_reducible] ProjectiveSpectrum.top
+attribute [local implicit_reducible] Stacks.SheafOfModules.TensorSheafification.structureSheaf
 
 private theorem d2_final {K : Type u} [Field K] {Y : Scheme.{u}} (sY : Y ⟶ Spec (.of K))
     (Ej : Y.IdealSheafData) [IsEffectiveCartierDivisor Ej] {I₁ I₂ : Y.IdealSheafData}

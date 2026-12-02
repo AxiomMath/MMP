@@ -57,8 +57,15 @@ open MMP.Analytic MMP.Analytic.Analytification MMP.Analytic.ComplexPoints
 namespace MMP.JacobianLogarithm
 
 attribute [local instance] hasExt_of_enoughInjectives
-attribute [local implicit_reducible] TopCat.Sheaf
 attribute [local instance] CategoryTheory.Hom.group
+
+-- Every `HasWeakSheafify` or `WEqualsLocallyBijective` query for abelian sheaves on the opens of
+-- `C^an` (the units sheaf, `Sheaf.H` and the Picard group) goes through Mathlib's plus
+-- construction, which is slow and builds large instance terms; the Stacks project's diagonal
+-- shortcut theorems answer them directly.
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
 
 /-- Multiplication `m c` by the constant `c` on `𝒪_{C^an}` is additive and multiplicative in
 `c`, and `m 1` is the identity. -/
@@ -84,7 +91,7 @@ theorem smulConst_add_mul_one {C : Scheme.{0}} (f : C ⟶ Spec (.of ℂ)) :
     change ((m (a + b)).hom.app (op W)) s = (m a).hom.app (op W) s + (m b).hom.app (op W) s
     erw [h1, h2, h3]
     simp only [map_add]
-    erw [map_add, map_add]
+    erw [map_add]
     exact add_mul (R := (Analytification.structureSheaf f).obj.obj (op W)) _ _ s
   · ext ⟨W⟩ s
     have h1 := hm (a * b) W s
@@ -95,7 +102,7 @@ theorem smulConst_add_mul_one {C : Scheme.{0}} (f : C ⟶ Spec (.of ℂ)) :
     simp only at h2
     erw [h1, h2, h3]
     simp only [map_mul]
-    erw [map_mul, map_mul]
+    erw [map_mul]
     exact mul_assoc (G := (Analytification.structureSheaf f).obj.obj (op W)) _ _ s
   · ext ⟨W⟩ s
     have h1 := hm 1 W s
@@ -103,8 +110,18 @@ theorem smulConst_add_mul_one {C : Scheme.{0}} (f : C ⟶ Spec (.of ℂ)) :
     change ((m 1).hom.app (op W)) s = s
     erw [h1]
     simp only [map_one]
-    erw [map_one, map_one]
+    erw [map_one]
     exact one_mul (M := (Analytification.structureSheaf f).obj.obj (op W)) s
+
+/-- `Stacks.Thickenings.sheafCohomologyOneExtEquiv` at the carrier of the ringed space `C^an` is the
+one at `space f`. -/
+private theorem sheafCohomologyOneExtEquiv_analytification {C : Scheme.{0}}
+    (f : C ⟶ Spec (.of ℂ)) :
+    Stacks.Thickenings.sheafCohomologyOneExtEquiv (analytification f : RingedSpace).carrier
+        (Stacks.Cohomology.Generators.unitsSheaf (analytification f : RingedSpace)) =
+      Stacks.Thickenings.sheafCohomologyOneExtEquiv (space f)
+        (Stacks.Cohomology.Generators.unitsSheaf (analytification f)) :=
+  rfl
 
 /-- The kernel of the exponential map `H¹(A, 𝒪_A) → Pic(A)` is the image of `H¹(A, ℤ_A)`, and its
 image is the kernel of the obstruction map: exactness of the long exact cohomology sequence of
@@ -141,24 +158,18 @@ theorem ker_range_expPic {C : Scheme.{0}} (f : C ⟶ Spec (.of ℂ)) [IsProper f
     change _ ↔ φ x ∈ Set.range (Sheaf.H.map i 1)
     exact Stacks.Thickenings.cohomology_exact_middle hS 1 (φ x)
   · ext y
-    let E' := (Stacks.Thickenings.sheafCohomologyOneExtEquiv (space f) Ou).addCommGroupIsoToAddEquiv
-    let h1 := Stacks.Cohomology.Generators.h1UnitsAddEquivPicardGroup (analytification f)
-    have hob : picardObstruction (analytification f) hS y =
-        Stacks.Thickenings.cohomologyBoundary hS 1 (E' (h1.symm y)) :=
-      picardObstruction_apply _ hS y
+    have hob := picardObstruction_apply _ hS y
+    rw [sheafCohomologyOneExtEquiv_analytification, ← Iso.addCommGroupIsoToAddEquiv_apply] at hob
     rw [AddMonoidHom.mem_ker, hob, AddMonoidHom.mem_range]
+    simp only [AddMonoidHom.comp_apply, expPic, AddEquiv.coe_toAddMonoidHom]
     constructor
     · rintro ⟨x, rfl⟩
-      change Stacks.Thickenings.cohomologyBoundary hS 1
-        (E' (h1.symm (h1 (E'.symm (Sheaf.H.map e 1 (φ x)))))) = 0
       rw [AddEquiv.symm_apply_apply, AddEquiv.apply_symm_apply]
       exact hexq.apply_apply_eq_zero _
     · intro hy
       obtain ⟨z, hz⟩ := (hexq _).mp hy
       refine ⟨φ.symm z, ?_⟩
-      change h1 (E'.symm (Sheaf.H.map e 1 (φ (φ.symm z)))) = y
-      rw [AddEquiv.apply_symm_apply, show Sheaf.H.map e 1 z = E' (h1.symm y) from hz,
-        AddEquiv.symm_apply_apply, AddEquiv.apply_symm_apply]
+      rw [AddEquiv.apply_symm_apply, hz, AddEquiv.symm_apply_apply, AddEquiv.apply_symm_apply]
 
 /-- A representative of the rigidified degree-zero Picard functor is proper over `ℂ`. -/
 theorem isProper_jacobian {C : Scheme.{0}}
@@ -968,7 +979,6 @@ end MMP.JacobianLogarithm
 namespace MMP.Conductor
 
 attribute [local instance] hasExt_of_enoughInjectives
-attribute [local implicit_reducible] TopCat.Sheaf
 
 /-- **Logarithmic coordinates on the curve Picard group.** Let `C` be a smooth projective
 connected curve over `ℂ` with a section `σ`, and let `A = C^an`. Let `i : ℤ_A ⟶ 𝒪_A` and

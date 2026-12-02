@@ -269,7 +269,7 @@ private theorem isSNCSubset_of_le {k : Type u} [Field k] {X : Scheme.{u}}
     exacts [hW.1, hxW (subset_closure rfl)]
   · refine hsnc.of_support_subset ?_
     intro E hE
-    rw [Finsupp.mem_support_iff, Finsupp.finset_sum_apply] at hE ⊢
+    rw [Finsupp.mem_support_iff, Finsupp.finsetSum_apply] at hE ⊢
     simp only [Finsupp.single_apply] at hE ⊢
     rw [Finset.sum_ite_eq'] at hE ⊢
     split_ifs at hE with h1

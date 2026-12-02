@@ -662,17 +662,17 @@ private theorem quasiIsoConnecting_naturality (f : A ⟶ B) (g : B ⟶ D) [Mono 
         MMP.ModuleCatComplex.quasiIsoConnecting f' g' w' i j hij := by
   let φ : ShortComplex.mk f (cokernel.π f) (cokernel.condition f) ⟶
       ShortComplex.mk f' (cokernel.π f') (cokernel.condition f') :=
-    { τ₁ := a, τ₂ := b, τ₃ := cokernel.map f f' a b h₁, comm₁₂ := h₁.symm,
+    { τ₁ := a, τ₂ := b, τ₃ := cokernel.map f f' a b h₁.symm, comm₁₂ := h₁.symm,
       comm₂₃ := by simp }
   have hδ := HomologicalComplex.HomologySequence.δ_naturality φ
     (MMP.ModuleCatComplex.shortExact_cokernel f) (MMP.ModuleCatComplex.shortExact_cokernel f')
     i j hij
-  have hc : HomologicalComplex.homologyMap (cokernel.map f f' a b h₁) i ≫
+  have hc : HomologicalComplex.homologyMap (cokernel.map f f' a b h₁.symm) i ≫
       HomologicalComplex.homologyMap (cokernel.desc f' g' w') i =
       HomologicalComplex.homologyMap (cokernel.desc f g w) i ≫
         HomologicalComplex.homologyMap d i := by
     rw [← HomologicalComplex.homologyMap_comp, ← HomologicalComplex.homologyMap_comp,
-      cokernel.map_desc f g w f' g' w' a b d h₁ h₂]
+      cokernel.map_desc g' f' w' g f w d b a h₂.symm h₁.symm]
   simp only [MMP.ModuleCatComplex.quasiIsoConnecting, Category.assoc]
   rw [hδ, ← Category.assoc, ← Category.assoc]
   congr 1

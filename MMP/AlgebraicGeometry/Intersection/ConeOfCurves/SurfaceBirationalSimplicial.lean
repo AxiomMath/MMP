@@ -206,7 +206,7 @@ private theorem exists_nsmul_eq_add_sum {α ι : Type*} [Fintype ι] (P : ι →
   set w : ι → ℤ := fun i => (∏ l ∈ Finset.univ.erase i, m l : ℕ) * W (P i)
   have happ : ∀ E, ((N : ℤ) • W - ∑ i, w i • (m i : ℤ) • Finsupp.single (P i) 1 : α →₀ ℤ) E =
       N * W E - ∑ i, if P i = E then w i * m i else 0 := fun E => by
-    simp only [Finsupp.coe_sub, Finsupp.coe_smul, Finsupp.coe_finset_sum, Pi.sub_apply,
+    simp only [Finsupp.coe_sub, Finsupp.coe_smul, Finsupp.coe_finsetSum, Pi.sub_apply,
       Pi.smul_apply, Finset.sum_apply, Finsupp.single_apply, smul_eq_mul, smul_ite, mul_one,
       smul_zero, mul_ite, mul_zero]
   have hRP : ∀ j,
@@ -328,7 +328,7 @@ private theorem exists_sum_smul_relativeClass_eq (g : S ⟶ T)
   congr 1
   apply Subtype.ext
   ext C
-  simp only [Submodule.coe_sum, Submodule.coe_smul, Finsupp.finset_sum_apply,
+  simp only [Submodule.coe_sum, Submodule.coe_smul, Finsupp.finsetSum_apply,
     Finsupp.smul_apply, ProperCurve.cycle, Finsupp.single_apply, smul_eq_mul]
   by_cases hC : C.IsContractedBy g
   · rw [Finset.sum_eq_single ⟨C, hC⟩ (fun j _ hj => by

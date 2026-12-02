@@ -1373,7 +1373,7 @@ theorem isConnected_fibre_of_isBirational {X Z : Scheme.{uP}} [IsIntegral X] [Is
     ext x
     simp only [Set.mem_preimage, Set.mem_singleton_iff]
     have hx : f x = f.fromNormalization (f.toNormalization x) := by
-      rw [← Scheme.Hom.comp_apply, Stacks.SteinFactorization.toNormalization_fromNormalization]
+      rw [← Scheme.Hom.comp_apply, Scheme.Hom.toNormalization_fromNormalization]
     rw [hx]
     constructor
     · rintro rfl

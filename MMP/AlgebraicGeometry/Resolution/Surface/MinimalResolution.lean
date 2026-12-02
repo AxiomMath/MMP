@@ -1072,7 +1072,7 @@ private theorem exists_pointBlowupChain_comp_eq (sX : X ⟶ Spec (.of k))
   letI : V.Over X := ⟨h⟩
   letI : Y.Over X := ⟨f⟩
   let φ : V.PartialMap Y := ⟨h ⁻¹ᵁ W, hdense, (h ∣_ W) ≫ inv (f ∣_ W) ≫ (f ⁻¹ᵁ W).ι⟩
-  haveI : φ.IsOver X := by
+  have : φ.IsOver (V ↘ X) (Y ↘ X) := by
     rw [Scheme.PartialMap.isOver_iff]
     show ((h ∣_ W) ≫ inv (f ∣_ W) ≫ (f ⁻¹ᵁ W).ι) ≫ f = (h ⁻¹ᵁ W).ι ≫ h
     rw [Category.assoc, Category.assoc, ← morphismRestrict_ι, IsIso.inv_hom_id_assoc,

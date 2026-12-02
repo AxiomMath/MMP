@@ -689,7 +689,7 @@ private theorem isRegularLocalRing_localization_iff_of_notMem (hm : 0 < m)
   have : Q'.IsPrime := IsLocalization.isPrime_of_isPrime_disjoint (Submonoid.powers t) _ _
     Q.isPrime hdisj
   have hQ' : Q'.comap (algebraMap B (Localization.Away t)) = Q.asIdeal :=
-    IsLocalization.comap_map_of_isPrime_disjoint (Submonoid.powers t) _ Q.isPrime hdisj
+    IsLocalization.under_map_of_isPrime_disjoint (Submonoid.powers t) _ Q.isPrime hdisj
   have : Q'.LiesOver P := ⟨by
     rw [Ideal.under, IsScalarTower.algebraMap_eq R B (Localization.Away t), ← Ideal.comap_comap,
       hQ', hQ]⟩
@@ -1324,7 +1324,7 @@ private theorem isRegular_map_X (hm : 0 < m) (hsurj : Function.Surjective φ)
     obtain ⟨h', rfl⟩ := X_dvd_iff.2 h0
     have hg : g = (Polynomial.X ^ m - C f) * h' := by
       ext n
-      have := congrArg (coeff · (n + 1)) hh
+      have := congrArg (fun q : A[X] ↦ q.coeff (n + 1)) hh
       simp only [mul_left_comm _ Polynomial.X, coeff_X_mul] at this
       exact this
     rw [← RingHom.mem_ker, hker, hg]
@@ -1557,8 +1557,9 @@ private theorem ideal_ker_zeroSection (D : Stacks.LineBundle.Situation.{u}) (W :
     (t : D.L.val.obj (op W.1))
     (ht : Function.Bijective fun a : D.X.ringCatSheaf.obj.obj (op W.1) => a • t) :
     D.zeroSection.ker.ideal ⟨D.totalSpaceToBase ⁻¹ᵁ W.1, W.2.preimage _⟩ =
-      Ideal.span {(D.chartRingEquiv W
-        (D.algebraSheafIncl 1 W.1 (D.symmetricAlgebraGen.val.app (op W.1) t)))} := by
+      Ideal.span
+        {D.chartRingEquiv W
+          (D.algebraSheafIncl 1 W.val (D.symmetricAlgebraGen.val.app (op W.val) t))} := by
   let b : Module.Basis (Fin 1) Γ(D.X, W.1) Γ(D.L, W.1) :=
     (Module.Basis.singleton (Fin 1) Γ(D.X, W.1)).map
       (LinearEquiv.ofBijective (LinearMap.toSpanSingleton Γ(D.X, W.1) Γ(D.L, W.1) t) ht)
@@ -2787,7 +2788,7 @@ public theorem isSNC_sum_single_support {X Y : Scheme.{u}} {f : X ⟶ Y} {Δ : Q
     DivisorWithCoeffs.IsSNC f (∑ P ∈ Δ.support, Finsupp.single P (1 : ℤ) : Divisor X) :=
   hΔ.of_support_subset fun Q hQ => by
     classical
-    obtain ⟨P, hP, hQP⟩ := Finset.mem_biUnion.mp (Finsupp.support_finset_sum hQ)
+    obtain ⟨P, hP, hQP⟩ := Finset.mem_biUnion.mp (Finsupp.support_finsetSum hQ)
     rw [Finsupp.support_single_ne_zero _ one_ne_zero, Finset.mem_singleton] at hQP
     exact hQP ▸ hP
 
@@ -2921,7 +2922,7 @@ public theorem qDivisor_eq_sum_smul_single {X : Scheme.{u}} (Δ : QDivisor X) :
     Δ = ∑ P ∈ Δ.support, Δ P • Divisor.toQDivisor (Finsupp.single P (1 : ℤ)) := by
   classical
   refine Finsupp.ext fun Q => ?_
-  rw [Finsupp.finset_sum_apply]
+  rw [Finsupp.finsetSum_apply]
   change Δ Q = ∑ P ∈ Δ.support, Δ P * ((Finsupp.single P (1 : ℤ) Q : ℤ) : ℚ)
   by_cases hQ : Q ∈ Δ.support
   · rw [Finset.sum_eq_single Q (fun P _ hPQ => by simp [Finsupp.single_apply, hPQ])
@@ -2940,7 +2941,7 @@ public theorem sum_smul_toQDivisor_apply {Y : Scheme.{u}} {ι : Type*}
     {P₀ : ι} (hP₀ : P₀ ∈ S) {Q : MMP.Mori.PrimeDivisor Y} (hQ : Q ∈ (E P₀).support) :
     (∑ P ∈ S, c P • Divisor.toQDivisor (E P)) Q = c P₀ := by
   classical
-  rw [Finsupp.finset_sum_apply]
+  rw [Finsupp.finsetSum_apply]
   change ∑ P ∈ S, c P * ((E P Q : ℤ) : ℚ) = c P₀
   have h1 : E P₀ Q = 1 := (hred P₀ hP₀ Q).resolve_left (Finsupp.mem_support_iff.mp hQ)
   rw [Finset.sum_eq_single P₀ (fun P hP hne => by
@@ -2953,7 +2954,7 @@ public theorem sum_smul_toQDivisor_apply_of_notMem {Y : Scheme.{u}} {ι : Type*}
     (S : Finset ι) (c : ι → ℚ) (E : ι → Divisor Y) {Q : MMP.Mori.PrimeDivisor Y}
     (hQ : ∀ P ∈ S, Q ∉ (E P).support) :
     (∑ P ∈ S, c P • Divisor.toQDivisor (E P)) Q = 0 := by
-  rw [Finsupp.finset_sum_apply]
+  rw [Finsupp.finsetSum_apply]
   refine Finset.sum_eq_zero fun P hP => ?_
   change c P * ((E P Q : ℤ) : ℚ) = 0
   rw [Finsupp.notMem_support_iff.mp (hQ P hP)]
@@ -2966,7 +2967,7 @@ public theorem sum_apply_of_mem_support {Y : Scheme.{u}} {ι : Type*}
     {P₀ : ι} (hP₀ : P₀ ∈ S) {Q : MMP.Mori.PrimeDivisor Y} (hQ : Q ∈ (E P₀).support) :
     (∑ P ∈ S, E P) Q = 1 := by
   classical
-  rw [Finsupp.finset_sum_apply, Finset.sum_eq_single P₀ (fun P hP hne =>
+  rw [Finsupp.finsetSum_apply, Finset.sum_eq_single P₀ (fun P hP hne =>
       Finsupp.notMem_support_iff.mp (Finset.disjoint_right.mp (hdisj P hP P₀ hP₀ hne) hQ))
       (fun h => absurd hP₀ h)]
   exact (hred P₀ hP₀ Q).resolve_left (Finsupp.mem_support_iff.mp hQ)
@@ -3010,7 +3011,7 @@ public theorem valuation_toComponent_eq_length {X : Scheme.{u}} [IsLocallyNoethe
   have := Q.isDiscreteValuationRing_localRing
   change Ring.ordFrac Q.localRing (IsLocalization.algEquiv (nonZeroDivisors Q.localRing) _
     (FractionRing Q.localRing) (algebraMap Q.localRing _ t)) = _
-  rw [AlgEquiv.commutes, Ring.ordFrac_eq_ord _ ht]
+  rw [AlgEquiv.commutes, Ring.ordFrac_eq_ord]
   have hnz : t ∈ nonZeroDivisors Q.localRing := mem_nonZeroDivisors_of_ne_zero ht
   rw [Ring.ordMonoidWithZeroHom_eq_coe _ hnz (n := (Ring.ord Q.localRing t).toNat)
     (ENat.coe_toNat (Ring.ord_ne_top hnz)).symm]
@@ -3255,7 +3256,7 @@ public theorem divisor_isPullback_sum_single {V W : Scheme.{u}} [IrreducibleSpac
 public theorem sum_single_one_apply {X : Scheme.{u}} [DecidableEq (MMP.Mori.PrimeDivisor X)]
     (A : Finset (MMP.Mori.PrimeDivisor X)) (Q : MMP.Mori.PrimeDivisor X) :
     (∑ P ∈ A, Finsupp.single P (1 : ℤ) : Divisor X) Q = if Q ∈ A then 1 else 0 := by
-  simp [Finsupp.finset_sum_apply, Finsupp.single_apply]
+  simp [Finsupp.finsetSum_apply, Finsupp.single_apply]
 
 /-- The reduced sum of a finite set of prime divisors has coefficient `1` along its components. -/
 public theorem coeff_sum_single_one_of_mem_support {X : Scheme.{u}}
@@ -3403,7 +3404,7 @@ public theorem exists_bloch_gieseker_cover_divisors
       have := support_subset_of_genericPoint_mem _ ((hmemsupp P hP Q).mp hQ) hy
       rwa [Scheme.IdealSheafData.support_comap] at this
   have hsumE : ∑ P ∈ S, EP P = E := Finsupp.ext fun Q => by
-    rw [Finsupp.finset_sum_apply, hEℓ]
+    rw [Finsupp.finsetSum_apply, hEℓ]
     exact Finset.sum_congr rfl fun P hP => hEP P hP Q
   have hpb : Divisor.IsPullback g D₀
       (map_componentGenericPoint_notMem_supp_of_isDominant' g _)
@@ -3548,7 +3549,7 @@ public theorem exists_bloch_gieseker_stage
   · refine (congrArg (fun F : Divisor Y => F.LinearlyEquivalent ((a.den : ℤ) • D)) ?_).mpr hlin
     refine Finsupp.ext fun Q => ?_
     dsimp only
-    rw [Finsupp.finset_sum_apply]
+    rw [Finsupp.finsetSum_apply]
     by_cases hQ : ∃ P ∈ G 0, Q ∈ (E P).support
     · obtain ⟨P, hP, hQP⟩ := hQ
       have hQ0 : Q ∈ (G 0).biUnion fun P => (E P).support := Finset.mem_biUnion.mpr ⟨P, hP, hQP⟩
@@ -3561,7 +3562,8 @@ public theorem exists_bloch_gieseker_stage
         obtain ⟨P, hP, hQP⟩ := Finset.mem_biUnion.mp h
         exact hQ P hP hQP
       rw [Finset.sum_eq_zero (fun Q' hQ' => by
-        rw [Finsupp.single_apply, if_neg]; rintro rfl; exact hQ0 hQ'), Finsupp.finset_sum_apply,
+        rw [Finsupp.single_apply, ite_eq_right]; rintro rfl; exact hQ0 hQ'),
+        Finsupp.finsetSum_apply,
         Finset.sum_eq_zero (fun P hP => Finsupp.notMem_support_iff.mp (hQ P hP))]
 
 section CyclicCoverRetract
@@ -4480,9 +4482,9 @@ public theorem exists_cyclic_cover_divisors
     congr 1
     exact Finset.sum_congr rfl fun P hP => hFU P hP Q
   have hsumE : ∑ P ∈ S, F P = E := Finsupp.ext fun Q => by
-    rw [Finsupp.finset_sum_apply]; exact hsumE' Q
+    rw [Finsupp.finsetSum_apply]; exact hsumE' Q
   have hR : ∀ Q, (∑ P ∈ T, F P) Q = ℓJ Q := fun Q => by
-    rw [Finsupp.finset_sum_apply]; exact hsumT Q
+    rw [Finsupp.finsetSum_apply]; exact hsumT Q
   have hF0 : ∀ P ∈ S, ∀ Q, 0 ≤ F P Q := by
     intro P hP Q
     by_cases hPT : P ∈ T

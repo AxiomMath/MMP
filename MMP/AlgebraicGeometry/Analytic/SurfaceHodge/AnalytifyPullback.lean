@@ -62,7 +62,6 @@ open MMP.Analytic MMP.Analytic.Analytification MMP.Analytic.ComplexPoints
 namespace MMP.Analytic.SurfaceHodge
 
 attribute [local instance] hasExt_of_enoughInjectives
-attribute [local implicit_reducible] TopCat.Sheaf
 
 variable {X C : Scheme.{0}} {sX : X ⟶ Spec (.of ℂ)} {sC : C ⟶ Spec (.of ℂ)}
 
@@ -248,6 +247,15 @@ theorem classOf_analytify_pullback_eq_sheafHOnePullback [LocallyOfFiniteType sX]
   rw [hclC, hclX]
   exact classOf_analytify_pullback_eq_sheafHOnePullback_of_cech MX MC i hi L hLX hinvC hinvX
 
+set_option maxHeartbeats 800000 in
+-- Heartbeat workaround: 553,576 heartbeats measured, 123,950 in the kernel. The rewrites join
+-- `Sheaf.H F 1` with the codomain `AddCommGrpCat.of (Sheaf.H F 1)` of the Stacks project's
+-- `sheafCohomologyOneExtEquiv` (32 kernel checks of about 0.65 s each, profiled): this file's
+-- `Sheaf.H` has `UnivLE.zero` in its `HasSheafify` proof, `instTopologicalSpace` and
+-- `hasExt_of_enoughInjectives`, the Stacks project's universe-polymorphic terms at `space sX` have
+-- `UnivLE.self`, `(space sX).str` and `IsGrothendieckAbelian.hasExt`. `HasExt` is an abbrev in this
+-- Mathlib, so the kernel compares two `HasExt` arguments by unfolding them. Revisit at the bump
+-- that brings mathlib4#46589 (`HasExt` a reducible def).
 /-- **The exponential map commutes with restriction on algebraic Picard classes.** Let `X` be a
 smooth projective surface over `ℂ`, `ι : C ⟶ X` a smooth projective curve in it, and `e` the
 exponential map of `C^an`. For every exponential map `e_X` of `X^an`, every `w ∈ H¹(X^an, 𝒪)` and

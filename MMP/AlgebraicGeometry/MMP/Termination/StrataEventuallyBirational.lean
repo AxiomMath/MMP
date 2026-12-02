@@ -267,7 +267,7 @@ open Classical in
 private theorem coeff_sum_single {W : Scheme.{0}} (E : Finset (MMP.Mori.PrimeDivisor W))
     (G : MMP.Mori.PrimeDivisor W) :
     (∑ G' ∈ E, Finsupp.single G' (1 : ℤ)) G = if G ∈ E then 1 else 0 := by
-  rw [Finsupp.finset_sum_apply]
+  rw [Finsupp.finsetSum_apply]
   simp [Finsupp.single_apply]
 
 /-- A point lying on `t` components of an snc divisor has codimension at least `t`. -/
@@ -589,7 +589,7 @@ private theorem coeff_sub_sum_smul_single {W : Scheme.{0}} (BW : QDivisor W)
     (BW - ∑ G' ∈ T, BW.coeff G' • (Finsupp.single G' 1 : QDivisor W)).coeff G =
       if G ∈ T then 0 else BW.coeff G := by
   change (BW - ∑ G' ∈ T, BW.coeff G' • (Finsupp.single G' 1 : QDivisor W)) G = _
-  rw [Finsupp.sub_apply, Finsupp.finset_sum_apply]
+  rw [Finsupp.sub_apply, Finsupp.finsetSum_apply]
   simp only [Finsupp.smul_apply, Finsupp.single_apply, smul_eq_mul, mul_ite, mul_one, mul_zero,
     Finset.sum_ite_eq', DivisorWithCoeffs.coeff_apply]
   split_ifs <;> simp

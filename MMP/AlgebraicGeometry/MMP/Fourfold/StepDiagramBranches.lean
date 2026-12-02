@@ -179,7 +179,7 @@ public theorem exists_primeDivisor_image_primeDivisorNormalization_eq {k : Type*
     (irreducibleSetEquivPoints (α := Y)).symm_apply_apply V
   have hclη : closure ({η} : Set Y) = V := congrArg SetLike.coe hVη
   have hcohη : coheight η = 2 := by
-    rw [← Stacks.Divisors.PrimeDivisor.codimension_closureSingleton, hVη, hV]
+    rw [AlgebraicGeometry.coheight_eq_codimension_closureSingleton, hVη, hV]
   obtain ⟨i, hi⟩ := Set.mem_iUnion.1 (hVQ (hclη ▸ subset_closure (Set.mem_singleton η)))
   set S := Q i
   set ν := primeDivisorNormalization S
@@ -213,7 +213,7 @@ public theorem exists_primeDivisor_image_primeDivisorNormalization_eq {k : Type*
   · change codimension (IrreducibleCloseds.closureSingleton
       (Stacks.Chow.genericPointOf _ (Stacks.Chow.isIntegral_integralComponentAt x))) = 1
     rw [Stacks.Chow.genericPointOf_integralComponentAt,
-      Stacks.Divisors.PrimeDivisor.codimension_closureSingleton, hcohx]
+      ← AlgebraicGeometry.coheight_eq_codimension_closureSingleton, hcohx]
   · change ν '' ((Stacks.Chow.integralComponentAt x).support : Set _) = V
     rw [Stacks.Chow.coe_support_integralComponentAt,
       ← hνc.closure_image_eq_of_continuous ν.continuous, Set.image_singleton, hx, hclη]

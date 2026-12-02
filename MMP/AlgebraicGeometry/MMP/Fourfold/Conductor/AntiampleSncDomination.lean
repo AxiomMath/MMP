@@ -1304,7 +1304,7 @@ private theorem exists_isRelativelyAmple_neg_of_isIso {k : Type u} [Field k]
       B.coeff (imagePrimeDivisor π P (hOb h)) = W.coeff P := by
     intro P h
     change B (imagePrimeDivisor π P (hOb h)) = W P
-    rw [Finsupp.finset_sum_apply]
+    rw [Finsupp.finsetSum_apply]
     by_cases hPW : P ∈ W.support
     · rw [Finset.sum_eq_single P]
       · rw [dif_pos h, Finsupp.smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one]
@@ -1748,7 +1748,7 @@ private theorem coeff_sum_smul_single (c : MMP.Mori.PrimeDivisor X → ℤ)
     (P : MMP.Mori.PrimeDivisor X) :
     (∑ Q ∈ s, c Q • Finsupp.single Q (1 : ℤ) : Divisor X).coeff P = if P ∈ s then c P else 0 := by
   change (∑ Q ∈ s, c Q • Finsupp.single Q (1 : ℤ)) P = _
-  simp [Finsupp.finset_sum_apply, Finsupp.single_apply]
+  simp [Finsupp.finsetSum_apply, Finsupp.single_apply]
 
 /-- The coefficient of `A + n • A'` at a prime divisor `P` is `A.coeff P + n * A'.coeff P`. -/
 theorem coeff_add_nsmul (A A' : Divisor X) (n : ℕ) (P : MMP.Mori.PrimeDivisor X) :

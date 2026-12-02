@@ -112,7 +112,7 @@ variable {Y : TopCat.{u}} (U : TopologicalSpace.Opens Y)
 
 /-- The inclusion of an open subset `U`, as a morphism of `TopCat`. -/
 def clopenInclusion : TopCat.of U ⟶ Y :=
-  TopCat.ofHom ⟨Subtype.val, continuous_subtype_val⟩
+  TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩
 
 /-- The image of a simplex `τ` of `U` under the inclusion, as a singular simplex of `Y`, is
 `inclSimplex U τ`. -/

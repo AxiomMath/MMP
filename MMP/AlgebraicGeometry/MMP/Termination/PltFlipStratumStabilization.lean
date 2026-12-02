@@ -631,8 +631,8 @@ private theorem hom_comp_eq_of_compHom_eq {T T' Z : Scheme.{0}} [IsReduced T]
     [IsSeparated (Z ↘ Limits.terminal Scheme)] (a : T ⟶ Z) (b : T' ⟶ Z) (g : T.PartialMap T')
     (h : g.toRationalMap.compHom b = a.toRationalMap) : g.hom ≫ b = g.domain.ι ≫ a := by
   rw [← Scheme.RationalMap.compHom_toRationalMap] at h
-  exact (Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)).mp
-    (Scheme.PartialMap.toRationalMap_eq_iff.mp h)
+  exact (Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (T ↘ ⊤_ Scheme) (Z ↘ ⊤_ Scheme)
+    (Limits.terminal.hom_ext _ _)).mp (Scheme.PartialMap.toRationalMap_eq_iff.mp h)
 
 /-- A representative of a birational map sends the generic point to the generic point. -/
 private theorem hom_genericPoint_eq_of_partialIso {T T' : Scheme.{0}} [IsIntegral T] [IsIntegral T']

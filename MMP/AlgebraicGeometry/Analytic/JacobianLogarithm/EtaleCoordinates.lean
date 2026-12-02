@@ -24,6 +24,17 @@ box `A × V` of affine opens are finite sums of products.
 * [P. Griffiths, J. Harris, *Principles of Algebraic Geometry*][griffithsharris1978], Ch. 2 §6.
 -/
 
+/- At a space given as a variable (`T : TopCat`), instance search answers
+`Abelian (Sheaf (Opens.grothendieckTopology T) _)` with the wrapper `TopCat.Sheaf.instAbelian` of
+`Mathlib.Topology.Sheaves.Abelian` (`TopCat.Sheaf` is an abbrev since Mathlib #34094), so the
+`HasExt` argument of a `Sheaf.H` or `Ext` built here proves `HasExt` for the wrapper, while
+`Sheaf.H` expects it for `sheafIsAbelian`. `HasExt` is an abbrev: the kernel compares the two by
+unfolding them, measured at 0.5 s for each such `Sheaf.H` (2 ms without the wrappers). Without the
+wrappers the terms built here carry `sheafIsAbelian`, as Mathlib's `Sheaf.H` and the
+Stacks project's `PicardSequence` do. Delete this line at the bump that brings mathlib4#46591,
+which deletes the wrappers. -/
+attribute [-instance] TopCat.Sheaf.instAbelian TopCat.Sheaf.instIsGrothendieckAbelian
+
 @[expose] public section
 
 open CategoryTheory AlgebraicGeometry Opposite TopologicalSpace Filter Topology
@@ -32,7 +43,6 @@ open MMP.Analytic MMP.Analytic.Analytification MMP.Analytic.ComplexPoints
 namespace MMP.JacobianLogarithm
 
 attribute [local instance] hasExt_of_enoughInjectives
-attribute [local implicit_reducible] TopCat.Sheaf
 attribute [local instance] CategoryTheory.Hom.group
 
 section FamilyLogarithm
@@ -379,7 +389,7 @@ theorem theta_hom_inv_apply (Θ : structureSheaf sX ≅ 𝒪[n, ComplexPoints sX
     Θ.inv.hom.app (op W) (Θ.hom.hom.app (op W) s) = s := by
   have h : Θ.hom.hom.app (op W) ≫ Θ.inv.hom.app (op W) = 𝟙 _ :=
     congrArg (fun φ => φ.hom.app (op W)) Θ.hom_inv_id
-  simpa using ConcreteCategory.congr_hom h s
+  exact ConcreteCategory.congr_hom h s
 
 /-- Applying `Θ.inv` and then `Θ.hom` to a function over `W` returns it. -/
 theorem theta_inv_hom_apply (Θ : structureSheaf sX ≅ 𝒪[n, ComplexPoints sX])
@@ -387,7 +397,7 @@ theorem theta_inv_hom_apply (Θ : structureSheaf sX ≅ 𝒪[n, ComplexPoints sX
     Θ.hom.hom.app (op W) (Θ.inv.hom.app (op W) s) = s := by
   have h : Θ.inv.hom.app (op W) ≫ Θ.hom.hom.app (op W) = 𝟙 _ :=
     congrArg (fun φ => φ.hom.app (op W)) Θ.inv_hom_id
-  simpa using ConcreteCategory.congr_hom h s
+  exact ConcreteCategory.congr_hom h s
 
 /-- The function `Θ` attaches to the restriction of a section to `W' ≤ W` is the restriction of
 the function attached to the section. -/

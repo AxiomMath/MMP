@@ -142,13 +142,13 @@ lemma lfTransferFun_finset_sum {κ : Type*} (s : Finset κ) (Ψ : κ → I → T
   have hF : ∀ k ∈ s, ∀ i, c i ≠ 0 → Ψ k i t ≠ 0 → i ∈ F := fun k hk i h h' ↦
     Finset.mem_biUnion.2 ⟨k, hk, by simpa using And.intro h h'⟩
   have hF' : ∀ i, c i ≠ 0 → (∑ k ∈ s, Ψ k i) t ≠ 0 → i ∈ F := fun i h h' ↦ by
-    rw [Finsupp.finset_sum_apply] at h'
+    rw [Finsupp.finsetSum_apply] at h'
     obtain ⟨k, hk, hk'⟩ := Finset.exists_ne_zero_of_sum_ne_zero h'
     exact hF k hk i h hk'
   rw [lfTransferFun_eq_sum _ c t F hF', Finset.sum_apply]
   rw [Finset.sum_congr rfl fun k hk ↦ lfTransferFun_eq_sum (Ψ k) c t F (hF k hk), Finset.sum_comm]
   refine Finset.sum_congr rfl fun i _ ↦ ?_
-  rw [Finsupp.finset_sum_apply, Int.cast_sum, Finset.mul_sum]
+  rw [Finsupp.finsetSum_apply, Int.cast_sum, Finset.mul_sum]
 
 /-- Transfer along `fun i ↦ z • Ψ i` is `z` times the transfer along `Ψ`. -/
 lemma lfTransferFun_zsmul (z : ℤ) (Ψ : I → T →₀ ℤ) (c : I → R) (hc : c ∈ lfChains R R carI)
@@ -215,7 +215,7 @@ lemma IsCarrierDecreasing.add {Ψ Ψ' : I → T →₀ ℤ} (hΨ : IsCarrierDecr
 lemma IsCarrierDecreasing.sum {κ : Type*} (s : Finset κ) {Ψ : κ → I → T →₀ ℤ}
     (hΨ : ∀ k, IsCarrierDecreasing carI carT (Ψ k)) :
     IsCarrierDecreasing carI carT fun i ↦ ∑ k ∈ s, Ψ k i := fun i t h ↦ by
-  rw [Finsupp.finset_sum_apply] at h
+  rw [Finsupp.finsetSum_apply] at h
   obtain ⟨k, -, hk⟩ := Finset.exists_ne_zero_of_sum_ne_zero h
   exact hΨ k i t hk
 

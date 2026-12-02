@@ -314,10 +314,10 @@ private lemma isOpen_setOf_mem_chart (U : X.affineOpens)
     refine continuous_iInf_rng.2 fun f => continuous_induced_rng.2 ?_
     refine continuous_def.2 fun T hT => ?_
     convert (isOpen_setOf_evalHom_mem (sX := sX) (U : X.Opens) f hT).preimage
-      continuous_subtype_val using 1
+      continuous_subtypeVal using 1
     ext q
     exact ⟨fun h => ⟨q.2, h⟩, fun ⟨_, h⟩ => h⟩
-  convert hS.isOpenMap_subtype_val _
+  convert hS.isOpenMap_subtypeVal _
     (@IsOpen.preimage _ _ instTopologicalSpaceSubtype (ComplexPoints.chartTopology _) _ hid _ hO)
     using 1
   ext y
@@ -453,7 +453,6 @@ section
 
 attribute [local instance] hasExt_of_enoughInjectives
   Stacks.Cohomology.Generators.picardGroupAddCommGroup
-attribute [local implicit_reducible] TopCat.Sheaf
 
 /-- Precomposing with a surjection does not change the range, so it preserves exactness. -/
 private lemma exact_comp_of_surjective {A B C D : Type*} [Zero D] {f : A → B} {g : B → C}
@@ -624,7 +623,7 @@ private theorem mem_smoothLocus_of_isField_stalk {T S : Scheme.{u}} (g : T ⟶ S
   · let _ : Algebra (S.residueField s) ((g.fiber s).residueField (g.asFiber t)) :=
       ((Scheme.ΓSpecIso (S.residueField s)).inv ≫
         (g.fiberToSpecResidueField s).appTop ≫ (g.fiber s).Γevaluation (g.asFiber t)).hom.toAlgebra
-    exact Algebra.isSeparableExtension_of_perfectField _ _
+    exact Algebra.isTranscendentalSeparable_of_perfectField _ _
 
 private theorem exists_isOpen_mem_subset_of_isConstructible' {T : Type*} [TopologicalSpace T]
     {E : Set T} (hE : IsConstructible E) {η : T}

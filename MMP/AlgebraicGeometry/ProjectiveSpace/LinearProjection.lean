@@ -190,8 +190,8 @@ private theorem topologicalKrullDim_le_irreducibleComponent_inter_zeroLocus_add
   have hZz : Z = ProjectiveSpectrum.zeroLocus 𝒜 (q : Set _) := eq_zeroLocus_genericPoint hZc hZi
   set Cv : Set (ProjectiveSpectrum 𝒜) := Subtype.val '' C
   have hCc : IsClosed Cv :=
-    hSc.isClosedMap_subtype_val _ (isClosed_of_mem_irreducibleComponents C hC)
-  have hCi : IsIrreducible Cv := hC.1.image _ continuous_subtype_val.continuousOn
+    hSc.isClosedMap_subtypeVal _ (isClosed_of_mem_irreducibleComponents C hC)
+  have hCi : IsIrreducible Cv := hC.1.image _ continuous_subtypeVal.continuousOn
   set c := hCi.genericPoint
   set Q : Ideal (MvPolynomial (Fin N) k) := c.asHomogeneousIdeal.toIdeal
   have hCvc : Cv = ProjectiveSpectrum.zeroLocus 𝒜 (Q : Set _) := eq_zeroLocus_genericPoint hCc hCi
@@ -412,7 +412,7 @@ private theorem exists_topologicalKrullDim_inter_linearSubspace_add_one_le [Infi
     have := hv C (hfin.mem_toFinset.mpr hC)
     simp only [Wc, hne, ↓reduceDIte] at this
     exact this hmem
-  have h1 := hnd.topologicalKrullDim_add_one_le (hAclosed.preimage continuous_subtype_val)
+  have h1 := hnd.topologicalKrullDim_add_one_le (hAclosed.preimage continuous_subtypeVal)
   rwa [topologicalKrullDim_preimage_val Z _ Set.inter_subset_left] at h1
 
 /-- Two members of a pencil of hyperplanes meet in its base locus. -/
@@ -448,7 +448,7 @@ private theorem exists_forall_subset_linearSubspace_add_smul [Uncountable k]
     refine h𝒟.biUnion fun D _ => ?_
     by_cases hD : D ⊆ L
     · simp [hD]
-    · exact ((hsub D hD).anti fun a ha => ha.1).countable
+    · exact Set.Subsingleton.countable ((hsub D hD).anti fun a ha => ha.1)
   obtain ⟨a, ha⟩ : ∃ a, a ∉ bad := by
     by_contra h
     push Not at h
@@ -468,7 +468,7 @@ private theorem topologicalKrullDim_inter_add_one_le_of_forall_irreducibleCompon
   obtain ⟨D', hD', hxD'⟩ := exists_mem_irreducibleComponents_subset_of_isIrreducible
     ({⟨x, hx.1⟩} : Set ↥Y) isIrreducible_singleton
   have hDc : IsClosed (Subtype.val '' D') :=
-    hYc.isClosedMap_subtype_val _ (isClosed_of_mem_irreducibleComponents _ hD')
+    hYc.isClosedMap_subtypeVal _ (isClosed_of_mem_irreducibleComponents _ hD')
   have hcl : closure {x} ⊆ Subtype.val '' D' :=
     hDc.closure_subset_iff.mpr (Set.singleton_subset_iff.mpr ⟨_, hxD' rfl, rfl⟩)
   have hclH : closure {x} ⊆ H := hHc.closure_subset_iff.mpr (Set.singleton_subset_iff.mpr hx.2)
@@ -478,10 +478,10 @@ private theorem topologicalKrullDim_inter_add_one_le_of_forall_irreducibleCompon
           exact topologicalKrullDim_le_of_subset (hcl.trans (hYM D' hD' hDH))
       _ ≤ d := hM
   · have : IrreducibleSpace ↥(Subtype.val '' D') :=
-      Subtype.irreducibleSpace (hD'.1.image _ continuous_subtype_val.continuousOn)
+      Subtype.irreducibleSpace (hD'.1.image _ continuous_subtypeVal.continuousOn)
     have hprop := Topology.topologicalKrullDim_add_one_le_of_ne_univ
       (S := (Subtype.val : ↥(Subtype.val '' D') → _) ⁻¹' (Subtype.val '' D' ∩ H))
-      ((hDc.inter hHc).preimage continuous_subtype_val) (by
+      ((hDc.inter hHc).preimage continuous_subtypeVal) (by
         intro h
         apply hDH
         intro y hy
@@ -552,7 +552,7 @@ private theorem exists_isIrreducible_subset_inter_linearSubspace [FiniteDimensio
     ({⟨p, hp'⟩} : Set ↥(Z ∩ ⋂ i, linearSubspace k V (k ∙ fa i))) isIrreducible_singleton
   have hdimC := topologicalKrullDim_le_irreducibleComponent_inter_hyperplanes_add hZc hZi fa C hC
   have hCvc : IsClosed (Subtype.val '' C) :=
-    (hZc.inter (isClosed_iInter fun i => isClosed_linearSubspace k V _)).isClosedMap_subtype_val
+    (hZc.inter (isClosed_iInter fun i => isClosed_linearSubspace k V _)).isClosedMap_subtypeVal
       _ (isClosed_of_mem_irreducibleComponents _ hC)
   have hCvdim : topologicalKrullDim C = topologicalKrullDim (Subtype.val '' C) :=
     IsHomeomorph.topologicalKrullDim_eq _
@@ -560,7 +560,7 @@ private theorem exists_isIrreducible_subset_inter_linearSubspace [FiniteDimensio
   have hCvZH : Subtype.val '' C ⊆ Z ∩ linearSubspace k V (k ∙ v) := by
     rintro _ ⟨y, -, rfl⟩
     exact hS ▸ y.2
-  refine ⟨_, hCvZH, hCvc, hC.1.image _ continuous_subtype_val.continuousOn, le_antisymm ?_ ?_⟩
+  refine ⟨_, hCvZH, hCvc, hC.1.image _ continuous_subtypeVal.continuousOn, le_antisymm ?_ ?_⟩
   · have : IrreducibleSpace Z := Subtype.irreducibleSpace hZi
     have hne : (Subtype.val : Z → _) ⁻¹' (Subtype.val '' C) ≠ Set.univ := by
       intro h
@@ -569,7 +569,7 @@ private theorem exists_isIrreducible_subset_inter_linearSubspace [FiniteDimensio
       have : (⟨y, hy⟩ : Z) ∈ (Subtype.val : Z → _) ⁻¹' (Subtype.val '' C) := h ▸ trivial
       exact (hCvZH this).2
     have := Topology.topologicalKrullDim_add_one_le_of_ne_univ
-      (hCvc.preimage continuous_subtype_val) hne
+      (hCvc.preimage continuous_subtypeVal) hne
     rw [topologicalKrullDim_preimage_val Z _ fun y hy => (hCvZH hy).1, hZd] at this
     exact ENat.WithBot.add_le_add_natCast_right_iff (c := 1).mp (by exact_mod_cast this)
   · rw [hZd, hCvdim] at hdimC

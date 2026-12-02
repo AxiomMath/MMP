@@ -139,7 +139,7 @@ private theorem isLocalSystem_of_isOpenEmbedding_cover {F : TopCat.Sheaf (Module
         convert hwW⟩, by
       refine Continuous.subtype_mk ?_ _
       exact (he.isEmbedding.toHomeomorph).symm.continuous.comp
-        (continuous_subtype_val.subtype_mk _)⟩
+        (continuous_subtypeVal.subtype_mk _)⟩
   have hw : V.inclusion' = g ≫ W.inclusion' ≫ e := by
     ext v
     change (v.1 : X) = e ((he.isEmbedding.toHomeomorph).symm _)
@@ -560,7 +560,7 @@ private def baseChangeFibreMap {P S W P' : TopCat.{0}} (p : P ⟶ S) (ι : W ⟶
     (p' : P' ⟶ W) (w : g ≫ p = p' ≫ ι) (x : W) :
     TopCat.of (p' ⁻¹' {x}) ⟶ TopCat.of (p ⁻¹' {ι x}) :=
   TopCat.ofHom ⟨fun y ↦ ⟨g y.1, (ConcreteCategory.congr_hom w y.1).trans (congrArg ι y.2)⟩,
-    (g.hom.continuous.comp continuous_subtype_val).subtype_mk _⟩
+    (g.hom.continuous.comp continuous_subtypeVal).subtype_mk _⟩
 
 /-- The map of tubes `p'⁻¹(ι⁻¹ V) ⟶ p⁻¹(V)` induced by `g`, for `g ≫ p = p' ≫ ι`. -/
 private def baseChangeTubeMap {P S W P' : TopCat.{0}} (p : P ⟶ S) (ι : W ⟶ S) (g : P' ⟶ P)
@@ -983,7 +983,7 @@ private theorem exists_isLocalSystem_higherDirectImage_disk {X B To : Scheme.{0}
   let p' : TopCat.of (K × Wt) ⟶ Wt := TopCat.ofHom ⟨Prod.snd, continuous_snd⟩
   let ι : Wt ⟶ analyticSpace sX := Wop.inclusion' ≫ j
   let g : TopCat.of (K × Wt) ⟶ analyticSpace (f ≫ sX) :=
-    TopCat.ofHom ⟨fun z ↦ (Φ z).1, continuous_subtype_val.comp Φ.continuous⟩
+    TopCat.ofHom ⟨fun z ↦ (Φ z).val, continuous_subtypeVal.comp Φ.continuous⟩
   have w : g ≫ p = p' ≫ ι := TopCat.ext fun z ↦ hΦ z
   have hfib : ∀ y : Wt,
       Function.Bijective (rationalCohomologyMap (baseChangeFibreMap p ι g p' w y) q).hom := by
@@ -1001,7 +1001,7 @@ private theorem exists_isLocalSystem_higherDirectImage_disk {X B To : Scheme.{0}
       TopCat.ofHom ⟨fun z ↦ ⟨((Φ.symm ⟨z.1, hmem z⟩).1, y), rfl⟩, by
         refine Continuous.subtype_mk ?_ _
         exact (continuous_fst.comp (Φ.symm.continuous.comp
-          ((continuous_subtype_val).subtype_mk _))).prodMk continuous_const⟩
+          ((continuous_subtypeVal).subtype_mk _))).prodMk continuous_const⟩
     have h1 : baseChangeFibreMap p ι g p' w y ≫ inv = 𝟙 _ := by
       refine TopCat.ext fun u ↦ Subtype.ext (Prod.ext ?_ u.2.symm)
       change (Φ.symm ⟨(Φ u.1).1, _⟩).1 = u.1.1
@@ -1074,7 +1074,7 @@ private theorem isLocalSystem_resolution_clause {Y Yt : Scheme.{0}} [IsIntegral 
     IsLocalSystem.of_retract (r.map (TopCat.Sheaf.pullback (ModuleCat.{0} ℚ) _)) hWls
   let Z : TopCat.{0} := TopCat.of (κ ⁻¹' (W : Set (analyticSpace (iT ≫ sX))))
   let e : Z ⟶ analyticSpace (U.ι ≫ curveι T ≫ sY) :=
-    TopCat.ofHom ⟨Subtype.val, continuous_subtype_val⟩
+    TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩
   have he : IsOpenEmbedding e :=
     (W.isOpen.preimage κ.hom.continuous).isOpenEmbedding_subtypeVal
   let g : Z ⟶ (Opens.toTopCat _).obj W :=
@@ -1222,12 +1222,12 @@ private theorem regular_clause {Y Yt : Scheme.{0}} [IsIntegral Y]
         rw [hVO]
         exact ⟨fun hy ↦ hy.1, fun hy ↦ ⟨hy, y.2⟩⟩
       rw [this]
-      exact hO.preimage continuous_subtype_val⟩
+      exact hO.preimage continuous_subtypeVal⟩
     have hVT := hasOpenContractibleBasis_of_isOpenEmbedding hF hemb
     intro y _ W hW
     obtain ⟨W', ⟨hW', hyW', hc⟩, hW'W⟩ := (hVT y).mem_iff.1 hW
     exact ⟨W', hW', hyW', hW'W, hc⟩
-  let j0 : TopCat.of ({x0}ᶜ : Set VT) ⟶ VT := TopCat.ofHom ⟨Subtype.val, continuous_subtype_val⟩
+  let j0 : TopCat.of ({x0}ᶜ : Set VT) ⟶ VT := TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩
   have hfin : FiniteDimensional ℚ ((directImagePresheaf j0 q).stalk x0) := by
     let b : ComplexPoints sB := realize t ht (iTan (κ x))
     obtain ⟨hred, hproj, S, -, hSing, hcomp, hiso⟩ := h5 b
@@ -1260,7 +1260,7 @@ private theorem regular_clause {Y Yt : Scheme.{0}} [IsIntegral Y]
     let E := hρ.1.isEmbedding.toHomeomorph
     let e : VT ⟶ Analytification.space sP :=
       TopCat.ofHom ⟨fun v ↦ E.symm ⟨Xan v.1, hmem v⟩,
-        E.symm.continuous.comp ((Xan.hom.continuous.comp continuous_subtype_val).subtype_mk _)⟩
+        E.symm.continuous.comp ((Xan.hom.continuous.comp continuous_subtypeVal).subtype_mk _)⟩
     have heρ : ∀ v : VT, ρ (e v) = Xan v.1 := fun v ↦
       congrArg Subtype.val (E.apply_symm_apply ⟨Xan v.1, hmem v⟩)
     have he : IsOpenEmbedding e := by
@@ -1300,7 +1300,7 @@ private theorem regular_clause {Y Yt : Scheme.{0}} [IsIntegral Y]
       (puncturedStalkIsoOfIsOpenEmbedding e he x0 q).toLinearEquiv
   let M : TopCat.{0} := TopCat.of (VT × Metric.ball (0 : ℂ) 1)
   let eM : M ⟶ analyticSpace sY := TopCat.ofHom ⟨fun m ↦ Xan (Φ.symm m).1,
-    Xan.hom.continuous.comp (continuous_subtype_val.comp Φ.symm.continuous)⟩
+    Xan.hom.continuous.comp (continuous_subtypeVal.comp Φ.symm.continuous)⟩
   have heM : IsOpenEmbedding eM :=
     hXan.comp (hN.isOpenEmbedding_subtypeVal.comp Φ.symm.isOpenEmbedding)
   let jreg := regularInclusion sY
@@ -1354,13 +1354,13 @@ private theorem regular_clause {Y Yt : Scheme.{0}} [IsIntegral Y]
         (pullbackCompIso i eM).app _)
   let Z : TopCat.{0} := TopCat.of ((κ ≫ iTan) ⁻¹' (N : Set (ComplexPoints sX)))
   let e : Z ⟶ analyticSpace (U.ι ≫ curveι T ≫ sY) :=
-    TopCat.ofHom ⟨Subtype.val, continuous_subtype_val⟩
+    TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩
   have he : IsOpenEmbedding e :=
     (hN.preimage (κ ≫ iTan).hom.continuous).isOpenEmbedding_subtypeVal
   let g : Z ⟶ TopCat.of (Metric.ball (0 : ℂ) 1) :=
     TopCat.ofHom ⟨fun z ↦ (Φ ⟨iTan (κ z.1), z.2⟩).2, by
       refine continuous_snd.comp (Φ.continuous.comp ?_)
-      exact ((κ ≫ iTan).hom.continuous.comp continuous_subtype_val).subtype_mk _⟩
+      exact ((κ ≫ iTan).hom.continuous.comp continuous_subtypeVal).subtype_mk _⟩
   have hfac : e ≫ curveOpenInclusion sY U = g ≫ i ≫ eM := by
     refine TopCat.ext fun z ↦ ?_
     let n : N := ⟨iTan (κ z.1), z.2⟩

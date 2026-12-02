@@ -461,7 +461,7 @@ private theorem sum_single_one_apply {V : Scheme.{0}} [DecidableEq (MMP.Mori.Pri
     (T : Finset (MMP.Mori.PrimeDivisor V))
     (P : MMP.Mori.PrimeDivisor V) :
     (∑ Q ∈ T, Finsupp.single Q (1 : ℤ)) P = if P ∈ T then 1 else 0 := by
-  simp only [Finsupp.coe_finset_sum, Finset.sum_apply, Finsupp.single_apply]
+  simp only [Finsupp.coe_finsetSum, Finset.sum_apply, Finsupp.single_apply]
   rw [Finset.sum_ite_eq']
 
 /-- **The adjoint sheaf computes `ℐ_W(M)`.** Let `g : V ⟶ X` be a projective birational morphism

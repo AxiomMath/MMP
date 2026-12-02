@@ -294,7 +294,7 @@ private def edgeTopology {Z Y : Scheme.{0}} [Z.Over (Spec (.of ℂ))] (r : Z ⟶
       ∀ i, UnderlyingSpace.pointsOver (K := ℂ) (x.2 i) ⊆ W i}}
 
 /-- The connected component of a labelling `x₀` among the labellings over `U ∩ T`. -/
-private def edgeComponent {Z Y : Scheme.{0}} [Z.Over (Spec (.of ℂ))] (r : Z ⟶ Y)
+private noncomputable def edgeComponent {Z Y : Scheme.{0}} [Z.Over (Spec (.of ℂ))] (r : Z ⟶ Y)
     {F : Divisor Z} {I : Type} (π : I → DoubleSurface F) (s : I → I) (T : IrreducibleCloseds Y)
     (U : Y.Opens) (x₀ : Y × (I → Set Z)) : Set (Y × (I → Set Z)) :=
   @connectedComponentIn _ (edgeTopology r I) (edgePoints r π s T U) x₀
@@ -717,7 +717,7 @@ private theorem exists_cycles_of_sum_pushforward_eq_zero
     Finsupp.comapDomain (Sigma.ι G j).base δ (hιinj j).injOn
   have hδdec : δ = ∑ j, Finsupp.mapDomain (Sigma.ι G j).base (γj j) := by
     ext n
-    rw [Finsupp.finset_sum_apply]
+    rw [Finsupp.finsetSum_apply]
     obtain ⟨j, g, rfl⟩ := Stacks.Chow.exists_mem_range_sigmaι G n
     rw [Finset.sum_eq_single j]
     · rw [Finsupp.mapDomain_apply_of_injective (hιinj j)]
@@ -745,7 +745,7 @@ private theorem exists_cycles_of_sum_pushforward_eq_zero
   · calc ∑ j, Finsupp.mapDomain (m j).base (γj j)
         = ∑ j, Finsupp.mapDomain ν.base (Finsupp.mapDomain (Sigma.ι G j).base (γj j)) :=
           Finset.sum_congr rfl fun j _ ↦ by rw [← Finsupp.mapDomain_comp, hmν]
-      _ = Finsupp.mapDomain ν.base δ := by rw [hδdec, Finsupp.mapDomain_finset_sum]
+      _ = Finsupp.mapDomain ν.base δ := by rw [hδdec, Finsupp.mapDomain_finsetSum]
       _ = 0 := hδν
 
 end Excision
@@ -1217,7 +1217,7 @@ private theorem FibreComponent.range_toFibre {Z Y : Scheme.{0}} {r : Z ⟶ Y} {F
     rw [j.toFibre_comp hy, hz]
 
 /-- The double locus of the fibre: the points on two fibre components. -/
-private abbrev fibreDoubleLocus {Z Y : Scheme.{0}} (r : Z ⟶ Y) (F : Divisor Z) {y : Y}
+private noncomputable abbrev fibreDoubleLocus {Z Y : Scheme.{0}} (r : Z ⟶ Y) (F : Divisor Z) {y : Y}
     (hy : IsClosed {y}) : Set (fibreIdeal r hy).subscheme :=
   ⋃ j : FibreComponent r F y, ⋃ k : FibreComponent r F y, ⋃ (_ : j ≠ k),
     Set.range (j.toFibre hy).base ∩ Set.range (k.toFibre hy).base
@@ -1407,7 +1407,7 @@ private theorem fibreComponent_excision_hyps
   refine ⟨hcov, hAdim, fun j ↦ ?_⟩
   have hind : Topology.IsInducing (fun x : ((j.toFibre hy).base ⁻¹' fibreDoubleLocus r F hy :
       Set j.2.1.1.toScheme) ↦ (⟨(j.toFibre hy).base x.1, x.2⟩ : fibreDoubleLocus r F hy)) :=
-    ((j.toFibre hy).isClosedEmbedding.isInducing.comp Topology.IsInducing.subtypeVal).codRestrict _
+    (j.toFibre hy).isClosedEmbedding.isInducing.restrictPreimage (fibreDoubleLocus r F hy)
   exact hind.topologicalKrullDim_le.trans hAdim
 
 /-- The curves of a fibre component `G ⊆ E` on a divisor `P` of `E` are those of the reduced
@@ -2033,7 +2033,7 @@ private theorem sum_fibreCoef_eq_zero {Z Y : Scheme.{0}} {r : Z ⟶ Y} {F : Divi
       Set.image_image, ← k.toFibre_comp hy]
     rfl
   have h0 := congrArg (fun c ↦ c CR) hγ2
-  simp only [Finsupp.finset_sum_apply, Finsupp.coe_zero, Pi.zero_apply] at h0
+  simp only [Finsupp.finsetSum_apply, Finsupp.coe_zero, Pi.zero_apply] at h0
   refine Eq.trans ?_ h0
   refine Finset.sum_congr rfl fun k _ ↦ ?_
   rw [Finsupp.mapDomain, Finsupp.sum_apply]
@@ -2176,13 +2176,13 @@ private theorem exists_edgeRelation_of_cycles
     have key := sum_edgeCoeff_eq hy hσT hEE hI hlab (fibreCoef γ) E hCirr hCcl hCdim hCy hCE
       (fun E' h ↦ subset_of_fibreCoef_ne_zero γ E' _ h) (sum_fibreCoef_eq_zero hy γ hγ2 j V)
     rw [fibreCoef_self hdisj γ j V] at key
-    simp only [Finsupp.neg_apply, Finsupp.finset_sum_apply, Finsupp.smul_apply, smul_eq_mul,
+    simp only [Finsupp.neg_apply, Finsupp.finsetSum_apply, Finsupp.smul_apply, smul_eq_mul,
       hcyc _ V hV, mul_ite, mul_one, mul_zero]
     rw [← key, ← Finset.sum_filter, Finset.filter_filter]
   · have hγV : γ j V = 0 := by
       by_contra hne
       exact hV (hγs j (Finsupp.mem_support_iff.2 hne))
-    simp only [Finsupp.neg_apply, Finsupp.finset_sum_apply, Finsupp.smul_apply, smul_eq_mul,
+    simp only [Finsupp.neg_apply, Finsupp.finsetSum_apply, Finsupp.smul_apply, smul_eq_mul,
       hcyc0 _ V hV, mul_zero, Finset.sum_const_zero, hγV, neg_zero]
 
 /-- A curve-and-point exceptional model `r : Z ⟶ Y` makes `Z` proper over `ℂ`. -/
@@ -3123,8 +3123,8 @@ private theorem exists_edgeSheet
           (Φ (z, t) : UnderlyingSpace ℂ Z) ∈ pointsOver (K := ℂ) (ℓ₀ σ.carrier C t) := by
     intro σ C hC t
     have hex : ∃ ht : (t : UnderlyingSpace ℂ Y) ∈ Δ, ∃ C', Maximal (fun B ↦ IsIrreducible B ∧
-        B ⊆ σ.carrier ∩ r.base ⁻¹' {((t : UnderlyingSpace ℂ Y).toHom
-          (IsLocalRing.closedPoint ℂ))}) C' ∧
+        B ⊆ σ.carrier ∩ r.base ⁻¹'
+          {(t : UnderlyingSpace ℂ Y).toHom (IsLocalRing.closedPoint ℂ)}) C' ∧
         ∀ z : Fb, (z : UnderlyingSpace ℂ Z) ∈ pointsOver (K := ℂ) C ↔
           (Φ (z, ⟨t, ht⟩) : UnderlyingSpace ℂ Z) ∈ pointsOver (K := ℂ) C' :=
       ⟨t.2, exists_maximal_doubleCurve_transport σ (hDt b hbΔ σ) (hDt t t.2 σ) (hsl t)

@@ -40,8 +40,8 @@ open MMP.Mori
 equal. -/
 private lemma eq_of_toRationalMap_eq {Y W : Scheme.{u}} [IsReduced Y] [W.IsSeparated]
     {h₁ h₂ : Y ⟶ W} (e : h₁.toRationalMap = h₂.toRationalMap) : h₁ = h₂ := by
-  have := (Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ _)).mp
-    (Scheme.PartialMap.toRationalMap_eq_iff.mp e)
+  have := (Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (Y ↘ ⊤_ Scheme) (W ↘ ⊤_ Scheme)
+    (Limits.terminal.hom_ext _ _)).mp (Scheme.PartialMap.toRationalMap_eq_iff.mp e)
   simp only [Scheme.Hom.toPartialMap] at this
   rw [← Scheme.topIso_hom] at this
   exact (cancel_epi _).mp this

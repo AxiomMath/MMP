@@ -151,7 +151,7 @@ private lemma comap_eq_map_comap {A B C : Type*} [CommRing A] [CommRing B] [Comm
     [Algebra A B] [Algebra A C] (M : Submonoid A) [IsLocalization M C] {ψ : C →+* B}
     (hψ : ψ.comp (algebraMap A C) = algebraMap A B) (I : Ideal B) :
     I.comap ψ = (I.comap (algebraMap A B)).map (algebraMap A C) := by
-  rw [← IsLocalization.map_comap M C (I.comap ψ), Ideal.under, Ideal.comap_comap, hψ]
+  rw [← IsLocalization.map_under M C (I.comap ψ), Ideal.under, Ideal.comap_comap, hψ]
 
 /-- If `J ≤ I` and `u I ⊆ J` with `u` invertible in `C`, then `I` and `J` generate the same ideal
 of `C`. -/

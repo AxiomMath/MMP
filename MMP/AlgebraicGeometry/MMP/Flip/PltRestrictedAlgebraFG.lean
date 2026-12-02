@@ -74,7 +74,7 @@ private theorem finiteType_weilRestriction_zero
   choose s hs using hc
   have hpsum : p = ∑ m ∈ (p : (RationalFunctions X)[X]).support, ι (s m) * x ^ m := by
     apply Subtype.ext
-    rw [AddSubmonoidClass.coe_finset_sum]
+    rw [AddSubmonoidClass.coe_finsetSum]
     conv_lhs => rw [as_sum_support_C_mul_X_pow (p : (RationalFunctions X)[X])]
     refine Finset.sum_congr rfl fun m _ => ?_
     rw [Subring.coe_mul, SubmonoidClass.coe_pow, hι, RingHom.codRestrict_apply,
@@ -589,7 +589,7 @@ private theorem coeff_twistEquiv {K L : Type*} [CommRing K] [CommRing L] (Φ : K
     (twistEquiv Φ c p).coeff j = Φ (p.coeff j) * (c : L) ^ j := by
   simp only [twistEquiv, RingEquiv.trans_apply, mapEquiv_apply, RingEquiv.coe_mk,
     Equiv.coe_fn_mk]
-  rw [comp, eval₂_eq_sum_range, finset_sum_coeff]
+  rw [comp, eval₂_eq_sum_range, finsetSum_coeff]
   simp only [mul_pow, ← C_pow, ← mul_assoc, ← C_mul, coeff_C_mul_X_pow]
   rw [Finset.sum_eq_single j]
   · simp [mul_comm]
@@ -1023,8 +1023,8 @@ private theorem finiteType_weilRestriction_of_model {X Y Z : Scheme.{0}} [IsInte
       choose g hg hgl hgr using h
       have hc : ∀ n, (∑ m ∈ q.support, monomial m (g m)).coeff n =
           if n ∈ q.support then g n else 0 := fun n => by
-        rw [finset_sum_coeff]
-        simp only [coeff_monomial]
+        rw [finsetSum_coeff]
+        simp only [coeff_monomial_apply]
         exact Finset.sum_ite_eq' _ _ _
       refine ⟨∑ m ∈ q.support, monomial m (g m), fun n => ?_, fun n => ?_⟩
       · rw [hc]
@@ -1221,7 +1221,7 @@ private theorem support_sum_single_one {W : Scheme.{0}} (s : Finset (MMP.Mori.Pr
     (∑ E ∈ s, Finsupp.single E (1 : ℤ)).support = s := by
   classical
   ext P
-  rw [Finsupp.mem_support_iff, Finsupp.finset_sum_apply]
+  rw [Finsupp.mem_support_iff, Finsupp.finsetSum_apply]
   simp [Finsupp.single_apply]
 
 /-- **A margin for canonical perturbations of a terminal snc boundary.** Let `(W, Ψ₀)` be a real
@@ -1377,7 +1377,7 @@ private theorem coeff_restrictPrimeDivisor_sum_single (Q : MMP.Mori.PrimeDivisor
   haveI : IsNoetherian Y := ⟨⟩
   have happ : ∀ E, (∑ E ∈ D, Finsupp.single E (1 : ℤ)) E = if E ∈ D then 1 else 0 := by
     intro E
-    simp [Finsupp.finset_sum_apply, Finsupp.single_apply]
+    simp [Finsupp.finsetSum_apply, Finsupp.single_apply]
   have hT0 : DivisorWithCoeffs.coeff (∑ E ∈ D, Finsupp.single E (1 : ℤ) : Divisor Y) T = 0 := by
     change (∑ E ∈ D, Finsupp.single E (1 : ℤ)) T = 0
     rw [happ, if_neg hTD]
@@ -2190,7 +2190,7 @@ private theorem exists_generalMember_isSNC_notMem_supp {Y : Scheme.{0}} [IsInteg
     refine ⟨fun E => ?_, T', fun E hE => ?_, hT'S, hsncT'⟩
     · refine (congrArg (fun D : Divisor Y => D.coeff E) hT').trans_le ?_
       change (∑ E' ∈ T', Finsupp.single E' (1 : ℤ)) E ≤ 1
-      rw [Finsupp.finset_sum_apply]
+      rw [Finsupp.finsetSum_apply]
       simp only [Finsupp.single_apply]
       rw [Finset.sum_ite_eq']
       split_ifs <;> norm_num
@@ -2198,7 +2198,7 @@ private theorem exists_generalMember_isSNC_notMem_supp {Y : Scheme.{0}} [IsInteg
     apply hE
     refine (congrArg (fun D : Divisor Y => D.coeff E) hT').trans ?_
     change (∑ E ∈ T', Finsupp.single E (1 : ℤ)) E = 0
-    rw [Finsupp.finset_sum_apply]
+    rw [Finsupp.finsetSum_apply]
     exact Finset.sum_eq_zero fun E' hE' => Finsupp.single_eq_of_ne (by
       rintro rfl
       exact hET hE')
@@ -2979,14 +2979,14 @@ private def degreePart (m : ℕ) : Submodule A R where
     rw [coeff_zero]
   smul_mem' a x hx i hi := by
     change (a • (x : L[X])).coeff i = 0
-    rw [coeff_smul, hx i hi, smul_zero]
+    rw [AddMonoidAlgebra.coeff_smul_apply, hx i hi, smul_zero]
 
 variable {R}
 
 private theorem coe_eq_monomial_of_mem_degreePart {m : ℕ} {x : R} (hx : x ∈ degreePart R m) :
     (x : L[X]) = monomial m ((x : L[X]).coeff m) := by
   ext i
-  rw [coeff_monomial]
+  rw [coeff_monomial_apply]
   split_ifs with h
   · rw [h]
   · exact hx i (Ne.symm h)
@@ -2998,7 +2998,7 @@ private theorem gradedMonoid_degreePart : SetLike.GradedMonoid (degreePart R) wh
   mul_mem {m n x y} hx hy i hi := by
     change ((x : L[X]) * (y : L[X])).coeff i = 0
     rw [coe_eq_monomial_of_mem_degreePart hx, coe_eq_monomial_of_mem_degreePart hy,
-      monomial_mul_monomial, coeff_monomial, if_neg (Ne.symm hi)]
+      monomial_mul_monomial, coeff_monomial_apply, ite_eq_right (Ne.symm hi)]
 
 private theorem coeff_coeAddMonoidHom_degreePart (x : DirectSum ℕ fun m => degreePart R m)
     (i : ℕ) : ((DirectSum.coeAddMonoidHom (degreePart R) x : R) : L[X]).coeff i =
@@ -3035,7 +3035,7 @@ private theorem isInternal_degreePart : DirectSum.IsInternal (degreePart R) := b
     apply Subtype.ext
     rw [map_sum]
     simp only [DirectSum.coeAddMonoidHom_of]
-    rw [AddSubmonoidClass.coe_finset_sum]
+    rw [AddSubmonoidClass.coe_finsetSum]
     exact (as_sum_support _).symm
 
 /-- The grading of `R ⊆ L[t]` by the degree in `t`. -/
@@ -3049,8 +3049,8 @@ private theorem coe_decompose_degreePart (x : R) (n : ℕ) :
   letI := degreeGradedAlgebra hgr
   rw [coe_eq_monomial_of_mem_degreePart (DirectSum.decompose _ x n).2,
     ← coeff_coeAddMonoidHom_degreePart]
-  congr 3
-  exact congrArg _ (DirectSum.Decomposition.left_inv (ℳ := degreePart R) x)
+  congr 4
+  exact DirectSum.Decomposition.left_inv (ℳ := degreePart R) x
 
 /-- **Veronese descent in `L[t]`.** Let `R ⊆ L[t]` be an `A`-subalgebra, `A` Noetherian, containing
 the homogeneous components of its elements. If the algebra of `q` with `q(t^N) ∈ R` is finitely
@@ -3142,8 +3142,8 @@ private theorem mem_range_weilRestrictionMap_iff {B : Divisor X} {S : MMP.Mori.P
     choose g hg hgl hgr using h
     have hc : ∀ n, (∑ m ∈ q.support, monomial m (g m)).coeff n =
         if n ∈ q.support then g n else 0 := fun n => by
-      rw [finset_sum_coeff]
-      simp only [coeff_monomial]
+      rw [finsetSum_coeff]
+      simp only [coeff_monomial_apply]
       exact Finset.sum_ite_eq' _ _ _
     refine ⟨∑ m ∈ q.support, monomial m (g m), fun n => ?_, fun n => ?_⟩
     · rw [hc]
@@ -3235,7 +3235,7 @@ private theorem finiteType_of_finiteType_smul
     (fun q => ?_) h
   · rw [mem_range_weilRestrictionMap_iff] at hq ⊢
     intro j
-    rw [coeff_monomial]
+    rw [coeff_monomial_apply]
     split_ifs with hmj
     · subst hmj
       exact hq m

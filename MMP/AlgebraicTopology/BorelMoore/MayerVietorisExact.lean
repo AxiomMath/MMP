@@ -270,7 +270,7 @@ theorem IsMVConn.exists_eq_sub_add_d (hBS : (B : Set Y)ᶜ ⊆ interior S)
     exact eq_neg_of_add_eq_zero_left this.symm
   have hcF : IsSupportedIn R M ((interior S)ᶜ ∩ (interior T)ᶜ) c := by
     refine isSupportedIn_of_restrictChainMap (A ⊓ B) hcI ?_
-    rw [hcd]
+    rw [hcd, Set.preimage_inter]
     refine IsSupportedIn.inter h₁.d_of ?_
     rw [hd12]
     exact h₂.d_of.neg

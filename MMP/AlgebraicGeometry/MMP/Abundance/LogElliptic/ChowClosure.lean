@@ -386,7 +386,7 @@ private theorem finset_sum_smul_single_apply {ι P : Type*} (A : Finset ι) (g :
     (∑ c ∈ A, n c • (Finsupp.single (g c) (1 : ℤ))) D =
       if h : ∃ c ∈ A, g c = D then n h.choose else 0 := by
   classical
-  rw [Finsupp.finset_sum_apply]
+  rw [Finsupp.finsetSum_apply]
   simp only [Finsupp.smul_apply, Finsupp.single_apply, smul_eq_mul, mul_ite, mul_one, mul_zero]
   split_ifs with h
   · rw [Finset.sum_eq_single h.choose (fun c _ hc => if_neg fun hgc => hc (hg (hgc.trans

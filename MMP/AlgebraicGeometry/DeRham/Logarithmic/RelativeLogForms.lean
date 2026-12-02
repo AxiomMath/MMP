@@ -771,7 +771,7 @@ private abbrev res (W' : X.Opens) : Γ(X, W') →+* Γ((Uc D).toScheme, (Uc D).�
 
 /-- The generators of the logarithmic forms over an affine open `W'`: functions, their
 differentials, and the forms `dt/t` for local equations `t` of components of `D`. -/
-private def gens (W' : X.affineOpens) :
+private noncomputable def gens (W' : X.affineOpens) :
     Set ((TB (gU f D)).Total (op ((Uc D).ι ⁻¹ᵁ (W' : X.Opens)))) :=
   Set.range (fun a => sm (gU f D) _ (res D W' a)) ∪
     Set.range (fun a => δ (gU f D) _ (res D W' a)) ∪

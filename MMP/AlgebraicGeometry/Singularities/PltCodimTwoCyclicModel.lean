@@ -1061,7 +1061,8 @@ private theorem exists_isCanonicalDivisor {K : Type u} [Field K] [PerfectField K
   have hKS : KS.restrictOpen T = KT := by
     ext W
     rw [MMP.Mori.DivisorWithCoeffs.coeff_restrictOpen]
-    exact Finsupp.mapDomain_apply_of_injective (OpenWeilRestriction.primeDivisorMap_injective T.ι) KT W
+    exact Finsupp.mapDomain_apply_of_injective
+      (OpenWeilRestriction.primeDivisorMap_injective T.ι) KT W
   obtain ⟨e₀⟩ := nonempty_divisorialSheaf_restrictOpen_iso KS T
   set T' := MMP.Mori.smoothLocus (T.ι ≫ sS)
   obtain ⟨e₁⟩ := nonempty_restrict_relativeDifferentialForms_iso T'.ι
@@ -1436,7 +1437,7 @@ private theorem isCartierCombination_toRDivisor {X : Scheme.{u}} [IsLocallyNoeth
   refine ⟨m, fun j => (r j : ℝ), L, hL, ?_⟩
   refine DivisorWithCoeffs.ext' fun E => ?_
   rw [QDivisor.coeff_toRDivisor]
-  simp only [DivisorWithCoeffs.coeff, Finsupp.finset_sum_apply, Finsupp.smul_apply, smul_eq_mul,
+  simp only [DivisorWithCoeffs.coeff, Finsupp.finsetSum_apply, Finsupp.smul_apply, smul_eq_mul,
     Rat.cast_sum, Rat.cast_mul]
   refine Finset.sum_congr rfl fun j _ => ?_
   simp [DivisorWithCoeffs.mapCoeffs]

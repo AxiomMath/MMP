@@ -131,7 +131,6 @@ section GodComp
 
 open TopCat TopCat.Presheaf
 
-attribute [local implicit_reducible] TopCat.Sheaf
 
 variable {T T' T'' : TopCat.{u}} (f : T' ⟶ T) (f' : T'' ⟶ T')
 
@@ -277,7 +276,9 @@ private theorem mapAlongDC_f_zero (f : T' ⟶ T) {A : TopCat.Sheaf AddCommGrpCat
   simp [mapAlongDC, godementSectionsDoubleComplexPullback,
     HomologicalComplex.single_map_f_self, HomologicalComplex.singleObjXSelf,
     HomologicalComplex.singleObjXIsoOfEq, eqToHom_map]
-  erw [eqToHom_refl, eqToHom_refl, Category.id_comp, Category.comp_id]
+  erw [CategoryTheory.Functor.map_id, CategoryTheory.Functor.map_id, Category.id_comp,
+    Category.comp_id]
+  rfl
 
 private theorem mapAlongDC_f_eq_of_ne {A : TopCat.Sheaf AddCommGrpCat.{u} T} {q : ℤ}
     (hq : q ≠ 0)
@@ -389,8 +390,6 @@ theorem bijective_sheafCohomologyMapAlong_id_of_isClosedEmbedding (f : T' ⟶ T)
     simp [J, pushforwardInjectiveResolution,
       HomologicalComplex.singleMapHomologicalComplex_inv_app_self,
       HomologicalComplex.singleObjXSelf, HomologicalComplex.singleObjXIsoOfEq]
-    erw [eqToIso.hom, eqToIso.inv, eqToHom_refl, eqToHom_refl, CategoryTheory.Functor.map_id,
-      Category.id_comp, Category.id_comp]
   have hP : sheafCohomologyMapAlong f (𝟙 ((TopCat.Sheaf.pushforward AddCommGrpCat.{u} f).obj G)) n =
       sheafCohomologyPullback f _ n ≫ (sheafCohomology T' n).map (adj.counit.app G) := by
     rw [sheafCohomologyMapAlong, Adjunction.homEquiv_counit, CategoryTheory.Functor.map_id,

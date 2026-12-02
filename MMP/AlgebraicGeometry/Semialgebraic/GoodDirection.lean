@@ -136,7 +136,7 @@ theorem coeff_shearPolynomial (v : σ → K) (f : MvPolynomial (Option σ) K) {n
         (MvPolynomial.homogeneousComponent n f)) := by
   classical
   conv_lhs => rw [f.as_sum, map_sum]
-  rw [finset_sum_coeff, MvPolynomial.homogeneousComponent_apply, map_sum, map_sum,
+  rw [finsetSum_coeff, MvPolynomial.homogeneousComponent_apply, map_sum, map_sum,
     Finset.sum_filter]
   refine Finset.sum_congr rfl fun m hm ↦ ?_
   obtain ⟨h₁, h₂⟩ := shearPolynomial_monomial v m (f.coeff m)
@@ -153,9 +153,8 @@ theorem homogeneousComponent_totalDegree_ne_zero {τ : Type*} {f : MvPolynomial 
     (MvPolynomial.support_eq_empty.not.2 hf |> Finset.nonempty_iff_ne_empty.2)
     fun s ↦ s.sum fun _ e ↦ e
   intro h
-  have := congrArg (fun p => p.coeff m) h
-  rw [MvPolynomial.coeff_homogeneousComponent, AddMonoidAlgebra.coeff_zero, Finsupp.coe_zero,
-    Pi.zero_apply,
+  have := congrArg (fun p : MvPolynomial τ K ↦ p.coeff m) h
+  rw [MvPolynomial.coeff_homogeneousComponent, AddMonoidAlgebra.coeff_zero, Finsupp.zero_apply,
     if_pos (by rw [MvPolynomial.totalDegree, hmd]; rfl)] at this
   exact (MvPolynomial.mem_support_iff.1 hm) this
 

@@ -1684,7 +1684,7 @@ private theorem coeff_polyHom (A : DivisorialSectionAlgebra (𝟙 Y) D) (W : Y.O
   induction r using DirectSum.induction_on with
   | zero => rw [map_zero, coeff_zero, DirectSum.zero_apply, map_zero]
   | of n a =>
-    rw [polyHom_of, coeff_monomial]
+    rw [polyHom_of, coeff_monomial_apply]
     by_cases h : n = m
     · subst h; simp
     · have h0 : (DirectSum.of (A.situation.sectionPieces W) n a) m = 0 :=
@@ -2643,7 +2643,7 @@ private theorem degreeOn_single_eq_sum_and_pos (hY : MMP.Mori.IsVariety k sY)
     have hloc : ∀ P : MMP.Mori.PrimeDivisor Y,
         localIdeal (j z) (Finsupp.single P 1) = IdealSheafData.stalk P.idealSheaf (j z) := by
       intro P
-      rw [localIdeal, Finsupp.support_single_ne_zero _ one_ne_zero, Finset.prod_singleton,
+      rw [localIdeal, Finsupp.support_single _ one_ne_zero, Finset.prod_singleton,
         Finsupp.single_eq_same, Int.toNat_one, pow_one]
     unfold localIntersectionNumber
     rw [hloc, hloc]

@@ -289,8 +289,8 @@ private theorem mapPrimeDivisors_apply_eq_sum {X Y : Scheme.{0}}
     (E : Mori.PrimeDivisor Y) :
     DivisorWithCoeffs.mapPrimeDivisors φ D E = ∑ P ∈ D.support.filter (fun P => φ P = some E), D P := by
   classical
-  rw [DivisorWithCoeffs.mapPrimeDivisors, Finsupp.liftAddHom_apply, Finsupp.sum, Finsupp.finset_sum_apply,
-    Finset.sum_filter]
+  rw [DivisorWithCoeffs.mapPrimeDivisors, Finsupp.liftAddHom_apply, Finsupp.sum,
+    Finsupp.finsetSum_apply, Finset.sum_filter]
   refine Finset.sum_congr rfl fun P _ => ?_
   rcases h : φ P with _ | E'
   · simp
@@ -2152,9 +2152,8 @@ private theorem difficulty_le_and_lt
   have hfin := StratumAdjunctionData.difficulty_ne_top hB hI hI1 hBI hS.some
   change adjunctionPairDifficulty (ι ≫ sX) I BS ≠ ⊤ at hfin
   have hfinα : (difficultValuations (ι ≫ sX) BS α).encard ≠ ⊤ := fun h => hfin
-    (top_le_iff.mp (h ▸ (show (difficultValuations (ι ≫ sX) BS α).encard ≤
-      adjunctionPairDifficulty (ι ≫ sX) I BS from (summable_enat fun β : hyperstandardSet I =>
-        (difficultValuations (ι ≫ sX) BS β).encard).le_tsum α (fun _ _ => zero_le))))
+    (top_le_iff.mp (h ▸ (summable_enat fun β : hyperstandardSet I =>
+      (difficultValuations (ι ≫ sX) BS β).encard).le_tsum α (fun _ _ => zero_le)))
   exact tsum_lt_tsum_of_lt hpt (i := α)
     (encard_lt_of_forall_exists R (fun v' hv' => exists_mem_difficultValuations hX hX' hB hB' hK
       hflip hBflip hstrata hstrata' hlow hlow' hS hS' hdim hdim' hcorr hfloor α hv') hinj hmem

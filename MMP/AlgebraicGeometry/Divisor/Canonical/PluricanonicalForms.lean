@@ -870,7 +870,7 @@ theorem finite_ordForm_ne_zero [CompactSpace X] [LocallyOfFiniteType sX]
   by_cases hb : Nonempty (Module.Basis Unit X.functionField
     (⋀[X.functionField]^d Ω[X.functionField⁄k]))
   swap
-  · convert Set.finite_empty
+  · convert Set.finite_empty using 1
     ext Γ
     simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false, not_not]
     let := stalkAlgebra sX Γ.genericPoint

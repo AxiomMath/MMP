@@ -1210,8 +1210,8 @@ private theorem exists_orbitSystem_generatesOn (hfinite : FiniteImage R)
       RationalPluriForms (sX i) n (((orbitSet R hfinite).card * m : ℕ) : ℤ))
   rw [hcoef, mul_smul]
   refine ⟨smul_ne_zero hne hpow.1, fun Γ hΓ => ?_⟩
-  have h1 := hpow.2 Γ (hΓ.mono fun y hy => ⟨hy.1, hy.2.1⟩)
-  have h2 := hU' Γ (hΓ.mono fun y hy => ⟨hy.1, hy.2.2⟩)
+  have h1 := hpow.2 Γ (hΓ.mono fun y (hy : y ∈ Γ.support ∩ ↑(U ⊓ U')) => ⟨hy.1, hy.2.1⟩)
+  have h2 := hU' Γ (hΓ.mono fun y (hy : y ∈ Γ.support ∩ ↑(U ⊓ U')) => ⟨hy.1, hy.2.2⟩)
   erw [Mori.PrimeDivisor.ordForm_smul_of_topologicalKrullDim_eq Γ hd hne hpow.1]
   rw [h2, zero_add]
   exact h1

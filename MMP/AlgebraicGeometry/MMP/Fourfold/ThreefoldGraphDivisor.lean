@@ -182,8 +182,11 @@ theorem range_primeDivisorNormalization_subset (S : MMP.Mori.PrimeDivisor Y) :
 /-- The branch number of `S` along a subset `Z` not contained in `S` vanishes. -/
 theorem branchNumber_eq_zero_of_not_subset {S : MMP.Mori.PrimeDivisor Y} {Z : Set Y}
     (hZ : ¬ Z ⊆ S.support) : branchNumber S Z = 0 := by
-  rw [branchNumber, Set.eq_empty_of_forall_notMem fun P (hP : _ = Z) => hZ <|
-    hP ▸ (Set.image_subset_range _ _).trans (range_primeDivisorNormalization_subset S)]
+  have h : {P : MMP.Mori.PrimeDivisor (primeDivisorNormalizationScheme S) |
+      primeDivisorNormalization S '' P.support = Z} = ∅ :=
+    Set.eq_empty_of_forall_notMem fun P (hP : _ = Z) => hZ <|
+      hP ▸ (Set.image_subset_range _ _).trans (range_primeDivisorNormalization_subset S)
+  rw [branchNumber, h]
   exact Set.ncard_empty _
 
 end BranchNumber

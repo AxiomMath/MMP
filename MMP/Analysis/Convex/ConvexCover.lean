@@ -149,7 +149,7 @@ theorem exists_homotopyEquiv_simplicialComplex_sigma_sUnion_convex {ι : Type*} 
       obtain ⟨C, hC, hCI⟩ := hJ
       exact ⟨C, hC, mem_sInter.1 hx C ⟨hC, hCI⟩⟩
     obtain ⟨w, hw, -⟩ := hy₀
-    have := (convex_sInter fun C hC ↦ h𝒞c i₀ C hC.1).contractibleSpace ⟨w.1, hw⟩
+    have := (convex_sInter (S := J) fun C hC ↦ h𝒞c i₀ C hC.1).contractibleSpace ⟨w.val, hw⟩
     have : ContractibleSpace T :=
       ((IsEmbedding.subtypeVal.homeomorphImage T).trans (Homeomorph.setCongr hT)).contractibleSpace
     have hemb := @IsEmbedding.sigmaMk _ (fun i ↦ ↥(⋃₀ 𝒞 i : Set (E i))) _ i₀

@@ -318,7 +318,7 @@ private theorem exists_isIrreducible_of_disjoint {T : Type*} [TopologicalSpace T
   set U := (⋃ D ∈ {D | D ∈ irreducibleComponents T ∧ D ≠ C}, D)ᶜ
   have hUo : IsOpen U :=
     (Set.Finite.isClosed_biUnion (NoetherianSpace.finite_irreducibleComponents.subset
-      fun D hD => hD.1) fun D hD => isClosed_of_mem_irreducibleComponents D hD.1).isOpen_compl
+      (Set.sep_subset _ _)) fun D hD => isClosed_of_mem_irreducibleComponents D hD.1).isOpen_compl
   have hmem : ∀ y, y ∈ U ↔ ∀ D ∈ irreducibleComponents T, D ≠ C → y ∉ D := by
     intro y; simp [U]
   have hxU : x ∈ U := (hmem x).2 fun D hD hDC hxD =>

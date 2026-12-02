@@ -422,13 +422,13 @@ private theorem isRealKltPair_of_isSNC (hX : IsNormalVariety k sX) (hsm : IsSmoo
   obtain ⟨q, -, hq1, hq⟩ := exists_rat_pos_lt_one_forall_le S Δ.coeff fun P _ => h1 P
   let Δq : QDivisor X := ∑ E ∈ S, Finsupp.single E (q : ℚ)
   have hΔq : ∀ Γ, Δq.coeff Γ = if Γ ∈ S then (q : ℚ) else 0 := fun Γ => by
-    simp only [Δq, DivisorWithCoeffs.coeff_apply, Finsupp.finset_sum_apply, Finsupp.single_apply]
+    simp only [Δq, DivisorWithCoeffs.coeff_apply, Finsupp.finsetSum_apply, Finsupp.single_apply]
     rw [Finset.sum_ite_eq']
   have hΔqR : ∀ Γ, Γ ∉ S → (QDivisor.toRDivisor Δq).coeff Γ = 0 := fun Γ hΓ => by
     rw [QDivisor.coeff_toRDivisor, hΔq, if_neg hΓ, Rat.cast_zero]
   -- the rational snc boundary `q ∑_{E ∈ S} E` is klt
   have hsuppS : ∀ E ∈ S, E ∈ (∑ E ∈ S, Finsupp.single E (1 : ℤ)).support := fun E hE => by
-    rw [Finsupp.mem_support_iff, Finsupp.finset_sum_apply]
+    rw [Finsupp.mem_support_iff, Finsupp.finsetSum_apply]
     simp only [Finsupp.single_apply]
     rw [Finset.sum_ite_eq', if_pos hE]
     exact one_ne_zero
@@ -952,8 +952,8 @@ section StrictTransform
 private theorem source_ι_comp_eq_of_toRationalMap_eq {X Y : Scheme.{u}} [IsReduced Y]
     [IsSeparated (X ↘ ⊤_ Scheme)] (f : Y ⟶ X) (e : Y.PartialIso X)
     (he : e.toRationalMap = f.toRationalMap) : e.source.ι ≫ f = e.iso.hom ≫ e.target.ι :=
-  ((Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)).mp
-    (Scheme.PartialMap.toRationalMap_eq_iff.mp he)).symm
+  ((Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (Y ↘ ⊤_ Scheme) (X ↘ ⊤_ Scheme)
+    (Limits.terminal.hom_ext _ _)).mp (Scheme.PartialMap.toRationalMap_eq_iff.mp he)).symm
 
 private theorem apply_hom_eq_of_isInverse {X Y : Scheme.{u}} [IsReduced Y] [IsReduced X]
     [IsSeparated (X ↘ ⊤_ Scheme)] (f : Y ⟶ X) (e : Y.PartialIso X)
@@ -963,7 +963,8 @@ private theorem apply_hom_eq_of_isInverse {X Y : Scheme.{u}} [IsReduced Y] [IsRe
   have h1 : (g'.compHom f).toRationalMap = (Scheme.PartialMap.id X).toRationalMap := by
     rw [Scheme.RationalMap.compHom_toRationalMap, hg', ← Scheme.RationalMap.compHom_toRationalMap,
       Scheme.PartialMap.toRationalMap_eq_iff,
-      Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)]
+      Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (X ↘ ⊤_ Scheme) (X ↘ ⊤_ Scheme)
+        (Limits.terminal.hom_ext _ _)]
     change e.iso.inv ≫ e.source.ι ≫ f = e.target.ι ≫ 𝟙 X
     rw [source_ι_comp_eq_of_toRationalMap_eq f e he, Iso.inv_hom_id_assoc, Category.comp_id]
   have h2 := MMP.Positivity.PartialMap.hom_apply_eq_of_toRationalMap_eq
@@ -1043,7 +1044,8 @@ private theorem exists_strictTransform {k : Type u} [Field k] {X W : Scheme.{u}}
   obtain ⟨e, he1, he2⟩ := id hinv
   have hhp : h.compHom p = Scheme.Hom.toRationalMap (𝟙 X) := by
     rw [← he2, ← Scheme.RationalMap.compHom_toRationalMap, Scheme.PartialMap.toRationalMap_eq_iff,
-      Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)]
+      Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (X ↘ ⊤_ Scheme) (X ↘ ⊤_ Scheme)
+        (Limits.terminal.hom_ext _ _)]
     change e.iso.inv ≫ e.source.ι ≫ p = e.target.ι ≫ 𝟙 X
     rw [source_ι_comp_eq_of_toRationalMap_eq p e he1, Iso.inv_hom_id_assoc, Category.comp_id]
   obtain ⟨h', hh'P, hh'⟩ := Scheme.RationalMap.mem_domain.mp
@@ -1418,7 +1420,7 @@ private theorem mapPrimeDivisors_apply_eq_sum
     DivisorWithCoeffs.mapPrimeDivisors φ D F =
       ∑ P ∈ D.support, if φ P = some F then D P else 0 := by
   conv_lhs => rw [← Finsupp.sum_single D]
-  rw [Finsupp.sum, map_sum, Finsupp.finset_sum_apply]
+  rw [Finsupp.sum, map_sum, Finsupp.finsetSum_apply]
   refine Finset.sum_congr rfl fun P _ => ?_
   rcases hP : φ P with _ | E
   · rw [DivisorWithCoeffs.mapPrimeDivisors_single_of_eq_none hP]
@@ -1678,7 +1680,7 @@ private theorem isLogDiscrepancy_nonneg_of_isSNC (hX : IsNormalVariety k sX)
     fun P hP => h1 P (Finset.mem_erase.mp hP).1
   let Δq : QDivisor X := ∑ E ∈ S, Finsupp.single E (if E = E₀ then (1 : ℚ) else q)
   have hΔq : ∀ Γ, Δq.coeff Γ = if Γ ∈ S then (if Γ = E₀ then (1 : ℚ) else q) else 0 := fun Γ => by
-    simp only [Δq, DivisorWithCoeffs.coeff_apply, Finsupp.finset_sum_apply, Finsupp.single_apply]
+    simp only [Δq, DivisorWithCoeffs.coeff_apply, Finsupp.finsetSum_apply, Finsupp.single_apply]
     rw [Finset.sum_ite_eq']
   have hΔqR : ∀ Γ, Γ ∉ S → (QDivisor.toRDivisor Δq).coeff Γ = 0 := fun Γ hΓ => by
     rw [QDivisor.coeff_toRDivisor, hΔq, if_neg hΓ, Rat.cast_zero]
@@ -3159,8 +3161,8 @@ private theorem hom_eq_of_fromSpecStalkOfMem_eq' {W Y : Scheme.{u}} [IsIntegral 
   let P₁ : W.PartialMap Y := ⟨U, hd, f⟩
   let P₂ : W.PartialMap Y := ⟨U, hd, g⟩
   have heqv : P₁.equiv P₂ := Scheme.PartialMap.equiv_of_fromSpecStalkOfMem_eq P₁ P₂ hU hU H
-  have := (Scheme.PartialMap.equiv_iff_of_isSeparated_of_le (S := ⊤_ Scheme) (f := P₁) (g := P₂)
-    hd le_rfl le_rfl).mp heqv
+  have := (Scheme.PartialMap.equiv_iff_of_isSeparated_of_le (W ↘ ⊤_ Scheme) (Y ↘ ⊤_ Scheme)
+    (f := P₁) (g := P₂) hd le_rfl le_rfl).mp heqv
   rwa [Scheme.PartialMap.restrict_id_hom, Scheme.PartialMap.restrict_id_hom] at this
 
 /-- **Realizing a prime divisor of the model on the resolution.** On a common resolution
@@ -3265,7 +3267,7 @@ private theorem mem_floorSet_of_isLogDiscrepancy_eq_zero {k : Type u} [Field k] 
   set s := B.support.filter (fun P => B.coeff P = 1) with hs
   set B' : RDivisor X := B - ∑ P ∈ s, Finsupp.single P (1 : ℝ) with hB'def
   have hsum1 : ∀ Γ, (∑ P ∈ s, Finsupp.single P (1 : ℝ)) Γ = if Γ ∈ s then 1 else 0 := fun Γ => by
-    rw [Finsupp.finset_sum_apply]
+    rw [Finsupp.finsetSum_apply]
     simp only [Finsupp.single_apply]
     rw [Finset.sum_ite_eq']
   have hB'coeff : ∀ Γ, B'.coeff Γ = B.coeff Γ + if Γ ∈ s then (-1 : ℝ) else 0 := fun Γ => by
@@ -3338,7 +3340,7 @@ private theorem exists_isReferenceModel_id {k : Type u} [Field k] [IsAlgClosed k
   set s := (B.support.filter fun P => B.coeff P = 1).erase S with hs
   set Fz : Divisor X := ∑ P ∈ s, Finsupp.single P (1 : ℤ) with hFz
   have hFzcoeff : ∀ P, Fz.coeff P = if P ∈ s then 1 else 0 := fun P => by
-    rw [hFz, DivisorWithCoeffs.coeff_apply, Finsupp.finset_sum_apply]
+    rw [hFz, DivisorWithCoeffs.coeff_apply, Finsupp.finsetSum_apply]
     simp only [Finsupp.single_apply]
     rw [Finset.sum_ite_eq']
   have hmems : ∀ P, P ∈ s ↔ B.coeff P = 1 ∧ P ≠ S := fun P => by
@@ -3699,7 +3701,8 @@ private theorem exists_pltReference_of_isReferenceModel
   have hsub_floor : ∀ (P : MMP.Mori.PrimeDivisor W) (D : MMP.Mori.PrimeDivisor X),
       B.coeff D = 1 → p P.genericPoint ∈ D.support → (P.support : Set W) ⊆ p ⁻¹' floorSet B :=
     fun P D hD h => (support_subset_of_genericPoint_mem P
-      ((TopologicalSpace.Closeds.isClosed _).preimage p.continuous) h).trans fun x hx => ⟨D, hD, hx⟩
+      ((TopologicalSpace.Closeds.isClosed D.idealSheaf.support).preimage p.continuous) h).trans
+        fun x hx => ⟨D, hD, hx⟩
   -- coefficients at strict transforms
   have hKWn : ∀ (P : MMP.Mori.PrimeDivisor W) (Q : MMP.Mori.PrimeDivisor X),
       p P.genericPoint = Q.genericPoint → IsIso (p.stalkMap P.genericPoint) →

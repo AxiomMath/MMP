@@ -1442,7 +1442,7 @@ private theorem codimension_eq_coheight_genericPoint {Y : Scheme.{u}}
     ext1
     exact (isGenericPoint_genericPoint V).symm
   conv_lhs => rw [hcl]
-  exact Stacks.Divisors.PrimeDivisor.codimension_closureSingleton _
+  exact (AlgebraicGeometry.coheight_eq_codimension_closureSingleton _).symm
 
 /-- A nonempty open subscheme of a normal variety is a normal variety. -/
 theorem isNormalVariety_ι {k : Type u} [Field k] {Y : Scheme.{u}}
@@ -1483,7 +1483,7 @@ private theorem exists_smooth_open_of_isRegularLocalRing {k : Type u} [Field k]
   have hx : x ∈ sX.smoothLocus :=
     (Stacks.SmoothAtJacobian.condition1_iff_mem_smoothLocus sX x).mp
       ((AlgebraicGeometry.smoothAt_iff_isRegularLocalRing_stalk sX x
-        (Algebra.isSeparableExtension_of_perfectField k (X.residueField x))).mpr hreg)
+        (Algebra.isTranscendentalSeparable_of_perfectField k (X.residueField x))).mpr hreg)
   rw [← MMP.Mori.smoothLocus_eq_smoothLocus] at hx
   exact MMP.Mori.mem_smoothLocus_iff.mp hx
 
@@ -2048,7 +2048,7 @@ private theorem algebraMap_notMem_pow_of_coeff_notMem {C B A : Type*} [CommRing 
   set P' := Q1.map L with hP'
   have hP'p : P'.IsPrime := IsLocalization.isPrime_of_isPrime_disjoint S K[X] Q1 hQ1p hdisj
   have hP'c : P'.comap L = Q1 :=
-    IsLocalization.comap_map_of_isPrime_disjoint S K[X] hQ1p hdisj
+    IsLocalization.under_map_of_isPrime_disjoint S K[X] hQ1p hdisj
   have hP'Φ : P'.comap Φ = Q := by rw [hΦ, ← Ideal.comap_comap, hP'c, hQ1c]
   have hQP' : Q.map Φ = P' := by rw [hΦ, ← Ideal.map_map]
   -- `P'` is a nonzero proper prime of `K[X]`
@@ -2793,7 +2793,7 @@ private theorem exists_smoothBlowup {k : Type u} [Field k] [PerfectField k] {Y :
       IrreducibleCloseds.closureSingleton xU := by
     ext1
     exact hpre'.symm
-  rw [hcl, Stacks.Divisors.PrimeDivisor.codimension_closureSingleton]
+  rw [hcl, ← AlgebraicGeometry.coheight_eq_codimension_closureSingleton]
   exact (coheight_eq_of_isOpenImmersion U.ι (x := xU)).symm
 
 /-- A birational morphism is an open immersion on a dense open. -/

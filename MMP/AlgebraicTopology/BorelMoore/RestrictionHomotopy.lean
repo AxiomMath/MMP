@@ -150,7 +150,7 @@ lemma exists_restrFin_eq (hU : IsOpen U) {n : ℕ} (c : Chain R Y n) {V W : Set 
   choose! Mf hMf using h
   refine ⟨c.support.sup Mf, fun m hm ω hω ↦ ?_⟩
   rw [goodProj_towardsChainMap_eq_sum, restrFin, Finsupp.sum, Finsupp.sum,
-    Finsupp.finset_sum_apply]
+    Finsupp.finsetSum_apply]
   refine Finset.sum_congr rfl fun ν hν ↦ ?_
   rw [Finsupp.smul_apply, smul_eq_mul,
     hMf ν hν m ((Finset.le_sup (f := Mf) hν).trans hm) ω hω]

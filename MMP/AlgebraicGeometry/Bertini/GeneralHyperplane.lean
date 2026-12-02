@@ -504,7 +504,8 @@ private theorem topologicalKrullDim_closure_range_le_range {k : Type u} [Field k
     haveI : IrreducibleSpace (Set.range j) := Subtype.irreducibleSpace (hrange ▸ hirr)
     exact (hemb.toHomeomorph.irreducibleSpace_iff).mpr inferInstance
   have hη : ∀ U : Set I.subscheme, IsOpen U → U.Nonempty → genericPoint I.subscheme ∈ U :=
-    fun U hU hne => ((genericPoint_spec I.subscheme).mem_open_set_iff hU).mpr (by simpa using hne)
+    fun U hU hne => ((genericPoint_spec I.subscheme).mem_open_set_iff hU).mpr
+      (by rwa [Set.univ_inter])
   have hS : Topology.IsConstructible (j ⁻¹' Set.range g) := by
     have := g.isConstructible_image (s := Set.univ) .univ
     rw [Set.image_univ] at this
@@ -645,7 +646,7 @@ private theorem morphismOfGeneratingSections_pulledSystem_apply [IsAlgClosed k]
   haveI := jacobsonSpace_projectiveSpace (k := k) (K := K)
   haveI := locallyOfFiniteType_of_comp_eq hφ
   have hcl : IsClosed ({φ y} : Set (AlgebraicGeometry.Proj (Stacks.AlgebraicGeometry.ProjPolyChart.polyGrading k K))) :=
-    Scheme.Hom.closePoints_subset_preimage_closedPoints φ hy
+    Scheme.Hom.closedPoints_subset_preimage_closedPoints φ hy
   set e := projHomeomorph (k := k) (K := K) (Pi.basisFun k (Fin (K + 1)))
   have hq : IsClosed ({e (φ y)} : Set (projectiveSpaceOfModule k (Fin (K + 1) → k))) := by
     rw [← Set.image_singleton]

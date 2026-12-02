@@ -142,7 +142,7 @@ private theorem exists_isOpen_isIrreducible_of_disjoint {X : Type*} [Topological
   obtain ⟨C, hC, hxC⟩ :=
     exists_mem_irreducibleComponents_subset_of_isIrreducible {x} isIrreducible_singleton
   set F := ⋃ C' ∈ {C' | C' ∈ irreducibleComponents X ∧ C' ≠ C}, C' with hF_def
-  have hF : IsClosed F := (hfin.subset fun C' h ↦ h.1).isClosed_biUnion fun C' h ↦
+  have hF : IsClosed F := Set.Finite.isClosed_biUnion (hfin.subset fun C' h ↦ h.1) fun C' h ↦
     isClosed_of_mem_irreducibleComponents C' h.1
   have hsub : Fᶜ ⊆ C := by
     intro z hz

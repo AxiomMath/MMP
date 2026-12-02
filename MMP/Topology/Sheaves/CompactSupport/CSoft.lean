@@ -54,7 +54,7 @@ The predicate "c-soft" is written out inside each statement as a local definitio
 define the same element of the colimit exactly when they agree on a smaller open neighbourhood
 of `K`.
 
-The comparison in (c) is the unit `Functor.rightDerivedFunctorPlusUnit` of the right derived
+The comparison in (c) is the unit `Functor.rightDerivedFunctorPlusUnith` of the right derived
 functor of `MMP.Fourfold.compactSupportSectionsFunctor`, evaluated at the complex; the derived
 categories are the standard ones (`HasDerivedCategory.standard`), as in
 `MMP.Fourfold.compactSupportCohomology`.
@@ -1310,6 +1310,7 @@ private lemma isCSoft_extF [LocallyCompactSpace X] [T2Space X]
   -- c-softness of `G` on the compact set `(K ∩ L) ∪ ∂L`
   let K'' : Set ((Opens.toTopCat X).obj U) := U.inclusion' ⁻¹' ((K ∩ L) ∪ (L \ interior L))
   have hK'' : IsCompact K'' := (U.isOpenEmbedding.isInducing.isCompact_preimage_iff
+    (K := (K ∩ L) ∪ (L \ interior L))
     (fun x hx => ⟨⟨x, hLU x (hx.elim (fun h => h.2) (fun h => h.1))⟩, rfl⟩)).mpr
     ((hK.inter_right hL.isClosed).union (hL.diff isOpen_interior))
   have hK''Q : K'' ⊆ ((pre (U := U) Q₁ ⊔ pre Q₂ : Opens _) : Set _) := by

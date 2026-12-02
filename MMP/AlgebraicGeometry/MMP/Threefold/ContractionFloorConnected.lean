@@ -529,7 +529,7 @@ private theorem residueFieldDegree_ne_zero_of_map_genericPoint_eq {k : Type} [Fi
   have hP1 : ringKrullDim (Y.presheaf.stalk P.genericPoint) = 1 := by
     rw [ringKrullDim_stalk_eq_coheight]
     have h := MMP.Mori.PrimeDivisor.codimension_closure_genericPoint P
-    rw [Stacks.Divisors.PrimeDivisor.codimension_closureSingleton] at h
+    rw [← AlgebraicGeometry.coheight_eq_codimension_closureSingleton] at h
     rw [h]; rfl
   have hV0 : ringKrullDim (V.presheaf.stalk (r.base P.genericPoint)) = 0 := by
     rw [hP]; exact hmax V

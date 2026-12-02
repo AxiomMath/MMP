@@ -131,7 +131,6 @@ private theorem constantSheafAdj_unit_app (E : ModuleCat.{0} ℚ) :
     constantSheafAdj, Adjunction.comp_unit_app, evaluation_obj_obj, Functor.const_obj_obj,
     constantPresheafAdj_unit_app, sheafificationAdjunction_unit_app, evaluation_obj_map,
     Category.id_comp]
-  rfl
 
 /-- On a connected space, the constant sheaf functor is fully faithful. -/
 private def fullyFaithfulConstantSheaf [ConnectedSpace X] :

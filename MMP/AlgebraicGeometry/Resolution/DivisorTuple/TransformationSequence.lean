@@ -1430,7 +1430,8 @@ theorem exists_split_component {S : X.IdealSheafData} (hS : IsParamDivisor S)
         (disjoint_of_mem_componentsOf hS hW hW' hne.symm).notMem_of_mem_left hxW hxW'⟩
   have hJc : IsClosed ((S.support : Set X) \ W) := by
     rw [hrest]
-    exact (hfin.subset fun W' h => h.1).isClosed_biUnion fun W' h =>
+    exact (hfin.subset fun W' (h : W' ∈ {W' | W' ∈ componentsOf (S.support : Set X) ∧
+        W' ≠ W}) => h.1).isClosed_biUnion fun W' h =>
       Aux.isClosed_of_mem_componentsOf S.support.isClosed h.1
   have hdisj : Disjoint W ((S.support : Set X) \ W) := Set.disjoint_sdiff_right
   have hD : ∀ x ∈ W, IdealSheafData.stalk (Scheme.IdealSheafData.vanishingIdeal ⟨W, hWc⟩) x =

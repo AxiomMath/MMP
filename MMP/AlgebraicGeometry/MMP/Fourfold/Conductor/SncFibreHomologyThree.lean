@@ -83,7 +83,7 @@ private theorem quasiIsoConnecting_naturality
         HomologicalComplex.homologyMap α j =
       HomologicalComplex.homologyMap γ i ≫
         MMP.ModuleCatComplex.quasiIsoConnecting f g w i j hij := by
-  let c : cokernel f' ⟶ cokernel f := cokernel.map f' f α β hαβ
+  let c : cokernel f' ⟶ cokernel f := cokernel.map f' f α β hαβ.symm
   let φ : ShortComplex.mk f' (cokernel.π f') (cokernel.condition f') ⟶
       ShortComplex.mk f (cokernel.π f) (cokernel.condition f) :=
     { τ₁ := α, τ₂ := β, τ₃ := c, comm₁₂ := hαβ.symm, comm₂₃ := by simp [c] }
@@ -931,7 +931,7 @@ private theorem bijective_of_curveCondition {W : Scheme.{0}}
               (Finsupp.mapDomain (k P).base (α P)) := by
             refine Finset.sum_congr rfl fun P _ ↦ ?_
             rw [hmc, hmc, hcomp P]
-        _ = 0 := by rw [← Finsupp.mapDomain_finset_sum, hα2, Finsupp.mapDomain_zero]
+        _ = 0 := by rw [← Finsupp.mapDomain_finsetSum, hα2, Finsupp.mapDomain_zero]
   funext P
   exact Finsupp.mapDomain_injective (IBP P).subschemeι.isClosedEmbedding.injective
     ((congrFun hβ0 P).trans Finsupp.mapDomain_zero.symm)
@@ -3033,7 +3033,7 @@ private theorem degreeOn_single_comp_eq_sum [IsNormal W] (P : D.support)
     rw [coeff_pullback_single hsm _ R.1 hRc hB C' (fun hy g hg ↦
       irreducible_stalkMap_generator' hsnc hdim ⟨R, hRP⟩ C'
         ((MMP.Resolution.mem_support_comap_iff _ _ _).2 hy) g hg)]
-    rw [DivisorWithCoeffs.coeff_apply, Finsupp.finset_sum_apply]
+    rw [DivisorWithCoeffs.coeff_apply, Finsupp.finsetSum_apply]
     by_cases hy : P.1.idealSheaf.subschemeι C'.genericPoint ∈ R.1.support
     · rw [if_pos hy]
       have hC' : C'.genericPoint ∈ (R.1.idealSheaf.comap P.1.idealSheaf.subschemeι).support :=
@@ -3315,7 +3315,7 @@ theorem eq_sum_curvePoint (P : D.support) (β : P.1.idealSheaf.subscheme →₀ 
       β (curvePoint hsnc hdim P h.1 h.2) • Finsupp.single (curvePoint hsnc hdim P h.1 h.2) 1
     else 0 := by
   ext y
-  rw [Finsupp.finset_sum_apply]
+  rw [Finsupp.finsetSum_apply]
   by_cases hy : y ∈ β.support
   · obtain ⟨hy1, Q, hQP, hQ⟩ := hβ y hy
     obtain ⟨hη, hP, hyc⟩ := exists_eq_genericPoint_curveDiv hsnc hdim P y hy1 hQP hQ
@@ -3356,9 +3356,10 @@ private theorem coeff_add_coeff_eq_zero_of_sum
         β R (curvePoint hsnc hdim R hη hR) := by
     intro R hR
     conv_lhs => rw [← curveDiv_genericPoint hsnc hdim R hη hR]
-    exact Finsupp.mapDomain_apply_of_injective R.1.idealSheaf.subschemeι.isClosedEmbedding.injective _ _
+    exact Finsupp.mapDomain_apply_of_injective
+      R.val.idealSheaf.subschemeι.isClosedEmbedding.injective _ _
   have h := congrArg (fun α : W →₀ ℚ ↦ α η) hsum
-  simp only [Finsupp.finset_sum_apply, Finsupp.coe_zero, Pi.zero_apply] at h
+  simp only [Finsupp.finsetSum_apply, Finsupp.coe_zero, Pi.zero_apply] at h
   rw [Fintype.sum_eq_add P Q hPQ] at h
   · rwa [hval P hP, hval Q hQ] at h
   · rintro R ⟨hRP, hRQ⟩

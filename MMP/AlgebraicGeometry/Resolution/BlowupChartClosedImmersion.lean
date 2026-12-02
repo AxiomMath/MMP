@@ -545,8 +545,7 @@ private theorem mem_span_of_mem_map (J : Ideal A) {f : B} (hf : f ∈ J.map (alg
   let S := Submodule.span L (algebraMap A B '' (J : Set A))
   have hS : ∀ b : B, ∀ s ∈ S, b * s ∈ S := by
     intro b
-    refine (Algebra.IsPushout.out (R := k) (S := L) (R' := A) (S' := B)).inductionOn b
-      (motive := fun b => ∀ s ∈ S, b * s ∈ S) ?_ ?_ ?_
+    refine (Algebra.IsPushout.out (R := k) (S := L) (R' := A) (S' := B)).inductionOn b ?_ ?_ ?_
     · intro a s hs
       refine Submodule.span_induction ?_ (by simp) (fun x y _ _ hx hy => by
         rw [mul_add]; exact S.add_mem hx hy) (fun l x _ hx => by
@@ -578,12 +577,11 @@ private theorem derivativeIdealOfRing_map [Module.Flat A B]
   · refine Ideal.span_le.mpr ?_
     rintro _ ⟨δ', f, hf, rfl⟩
     obtain ⟨x, rfl⟩ := e.surjective δ'
-    induction x using TensorProduct.induction_on with
-    | zero => simp
-    | add x y hx hy => simp only [map_add, Derivation.add_apply]; exact Ideal.add_mem _ hx hy
+    induction x using TensorProduct.inductionOn with
+    | add x y hx hy => simp only [map_add, add_apply]; exact Ideal.add_mem _ hx hy
     | tmul b δ =>
       have hb : b ⊗ₜ[A] δ = b • (1 ⊗ₜ[A] δ) := by rw [smul_tmul', smul_eq_mul, mul_one]
-      rw [hb, map_smul, Derivation.smul_apply, smul_eq_mul]
+      rw [hb, map_smul, smul_apply, smul_eq_mul]
       refine Ideal.mul_mem_left _ b ?_
       refine Submodule.span_induction ?_ (by simp) (fun x y _ _ hx hy => by
         rw [map_add]; exact Ideal.add_mem _ hx hy) (fun l x _ hx => by
@@ -794,7 +792,7 @@ private lemma linearIndependent_of_residue {K L Γ₀ Γ₁ ι : Type*} [Field K
   have hgj : g j ≠ 0 := by
     rintro h
     have := hj i0 (Finset.mem_univ _)
-    rw [h, map_zero, le_zero_iff, Valuation.zero_iff] at this
+    rw [h, map_zero, nonpos_iff_eq_zero, Valuation.zero_iff] at this
     exact hi0 this
   have hc : ∀ i, g i / g j ∈ vK.valuationSubring := fun i => by
     rw [Valuation.mem_valuationSubring_iff, map_div₀,
@@ -803,7 +801,7 @@ private lemma linearIndependent_of_residue {K L Γ₀ Γ₁ ι : Type*} [Field K
   let c : ι → vK.valuationSubring := fun i => ⟨g i / g j, hc i⟩
   have hsum : ∑ i, algebraMap vK.valuationSubring w.valuationSubring (c i) * b i = 0 := by
     apply Subtype.ext
-    simp only [AddSubmonoidClass.coe_finset_sum, MulMemClass.coe_mul,
+    simp only [AddSubmonoidClass.coe_finsetSum, MulMemClass.coe_mul,
       Valuation.HasExtension.coe_algebraMap_valuationSubring_eq, ZeroMemClass.coe_zero]
     change ∑ i, algebraMap K L (g i / g j) * (b i : L) = 0
     simp_rw [map_div₀, div_mul_eq_mul_div, ← Finset.sum_div, ← Algebra.smul_def, hg, zero_div]
@@ -861,19 +859,12 @@ public theorem isRankOneDiscrete_and_relIndex_ne_zero_and_finite_residueField_of
     Valuation.IsRankOneDiscrete.generator_zpowers_eq_valueGroup w
   refine ⟨?_, ?_, finite_residueField vK w⟩
   · haveI : vK.IsNontrivial := hequiv.isNontrivial_iff.mpr hnt
-    haveI : IsCyclic w.valueGroup := inferInstance
     haveI : IsCyclic u.valueGroup := Subgroup.isCyclic_of_le hle
-    let e : u.valueGroup ≃* MonoidWithZeroHom.valueGroup (vK : K →*₀ Γ₀) :=
-      (WithZero.unitsWithZeroEquiv.symm.trans
-        (Units.mapEquiv hequiv.symm.orderMonoidIso.toMulEquiv)).trans
-        WithZero.unitsWithZeroEquiv
-    haveI : IsCyclic (MonoidWithZeroHom.valueGroup (vK : K →*₀ Γ₀)) :=
-      isCyclic_of_surjective e.toMonoidHom e.surjective
+    have : IsCyclic vK.valueGroup := hequiv.symm.orderMonoidIso.isCyclic.mp inferInstance
     exact Valuation.IsRankOneDiscrete.mk' vK
   · rw [← hG]
     refine relIndex_zpowers_ne_zero (hG ▸ hle) fun hbot => ?_
-    have : Nontrivial u.valueGroup :=
-      (inferInstance : Nontrivial (MonoidWithZeroHom.valueGroup (u : K →*₀ Γ₁)))
+    have : Nontrivial u.valueGroup := inferInstance
     exact not_nontrivial _ (hbot ▸ this)
 
 end MMP.Valuation
@@ -961,7 +952,7 @@ private theorem coe_intersectionNumber_eq_sum (D : KCartierDivisor ℝ X) :
 private theorem continuous_intersectionNumber (D : KCartierDivisor ℝ X) :
     Continuous (NumericalCurveClasses.intersectionNumber (sX := sX) D) := by
   rw [coe_intersectionNumber_eq_sum]
-  exact continuous_finset_sum _ fun E _ =>
+  exact continuous_finsetSum _ fun E _ =>
     continuous_const.mul (NumericalCurveClasses.continuous_degree sX _)
 
 /-- `D_{≥0}` is the pointed cone pulled back from `ℝ_{≥0}` along `z ↦ (z · D)`. -/
@@ -1006,9 +997,8 @@ variable {X : Scheme.{u}} [IsLocallyNoetherian X] [IsNormal X]
 variable (X) in
 /-- The sheafification adjunction for presheaves of `𝒪_X`-modules. -/
 private abbrev tensorAdj :=
-  PresheafOfModules.sheafificationAdjunction
-    (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf
-      ⟨X.toRingedSpace.presheaf, X.toRingedSpace.IsSheaf⟩).obj)
+  Stacks.SheafOfModules.Tensor.sheafificationAdjunction
+    ⟨X.toRingedSpace.presheaf, X.toRingedSpace.IsSheaf⟩
 
 /-- The image of `a ⊗ b` in the sheafified tensor product `A ⊗ B`. -/
 private abbrev tensorUnit (A B : X.Modules) :=
@@ -1021,7 +1011,7 @@ private theorem sheafTensor_hom_ext {A B M : X.Modules}
       PresheafOfModules.Hom.app f.val W (PresheafOfModules.Hom.app (tensorUnit A B) W (a ⊗ₜ b)) =
       PresheafOfModules.Hom.app g.val W (PresheafOfModules.Hom.app (tensorUnit A B) W (a ⊗ₜ b))) :
     f = g := by
-  apply ((PresheafOfModules.sheafificationAdjunction (𝟙 _)).homEquiv _ _).injective
+  apply ((tensorAdj X).homEquiv _ _).injective
   simp only [Adjunction.homEquiv_unit]
   exact PresheafOfModules.tensorObj_hom_ext h
 
@@ -1486,9 +1476,8 @@ private theorem linearIndependent_monomialClass (hx : ∀ i, x i ∈ I)
       AssociatedGraded.polyGradedHom I x hx 0 := by
     rw [AssociatedGraded.polyGradedHom_map I x hx hP, map_zero]
     exact (MMP.Flips.associatedGraded_classOfPow_eq_zero_iff I k _).2 hev
-  have h2 := congrArg (·.coeff e₀.1) (hinj h0)
-  rw [MvPolynomial.coeff_map, hcoeff, MvPolynomial.coeff_zero, Finsupp.coe_zero, Pi.zero_apply,
-    ha] at h2
+  have h2 := congrArg (fun q ↦ q.coeff e₀.val) (hinj h0)
+  rw [MvPolynomial.coeff_map, hcoeff, AddMonoidAlgebra.coeff_zero, Finsupp.zero_apply, ha] at h2
   exact h2
 
 /-- **The dimension count.** If `x_1, …, x_c` generate `I` and the canonical map

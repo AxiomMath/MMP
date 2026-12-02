@@ -52,11 +52,8 @@ theorem ordFrac_map_of_comp {R K₁ K₂ : Type*} [CommRing R] [IsDomain R] [IsN
     [IsFractionRing R K₁] [IsFractionRing R K₂] (e : K₁ →+* K₂)
     (he : ∀ r : R, e (algebraMap R K₁ r) = algebraMap R K₂ r) (x : K₁) :
     Ring.ordFrac R (e x) = Ring.ordFrac R x := by
-  have h : ∀ r : R, Ring.ordFrac R (algebraMap R K₂ r) = Ring.ordFrac R (algebraMap R K₁ r) := by
-    intro r
-    by_cases hr : r = 0
-    · simp [hr]
-    · rw [Ring.ordFrac_eq_ord R hr, Ring.ordFrac_eq_ord R hr]
+  have h : ∀ r : R, Ring.ordFrac R (algebraMap R K₂ r) = Ring.ordFrac R (algebraMap R K₁ r) :=
+    fun r => by rw [Ring.ordFrac_eq_ord R, Ring.ordFrac_eq_ord R]
   obtain ⟨a, s, -, rfl⟩ := IsFractionRing.div_surjective (A := R) x
   rw [map_div₀, he, he, map_div₀, map_div₀, h a, h s]
 
@@ -178,8 +175,7 @@ theorem bijective_kaehlerDifferential_map_of_surjective
   obtain ⟨y, rfl⟩ := (KaehlerDifferential.exact_mapBaseChange_map k Λ A x).mp hx
   have hy : y = 0 := by
     clear hx
-    induction y using TensorProduct.induction_on with
-    | zero => rfl
+    induction y using TensorProduct.inductionOn with
     | tmul a w => rw [Subsingleton.elim w 0, TensorProduct.tmul_zero]
     | add a b ha hb => rw [ha, hb, add_zero]
   rw [hy, map_zero]
@@ -247,7 +243,7 @@ theorem formsStalk_induction
     congr 1
     funext i
     rw [hg i, hw i]
-  | zero => simpa using h0
+  | zero => rwa [LinearEquiv.map_zero]
   | add x x' _ _ hx hx' =>
     rw [map_add]
     exact hadd _ _ hx hx'
@@ -920,12 +916,13 @@ theorem span_formsGerm_invSection_eq_top {n : ℕ} {K : Divisor X}
     (hψ : K.IsLocalEquation W ψ) (Γ : Mori.PrimeDivisor X) (hsm : Γ.genericPoint ∈ smoothLocus sX)
     (hΓW : Γ.genericPoint ∈ W) :
     letI := stalkAlgebra sX Γ.genericPoint
-    Submodule.span Γ.localRing {(formsGerm sX (smoothLocus sX) n ⟨Γ.genericPoint, hsm⟩
-      (TopCat.Presheaf.germ ((Scheme.Hom.relativeDifferentials
-          ((smoothLocus sX).ι ≫ sX)).exteriorAlgebra.piece
-          (n : ℤ)).val.presheaf ((smoothLocus sX).ι ⁻¹ᵁ W) ⟨Γ.genericPoint, hsm⟩ hΓW
-        (hK.iso.hom.app ((smoothLocus sX).ι ⁻¹ᵁ W)
-          (Divisor.restrictInvSection hψ (smoothLocus sX)))))} = ⊤ := by
+    Submodule.span Γ.localRing
+      {formsGerm sX (smoothLocus sX) n ⟨Γ.genericPoint, hsm⟩
+        (TopCat.Presheaf.germ ((Scheme.Hom.relativeDifferentials
+            ((smoothLocus sX).ι ≫ sX)).exteriorAlgebra.piece
+            (n : ℤ)).val.presheaf ((smoothLocus sX).ι ⁻¹ᵁ W) ⟨Γ.genericPoint, hsm⟩ hΓW
+          (hK.iso.hom.app ((smoothLocus sX).ι ⁻¹ᵁ W)
+            (Divisor.restrictInvSection hψ (smoothLocus sX))))} = ⊤ := by
   let := stalkAlgebra sX Γ.genericPoint
   rw [eq_top_iff, ← exteriorPower.ιMulti_span_of_span _ n
     (hs := KaehlerDifferential.span_range_derivation k Γ.localRing), Submodule.span_le]
@@ -1159,12 +1156,13 @@ theorem IsCanonicalDivisor.exists_ordForm_eq_of_forall_mem_smoothLocus (hX : IsN
   -- the generators
   have hσ : ∀ Γ : Mori.PrimeDivisor X,
       letI := stalkAlgebra sX Γ.genericPoint
-      Submodule.span Γ.localRing {(formsGerm sX (smoothLocus sX) n ⟨Γ.genericPoint, hsm Γ⟩
-        (TopCat.Presheaf.germ ((Scheme.Hom.relativeDifferentials
-            ((smoothLocus sX).ι ≫ sX)).exteriorAlgebra.piece
-            (n : ℤ)).val.presheaf ((smoothLocus sX).ι ⁻¹ᵁ W Γ) ⟨Γ.genericPoint, hsm Γ⟩ (hΓW Γ)
-          (hK.iso.hom.app ((smoothLocus sX).ι ⁻¹ᵁ W Γ)
-            (Divisor.restrictInvSection (hψ Γ) (smoothLocus sX)))))} = ⊤ := fun Γ =>
+      Submodule.span Γ.localRing
+        {formsGerm sX (smoothLocus sX) n ⟨Γ.genericPoint, hsm Γ⟩
+          (TopCat.Presheaf.germ ((Scheme.Hom.relativeDifferentials
+              ((smoothLocus sX).ι ≫ sX)).exteriorAlgebra.piece
+              (n : ℤ)).val.presheaf ((smoothLocus sX).ι ⁻¹ᵁ W Γ) ⟨Γ.genericPoint, hsm Γ⟩ (hΓW Γ)
+            (hK.iso.hom.app ((smoothLocus sX).ι ⁻¹ᵁ W Γ)
+              (Divisor.restrictInvSection (hψ Γ) (smoothLocus sX))))} = ⊤ := fun Γ =>
     span_formsGerm_invSection_eq_top hK (hψ Γ) Γ (hsm Γ) (hΓW Γ)
   have h0 : ∀ Γ : Mori.PrimeDivisor X,
       letI := stalkAlgebra sX Γ.genericPoint

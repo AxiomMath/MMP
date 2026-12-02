@@ -1680,7 +1680,9 @@ public lemma Model.exists_ord_section {S₀ : CoefficientModels.FGSub k₀ K} (h
   · have hη : genericPoint ((M.stage (h₀.trans hS) ⋙ Over.pullback t).obj j).left ∈
         M.fibreMap h₀ hS t j ⁻¹ᵁ V :=
       ((genericPoint_spec _).mem_open_set_iff (M.fibreMap h₀ hS t j ⁻¹ᵁ V).isOpen).mpr
-        (by simpa using ‹Nonempty (M.fibreMap h₀ hS t j ⁻¹ᵁ V)›)
+        (by
+          rw [Set.univ_inter]
+          exact TopologicalSpace.Opens.nonempty_coeSort.mp ‹Nonempty (M.fibreMap h₀ hS t j ⁻¹ᵁ V)›)
     have hnot : ∀ E ∈ T, genericPoint ((M.stage (h₀.trans hS) ⋙ Over.pullback t).obj j).left ∉
         (((𝓘 E).comap (M.fibreMap h₀ hS t j)).support : Set _) := by
       intro E hE hmem

@@ -226,7 +226,8 @@ theorem coneIntegralPoints_fg {r s : ℕ} (L : AddSubgroup (Fin r → ℤ)) (v :
   let B : Fin r → ℤ := fun j => ∑ i, |v i j|
   let G : Set (Fin r → ℤ) := range v ∪ (Icc (-B) B ∩ (coneIntegralPoints L v : Set _))
   have hGfin : G.Finite := (finite_range v).union ((Set.finite_Icc (-B) B).inter_of_left _)
-  refine (AddSubmonoid.fg_iff _).2 ⟨G, ?_, hGfin⟩
+  refine AddSubmonoid.isAddFG_iff.2 ⟨hGfin.toFinset, ?_⟩
+  rw [hGfin.coe_toFinset]
   apply le_antisymm
   · rw [AddSubmonoid.closure_le]
     rintro y (⟨i, rfl⟩ | ⟨-, hy⟩)

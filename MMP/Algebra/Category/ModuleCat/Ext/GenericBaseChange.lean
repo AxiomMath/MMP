@@ -117,8 +117,8 @@ private theorem exists_ringKrullDim_eq_of_finiteType (k : Type u) [Field k] (S :
   obtain ⟨m, g, hg⟩ := Algebra.FiniteType.iff_quotient_mvPolynomial''.mp ‹Algebra.FiniteType k S›
   have hle : ringKrullDim S ≤ m := by
     have := ringKrullDim_le_of_surjective g.toRingHom hg
-    rwa [MvPolynomial.ringKrullDim_of_isNoetherianRing, ringKrullDim_eq_zero_of_field,
-      ENat.card_eq_coe_fintype_card, Fintype.card_fin, zero_add] at this
+    rwa [MvPolynomial.ringKrullDim_of_isNoetherianRing_of_finite, ringKrullDim_eq_zero_of_field,
+      Nat.card_eq_fintype_card, Fintype.card_fin, zero_add] at this
   have hge : 0 ≤ ringKrullDim S := ringKrullDim_nonneg_of_nontrivial
   obtain ⟨d, hd⟩ := WithBot.ne_bot_iff_exists.mp
       (ne_bot_of_le_ne_bot (WithBot.coe_ne_bot (a := (0 : ℕ∞))) hge)
@@ -1497,8 +1497,8 @@ public theorem exists_ne_zero_flat_and_ext_baseChange
   · exact subsingleton_ext_of_ringKrullDim_eq n hn _ _ i (lt_of_le_of_lt (le_max_left _ _) hi)
   · refine subsingleton_ext_of_ringKrullDim_eq (Fintype.card σ) ?_ _ _ i
       (lt_of_le_of_lt (le_max_right _ _) hi)
-    rw [MvPolynomial.ringKrullDim_of_isNoetherianRing, ringKrullDim_eq_zero_of_field,
-      ENat.card_eq_coe_fintype_card]
+    rw [MvPolynomial.ringKrullDim_of_isNoetherianRing_of_finite, ringKrullDim_eq_zero_of_field,
+      Nat.card_eq_fintype_card]
     simp
 
 end MMP.Foundations
@@ -2913,8 +2913,9 @@ private theorem crossing_isPrime (E : Type) [CommRing E]
     intro f
     show Ideal.Quotient.lift (Ideal.span {h}) r₁ hker₁ (e (e.symm _)) = _
     rw [e.apply_symm_apply, Ideal.Quotient.lift_mk]
-  have hP : Ideal.comap e.toRingHom (Ideal.span {(Ideal.Quotient.mk (Ideal.span {h})
-      (MvPowerSeries.X 0)), (Ideal.Quotient.mk (Ideal.span {h}) (MvPowerSeries.X 1))}) =
+  have hP : Ideal.comap e.toRingHom (Ideal.span
+      {Ideal.Quotient.mk (Ideal.span {h}) (MvPowerSeries.X 0),
+        Ideal.Quotient.mk (Ideal.span {h}) (MvPowerSeries.X 1)}) =
       Ideal.comap ρ₁ (Ideal.span {(MvPowerSeries.X 0 : MvPowerSeries (Fin 2) ℂ)}) := by
     ext s
     rw [Ideal.mem_comap, Ideal.mem_comap, Ideal.mem_span_singleton]
@@ -2998,8 +2999,9 @@ private theorem not_isRegularLocalRing_comap_of_isModelSingularIdeal (A : Type) 
     (isRegularLocalRing_localization_adicCompletion_iff hG P).mpr hreg
   rcases hP with ⟨e, hPe⟩ | ⟨e, hPe⟩
   · set q : Ideal (MvPowerSeries (Fin 3) ℂ ⧸ Ideal.span {(MvPowerSeries.X 0 *
-      MvPowerSeries.X 1 : MvPowerSeries (Fin 3) ℂ)}) := Ideal.span {(Ideal.Quotient.mk _
-        (MvPowerSeries.X 0)), (Ideal.Quotient.mk _ (MvPowerSeries.X 1))}
+      MvPowerSeries.X 1 : MvPowerSeries (Fin 3) ℂ)}) :=
+        Ideal.span {Ideal.Quotient.mk _ (MvPowerSeries.X 0),
+          Ideal.Quotient.mk _ (MvPowerSeries.X 1)}
     have hqprime : q.IsPrime := by
       rw [show q = Ideal.comap e.symm.toRingHom P by
         rw [hPe, Ideal.comap_comap]; ext; simp]

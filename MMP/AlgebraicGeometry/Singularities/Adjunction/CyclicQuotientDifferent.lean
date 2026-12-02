@@ -676,7 +676,7 @@ theorem mul_coeff_isPullback_eq {X T : Scheme.{u}} [IsLocallyNoetherian X] [IsNo
     rw [hprod, ← h2]
     have hsum : DivisorWithCoeffs.coeff (∑ i, b i • Finsupp.single (Bi i) (1 : ℚ)) E =
         ∑ i, b i * (DivisorWithCoeffs.coeff (Finsupp.single (Bi i) (1 : ℤ)) E : ℚ) := by
-      rw [DivisorWithCoeffs.coeff_apply, Finsupp.finset_sum_apply]
+      rw [DivisorWithCoeffs.coeff_apply, Finsupp.finsetSum_apply]
       refine Finset.sum_congr rfl fun i _ => ?_
       rw [Finsupp.smul_apply, smul_eq_mul, DivisorWithCoeffs.coeff_apply]
       by_cases hi : Bi i = E <;> simp [Finsupp.single_apply, hi]
@@ -1765,7 +1765,7 @@ theorem ιMulti_cons_add_sum {R M : Type*} [CommRing R] [AddCommGroup M] [Module
     | empty => simpa using f.map_coord_zero (m := Fin.cons 0 w) 0 rfl
     | insert i s hi ih =>
       rw [Finset.sum_insert hi, f.cons_add, f.cons_smul, hz, ih, smul_zero, add_zero]
-  rw [hs, add_zero]
+  rw [hs, add_zero, RingHom.id_apply]
 
 /-- If `dϖ', dx'₁, …, dx'_d` span `Ω_{C'/k}`, then
 `d(u ϖ'^{e+1}) ∧ dx' = ϖ'^e ((e + 1) u + ϖ' a) · dϖ' ∧ dx'` for some `a`. -/

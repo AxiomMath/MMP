@@ -786,7 +786,7 @@ variable [IsIntegral X] [CompactSpace X] (m : ℕ) [NeZero m] {φ : (RationalFun
 private noncomputable def kbasis (Z : irreducibleComponents X) :
     Module.Basis (Fin m) (X.presheaf.stalk (componentGenericPoint X Z)) (Fiber m φ Z) :=
   (AdjoinRoot.powerBasis' (poly_monic m φ Z)).basis.reindex
-    (finCongr (by unfold poly; exact natDegree_X_pow_sub_C))
+    (finCongr (by unfold poly; exact natDegree_X_pow_sub_C _))
 
 private theorem kbasis_repr (Z : irreducibleComponents X) (x : Fiber m φ Z) (j : Fin m) :
     (kbasis m (φ := φ) Z).repr x j =

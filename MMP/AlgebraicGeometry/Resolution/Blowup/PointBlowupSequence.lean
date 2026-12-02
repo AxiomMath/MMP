@@ -1436,7 +1436,7 @@ private theorem isClosed_sUnion_isMaxPiece (hC : C.IsMonomialData) (r : ℕ)
     · rintro y ⟨W, ⟨-, P, hP, hWP⟩, hyW⟩
       exact ⟨P, hP, hWP hyW⟩
   rw [heq]
-  refine (hfin.subset fun W hW => hW.1).isClosed_sUnion fun W hW => ?_
+  refine (hfin.subset (Set.sep_subset _ _)).isClosed_sUnion fun W hW => ?_
   have hW := hW.1
   rw [← closure_subset_iff_isClosed]
   exact hW.2 ⟨hW.1.1.closure, closure_minimal hW.1.2 hS⟩ subset_closure
@@ -1559,9 +1559,9 @@ private theorem prod_pow_notMem_of_ofList {R : Type*} [CommRing R] [IsRegularLoc
     simpa using hmem
   rw [hz, ← map_zero (AssociatedGraded.polyGradedHom (maximalIdeal R)
     (fun i : Fin xs.length => xs[i]) hx)] at h0
-  have h1 := congrArg (·.coeff e) (hinj h0)
-  rw [MvPolynomial.coeff_monomial, if_pos rfl, MvPolynomial.coeff_zero, Finsupp.coe_zero,
-    Pi.zero_apply, Ideal.Quotient.eq_zero_iff_mem] at h1
+  have h1 := congrArg (fun q ↦ q.coeff e) (hinj h0)
+  rw [MvPolynomial.coeff_monomial, ite_eq_left rfl, AddMonoidAlgebra.coeff_zero,
+    Finsupp.zero_apply, Ideal.Quotient.eq_zero_iff_mem] at h1
   exact (maximalIdeal.isMaximal R).ne_top (Ideal.eq_top_of_isUnit_mem _ h1 isUnit_one)
 
 /-- In a Noetherian local ring with a regular system of parameters `z`, the monomial `z^e` does
@@ -1756,8 +1756,8 @@ private theorem mem_stepIndex_of_genericPoint (hC : C.IsMonomialData) {r : ℕ} 
   -- so `𝔪_η ≤ (z_j : j ∈ J)`
   have hm : IsLocalRing.maximalIdeal (X.presheaf.stalk η) ≤
       Ideal.span (z '' (J : Set (Fin n))) := by
-    have h1 : X.fromSpecStalk η (coordPrime hz J) ∈ closure {(X.fromSpecStalk η
-        (IsLocalRing.closedPoint _))} := by
+    have h1 : X.fromSpecStalk η (coordPrime hz J) ∈
+        closure {X.fromSpecStalk η (IsLocalRing.closedPoint _)} := by
       rw [Scheme.fromSpecStalk_closedPoint, hη, hWJ]; exact subset_closure rfl
     exact (fromSpecStalk_mem_closure_iff η _ _).1 h1
   -- hence `J` is everything
@@ -3403,7 +3403,8 @@ private theorem exists_isOpen_closure_sUnion_inter_eq {α : Type*} [TopologicalS
   obtain ⟨y, -, rfl⟩ := hT t ht
   set K := {c | (∃ z ∈ s, c = connectedComponentIn s z) ∧ x ∉ c}
   refine ⟨(⋃ c ∈ K, c)ᶜ, ?_, ?_, ?_⟩
-  · refine (Set.Finite.isClosed_biUnion (hfin.subset fun c hc => hc.1) fun c hc => ?_).isOpen_compl
+  · refine (Set.Finite.isClosed_biUnion (hfin.subset fun c (hc : c ∈ K) => hc.1)
+      fun c hc => ?_).isOpen_compl
     obtain ⟨z, -, rfl⟩ := hc.1
     exact isClosed_connectedComponentIn hs z
   · rw [Set.mem_compl_iff, Set.mem_iUnion₂]
@@ -3684,7 +3685,7 @@ private theorem connectedComponentIn_eq_closure_of_generization {α : Type*} [To
     exact specializes_iff_closure_subset.1 this
   set K := ⋃₀ {T ∈ 𝒯 | Disjoint T Tx}
   have hKc : IsClosed K :=
-    (h𝒯f.subset fun T hT => hT.1).isClosed_sUnion fun T hT => h𝒯c T hT.1
+    (h𝒯f.subset (Set.sep_subset _ _)).isClosed_sUnion fun T hT => h𝒯c T hT.1
   have hSK : S ⊆ Tx ∪ K := by
     intro v hv
     rw [h𝒯] at hv

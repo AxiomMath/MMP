@@ -1837,7 +1837,7 @@ private lemma isSNCSubset_of_le {X : Scheme.{u}} {sX : X ⟶ Spec (.of k)} {S C 
       · rw [← coe_primeIrr, ← hWE']; exact hxW'
   · refine hsnc.of_support_subset ?_
     intro E hE
-    rw [Finsupp.mem_support_iff, Finsupp.finset_sum_apply] at hE ⊢
+    rw [Finsupp.mem_support_iff, Finsupp.finsetSum_apply] at hE ⊢
     simp only [Finsupp.single_apply] at hE ⊢
     rw [Finset.sum_ite_eq'] at hE ⊢
     split_ifs at hE with h1
@@ -2315,7 +2315,7 @@ private theorem floor_map_of_divisorial {X X' Y : Scheme.{0}} [IsIntegral X] [Co
   have hTW : ∀ F, TW.coeff F = if BW.coeff F = 1 then 1 else 0 := by
     intro F
     change (∑ F' ∈ BW.support.filter (fun F => BW.coeff F = 1), Finsupp.single F' (1 : ℤ)) F = _
-    rw [Finsupp.finset_sum_apply]
+    rw [Finsupp.finsetSum_apply]
     simp only [Finsupp.single_apply]
     rw [Finset.sum_ite_eq']
     by_cases h1 : BW.coeff F = 1

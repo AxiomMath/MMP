@@ -98,11 +98,10 @@ def ofRestrict (le_rank : d ≤ e) (E : Y.Modules) [E.IsQuasicoherent]
           cast (congrArg Q (proj_quot ⟨p.1, hVN p.2⟩)) (quot ⟨p.1, hVN p.2⟩).2⟩ :
             TotalSpace F ((ι : V → N) *ᵖ Q)) = quot ⟨p.1, hVN p.2⟩ := fun p ↦
       mk_cast_snd (quot ⟨p.1, hVN p.2⟩) (proj_quot ⟨p.1, hVN p.2⟩)
-    unfold Pullback.TotalSpace.topologicalSpace
-    rw [pullbackTopology_def]
-    refine continuous_inf_rng.2 ⟨continuous_induced_rng.2 ?_, continuous_induced_rng.2 ?_⟩
-    · exact ((continuous_mapFun (proj E)).comp continuous_subtype_val).subtype_mk _
-    · exact (continuous_congr hlift).2 (hquot.comp (continuous_subtype_val.subtype_mk _))
+    refine (inducing_pullbackTotalSpaceEmbedding F Q (ι : V → N)).continuous_iff.2
+      (Continuous.prodMk ?_ ?_)
+    · exact ((continuous_mapFun (proj E)).comp continuous_subtypeVal).subtype_mk _
+    · exact (continuous_congr hlift).2 (hquot.comp (continuous_subtypeVal.subtype_mk _))
   proj_quot _ := rfl
   fibre c y hy hyV := by
     obtain ⟨L, hL, hsurj, hC⟩ := hfibre c y hy (hVN hyV)

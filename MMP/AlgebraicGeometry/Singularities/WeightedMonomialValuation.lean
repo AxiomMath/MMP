@@ -929,7 +929,7 @@ private theorem eq_of_isEquiv_of_exp_neg_one {K : Type*} [Field K] {w₁ w₂ : 
   have hb : w₁ ϖ' = WithZero.exp b := (WithZero.exp_log hw₁ϖ').symm
   have hab : w₂ ϖ' = WithZero.exp (a * -b) := by
     rw [← hpow w₂ a ha]
-    exact (Valuation.IsEquiv.eq_iff h).mp (by rw [hb, hpow w₁ (-1) hϖ]; congr 1; ring)
+    exact h.eq_iff.mp (by rw [hb, hpow w₁ (-1) hϖ]; congr 1; ring)
   rw [hϖ', WithZero.exp_inj] at hab
   have ha0 : a < 0 := by
     have : w₂ ϖ < 1 := (Valuation.isEquiv_iff_val_lt_one.mp h).mp
@@ -945,7 +945,7 @@ private theorem eq_of_isEquiv_of_exp_neg_one {K : Type*} [Field K] {w₁ w₂ : 
   set m := WithZero.log (w₁ g)
   have hm : w₁ g = WithZero.exp m := (WithZero.exp_log hg1).symm
   have : w₂ g = w₂ (ϖ ^ (-m)) :=
-    (Valuation.IsEquiv.eq_iff h).mp (by rw [hm, hpow w₁ (-1) hϖ]; congr 1; ring)
+    h.eq_iff.mp (by rw [hm, hpow w₁ (-1) hϖ]; congr 1; ring)
   rw [this, hpow w₂ a ha, hm, ha1]; congr 1; ring
 
 /-- If the local ring of `Z` at `z` is, inside `k(X)`, the valuation ring of a valuation taking
@@ -1443,7 +1443,7 @@ private theorem ιMulti_cons_D_mul_pow {k B : Type*} [CommRing k] [CommRing B] [
   change f.toMultilinearMap (Fin.cons _ w) = t ^ j • f.toMultilinearMap (Fin.cons _ w)
   rw [MultilinearMap.cons_add, MultilinearMap.cons_smul, MultilinearMap.cons_smul]
   change _ • f (Fin.cons (D k B t) w) + _ = _
-  rw [h0, smul_zero, zero_add]
+  rw [h0, smul_zero, zero_add, RingHom.id_apply]
 
 /-- **A generator of the top forms from parameters and a transcendence basis.** Let `B` be a
 local domain over a field `k` of characteristic zero, with `Ω_{B/k}` finite and fraction field
@@ -1669,9 +1669,10 @@ public theorem exists_stalk_topForms_generator [CharZero k] [IsIntegral X]
     haveI := isScalarTower_stalk_functionField sX p
     ∃ (r : ℕ) (y : Fin r → X.presheaf.stalk p), n = r + 2 ∧
       IsTranscendenceBasis k (fun i => IsLocalRing.residue _ (y i)) ∧
-      Submodule.span (X.presheaf.stalk p) {(exteriorPower.ιMulti (X.presheaf.stalk p) (r + 2)
-        (Fin.cons (D k (X.presheaf.stalk p) x) (Fin.cons (D k (X.presheaf.stalk p) t)
-          fun i => D k (X.presheaf.stalk p) (y i))))} = ⊤ ∧
+      Submodule.span (X.presheaf.stalk p)
+          {exteriorPower.ιMulti (X.presheaf.stalk p) (r + 2)
+            (Fin.cons (D k (X.presheaf.stalk p) x) (Fin.cons (D k (X.presheaf.stalk p) t)
+              fun i => D k (X.presheaf.stalk p) (y i)))} = ⊤ ∧
       MMP.Mori.topFormsMap k (X.presheaf.stalk p) X.functionField (r + 2)
         (exteriorPower.ιMulti (X.presheaf.stalk p) (r + 2)
           (Fin.cons (D k (X.presheaf.stalk p) x) (Fin.cons (D k (X.presheaf.stalk p) t)
@@ -1838,9 +1839,10 @@ private theorem ordPullback_basis_eq [CharZero k] {Y : Scheme.{u}} {sY : Y ⟶ S
     (hyb : letI := stalkAlgebra sY p
       IsTranscendenceBasis k fun i => IsLocalRing.residue (Y.presheaf.stalk p) (y i))
     (hσA : letI := stalkAlgebra sY p
-      Submodule.span (Y.presheaf.stalk p) {(exteriorPower.ιMulti (Y.presheaf.stalk p) (r + 2)
-        (Fin.cons (D k (Y.presheaf.stalk p) x) (Fin.cons (D k (Y.presheaf.stalk p) t)
-          fun i => D k (Y.presheaf.stalk p) (y i))))} = ⊤)
+      Submodule.span (Y.presheaf.stalk p)
+          {exteriorPower.ιMulti (Y.presheaf.stalk p) (r + 2)
+            (Fin.cons (D k (Y.presheaf.stalk p) x) (Fin.cons (D k (Y.presheaf.stalk p) t)
+              fun i => D k (Y.presheaf.stalk p) (y i)))} = ⊤)
     (h0A : letI := stalkAlgebra sY p
       letI := functionFieldAlgebra sY
       haveI := isScalarTower_stalk_functionField sY p

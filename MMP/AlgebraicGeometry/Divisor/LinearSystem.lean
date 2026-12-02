@@ -687,7 +687,7 @@ def canonicalRing {n : ℕ} (K : Divisor X) (hK : K.IsCanonicalDivisor f n) (Δ 
     rw [Polynomial.coeff_add]
     exact Submodule.add_mem _ (hp m) (hq m)
   smul_mem' r p hp m := by
-    rw [Polynomial.coeff_smul]
+    rw [AddMonoidAlgebra.coeff_smul_apply]
     exact Submodule.smul_mem _ r (hp m)
 
 /-- A polynomial lies in the canonical ring if and only if its coefficient of `tᵐ` lies in `R_m`
@@ -703,7 +703,7 @@ theorem monomial_mem_canonicalRing {n : ℕ} {K : Divisor X} (hK : K.IsCanonical
     {Δ : QDivisor X} {m : ℕ} {φ : (rationalFunctionsPresheaf X).obj (op ⊤)}
     (hφ : φ ∈ K.canonicalRingPiece f hK Δ m) :
     Polynomial.monomial m φ ∈ K.canonicalRing f hK Δ := fun j => by
-  rw [Polynomial.coeff_monomial]
+  rw [Polynomial.coeff_monomial_apply]
   split_ifs with h
   · exact h ▸ hφ
   · exact Submodule.zero_mem _

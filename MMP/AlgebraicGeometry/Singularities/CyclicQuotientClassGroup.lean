@@ -438,7 +438,7 @@ private theorem X_pow_notMem_or_of_not_isMaximal {K : Type w} [Field K] {m : ℕ
     refine hP.mem_of_pow_mem m ?_
     have : (algebraMap (cyclicInvariants K m q) (MvPowerSeries (Fin 2) K)
         ⟨_, X_pow_mem_cyclicInvariants h i⟩) ∈ P := by
-      rw [← Ideal.mem_comap, ← Ideal.under_def, hPc]
+      rw [← Ideal.mem_under, hPc]
       fin_cases i
       · exact hc.1
       · exact hc.2
@@ -1478,8 +1478,8 @@ private theorem ord_algebraMap_eq_one [IsNoetherianRing R] [IsNormal (Spec R)] (
   have : IsLocalization.AtPrime ((Spec R).presheaf.stalk x) (x : PrimeSpectrum R).asIdeal :=
     StructureSheaf.IsLocalization.to_stalk R x
   have := Stacks.AlgebraicGeometry.UnitsNormalProper.isDiscreteValuationRing_stalk hx
-  rw [← algebraMap_stalk_functionField]
-  have key := ord_algebraMap_eq_of_span_eq_maximalIdeal_pow x hx
+  rw [← algebraMap_stalk_functionField x]
+  have key := ord_algebraMap_eq_of_span_eq_maximalIdeal_pow x
     (algebraMap R ((Spec R).presheaf.stalk x) t) 1 ?_
   · exact_mod_cast key
   rw [pow_one, ← IsLocalization.AtPrime.map_eq_maximalIdeal (x : PrimeSpectrum R).asIdeal]
@@ -1543,9 +1543,7 @@ private theorem mk_divOf (z : X.functionField) (hz : z ≠ 0) :
 private theorem ord_inv {f : X.functionField} (hf : f ≠ 0) (x : X) :
     Scheme.ord f⁻¹ x = - Scheme.ord f x := by
   have h1 := Scheme.ord_mul (x := x) hf (inv_ne_zero hf)
-  rw [mul_inv_cancel₀ hf] at h1
-  have h0 := Scheme.ord_pow (X := X) (one_ne_zero (α := X.functionField)) 0 x
-  simp only [pow_zero, Nat.cast_zero, zero_mul] at h0
+  rw [mul_inv_cancel₀ hf, Scheme.ord_one, Pi.zero_apply] at h1
   omega
 
 private theorem ord_div {f g : X.functionField} (hf : f ≠ 0) (hg : g ≠ 0) (x : X) :
@@ -1697,14 +1695,10 @@ private theorem ord_xm_ptOf_xIdeal (h : IsCyclicQuotientSetting K m q) :
   have hpow' : t ^ m = xm h * _ := hpow (X_pow_mem_cyclicInvariants h 0)
   have hum0 : (⟨(MvPowerSeries.X 1 ^ q') ^ m, (hu.pow m).mem ⟨1, by ring⟩⟩ :
       cyclicInvariants K m q) ≠ 0 := fun e => huP (e ▸ Ideal.zero_mem _)
-  have ht0 : t ≠ 0 := by
-    intro e
-    rw [e, zero_pow (by have := h.one_le; omega)] at hpow'
-    exact mul_ne_zero (xm_ne_zero h) (pow_ne_zero _ hum0) hpow'.symm
   have key := congrArg (fun z => Scheme.ord z (ptOf (xIdeal K m q))) (congrArg (toFF K m q) hpow')
   simp only [map_mul, map_pow] at key
-  rw [Scheme.ord_pow (toFF_ne_zero ht0), Scheme.ord_mul (toFF_ne_zero (xm_ne_zero h))
-    (pow_ne_zero _ (toFF_ne_zero hum0)), Scheme.ord_pow (toFF_ne_zero hum0), h1, h0] at key
+  rw [Scheme.ord_pow, Scheme.ord_mul (toFF_ne_zero (xm_ne_zero h))
+    (pow_ne_zero _ (toFF_ne_zero hum0)), Scheme.ord_pow, h1, h0] at key
   linarith
 
 /-- Away from `C`, `x^m` has order zero. -/
@@ -1858,8 +1852,8 @@ private theorem dvd_of_nsmul_mk_primeC (h : IsCyclicQuotientSetting K m q) (k : 
   have hW0 : W ≠ 0 := div_ne_zero (pow_ne_zero _ hz) (pow_ne_zero _ hxF)
   have hordW : ∀ y : Spec (invariantRingCat K m q), coheight y = 1 → Scheme.ord W y = 0 := by
     intro y hy
-    rw [hW, ord_div (pow_ne_zero _ hz) (pow_ne_zero _ hxF), Scheme.ord_pow hz, Scheme.ord_pow hxF,
-      hordz y hy]
+    rw [hW, ord_div (pow_ne_zero _ hz) (pow_ne_zero _ hxF), Scheme.ord_pow y z,
+      Scheme.ord_pow y xF, hordz y hy]
     by_cases hy' : y = ptOf (xIdeal K m q)
     · rw [if_pos hy', hy', ord_xm_ptOf_xIdeal]; ring
     · rw [if_neg hy']
@@ -2541,7 +2535,7 @@ private theorem card_filter_le_codimension {R : Type*} [AddCommMonoid R]
       ext1; exact (hirr.isGenericPoint_genericPoint I.support.isClosed).symm
     have h2 := hz.2
     rw [ringKrullDim_stalk_eq_coheight] at h2
-    rw [heq, Stacks.Divisors.PrimeDivisor.codimension_closureSingleton]
+    rw [heq, ← AlgebraicGeometry.coheight_eq_codimension_closureSingleton]
     exact_mod_cast h2
   rw [hcodim]; exact_mod_cast hcard
 

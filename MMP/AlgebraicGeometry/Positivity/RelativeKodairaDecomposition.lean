@@ -1127,7 +1127,7 @@ private theorem ker_le {R : CommRingCat.{u}} {X : Scheme.{u}} [IsIntegral X] (g 
   rw [h2]
   by_contra hne
   have hne' : ((g ⁻¹ᵁ PrimeSpectrum.basicOpen a : X.Opens) : Set X).Nonempty := by
-    rw [Set.nonempty_iff_ne_empty]; intro h; apply hne; exact TopologicalSpace.Opens.ext h
+    rw [← Set.ne_empty_iff_nonempty]; intro h; apply hne; exact TopologicalSpace.Opens.ext h
   have := (genericPoint_spec X).mem_open_set_iff
     (U := (g ⁻¹ᵁ PrimeSpectrum.basicOpen a : X.Opens)) (g ⁻¹ᵁ PrimeSpectrum.basicOpen a).isOpen
   have hm := this.mpr (by simpa using hne')
@@ -1292,8 +1292,7 @@ private theorem finrank_tensor_congr {R : Type*} {K L M : Type v} [CommRing R] [
   refine finrank_eq_of_ringEquiv_addEquiv τ.toRingEquiv
     (TensorProduct.congr τ.toLinearEquiv (LinearEquiv.refl R M)).toAddEquiv ?_
   intro k x
-  induction x using TensorProduct.induction_on with
-  | zero => simp
+  induction x using TensorProduct.inductionOn with
   | tmul a m => simp [TensorProduct.smul_tmul']
   | add x y hx hy => simp only [smul_add, map_add, hx, hy]
 
@@ -1608,19 +1607,16 @@ private theorem finrank_tensor_semilinear {S' S K' K N N' : Type v} [CommRing S'
       invFun := Ψ
       map_add' := Φ.map_add
       left_inv := fun x => by
-        induction x using TensorProduct.induction_on with
-        | zero => simp
+        induction x using TensorProduct.inductionOn with
         | tmul a n => simp [hΦ, hΨ]
         | add x y hx hy => simp only [map_add, hx, hy]
       right_inv := fun x => by
-        induction x using TensorProduct.induction_on with
-        | zero => simp
+        induction x using TensorProduct.inductionOn with
         | tmul a n => simp [hΦ, hΨ]
         | add x y hx hy => simp only [map_add, hx, hy] }
   refine finrank_eq_of_ringEquiv_addEquiv ρ e ?_
   intro k x
-  induction x using TensorProduct.induction_on with
-  | zero => simp
+  induction x using TensorProduct.inductionOn with
   | tmul a n => simp [e, hΦ, TensorProduct.smul_tmul']
   | add x y hx hy => simp only [smul_add, map_add, hx, hy]
 
@@ -1867,7 +1863,7 @@ private theorem genericPoint_open {X' X : Scheme.{u}} (p : X' ⟶ X) [IsOpenImme
   haveI : Nonempty X' := ⟨genericPoint X'⟩
   have hrange : genericPoint X ∈ Set.range p :=
     ((genericPoint_spec X).mem_open_set_iff p.isOpenEmbedding.isOpen_range).mpr
-      (by simpa using Set.range_nonempty p)
+      (by rw [Set.univ_inter]; exact Set.range_nonempty p)
   obtain ⟨x', hx'⟩ := hrange
   have h : IsGenericPoint x' Set.univ := by
     rw [isGenericPoint_def, p.isOpenEmbedding.isInducing.closure_eq_preimage_closure_image,

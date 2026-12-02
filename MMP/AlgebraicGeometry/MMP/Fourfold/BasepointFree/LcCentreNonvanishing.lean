@@ -1625,7 +1625,7 @@ private theorem support_sum_single (s : Finset (MMP.Mori.PrimeDivisor Y)) :
     (∑ E ∈ s, Finsupp.single E (1 : ℤ) : Divisor Y).support = s := by
   classical
   ext E
-  simp [Finsupp.finset_sum_apply, Finsupp.single_apply]
+  simp [Finsupp.finsetSum_apply, Finsupp.single_apply]
 
 /-- A prime divisor whose generic point lies on finitely many prime divisors is one of them. -/
 private theorem mem_of_genericPoint_mem_iUnion {Y : Scheme.{u}}
@@ -1834,7 +1834,7 @@ private theorem coeff_sum_single {Y : Scheme.{u}} (S : Finset (MMP.Mori.PrimeDiv
     DivisorWithCoeffs.coeff (∑ E ∈ S, Finsupp.single E (1 : ℤ) : Divisor Y) F =
       if F ∈ S then 1 else 0 := by
   change (∑ E ∈ S, Finsupp.single E (1 : ℤ)) F = _
-  rw [Finsupp.finset_sum_apply]
+  rw [Finsupp.finsetSum_apply]
   simp [Finsupp.single_apply]
 
 open Classical in
@@ -2819,7 +2819,8 @@ private theorem solution : ∀ {X : Scheme.{0}} [IsIntegral X] [IsLocallyNoether
   intro X _ _ _ _ sX _ hX hdim K hK B hB L hL a ha hample
   have hev : ∀ᶠ m : ℕ in atTop, ∀ W ∈ {W | IsMinimalLcCentre sX B W},
       ¬ (W : Set X) ⊆ (L.baseLocusOfMultiple m : Set X) :=
-    (((lcCentres_finite sX hX hK hB).subset fun W hW => hW.1).eventually_all).2 fun W hW =>
+    (((lcCentres_finite sX hX hK hB).subset fun W (hW : W ∈ {W | IsMinimalLcCentre sX B W}) =>
+      hW.1).eventually_all).2 fun W hW =>
       eventually_not_subset_baseLocus_of_minimal sX hX hdim hK hL W B a hB ha hample hW
   filter_upwards [hev] with m hm n E hE hsub
   obtain rfl : n = 4 := by

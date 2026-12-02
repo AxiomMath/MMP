@@ -2411,7 +2411,7 @@ private lemma isReducedEffective_sum_single_and_coe_supp {Y : Scheme.{0}}
   let Qd : Divisor Y := ∑ S ∈ Q, Finsupp.single S 1
   have hQd_coeff : ∀ S, Qd S = if S ∈ Q then 1 else 0 := by
     intro S
-    simp only [Qd, Finsupp.finset_sum_apply, Finsupp.single_apply]
+    simp only [Qd, Finsupp.finsetSum_apply, Finsupp.single_apply]
     rw [Finset.sum_ite_eq']
   refine ⟨fun S => ?_, ?_⟩
   · change Qd S = 0 ∨ Qd S = 1

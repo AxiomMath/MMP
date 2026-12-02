@@ -271,7 +271,6 @@ theorem sameSignPattern_of_hormanderFamily [Finite ι] {F : ι → (MvPolynomial
     SameSignPattern (fun i ↦ specAt a (F i)) (fun i ↦ specAt b (F i)) := by
   classical
   have hF₀ : F i₀ ≠ 0 := ne_zero_of_natDegree_gt hi₀
-  have : IsAddTorsionFree (MvPolynomial σ ℝ) := inferInstance
   have hd₀ : ∀ c : σ → ℝ, MvPolynomial.eval c (F i₀).leadingCoeff ≠ 0 →
       MvPolynomial.eval c (derivative (F i₀)).leadingCoeff ≠ 0 := fun c hc ↦ by
     rw [leadingCoeff_derivative, map_mul, map_natCast]

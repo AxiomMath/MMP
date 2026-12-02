@@ -68,11 +68,9 @@ theorem contractibleSpace_ball_of_conic {p : X} {ε : ℝ} (hε : 0 < ε) {L : S
     · simp only [g, hw, ↓reduceIte, dist_self]
       exact mul_nonneg (by linarith [w.1.2.2]) dist_nonneg
   have hmem : ∀ w, g w ∈ ball p ε := fun w ↦ (hdist w).trans_lt (hlt w)
-  have hO : IsOpen O := by
-    refine (isOpen_lt (by fun_prop : Continuous fun w : I × ball p ε ↦ (w.1 : ℝ))
-      continuous_const).inter ?_
-    exact isOpen_ne_fun (by fun_prop : Continuous fun w : I × ball p ε ↦ (w.2 : X))
-      continuous_const
+  have hO : IsOpen O :=
+    (isOpen_lt (by fun_prop : Continuous fun w : I × ball p ε ↦ (w.1 : ℝ)) continuous_const).inter
+      (isOpen_ne_fun (by fun_prop : Continuous fun w : I × ball p ε ↦ (w.2 : X)) continuous_const)
   have hk : ContinuousOn k O := by
     refine hΦ.comp (ContinuousOn.prodMk ?_ ?_) fun w hw ↦ ⟨hρL (hpunct w hw.2), hIoo w hw⟩
     · exact hρ.comp (by fun_prop : Continuous fun w : I × ball p ε ↦ (w.2 : X)).continuousOn

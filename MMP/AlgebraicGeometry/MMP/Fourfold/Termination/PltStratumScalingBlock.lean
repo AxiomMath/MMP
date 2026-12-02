@@ -164,7 +164,7 @@ private theorem isCartierCombination_of_isRCartier {X : Scheme.{0}} [IsLocallyNo
   ext Γ
   rw [hD Γ]
   change _ = (∑ j, r j • DivisorWithCoeffs.mapCoeffs Int.cast _ (C j)) Γ
-  rw [Finsupp.finset_sum_apply]
+  rw [Finsupp.finsetSum_apply]
   refine Finset.sum_congr rfl fun j _ => ?_
   rw [Finsupp.smul_apply, smul_eq_mul]
   rfl
@@ -1165,7 +1165,8 @@ private theorem exists_smooth_common_resolution {X Y : Scheme.{0}} [IsIntegral X
     have h1 : (e.toPartialMap.compHom sY).toRationalMap = sX.toPartialMap.toRationalMap := by
       rw [Scheme.RationalMap.compHom_toRationalMap]
       exact (congrArg (·.compHom sY) he).trans hφs
-    have h2 := (Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)).mp
+    have h2 := (Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (X ↘ ⊤_ Scheme)
+      (Spec (.of ℂ) ↘ ⊤_ Scheme) (Limits.terminal.hom_ext _ _)).mp
       (Scheme.PartialMap.toRationalMap_eq_iff.mp h1)
     exact (Category.assoc _ _ _).symm.trans h2
   have hbot : ∀ {Z : Scheme.{0}} (sZ : Z ⟶ Spec (.of ℂ)), IsEmpty (⊥ : Z.Opens).toScheme :=
@@ -2044,8 +2045,9 @@ private theorem eq_of_transformPrimeDivisor_eq_some {X Z : Scheme.{0}} [IsIntegr
 private theorem hom_eq_of_toRationalMap_eq' {X Y : Scheme.{0}} [IsReduced X]
     [IsSeparated (Y ↘ Limits.terminal Scheme)] {f g : X ⟶ Y}
     (h : f.toRationalMap = g.toRationalMap) : f = g := by
-  have := (Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := Limits.terminal Scheme)
-    (f := f.toPartialMap) (g := g)).mp (Scheme.PartialMap.toRationalMap_eq_iff.mp h)
+  have := (Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (X ↘ Limits.terminal Scheme)
+    (Y ↘ Limits.terminal Scheme) (f := f.toPartialMap) (g := g)
+    (Limits.terminal.hom_ext _ _)).mp (Scheme.PartialMap.toRationalMap_eq_iff.mp h)
   change X.topIso.hom ≫ f = (⊤ : X.Opens).ι ≫ g at this
   rw [← Scheme.topIso_hom] at this
   exact (cancel_epi _).mp this
@@ -2841,7 +2843,7 @@ private theorem IsRealFlipStep.exists_isRCartierPullback_flipTransform
           rw [Finsupp.smul_apply, Finsupp.smul_apply,
             IsRealFlipStep.flipTransform_apply_of_map_eq hflip hXp hEE'])
         ((hpbL j).zsmul (hL j) (μ j) (hBμ j)) (hLp' j) P Q hPQ hU
-    rw [hCSeq, Finsupp.finset_sum_apply, Finsupp.finset_sum_apply]
+    rw [hCSeq, Finsupp.finsetSum_apply, Finsupp.finsetSum_apply]
     refine Finset.sum_congr rfl fun j _ => ?_
     have hk := key j
     rw [Finsupp.smul_apply, smul_eq_mul] at hk
@@ -2867,7 +2869,7 @@ private theorem topologicalKrullDim_le_of_isFinite' {Y' Y : Scheme.{0}} (g : Y' 
     topologicalKrullDim A ≤ topologicalKrullDim T := by
   haveI : QuasiSober A := hA.isClosedEmbedding_subtypeVal.quasiSober
   let φ : A → T := fun a => ⟨g a.1, hT a.1 a.2⟩
-  have hφ : Continuous φ := (g.continuous.comp continuous_subtype_val).subtype_mk _
+  have hφ : Continuous φ := (g.continuous.comp continuous_subtypeVal).subtype_mk _
   refine Order.krullDim_le_of_strictMono (TopologicalSpace.IrreducibleCloseds.map φ hφ)
     fun A₁ B₁ hAB => ?_
   refine lt_of_le_of_ne (TopologicalSpace.IrreducibleCloseds.map_mono hφ hAB.le) fun heq => ?_
@@ -2881,7 +2883,7 @@ private theorem topologicalKrullDim_le_of_isFinite' {Y' Y : Scheme.{0}} (g : Y' 
   have h1 : φ a = φ b := hfa.eq hfb
   have hba : b ⤳ a := hb.specializes (hAB.le ha.mem)
   have hab : b = a := Subtype.ext (MMP.Fourfold.eq_of_specializes_of_isFinite g
-    (hba.map continuous_subtype_val) (congrArg Subtype.val h1).symm)
+    (hba.map continuous_subtypeVal) (congrArg Subtype.val h1).symm)
   refine hAB.ne (SetLike.coe_injective ?_)
   rw [← ha.def, ← hb.def, hab]
 
@@ -2960,7 +2962,8 @@ private theorem map_genericPoint_eq_of_transformPrimeDivisor_eq_some {A B T : Sc
   have hQ := MMP.Flips.genericPoint_eq_of_transformPrimeDivisor_eq_some h g' hg' hP
   have h1 : (g'.compHom b).toRationalMap = a.toPartialMap.toRationalMap := by
     rwa [Scheme.RationalMap.compHom_toRationalMap, hg']
-  have h2 := (Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (S := ⊤_ Scheme)).mp
+  have h2 := (Scheme.PartialMap.equiv_toPartialMap_iff_of_isSeparated (A ↘ ⊤_ Scheme)
+    (T ↘ ⊤_ Scheme) (Limits.terminal.hom_ext _ _)).mp
     (Scheme.PartialMap.toRationalMap_eq_iff.mp h1)
   have h4 : g'.hom ≫ b = g'.domain.ι ≫ a := h2
   have h3 : b (g'.hom ⟨P.genericPoint, hP⟩) = a P.genericPoint :=
@@ -3004,7 +3007,7 @@ private theorem false_of_dims {a b c d : WithBot ℕ∞} (h1 : a + 3 = 3) (h2 : 
 /-- A subspace of a subspace has at most its dimension. -/
 private theorem topologicalKrullDim_mono {Z : Type*} [TopologicalSpace Z] {A B : Set Z}
     (h : A ⊆ B) : topologicalKrullDim A ≤ topologicalKrullDim B :=
-  (Topology.IsInducing.of_comp (continuous_inclusion h) continuous_subtype_val
+  (Topology.IsInducing.of_comp (continuous_inclusion h) continuous_subtypeVal
     Topology.IsInducing.subtypeVal).topologicalKrullDim_le
 
 /-- Birational varieties have the same dimension. -/

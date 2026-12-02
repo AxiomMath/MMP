@@ -122,7 +122,7 @@ private lemma mem_support_sum_single_one (𝓕 : Finset (Mori.PrimeDivisor V))
     {F : Mori.PrimeDivisor V}
     (hF : F ∈ 𝓕) : F ∈ (∑ F ∈ 𝓕, Finsupp.single F (1 : ℤ)).support := by
   classical
-  rw [Finsupp.mem_support_iff, Finsupp.finset_sum_apply]
+  rw [Finsupp.mem_support_iff, Finsupp.finsetSum_apply]
   simp only [Finsupp.single_apply]
   rw [Finset.sum_ite_eq' 𝓕 F (fun _ => (1 : ℤ)), if_pos hF]
   exact one_ne_zero
@@ -133,7 +133,7 @@ private lemma support_sum_single_one (𝓕 : Finset (Mori.PrimeDivisor V)) :
   ext F
   refine ⟨fun hF => ?_, mem_support_sum_single_one 𝓕⟩
   by_contra hF'
-  rw [Finsupp.mem_support_iff, Finsupp.finset_sum_apply] at hF
+  rw [Finsupp.mem_support_iff, Finsupp.finsetSum_apply] at hF
   simp only [Finsupp.single_apply] at hF
   rw [Finset.sum_ite_eq' 𝓕 F (fun _ => (1 : ℤ)), if_neg hF'] at hF
   exact hF rfl

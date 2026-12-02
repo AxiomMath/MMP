@@ -119,9 +119,9 @@ theorem exists_hom_of_fromFunctionField {X Y S : Scheme.{u}} [X.Over S] [Y.Over 
   have hψ : ψ ≫ Y ↘ S = X.fromSpecStalk _ ≫ X ↘ S := by
     rw [comp_over ψ S]
     rfl
-  let F := Scheme.RationalMap.equivFunctionFieldOver (S := S) ⟨ψ, inferInstance⟩
+  let F := Scheme.RationalMap.equivFunctionFieldOver (X ↘ S) (Y ↘ S) ⟨ψ, hψ⟩
   let f : X ⤏ Y := F.1
-  haveI : f.IsOver S := F.2
+  have : f.IsOver (X ↘ S) (Y ↘ S) := F.property
   have hf : f = Scheme.RationalMap.ofFunctionField (X ↘ S) (Y ↘ S) ψ hψ := rfl
   have htop : f.domain = ⊤ := by
     refine eq_top_iff.mpr fun x _ ↦ ?_
@@ -130,7 +130,7 @@ theorem exists_hom_of_fromFunctionField {X Y S : Scheme.{u}} [X.Over S] [Y.Over 
     exact mem_domain_ofFunctionField (X ↘ S) (Y ↘ S) ψ hψ
   let p := f.toPartialMap
   have hpd : p.domain = f.domain := rfl
-  have hp : p.hom ≫ Y ↘ S = p.domain.ι ≫ X ↘ S := comp_over p.hom S
+  have hp : p.hom ≫ Y ↘ S = p.domain.ι ≫ X ↘ S := p.over (X ↘ S) (Y ↘ S)
   let g : X ⟶ Y := X.topIso.inv ≫ (X.isoOfEq (htop.symm.trans hpd.symm)).hom ≫ p.hom
   refine ⟨g, ⟨?_⟩, ?_⟩
   · simp only [g, Category.assoc, hp]

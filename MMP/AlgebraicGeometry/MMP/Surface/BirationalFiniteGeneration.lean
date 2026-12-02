@@ -1119,7 +1119,8 @@ private theorem SurfaceModel.coeff_extend (M : SurfaceModel sS sT f K Θ) (Θ' :
       DivisorWithCoeffs.coeff (Finsupp.mapRange (Int.cast : ℤ → ℝ) Int.cast_zero K + Θ') P := by
   rw [DivisorWithCoeffs.coeff_add, DivisorWithCoeffs.coeff_add, Divisor.coeff_toRDivisor, M.hKbj]
   congr 1
-  exact Finsupp.mapDomain_apply_of_injective (OpenWeilRestriction.primeDivisorMap_injective M.j) Θ' P
+  exact Finsupp.mapDomain_apply_of_injective (OpenWeilRestriction.primeDivisorMap_injective M.j)
+    Θ' P
 
 /-- The decomposition of `K_Y + Θ_Y` into relatively free Cartier divisors, indexed by `Fin m`. -/
 private theorem SurfaceModel.exists_free_decomposition (M : SurfaceModel sS sT f K Θ)
@@ -1260,7 +1261,7 @@ private theorem sum_single_sum {S : Scheme.{0}} {s : ℕ} (P : Fin s → MMP.Mor
     ((∑ i, Finsupp.single (P i) (c i)).sum fun P cP => (cP : ℝ) * Ψ.coeff P) =
       ∑ i, (c i : ℝ) * Ψ.coeff (P i) := by
   classical
-  rw [← Finsupp.sum_finset_sum_index (fun _ => by simp) (fun _ _ _ => by push_cast; ring)]
+  rw [← Finsupp.sum_finsetSum_index (fun _ => by simp) (fun _ _ _ => by push_cast; ring)]
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [Finsupp.sum_single_index (by simp)]
 
@@ -1620,7 +1621,8 @@ private theorem SurfaceModel.exists_fixedPart_bound (M : SurfaceModel sS sT f K 
     rw [M.hΘY, DivisorWithCoeffs.coeff_apply, DivisorWithCoeffs.coeff_apply, hEst3, hEst3, M.hΘb]
     by_cases hE' : Est Q' ∈ Set.range (OpenWeilRestriction.primeDivisorMap M.j)
     · obtain ⟨W, hW⟩ := hE'
-      rw [← hW, Finsupp.mapDomain_apply_of_injective hinj, Finsupp.mapDomain_apply_of_injective hinj]
+      rw [← hW, Finsupp.mapDomain_apply_of_injective hinj,
+        Finsupp.mapDomain_apply_of_injective hinj]
       exact (hclose W).trans_le (min_le_left _ _)
     · rw [Finsupp.mapDomain_notin_range _ _ hE', Finsupp.mapDomain_notin_range _ _ hE', sub_self,
         abs_zero]
@@ -1700,9 +1702,11 @@ private theorem SurfaceModel.exists_fixedPart_bound (M : SurfaceModel sS sT f K 
       (fun h hh => ⟨(hH h hh).1, hpHfree h hh⟩) mH' y
     refine ⟨U' ⊓ M.ι.opensRange, ⟨hU', hy⟩, inf_le_right, ψ, fun Q' hQ' => ?_, fun Q' hQ' => ?_⟩
     · have hQo : (Q'.support ∩ (Yo : Set M.Y)).Nonempty :=
-        hQ'.mono (Set.inter_subset_inter_right _ fun z hz => hz.2)
+        hQ'.mono (Set.inter_subset_inter_right _
+          fun z (hz : z ∈ M.πY ⁻¹ᵁ (U' ⊓ M.ι.opensRange)) => hz.2)
       rw [hstar Q' hQo]
-      exact_mod_cast h1 Q' (hQ'.mono (Set.inter_subset_inter_right _ fun z hz => hz.1))
+      exact_mod_cast h1 Q' (hQ'.mono (Set.inter_subset_inter_right _
+        fun z (hz : z ∈ M.πY ⁻¹ᵁ (U' ⊓ M.ι.opensRange)) => hz.1))
     · rw [hstar Q' ⟨y, hQ', hy⟩]
       exact_mod_cast h2 Q' hQ'
   have htoS : ∀ y : M.Y, y ∈ Yo → ∃ (U'' : M.Tb.Opens) (_ : M.πY y ∈ U'')

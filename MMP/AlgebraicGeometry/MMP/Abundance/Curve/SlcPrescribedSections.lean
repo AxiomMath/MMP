@@ -319,7 +319,7 @@ private theorem ofAdd_one_le_ordFrac {R : Type*} [CommRing R] [IsDomain R] [IsNo
   have : Nontrivial (R ⧸ Ideal.span {x}) :=
     Ideal.Quotient.nontrivial_iff.mpr (by rwa [ne_eq, Ideal.span_singleton_eq_top])
   have hpos : 0 < Ring.ord R x := Module.length_pos
-  rw [Ring.ordFrac_eq_ord R hx0, Ring.ordMonoidWithZeroHom_eq_coe R hnz hn.symm]
+  rw [Ring.ordFrac_eq_ord R, Ring.ordMonoidWithZeroHom_eq_coe R hnz hn.symm]
   have : 1 ≤ n := by
     rw [← hn] at hpos
     exact_mod_cast hpos
@@ -724,7 +724,7 @@ private theorem exists_mem_pluricanonicalSections_sub_vanishes_of_hex
     obtain ⟨s, hs, hsT⟩ := ih ((Finset.subset_insert _ _).trans hTS)
     set E' : Divisor C := E - ∑ Q ∈ T, Finsupp.single Q 1 with hE'
     have hcoeff' : ∀ Q, E'.coeff Q = E.coeff Q - if Q ∈ T then 1 else 0 := fun Q => by
-      simp only [hE', DivisorWithCoeffs.coeff_apply, Finsupp.sub_apply, Finsupp.finset_sum_apply,
+      simp only [hE', DivisorWithCoeffs.coeff_apply, Finsupp.sub_apply, Finsupp.finsetSum_apply,
         Finsupp.single_apply]
       rw [Finset.sum_ite_eq']
     have hcard : T.card + 1 ≤ S.card := by

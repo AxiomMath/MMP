@@ -69,8 +69,8 @@ theorem isClosed_range_coe_algHom (k A : Type*) [Field k] [TopologicalSpace k]
             rw [Algebra.algebraMap_eq_smul_one, hsmul c 1, h1, id, smul_eq_mul, mul_one] }
       exact ⟨ψ, rfl⟩
   rw [this]
-  exact (((isClosed_setOf_map_one A k).inter (isClosed_setOf_map_mul A k)).inter
-    (isClosed_setOf_map_add A k)).inter (isClosed_setOf_map_smul A k id)
+  exact (((isClosed_setOfPred_map_one A k).inter (isClosed_setOfPred_map_mul A k)).inter
+    (isClosed_setOfPred_map_add A k)).inter (isClosed_setOfPred_map_smul A k id)
 
 /-- **Continuity of roots.** Let `M` be a monic polynomial over `ℂ[xᵢ]` and `t₀` a root of `M`
 specialised at `z₀ ∈ ℂ^σ`. For `z` near `z₀`, `M` specialised at `z` has a root near `t₀`. -/
@@ -132,7 +132,7 @@ theorem exists_bound_of_isCompact {σ : Type*} [Algebra (MvPolynomial σ ℂ) A]
   have hQ : Q.Monic := minpoly.monic (Algebra.IsIntegral.isIntegral x)
   let F : (σ → ℂ) → ℝ := fun z ↦
     ∑ i ∈ Finset.range Q.natDegree, ‖MvPolynomial.eval z (Q.coeff i)‖
-  have hF : Continuous F := continuous_finset_sum _ fun i _ ↦
+  have hF : Continuous F := continuous_finsetSum _ fun i _ ↦
     (MvPolynomial.continuous_eval _).norm
   obtain ⟨C₀, hC₀⟩ := hS.exists_bound_of_continuousOn hF.continuousOn
   refine ⟨C₀ + 1, fun ψ hψ ↦ ?_⟩
@@ -141,7 +141,7 @@ theorem exists_bound_of_isCompact {σ : Type*} [Algebra (MvPolynomial σ ℂ) A]
   have hroot : p.IsRoot (ψ x) := by
     rw [IsRoot.def, ← apply_aeval, minpoly.aeval, map_zero]
   have hcb : (cauchyBound p : ℝ) ≤ F (proj σ ψ) + 1 := by
-    rw [cauchyBound, hpm.leadingCoeff, nnnorm_one, div_one, NNReal.coe_add, NNReal.coe_one,
+    rw [cauchyBound, hpm.leadingCoeff, nnNorm_one, div_one, NNReal.coe_add, NNReal.coe_one,
       add_le_add_iff_right, hQ.natDegree_map]
     refine (NNReal.coe_le_coe.mpr (Finset.sup_le fun i hi ↦
       Finset.single_le_sum (f := fun i ↦ ‖p.coeff i‖₊) (fun _ _ ↦ bot_le) hi)).trans ?_
@@ -180,7 +180,7 @@ theorem mem_closure_image_setOf_apply_ne_zero [IsDomain A] [Algebra.FiniteType �
     Module.isTorsionFree_iff_algebraMap_injective.mpr hginj
   set z₀ := proj (Fin s) φ
   obtain ⟨b, hbmem, hb0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot
-    (Ideal.comap_ne_bot_of_integral_mem hh (Ideal.mem_span_singleton_self h)
+    (Ideal.under_ne_bot_of_integral_mem hh (Ideal.mem_span_singleton_self h)
       (Algebra.IsIntegral.isIntegral (R := MvPolynomial (Fin s) ℂ) h))
   obtain ⟨c, hc⟩ := Ideal.mem_span_singleton'.mp (Ideal.mem_comap.mp hbmem)
   obtain ⟨a, ha⟩ := exists_separating (σ := Fin s) φ

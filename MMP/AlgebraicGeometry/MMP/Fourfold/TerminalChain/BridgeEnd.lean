@@ -568,7 +568,7 @@ private theorem decreasedBoundary_apply_of_notMem_range
   haveI : IsProper J.p := isProper_of_isProjectiveMorphism _ J.isProjectiveMorphism
   rw [hΘ', Finsupp.add_apply, inverseTransformDivisor_apply_of_map_genericPoint hQ₀
     (genericPoint_mem_biregularLocus J.p J.isBirationalMorphism Q₀),
-    Finsupp.finset_sum_apply, Finset.sum_eq_zero (fun t _ => ?_), add_zero]
+    Finsupp.finsetSum_apply, Finset.sum_eq_zero (fun t _ => ?_), add_zero]
   exact Finsupp.single_eq_of_ne fun h => hQE ⟨t, h.symm⟩
 
 end DecreasedBoundary
@@ -1833,14 +1833,14 @@ private theorem sum_single_apply_of_injective {ι α R : Type*} [Fintype ι] [Ad
     {e : ι → α} (he : Function.Injective e) (c : ι → R) (s : ι) :
     (∑ t, Finsupp.single (e t) (c t)) (e s) = c s := by
   classical
-  rw [Finsupp.finset_sum_apply, Finset.sum_eq_single s (fun t _ hts => Finsupp.single_eq_of_ne
+  rw [Finsupp.finsetSum_apply, Finset.sum_eq_single s (fun t _ hts => Finsupp.single_eq_of_ne
     fun h => hts (he h).symm) (by simp), Finsupp.single_eq_same]
 
 /-- A sum of singles `∑ t, single (e t) (c t)` has coefficient zero off the range of `e`. -/
 private theorem sum_single_apply_of_notMem_range {ι α R : Type*} [Fintype ι] [AddCommMonoid R]
     {e : ι → α} (c : ι → R) {a : α} (h : a ∉ Set.range e) :
     (∑ t, Finsupp.single (e t) (c t)) a = 0 := by
-  rw [Finsupp.finset_sum_apply]
+  rw [Finsupp.finsetSum_apply]
   exact Finset.sum_eq_zero fun t _ => Finsupp.single_eq_of_ne fun ht => h ⟨t, ht.symm⟩
 
 /-- A morphism whose exceptional set has codimension at least two maps the generic point of

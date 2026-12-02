@@ -159,7 +159,7 @@ theorem mem_weilSectionAlgebra {B : Divisor X} {p : (RationalFunctions X)[X]} :
 theorem monomial_mem_weilSectionAlgebra {B : Divisor X} {m : ℕ} {g : RationalFunctions X} :
     monomial m g ∈ weilSectionAlgebra B ↔ g ∈ divisorialSections (m • B) := by
   refine ⟨fun h => by simpa using h m, fun h n => ?_⟩
-  rw [coeff_monomial]
+  rw [coeff_monomial_apply]
   split_ifs with hmn
   · exact hmn ▸ h
   · exact zero_mem _
@@ -312,7 +312,7 @@ theorem mem_weilRestrictionAlgebra_iff {B : Divisor X} {S : Mori.PrimeDivisor X}
     obtain ⟨a, ha⟩ := divisorialSections_le_localSubring hS m (p.2 m)
     exact ⟨a, ha, coeff_weilRestrictionMap hS p m ha⟩
   · rintro ⟨p, hp, h⟩
-    refine ⟨⟨p, hp⟩, ext fun m => ?_⟩
+    refine ⟨⟨p, hp⟩, AddMonoidAlgebra.ext (Finsupp.ext fun m => ?_)⟩
     obtain ⟨a, ha, hq⟩ := h m
     exact (coeff_weilRestrictionMap hS ⟨p, hp⟩ m ha).trans hq.symm
 

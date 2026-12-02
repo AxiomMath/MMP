@@ -775,7 +775,7 @@ theorem exists_linearEquiv_towerLimit_germ_of_isAffineOpen {X Y : Scheme.{u}} (f
   have : (stalkBaseChangeModule f F y).IsCoherent := isCoherent_pullback _ F
   have hcoh : Stacks.SheafOfModules.IsCoherent (stalkBaseChangeModule f F y) :=
     Stacks.AlgebraicGeometry.ProperMapping.stacksIsCoherent inferInstance
-  obtain ⟨-, e₂, he₂⟩ : ∃ _ : ℕ, ∃ e : AdicCompletion (stalkMaximalIdeal y)
+  obtain ⟨e₂, he₂⟩ : ∃ e : AdicCompletion (stalkMaximalIdeal y)
         ((ModuleCat.restrictScalars (@baseRingHom (Y.presheaf.stalk y) inferInstance _ (stalkBaseChangeStructure f y))).obj (((Stacks.Cohomology.AffineBase.moduleGlobalSections (stalkBaseChange f y)).rightDerived 0).obj (stalkBaseChangeModule f F y))) ≃ₗ[
           Y.presheaf.stalk y]
         towerLimit (fun n => ((ModuleCat.restrictScalars (@baseRingHom (Y.presheaf.stalk y) inferInstance _ (stalkBaseChangeStructure f y))).obj (((Stacks.Cohomology.AffineBase.moduleGlobalSections (stalkBaseChange f y)).rightDerived 0).obj

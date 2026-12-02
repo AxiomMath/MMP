@@ -77,7 +77,7 @@ theorem map_maximalIdeal_le {O S : Type*} [CommRing O] [IsLocalRing O] [CommRing
     [Algebra O S] [Algebra.IsIntegral O S] (M : Ideal S) [M.IsMaximal] :
     (IsLocalRing.maximalIdeal O).map (algebraMap O S) ≤ M := by
   rw [Ideal.map_le_iff_le_comap]
-  exact (IsLocalRing.eq_maximalIdeal (Ideal.isMaximal_under_of_isIntegral_of_isMaximal (R := O) M)).ge
+  exact (IsLocalRing.eq_maximalIdeal (Ideal.isMaximal_under_of_isIntegral_of_isMaximal M)).ge
 
 /-- **The `E`-primary part of `𝔪_O S`.** For a Dedekind domain `S` free of finite rank over a local
 domain `O` which is not a field, and a maximal ideal `E` of `S`, `𝔪_O S = E ^ c J` with `c ≠ 0`
@@ -138,7 +138,7 @@ theorem mem_pow_of_trace_mul_mem {O S : Type*} [CommRing O] [IsDomain O] [IsLoca
     exact Ideal.pow_le_pow_right (by rwa [mul_comm]) h2
   have hmem : algebraMap O S ϖ ^ (k - 1) * z ∈ Ideal.span {y} := by
     have hc1 : IsCoprime (E ^ r) Jy := (Ideal.isCoprime_iff_sup_eq.mpr hEJy).pow_left
-    rw [hyJ, Ideal.mul_eq_inf_of_coprime (Ideal.isCoprime_iff_sup_eq.mp hc1)]
+    rw [hyJ, Ideal.mul_eq_inf_of_isCoprime hc1]
     exact ⟨Ideal.mul_mem_right _ _ hϖE,
       Ideal.mul_mem_left _ _ ((Ideal.mul_le_right (I := J) (J := Jy)) hz)⟩
   obtain ⟨s, hs⟩ := Ideal.mem_span_singleton'.mp hmem
@@ -725,7 +725,7 @@ theorem exists_mk_trace_eq_nsmul_of_comap_eq {C B : Type*} [CommRing C] [IsDomai
   haveI hPp : P.IsPrime := IsLocalization.isPrime_of_isPrime_disjoint M S p inferInstance
     (hdisj p hp)
   have hPcomap : P.comap (algebraMap B S) = p :=
-    IsLocalization.comap_map_of_isPrime_disjoint M S (I := p) inferInstance (hdisj p hp)
+    IsLocalization.under_map_of_isPrime_disjoint M S (I := p) inferInstance (hdisj p hp)
   have hP0 : P ≠ ⊥ := by
     intro h
     have hgp : algebraMap C B g ∈ p := by
@@ -745,20 +745,20 @@ theorem exists_mk_trace_eq_nsmul_of_comap_eq {C B : Type*} [CommRing C] [IsDomai
     intro E'' hE'' hne
     haveI : Algebra.IsIntegral O S := Algebra.IsIntegral.of_finite O S
     have h1 : E''.comap (algebraMap O S) = IsLocalRing.maximalIdeal O :=
-      IsLocalRing.eq_maximalIdeal (Ideal.isMaximal_under_of_isIntegral_of_isMaximal (R := O) E'')
+      IsLocalRing.eq_maximalIdeal (Ideal.isMaximal_under_of_isIntegral_of_isMaximal E'')
     have hEq : (E''.comap (algebraMap B S)).comap (algebraMap C B) = q := by
       rw [Ideal.comap_comap, ← IsScalarTower.algebraMap_eq, IsScalarTower.algebraMap_eq C O S,
         ← Ideal.comap_comap, h1]
-      exact Localization.AtPrime.comap_maximalIdeal (I := q)
+      exact Localization.AtPrime.under_maximalIdeal (I := q)
     have hEp : E''.comap (algebraMap B S) ≠ p := fun h => hne (by
-      rw [← IsLocalization.map_comap M S E'']
+      rw [← IsLocalization.map_under M S E'']
       exact congrArg (Ideal.map (algebraMap B S)) h)
     exact hy _ (Ideal.comap_isPrime _ _) hEq hEp
   have hk := key (algebraMap B S y) hyS
   rw [Algebra.trace_localization C q.primeCompl y] at hk
   -- the comparison maps
   have hqI : I.comap (algebraMap C O) ≤ q := le_of_eq
-    (IsLocalization.comap_map_of_isPrime_disjoint q.primeCompl O (I := q) inferInstance
+    (IsLocalization.under_map_of_isPrime_disjoint q.primeCompl O (I := q) inferInstance
       (by rw [Set.disjoint_left]; intro a ha h; exact ha h))
   let φ₁ : (C ⧸ q) →+* (O ⧸ I) := Ideal.quotientMap I (algebraMap C O) Ideal.le_comap_map
   have hφ₁ : Function.Injective φ₁ := Ideal.quotientMap_injective' hqI
@@ -913,8 +913,9 @@ theorem exists_mk_mul_mk_eq_nsmul_trace {C B : Type*} [CommRing C] [IsDomain C]
     by_contra h
     push Not at h
     have hlt : p < E := lt_of_le_of_ne (fun b hb => h b hb) (Ne.symm hne)
-    have := Ideal.IntegralClosure.comap_lt_comap (R := C) hlt
-    rw [Ideal.under_def, Ideal.under_def, hp, hE] at this
+    have : p.comap (algebraMap C B) < E.comap (algebraMap C B) :=
+      Ideal.IsIntegral.under_lt_under hlt
+    rw [hp, hE] at this
     exact lt_irrefl _ this
   let K := FractionRing B
   have hδK : algebraMap B K (algebraMap C B δ) ≠ 0 :=
@@ -1368,7 +1369,7 @@ private theorem comap_ne_bot_and_eq_bot_of_lt {D R : Type*} [CommRing D] [IsDoma
   haveI : FaithfulSMul D R := (faithfulSMul_iff_algebraMap_injective D R).mpr hf
   refine ⟨?_, fun 𝔞 h𝔞 hlt => eq_bot_of_lt_comap P hP 𝔞 hlt⟩
   obtain ⟨r, hrP, hr0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hP0
-  exact Ideal.comap_ne_bot_of_integral_mem hr0 hrP (Algebra.IsIntegral.isIntegral r)
+  exact Ideal.under_ne_bot_of_integral_mem hr0 hrP (Algebra.IsIntegral.isIntegral r)
 
 /-- **Noether normalization adapted to a flag `p ⊂ 𝔮`.** Let `R` be a domain of finite type over
 an infinite field `k`, and `p ⊂ 𝔮` primes of `R` with `p ≠ 0`, no prime strictly between `0` and
@@ -1413,7 +1414,7 @@ private theorem exists_finite_comap_eq_span_X_zero {k R : Type*} [Field k] [Infi
   -- `p ∩ k[X] = (X₀)`
   obtain ⟨hne, hlt⟩ := comap_ne_bot_and_eq_bot_of_lt ν.toRingHom hνinj hνint p hp0 hbelow
   have hX0prime : (Ideal.span {(X 0 : MvPolynomial (Fin (s + 1)) k)}).IsPrime :=
-    Ideal.isPrime_span_singleton_of_prime X_prime
+    Ideal.isPrime_span_singleton_of_prime MvPolynomial.prime_X
   have hX0p : Ideal.span {(X 0 : MvPolynomial (Fin (s + 1)) k)} ≤ p.comap ν.toRingHom := by
     rw [Ideal.span_le, Set.singleton_subset_iff]
     change ν₀ (φ (X 0)) ∈ p
@@ -1588,8 +1589,8 @@ theorem free_of_isDiscreteValuationRing_quotient {C B : Type u} [CommRing C] [Is
     intro x y hxy
     simp only [Algebra.smul_def] at hxy
     exact mul_left_cancel₀ ((map_ne_zero_iff _ hinj).mpr hg) hxy
-  have hjac : g ∈ (⊥ : Ideal C).jacobson := by
-    rw [IsLocalRing.jacobson_eq_maximalIdeal ⊥ bot_ne_top]; exact hgm
+  have hjac : g ∈ Ring.jacobson C := by
+    rw [IsLocalRing.ringJacobson_eq_maximalIdeal C]; exact hgm
   haveI : Module.FinitePresentation C B := Module.finitePresentation_of_finite C B
   rw [← Module.free_quotSMulTop_iff_free C B hjac hreg]
   haveI : Module.IsTorsionFree (C ⧸ Ideal.span {g}) (QuotSMulTop g B) := by
@@ -1741,7 +1742,7 @@ theorem localization_span_pair_facts {D : Type*} [CommRing D] [IsDomain D] {x₀
   have hgspan : Ideal.span {algebraMap D C x₀} = (Ideal.span {x₀}).map (algebraMap D C) := by
     rw [Ideal.map_span, Set.image_singleton]
   have hcomap : (Ideal.span {algebraMap D C x₀}).comap (algebraMap D C) = Ideal.span {x₀} := by
-    rw [hgspan]; exact IsLocalization.comap_map_of_isPrime_disjoint _ C hx₀p hdisj
+    rw [hgspan]; exact IsLocalization.under_map_of_isPrime_disjoint _ C hx₀p hdisj
   refine ⟨fun h => hx₀ (hinj (by rwa [map_zero])),
     (IsLocalization.AtPrime.to_map_mem_maximal_iff C _ _).mpr hXv, ?_, fun h => hw ?_, ?_⟩
   · rw [hgspan]; exact IsLocalization.isPrime_of_isPrime_disjoint _ C _ hx₀p hdisj
@@ -1812,7 +1813,7 @@ private theorem eq_bot_of_lt_of_isDiscreteValuationRing {A : Type*} [CommRing A]
     rw [Set.disjoint_left]; exact fun a ha hP => ha (hPE.le hP)
   have hP' := IsLocalization.isPrime_of_isPrime_disjoint E.primeCompl (Localization.AtPrime E) P
     inferInstance hdisj
-  have hcomap := IsLocalization.comap_map_of_isPrime_disjoint E.primeCompl
+  have hcomap := IsLocalization.under_map_of_isPrime_disjoint E.primeCompl
     (Localization.AtPrime E) (I := P) inferInstance hdisj
   by_cases h0 : P.map (algebraMap A (Localization.AtPrime E)) = ⊥
   · rw [← hcomap, h0]
@@ -1820,7 +1821,7 @@ private theorem eq_bot_of_lt_of_isDiscreteValuationRing {A : Type*} [CommRing A]
       (IsLocalization.injective _ E.primeCompl_le_nonZeroDivisors)
   · have hmax := hP'.isMaximal h0
     have h1 := IsLocalRing.eq_maximalIdeal hmax
-    rw [h1, Localization.AtPrime.comap_maximalIdeal] at hcomap
+    rw [h1, Localization.AtPrime.under_maximalIdeal] at hcomap
     exact absurd hcomap.symm hPE.ne
 
 /-- **The contraction of a height-one prime to a factorial base is principal.** Let `A` be the
@@ -1864,12 +1865,12 @@ theorem exists_comap_eq_span_singleton {D R A : Type*} [CommRing D] [IsDomain D]
   have hER0 : ER ≠ ⊥ := by
     intro h
     apply hE0
-    rw [← IsLocalization.map_comap 𝔮.primeCompl A E]
+    rw [← IsLocalization.map_under 𝔮.primeCompl A E]
     show Ideal.map _ ER = ⊥
     rw [h, Ideal.map_bot]
   obtain ⟨r, hrE, hr0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hER0
   have hq'0 : E.comap (algebraMap D A) ≠ ⊥ := by
-    rw [hq']; exact Ideal.comap_ne_bot_of_integral_mem hr0 hrE (Algebra.IsIntegral.isIntegral r)
+    rw [hq']; exact Ideal.under_ne_bot_of_integral_mem hr0 hrE (Algebra.IsIntegral.isIntegral r)
   -- no prime strictly inside
   have hmin : ∀ 𝔞 : Ideal D, 𝔞.IsPrime → 𝔞 < E.comap (algebraMap D A) → 𝔞 = ⊥ := by
     intro 𝔞 h𝔞 hlt
@@ -1883,7 +1884,7 @@ theorem exists_comap_eq_span_singleton {D R A : Type*} [CommRing D] [IsDomain D]
       exact hPlies.over
     have hPA := IsLocalization.isPrime_of_isPrime_disjoint 𝔮.primeCompl A P hPprime
       (hdisjR P hPle)
-    have hPAc := IsLocalization.comap_map_of_isPrime_disjoint 𝔮.primeCompl A (I := P) hPprime
+    have hPAc := IsLocalization.under_map_of_isPrime_disjoint 𝔮.primeCompl A (I := P) hPprime
       (hdisjR P hPle)
     have hlt' : P.map (algebraMap R A) < E := by
       refine lt_of_le_of_ne ?_ fun h => hPne ?_
@@ -1955,7 +1956,7 @@ private theorem exists_finite_comap_eq_span_X_zero_of_isLocalization {k R A : Ty
           ((algebraMap R A).comp ν.toRingHom) ↔ a ∈ Ideal.span {w'} := by
   classical
   have hm : (IsLocalRing.maximalIdeal A).comap (algebraMap R A) = 𝔮 :=
-    IsLocalization.AtPrime.comap_maximalIdeal A 𝔮
+    IsLocalization.AtPrime.under_maximalIdeal A 𝔮
   have hdisj : ∀ c : Ideal R, c ≤ 𝔮 → Disjoint (𝔮.primeCompl : Set R) (c : Set R) := fun c hc => by
     rw [Set.disjoint_left]; exact fun a ha h => ha (hc h)
   set pR := p.comap (algebraMap R A) with hpR
@@ -1964,7 +1965,7 @@ private theorem exists_finite_comap_eq_span_X_zero_of_isLocalization {k R A : Ty
     IsLocalRing.le_maximalIdeal (Ideal.IsPrime.ne_top ‹_›)
   have hpRq : pR ≤ 𝔮 := hm ▸ Ideal.comap_mono hpm
   have hmapR : ∀ c : Ideal A, (c.comap (algebraMap R A)).map (algebraMap R A) = c :=
-    fun c => IsLocalization.map_comap 𝔮.primeCompl A c
+    fun c => IsLocalization.map_under 𝔮.primeCompl A c
   have hp0 := ne_bot_of_isDiscreteValuationRing_localization p hpA
   have hpR0 : pR ≠ ⊥ := fun h => hp0 (by rw [← hmapR p, ← hpR, h, Ideal.map_bot])
   have hpmax : p ≠ IsLocalRing.maximalIdeal A := by
@@ -1984,7 +1985,7 @@ private theorem exists_finite_comap_eq_span_X_zero_of_isLocalization {k R A : Ty
     intro c hc hlt
     have hc' := IsLocalization.isPrime_of_isPrime_disjoint 𝔮.primeCompl A c hc
       (hdisj c (hlt.le.trans hpRq))
-    have hcc := IsLocalization.comap_map_of_isPrime_disjoint 𝔮.primeCompl A (I := c) hc
+    have hcc := IsLocalization.under_map_of_isPrime_disjoint 𝔮.primeCompl A (I := c) hc
       (hdisj c (hlt.le.trans hpRq))
     have hlt' : c.map (algebraMap R A) < p := by
       refine lt_of_le_of_ne (by rw [Ideal.map_le_iff_le_comap]; exact hlt.le) fun h => hlt.ne ?_
@@ -1996,7 +1997,7 @@ private theorem exists_finite_comap_eq_span_X_zero_of_isLocalization {k R A : Ty
   have habove : ∀ c : Ideal R, c.IsPrime → pR < c → c ≤ 𝔮 → c = 𝔮 := by
     intro c hc hlt hcq
     have hc' := IsLocalization.isPrime_of_isPrime_disjoint 𝔮.primeCompl A c hc (hdisj c hcq)
-    have hcc := IsLocalization.comap_map_of_isPrime_disjoint 𝔮.primeCompl A (I := c) hc
+    have hcc := IsLocalization.under_map_of_isPrime_disjoint 𝔮.primeCompl A (I := c) hc
       (hdisj c hcq)
     have hle : p ≤ c.map (algebraMap R A) := by
       rw [← hmapR p]; exact Ideal.map_mono hlt.le
@@ -2136,7 +2137,7 @@ theorem exists_residue_lift_ring (k : Type u) [Field k] [CharZero k]
   -- the prime `p_B` of `B` below `p`, over `(g)`
   set pB := p.comap (algebraMap B A) with hpBdef
   have hpCA : p.comap (algebraMap C A) = Ideal.span {algebraMap D C x₀} := by
-    rw [← IsLocalization.map_comap (Ideal.span {x₀, w} : Ideal D).primeCompl C
+    rw [← IsLocalization.map_under (Ideal.span {x₀, w} : Ideal D).primeCompl C
       (p.comap (algebraMap C A)), Ideal.under, Ideal.comap_comap, ← IsScalarTower.algebraMap_eq,
       hpX, Ideal.map_span, Set.image_singleton]
   have hpB : pB.comap (algebraMap C B) = Ideal.span {algebraMap D C x₀} := by
@@ -2179,12 +2180,12 @@ theorem exists_residue_lift_ring (k : Type u) [Field k] [CharZero k]
     ring
   -- `𝔐` is maximal
   have hmCA : (IsLocalRing.maximalIdeal A).comap (algebraMap C A) = IsLocalRing.maximalIdeal C := by
-    rw [← IsLocalization.map_comap (Ideal.span {x₀, w} : Ideal D).primeCompl C
+    rw [← IsLocalization.map_under (Ideal.span {x₀, w} : Ideal D).primeCompl C
       ((IsLocalRing.maximalIdeal A).comap (algebraMap C A)), Ideal.under, Ideal.comap_comap,
       ← IsScalarTower.algebraMap_eq, hv, Localization.AtPrime.map_eq_maximalIdeal]
   haveI h𝔐max : 𝔐.IsMaximal := by
     apply Ideal.isMaximal_of_isIntegral_of_isMaximal_under (R := C)
-    rw [Ideal.under_def, h𝔐def, Ideal.comap_comap, ← IsScalarTower.algebraMap_eq, hmCA]
+    rw [h𝔐def, Ideal.under, Ideal.comap_comap, ← IsScalarTower.algebraMap_eq, hmCA]
     exact IsLocalRing.maximalIdeal.isMaximal C
   have hpB𝔐 : pB ≤ 𝔐 :=
     Ideal.comap_mono (IsLocalRing.le_maximalIdeal (Ideal.IsPrime.ne_top inferInstance))
@@ -2228,7 +2229,7 @@ theorem exists_residue_lift_ring (k : Type u) [Field k] [CharZero k]
   have hspanEB : ∀ (E : Ideal A) [E.IsPrime] (π : D), E.comap (algebraMap D A) = Ideal.span {π} →
       (E.comap (algebraMap B A)).comap (algebraMap C B) = Ideal.span {algebraMap D C π} := by
     intro E _ π hπ
-    rw [← IsLocalization.map_comap (Ideal.span {x₀, w} : Ideal D).primeCompl C
+    rw [← IsLocalization.map_under (Ideal.span {x₀, w} : Ideal D).primeCompl C
       ((E.comap (algebraMap B A)).comap (algebraMap C B)), Ideal.under, hcomapEB, hπ,
       Ideal.map_span, Set.image_singleton]
   refine ⟨algebraMap B K y₀ / (algebraMap C K δ * algebraMap D K x₀), fun E _ hEdvr hEp => ?_, ?_⟩
@@ -2237,16 +2238,18 @@ theorem exists_residue_lift_ring (k : Type u) [Field k] [CharZero k]
     · -- `E` lies over `(g)`, like `p`
       have hEBg := hspanEB E x₀ hq
       have hne : E.comap (algebraMap B A) ≠ pB := fun h => hEp (by
-        rw [← IsLocalization.map_comap 𝔐.primeCompl A E,
-          ← IsLocalization.map_comap 𝔐.primeCompl A p]
+        rw [← IsLocalization.map_under 𝔐.primeCompl A E,
+          ← IsLocalization.map_under 𝔐.primeCompl A p]
         exact congrArg (Ideal.map (algebraMap B A)) h)
       obtain ⟨b', hb'p, hb'E⟩ : ∃ b' ∈ pB, b' ∉ E.comap (algebraMap B A) := by
         by_contra h
         push Not at h
         have hlt : pB < E.comap (algebraMap B A) :=
           lt_of_le_of_ne (fun b hb => h b hb) (Ne.symm hne)
-        have := Ideal.IntegralClosure.comap_lt_comap (R := C) hlt
-        rw [Ideal.under_def, Ideal.under_def, hpB, hEBg] at this
+        have : pB.comap (algebraMap C B) <
+            (E.comap (algebraMap B A)).comap (algebraMap C B) :=
+          Ideal.IsIntegral.under_lt_under hlt
+        rw [hpB, hEBg] at this
         exact lt_irrefl _ this
       obtain ⟨s, hs, a, ha, h⟩ := H2 (E.comap (algebraMap B A)) hEBg b' hb'p
       refine ⟨x₀, hx₀, hq, algebraMap B A (b' * s), fun hmem =>
@@ -3836,7 +3839,7 @@ theorem exists_form_of_residue_order
     exists_residue_lift_ring k (D := MvPolynomial (Fin (n' + 1 + 1)) k) (R := Γ(X, U))
       (A := X.presheaf.stalk (j Q.genericPoint)) (K := X.functionField) 𝔮 p hpA
       (x₀ := MvPolynomial.X 0) (w := MvPolynomial.rename Fin.succ w') (MvPolynomial.X_ne_zero 0)
-      (Ideal.isPrime_span_singleton_of_prime MvPolynomial.X_prime) hpX hw'X hv
+      (Ideal.isPrime_span_singleton_of_prime MvPolynomial.prime_X) hpX hw'X hv
   -- the chart in the notation of the base
   have hDK : ∀ d, algebraMap (X.presheaf.stalk (j Q.genericPoint)) X.functionField
       (algebraMap (MvPolynomial (Fin (n' + 1 + 1)) k) (X.presheaf.stalk (j Q.genericPoint)) d) =
@@ -4082,7 +4085,7 @@ theorem exists_isPoincareResidue_of_le_ordForm_of_charZero
       ZTensorPower.basis b₀ 1
     rw [Module.finrank_eq_card_basis bb, Fintype.card_unit]
   -- `ρ = g ρσ` with `g` regular at `Q`
-  obtain ⟨g, hg⟩ := (finrank_eq_one_iff_of_nonzero' ρσ hρσ0).mp hrank ρ
+  obtain ⟨g, hg⟩ := (finrank_eq_one_iff_of_ne_zero' ρσ hρσ0).mp hrank ρ
   obtain ⟨a, ha⟩ : ∃ a : T.presheaf.stalk Q.genericPoint,
       algebraMap _ T.functionField a = g := by
     by_cases hg0 : g = 0

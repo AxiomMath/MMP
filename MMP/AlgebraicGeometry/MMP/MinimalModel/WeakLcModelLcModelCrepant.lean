@@ -445,8 +445,8 @@ private theorem hom_eq_of_fromSpecStalkOfMem_eq {W Y : Scheme.{u}} [IsIntegral W
   let P₁ : W.PartialMap Y := ⟨U, hd, f⟩
   let P₂ : W.PartialMap Y := ⟨U, hd, g⟩
   have heqv : P₁.equiv P₂ := Scheme.PartialMap.equiv_of_fromSpecStalkOfMem_eq P₁ P₂ hU hU H
-  have := (Scheme.PartialMap.equiv_iff_of_isSeparated_of_le (S := ⊤_ Scheme) (f := P₁) (g := P₂)
-    hd le_rfl le_rfl).mp heqv
+  have := (Scheme.PartialMap.equiv_iff_of_isSeparated_of_le (W ↘ ⊤_ Scheme) (Y ↘ ⊤_ Scheme)
+    (f := P₁) (g := P₂) hd le_rfl le_rfl).mp heqv
   rwa [Scheme.PartialMap.restrict_id_hom, Scheme.PartialMap.restrict_id_hom] at this
 
 /-- **A morphism agreeing with a rational map at the generic point agrees with each of its
@@ -597,7 +597,7 @@ private theorem isDiscrepancy_eq_of_transformPrimeDivisor_eq_some {k : Type u} [
     rw [hG]
     change (Mori.RationalMap.transformDivisor φ D_X + ∑ F ∈ Fs, Finsupp.single F (c F)) Q' =
       D_X Q
-    rw [Finsupp.add_apply, Finsupp.finset_sum_apply,
+    rw [Finsupp.add_apply, Finsupp.finsetSum_apply,
       Finset.sum_eq_zero fun F hF =>
         Finsupp.single_eq_of_ne' fun h : F = Q' => hQ'Fs (h ▸ hF),
       add_zero]

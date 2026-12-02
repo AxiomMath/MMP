@@ -232,7 +232,8 @@ private lemma span_relativeClass (f : X ⟶ S) :
   rw [← LinearMap.range_eq_top.2 (relativeNumericalClass_surjective sX f), LinearMap.range_eq_map,
     ← hb, Submodule.map_span, ← Set.range_comp]
   refine congrArg (fun g => Submodule.span ℝ (Set.range g)) (funext fun C => ?_)
-  exact congrArg _ (Subtype.ext (Finsupp.supportedEquivFinsupp_symm_single _ C 1).symm)
+  exact congrArg _ (Subtype.ext (Finsupp.supportedEquivFinsupp_symm_single
+    {C : ProperCurve sX | C.IsContractedBy f} C 1).symm)
 
 /-- A linear map carrying `NE(W/S)` onto `NE(X/S)` is surjective. -/
 private lemma surjective_of_map_relativeConeOfCurves {W : Scheme.{w}} {sW : W ⟶ Spec (.of k)}

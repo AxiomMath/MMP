@@ -135,7 +135,7 @@ private theorem exists_chowSections_local {S Y 𝒞 : Scheme.{u}} (sS : S ⟶ Sp
     have hco : ∀ e, (D.U.Γevaluation x).hom (P.coeff e) = l * kEval (D.ι ≫ sS) x
         ((∏ C ∈ (D.cycAt x).support, G C ^ ((D.cycAt x) C).toNat).coeff e) := by
       intro e
-      have := congrArg (fun p : MvPolynomial _ _ => p.coeff e) heq
+      have := congrArg (fun q => q.coeff e) heq
       simp only [LocalFreeData.specHom, MvPolynomial.coeff_map, MvPolynomial.coeff_C_mul] at this
       exact this
     refine ⟨fun e he => ?_, l, fun b => ?_⟩
